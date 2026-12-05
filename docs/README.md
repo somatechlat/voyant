@@ -1,8 +1,8 @@
 # Voyant v4.0.0 — Documentation Index
 
 **Document ID:** VOYANT-DOCS-INDEX-4.0.0
-**Version:** 6.0.0
-**Date:** 2026-09-11
+**Version:** 6.1.0
+**Date:** 2026-12-05
 **Status:** Active
 **Compliance:** ISO/IEC/IEEE 29148:2018 · ISO/IEC/IEEE 42010:2011 · ISO 9001:2015
 
@@ -97,6 +97,14 @@ Each module has ONE authoritative doc containing ISO requirements + detailed des
 | VOYANT-TEST-STRAT | [TESTING_STRATEGY.md](development/TESTING_STRATEGY.md) | 148 test files, 2,203 functions |
 | VOYANT-DEPLOY-V4.0 | [DEPLOYMENT.md](operations/DEPLOYMENT.md) | Standalone (20 services) + Integrated (3 services) |
 | VOYANT-DR-RUNBOOK | [RUNBOOK.md](../scripts/ops/RUNBOOK.md) | 9 failure scenarios, backup strategy |
+
+---
+
+## 6a. INTEGRATION CONTRACTS (External Partners)
+
+| Document ID | File | Content |
+|-------------|------|---------|
+| VOYANT-INT-SOMAFOOD-1.0 | [INTEGRATION_SOMAFOOD.md](INTEGRATION_SOMAFOOD.md) | SomaFood sensor telemetry: HTTP ingest API, MQTT topic/payload, device tokens, SensorReading schema, farm_ref/section_ref binding |
 
 ---
 

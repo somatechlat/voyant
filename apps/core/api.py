@@ -26,6 +26,8 @@ from apps.pipelines.api import pipelines_router
 from apps.scraper.api import scrape_router, scraper_v2_router
 from apps.scraper.template_api import template_router
 from apps.search.api import router as search_router
+from apps.sensors.api_read import sensors_router
+from apps.sensors.webhook_in import sensors_webhook_router
 from apps.sql.api import sql_router
 
 # New feature routers
@@ -82,6 +84,8 @@ api.add_router("/webhooks", webhooks_router, tags=["webhooks"])
 api.add_router("/streaming", streaming_router, tags=["streaming"])
 api.add_router("/uptp", uptp_router, tags=["uptp"])
 api.add_router("/alerting", get_alerting_router(), tags=["alerting"])
+api.add_router("/sensors", sensors_router, tags=["sensors"])
+api.add_router("/sensors", sensors_webhook_router, tags=["sensors-webhook"])
 
 # ── MLflow-Compatible API (separate URL prefix) ──────────────────────────────
 # Mounted at /api/2.0/mlflow/ via voyant_project/urls.py

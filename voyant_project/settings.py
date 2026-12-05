@@ -121,6 +121,7 @@ INSTALLED_APPS = [
     "apps.search",  # Semantic search with vector embeddings (Milvus)
     "apps.discovery",  # Service discovery, API catalog, Sources
     "apps.ingestion",  # Ingestion jobs bound to canonical discovery sources
+    "apps.sensors",  # Sensor capture (device registry, timeseries readings, ingest audit)
     "apps.governance",  # Data governance, lineage, policies, quotas
     "apps.scraper",  # Data scraping module (Pure Execution)
     "apps.uptp_core",  # Universal Parametric Template Pattern Core

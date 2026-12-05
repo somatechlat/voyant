@@ -1,0 +1,6 @@
+# Voyant MQTT -> HTTP ingest bridge runtime dependencies.
+paho-mqtt>=2.0,<3
+httpx>=0.25,<1
+# Optional Kafka mirror (VOYANT_BRIDGE_KAFKA_BOOTSTRAP_SERVERS). Wheels bundle
+# librdkafka; the bridge runs without the mirror if this is removed.
+confluent-kafka>=2.3,<3

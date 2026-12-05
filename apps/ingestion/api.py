@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from ninja import Field, Router, Schema
+from ninja import Field, Query, Router, Schema
 from ninja.errors import HttpError
 
 from admin.common.messages import get_message
@@ -19,6 +19,13 @@ from apps.core.config import get_settings
 from apps.core.middleware import get_tenant_id
 from apps.core.security.auth import require_permission
 from apps.discovery.models import Source
+from apps.ingestion.lib.readings_analytics import (
+    latest_per_sensor_metric,
+    rollup as rollup_readings,
+    sync_sensor_readings,
+    window_stats,
+)
+from apps.ingestion.lib.sensor_store import SensorStoreUnavailable
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -580,3 +587,107 @@ def list_cdc_events(
         total=total,
         cdc_connection_id=cdc_connection_id,
     )
+
+
+# =============================================================================
+# Sensor readings analytics (SensorReading -> DuckDB `sensor_readings`)
+# =============================================================================
+
+
+def _iso(value: Any) -> Any:
+    """Serialize datetimes to ISO-8601 for JSON responses."""
+    return value.isoformat() if hasattr(value, "isoformat") else value
+
+
+def _rows_out(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [{k: _iso(v) for k, v in row.items()} for row in rows]
+
+
+@ingestion_router.post(
+    "/readings/sync",
+    auth=require_permission("write:sources"),
+)
+def sync_readings_to_duckdb(request, payload: dict[str, Any] | None = None):
+    """
+    Export SensorReading rows from the sensors store (Postgres) into DuckDB.
+
+    Payload (optional): ``{"since": ISO-8601, "until": ISO-8601,
+    "sensor_external_ids": [str, ...]}``. The export is idempotent on
+    (sensor_external_id, ts, metric). Returns real row counts written.
+    """
+    params = payload or {}
+    try:
+        result = sync_sensor_readings(
+            since=params.get("since"),
+            until=params.get("until"),
+            sensor_external_ids=params.get("sensor_external_ids"),
+        )
+    except SensorStoreUnavailable as exc:
+        raise HttpError(503, str(exc))
+    except (TypeError, ValueError) as exc:
+        raise HttpError(400, str(exc))
+    return result
+
+
+@ingestion_router.get("/readings/latest")
+def readings_latest(
+    request,
+    sensor_external_id: str | None = None,
+    metric: str | None = None,
+):
+    """Latest exported value per (sensor, metric) from the DuckDB analytics table."""
+    rows = latest_per_sensor_metric(
+        sensor_external_ids=[sensor_external_id] if sensor_external_id else None,
+        metrics=[metric] if metric else None,
+    )
+    return {"count": len(rows), "latest": _rows_out(rows)}
+
+
+@ingestion_router.get("/readings/stats")
+def readings_stats(
+    request,
+    ts_from: str = Query(..., alias="from"),
+    ts_to: str = Query(..., alias="to"),
+    sensor_external_id: str | None = None,
+    metric: str | None = None,
+):
+    """Min/avg/max per (sensor, metric) over the window [from, to) (UTC)."""
+    try:
+        rows = window_stats(
+            start=ts_from,
+            end=ts_to,
+            sensor_external_ids=[sensor_external_id] if sensor_external_id else None,
+            metrics=[metric] if metric else None,
+        )
+    except (TypeError, ValueError) as exc:
+        raise HttpError(400, str(exc))
+    return {"from": ts_from, "to": ts_to, "count": len(rows), "stats": _rows_out(rows)}
+
+
+@ingestion_router.get("/readings/rollup")
+def readings_rollup(
+    request,
+    ts_from: str = Query(..., alias="from"),
+    ts_to: str = Query(..., alias="to"),
+    granularity: str = "hour",
+    sensor_external_id: str | None = None,
+    metric: str | None = None,
+):
+    """Hourly or daily rollups per (sensor, metric) over [from, to) (UTC)."""
+    try:
+        rows = rollup_readings(
+            start=ts_from,
+            end=ts_to,
+            granularity=granularity,
+            sensor_external_ids=[sensor_external_id] if sensor_external_id else None,
+            metrics=[metric] if metric else None,
+        )
+    except ValueError as exc:
+        raise HttpError(400, str(exc))
+    return {
+        "from": ts_from,
+        "to": ts_to,
+        "granularity": granularity,
+        "count": len(rows),
+        "rollup": _rows_out(rows),
+    }

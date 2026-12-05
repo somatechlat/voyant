@@ -745,6 +745,171 @@ services:
           memory: 128M
 
   # ===========================================================================
+  # SENSOR TRANSPORT (MQTT broker + HTTP ingest bridge)
+  # ===========================================================================
+  # Devices publish to: voyant/sensors/<external_id>/telemetry
+  # Payload: {"ts": <epoch_s|iso8601>, "values": {<metric>: <number>}, "quality": "ok"}
+  # Contract + forwarding semantics: docker/mqtt_bridge/README.md
+  voyant_mqtt:
+    <<: *common
+    image: eclipse-mosquitto:2.0
+    container_name: voyant_mqtt
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        mosquitto_passwd -b /mosquitto/config/password_file "$${MQTT_USERNAME:-voyant-device}" "$$(cat /run/secrets/mqtt_password)"
+        exec mosquitto -c /mosquitto/config/mosquitto.conf
+    environment:
+      MQTT_USERNAME: ${MQTT_USERNAME:-voyant-device}
+    secrets:
+      - mqtt_password
+    ports:
+      - "45183:1883"
+    volumes:
+      - ../../docker/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - voyant_mqtt_data:/mosquitto/data
+    healthcheck:
+      <<: *healthcheck
+      test: [ "CMD-SHELL", "mosquitto_sub -h 127.0.0.1 -p 1883 -u \"$${MQTT_USERNAME:-voyant-device}\" -P \"$$(cat /run/secrets/mqtt_password)\" -t '$$SYS/broker/version' -C 1 -W 10" ]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          memory: 64M
+    networks:
+      - voyant_cluster
+
+  voyant_mqtt_bridge:
+    <<: *common
+    build:
+      context: ../..
+      dockerfile: docker/mqtt_bridge/Dockerfile
+    container_name: voyant_mqtt_bridge
+    environment:
+      VOYANT_MQTT_HOST: voyant_mqtt
+      VOYANT_MQTT_PORT: "1883"
+      VOYANT_MQTT_USERNAME: ${MQTT_USERNAME:-voyant-device}
+      VOYANT_MQTT_PASSWORD_FILE: /run/secrets/mqtt_password
+      VOYANT_INGEST_BASE_URL: ${VOYANT_INGEST_BASE_URL:-http://voyant_api:8000}
+      VOYANT_DEVICE_TOKENS_FILE: /run/secrets/mqtt_bridge_device_tokens
+      VOYANT_BRIDGE_KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      VOYANT_BRIDGE_KAFKA_TOPIC: ${VOYANT_SENSOR_READINGS_TOPIC:-voyant.sensor.readings}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    secrets:
+      - mqtt_password
+      - mqtt_bridge_device_tokens
+    depends_on:
+      voyant_mqtt:
+        condition: service_healthy
+      voyant_api:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: [ "CMD", "python", "/app/bridge.py", "--healthcheck" ]
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          memory: 64M
+    networks:
+      - voyant_cluster
+
+  # ===========================================================================
+  # STREAMING JOBS (Python; opt-in via: docker compose --profile streaming-jobs up -d)
+  # ===========================================================================
+  # Continuous windowed aggregation / CDC capture. The repository ships no
+  # Flink job artifact, so these run the Python engines from apps/streaming/
+  # (see apps/streaming/windowed_job.py and apps/streaming/cdc_capture.py).
+  voyant_windowed_aggregation:
+    <<: *common
+    build:
+      context: ../..
+      dockerfile: infra/standalone/Dockerfile
+      args:
+        VOYANT_WITH_TRANSCRIBE: ${VOYANT_WITH_TRANSCRIBE}
+        VOYANT_TORCH_DEVICE: ${VOYANT_TORCH_DEVICE}
+        PYTORCH_INDEX_URL_CPU: ${PYTORCH_INDEX_URL_CPU}
+        PYTORCH_INDEX_URL_CUDA: ${PYTORCH_INDEX_URL_CUDA}
+    container_name: voyant_windowed_aggregation
+    profiles: ["streaming-jobs"]
+    command: [ "python", "-m", "apps.streaming.windowed_job" ]
+    env_file:
+      - ./.env
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      VOYANT_WINDOWED_SOURCE_TOPIC: ${VOYANT_WINDOWED_SOURCE_TOPIC:-voyant.sensor.readings}
+      VOYANT_WINDOWED_SINK_TOPIC: ${VOYANT_WINDOWED_SINK_TOPIC:-voyant.sensor.aggregates}
+      VOYANT_WINDOWED_WINDOW_SIZE_SECONDS: ${VOYANT_WINDOWED_WINDOW_SIZE_SECONDS:-60}
+      VOYANT_WINDOWED_AGGREGATION: ${VOYANT_WINDOWED_AGGREGATION:-avg}
+      VOYANT_WINDOWED_FIELD: ${VOYANT_WINDOWED_FIELD:-}
+      VOYANT_WINDOWED_GROUP_BY: ${VOYANT_WINDOWED_GROUP_BY:-external_id}
+      VOYANT_WINDOWED_ALLOWED_LATENESS: ${VOYANT_WINDOWED_ALLOWED_LATENESS:-0}
+      VOYANT_WINDOWED_START_POLICY: ${VOYANT_WINDOWED_START_POLICY:-earliest}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      voyant_kafka:
+        condition: service_started
+    volumes:
+      - ../../apps:/app/apps
+      - voyant_logs:/app/logs
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          memory: 64M
+    networks:
+      - voyant_cluster
+
+  voyant_cdc_capture:
+    <<: *common
+    build:
+      context: ../..
+      dockerfile: infra/standalone/Dockerfile
+      args:
+        VOYANT_WITH_TRANSCRIBE: ${VOYANT_WITH_TRANSCRIBE}
+        VOYANT_TORCH_DEVICE: ${VOYANT_TORCH_DEVICE}
+        PYTORCH_INDEX_URL_CPU: ${PYTORCH_INDEX_URL_CPU}
+        PYTORCH_INDEX_URL_CUDA: ${PYTORCH_INDEX_URL_CUDA}
+    container_name: voyant_cdc_capture
+    profiles: ["streaming-jobs"]
+    command: [ "python", "-m", "apps.streaming.cdc_capture" ]
+    env_file:
+      - ./.env
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      VOYANT_CDC_SOURCE_CONNECTION_STRING: ${VOYANT_CDC_SOURCE_CONNECTION_STRING:-}
+      VOYANT_CDC_TABLES: ${VOYANT_CDC_TABLES:-}
+      VOYANT_CDC_SCHEMA: ${VOYANT_CDC_SCHEMA:-public}
+      VOYANT_CDC_SINK_TOPIC: ${VOYANT_CDC_SINK_TOPIC:-voyant.sensor.cdc}
+      VOYANT_CDC_CURSOR_COLUMN: ${VOYANT_CDC_CURSOR_COLUMN:-}
+      VOYANT_CDC_POLL_INTERVAL_SECONDS: ${VOYANT_CDC_POLL_INTERVAL_SECONDS:-5}
+      VOYANT_CDC_STATE_DIR: ${VOYANT_CDC_STATE_DIR:-/app/artifacts/cdc_state}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      voyant_kafka:
+        condition: service_started
+    volumes:
+      - ../../apps:/app/apps
+      - voyant_artifacts:/app/artifacts
+      - voyant_logs:/app/logs
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          memory: 64M
+    networks:
+      - voyant_cluster
+
+  # ===========================================================================
   # VECTOR DATABASE (Milvus 2.4+)
   # ===========================================================================
   voyant_etcd:
@@ -905,6 +1070,10 @@ secrets:
     file: ./secrets/mcp_api_token
   searxng_secret:
     file: ./secrets/searxng_secret
+  mqtt_password:
+    file: ./secrets/mqtt_password
+  mqtt_bridge_device_tokens:
+    file: ./secrets/mqtt_bridge_device_tokens
 
 # =============================================================================
 # PERSISTENT VOLUMES (Production-Resilient)
@@ -926,6 +1095,8 @@ volumes:
     name: voyant_data
   voyant_flink_data:
     name: voyant_flink_data
+  voyant_mqtt_data:
+    name: voyant_mqtt_data
   voyant_logs:
     name: voyant_logs
   voyant_vault_data:

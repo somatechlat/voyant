@@ -135,9 +135,84 @@ services:
     restart: unless-stopped
 
 # =============================================================================
+# Sensor Transport (MQTT broker + HTTP ingest bridge)
+# =============================================================================
+# Devices publish to: voyant/sensors/<external_id>/telemetry
+# Payload: {"ts": <epoch_s|iso8601>, "values": {<metric>: <number>}, "quality": "ok"}
+# Contract + forwarding semantics: docker/mqtt_bridge/README.md
+# Requires MQTT_USERNAME / MQTT_PASSWORD in .env.integrated.
+# =============================================================================
+  voyant-mqtt:
+    image: eclipse-mosquitto:2.0
+    container_name: voyant-mqtt-integrated
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        mosquitto_passwd -b /mosquitto/config/password_file "$${MQTT_USERNAME:-voyant-device}" "$${MQTT_PASSWORD:?set MQTT_PASSWORD in .env.integrated}"
+        exec mosquitto -c /mosquitto/config/mosquitto.conf
+    environment:
+      MQTT_USERNAME: ${MQTT_USERNAME:-voyant-device}
+      MQTT_PASSWORD: ${MQTT_PASSWORD}
+    ports:
+      - "${VOYANT_MQTT_PORT:-1883}:1883"
+    volumes:
+      - ../../docker/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - voyant-mqtt-data:/mosquitto/data
+    healthcheck:
+      test: [ "CMD-SHELL", "mosquitto_sub -h 127.0.0.1 -p 1883 -u \"$${MQTT_USERNAME:-voyant-device}\" -P \"$${MQTT_PASSWORD}\" -t '$$SYS/broker/version' -C 1 -W 10" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+      - somastack-net
+    restart: unless-stopped
+
+  voyant-mqtt-bridge:
+    build:
+      context: ../..
+      dockerfile: docker/mqtt_bridge/Dockerfile
+    container_name: voyant-mqtt-bridge-integrated
+    environment:
+      VOYANT_MQTT_HOST: voyant-mqtt
+      VOYANT_MQTT_PORT: "1883"
+      VOYANT_MQTT_USERNAME: ${MQTT_USERNAME:-voyant-device}
+      VOYANT_MQTT_PASSWORD: ${MQTT_PASSWORD}
+      VOYANT_INGEST_BASE_URL: ${VOYANT_INGEST_BASE_URL:-http://voyant-api:8000}
+      VOYANT_DEVICE_TOKENS: ${VOYANT_DEVICE_TOKENS:-}
+      VOYANT_BRIDGE_KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      voyant-mqtt:
+        condition: service_healthy
+      voyant-api:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "python", "/app/bridge.py", "--healthcheck" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+      - somastack-net
+    restart: unless-stopped
+
+# =============================================================================
 # NETWORK (Connect to SomaAgentHub Network)
 # =============================================================================
 networks:
   somastack-net:
     external: true
     name: ${SOMA_NETWORK}
+
+# =============================================================================
+# VOLUMES
+# =============================================================================
+volumes:
+  voyant-mqtt-data:

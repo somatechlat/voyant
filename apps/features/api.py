@@ -15,6 +15,7 @@ from apps.features.services import (
     FeatureComputeService,
     FeatureServeService,
     FeatureStatsService,
+    SensorFeatureService,
 )
 
 logger = logging.getLogger(__name__)
@@ -370,3 +371,30 @@ def serve_online(request, entity_key_value: str, group_id: str | None = None):
 
     result = FeatureServeService.serve_online(tenant_id, entity_key_value, group)
     return result
+
+
+# ── Sensor Readings → Feature Points ─────────────────────────────────────────
+
+
+@features_router.post("/sensor-readings", auth=require_permission("write:features"))
+def map_sensor_readings(request, payload: dict[str, Any]):
+    """
+    Map sensor readings into FeatureValue points.
+
+    Payload: ``{"readings": [{"sensor_external_id", "ts",
+    "values": {metric: number}}, ...]}``.
+
+    Each point becomes a FeatureValue with ``entity_key_value`` = sensor
+    external_id, ``value`` = ``{metric: value}``, ``computed_at`` = reading ts,
+    so point-in-time feature serving (``/v1/features/online/{entity}``,
+    ``/v1/features/query``) works on sensor data. Mapping is idempotent per
+    (metric, sensor, timestamp).
+    """
+    tenant_id = get_tenant_id(request)
+    readings = payload.get("readings")
+    if not isinstance(readings, list) or not readings:
+        raise HttpError(400, "payload must contain a non-empty 'readings' list")
+    try:
+        return SensorFeatureService.record_readings(readings, tenant_id=tenant_id)
+    except ValueError as exc:
+        raise HttpError(400, str(exc))

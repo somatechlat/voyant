@@ -4,13 +4,14 @@ Feature Store — Business logic services.
 - FeatureComputeService: computes feature values from source_expression (SQL via Trino)
 - FeatureServeService:  serves features online (Redis) and batch (SQL)
 - FeatureStatsService:  computes statistics (mean, std, min, max, nulls_pct)
+- SensorFeatureService: maps sensor readings onto FeatureValue points (point-in-time)
 """
 
 from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from django.db import models
@@ -410,3 +411,195 @@ class FeatureStatsService:
             version_number=new_version_number,
             schema_snapshot=schema_snapshot,
         )
+
+
+class SensorFeatureService:
+    """Map sensor readings onto FeatureValue points (point-in-time correct).
+
+    Each reading point becomes exactly one FeatureValue row:
+
+    - FeatureGroup ``sensor_readings`` (entity_key ``sensor_external_id``)
+    - one Feature per metric (data_type FLOAT)
+    - ``FeatureValue.entity_key_value`` = the sensor's external_id
+    - ``FeatureValue.value`` = ``{metric: value}``
+    - ``FeatureValue.computed_at`` = the reading timestamp (UTC)
+
+    Mapping is idempotent on ``(feature, entity_key_value, computed_at)``:
+    re-mapping the same reading does not duplicate points. Reading ``quality``
+    and ``source_ip`` are carried by the sensors store and the DuckDB analytics
+    table, not by feature points.
+
+    Point-in-time serving then works through the existing surface
+    (``FeatureServeService.serve_point_in_time`` / ``serve_online`` and the
+    ``/v1/features`` endpoints) with ``entity_key_value`` = sensor external_id.
+    """
+
+    FEATURE_GROUP_NAME = "sensor_readings"
+    ENTITY_KEY = "sensor_external_id"
+
+    @staticmethod
+    def _to_utc_aware(ts: datetime | str) -> datetime:
+        """Normalize a datetime or ISO-8601 string to timezone-aware UTC."""
+        if isinstance(ts, str):
+            ts = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        if not isinstance(ts, datetime):
+            raise TypeError(
+                f"ts must be a datetime or ISO-8601 string, got {type(ts).__name__}"
+            )
+        if ts.tzinfo is None:
+            return ts.replace(tzinfo=UTC)
+        return ts.astimezone(UTC)
+
+    @classmethod
+    def ensure_group(cls, tenant_id: str, created_by: str = "") -> FeatureGroup:
+        """Get or create the ``sensor_readings`` feature group."""
+        group, _ = FeatureGroup.objects.get_or_create(
+            name=cls.FEATURE_GROUP_NAME,
+            defaults={
+                "tenant_id": tenant_id,
+                "entity_key": cls.ENTITY_KEY,
+                "description": "Sensor telemetry points keyed by sensor external_id",
+                "online_enabled": False,
+                "batch_enabled": True,
+                "created_by": created_by,
+            },
+        )
+        return group
+
+    @staticmethod
+    def ensure_metric_feature(
+        group: FeatureGroup, metric: str, tenant_id: str
+    ) -> Feature:
+        """Get or create the Feature for a metric within the group."""
+        if not metric or not isinstance(metric, str):
+            raise ValueError("metric must be a non-empty string")
+        feature, _ = Feature.objects.get_or_create(
+            feature_group=group,
+            name=metric,
+            defaults={
+                "tenant_id": tenant_id,
+                "data_type": Feature.DataType.FLOAT,
+                "description": f"Sensor metric '{metric}' from the sensors store",
+            },
+        )
+        return feature
+
+    @classmethod
+    def record_reading(
+        cls,
+        *,
+        tenant_id: str,
+        sensor_external_id: str,
+        ts: datetime | str,
+        values: dict[str, Any],
+        created_by: str = "",
+    ) -> list[dict[str, Any]]:
+        """Map one reading point into FeatureValue rows, one per metric.
+
+        Args:
+            tenant_id: tenant owning the points.
+            sensor_external_id: the sensor's external_id (becomes the entity key).
+            ts: reading timestamp (datetime or ISO-8601) — becomes ``computed_at``.
+            values: ``{metric: number}`` — becomes ``value = {metric: number}``.
+
+        Returns one status dict per metric point.
+        """
+        if not sensor_external_id or not isinstance(sensor_external_id, str):
+            raise ValueError("sensor_external_id must be a non-empty string")
+        if not isinstance(values, dict) or not values:
+            raise ValueError("values must be a non-empty dict of {metric: number}")
+
+        computed_at = cls._to_utc_aware(ts)
+        group = cls.ensure_group(tenant_id, created_by=created_by)
+
+        results: list[dict[str, Any]] = []
+        for metric, raw_value in values.items():
+            if isinstance(raw_value, bool) or not isinstance(raw_value, (int, float)):
+                raise ValueError(
+                    f"value for metric {metric!r} must be numeric, got {raw_value!r}"
+                )
+            point_value = {str(metric): float(raw_value)}
+            feature = cls.ensure_metric_feature(group, str(metric), tenant_id)
+
+            existing = (
+                FeatureValue.objects.filter(
+                    feature=feature,
+                    entity_key_value=sensor_external_id,
+                    computed_at=computed_at,
+                )
+                .order_by("created_at")
+                .first()
+            )
+            if existing is None:
+                FeatureValue.objects.create(
+                    feature=feature,
+                    entity_key_value=sensor_external_id,
+                    value=point_value,
+                    computed_at=computed_at,
+                    tenant_id=tenant_id,
+                )
+                status = "created"
+            elif existing.value != point_value:
+                existing.value = point_value
+                existing.save(update_fields=["value"])
+                status = "updated"
+            else:
+                status = "unchanged"
+
+            results.append(
+                {
+                    "feature": str(metric),
+                    "entity_key_value": sensor_external_id,
+                    "value": point_value,
+                    "computed_at": computed_at.isoformat(),
+                    "status": status,
+                }
+            )
+        return results
+
+    @classmethod
+    def record_readings(
+        cls,
+        readings: list[dict[str, Any]],
+        *,
+        tenant_id: str,
+        created_by: str = "",
+    ) -> dict[str, Any]:
+        """Map a batch of reading payloads into FeatureValue points.
+
+        Each entry: ``{"sensor_external_id", "ts", "values": {metric: number}}``.
+        Extra fields (e.g. ``quality``) are ignored here — they live in the
+        sensors store.
+
+        Returns real counts: ``points_created``, ``points_updated``,
+        ``points_unchanged`` and the per-point detail.
+        """
+        points: list[dict[str, Any]] = []
+        created = updated = unchanged = 0
+        for index, entry in enumerate(readings):
+            try:
+                results = cls.record_reading(
+                    tenant_id=tenant_id,
+                    sensor_external_id=entry["sensor_external_id"],
+                    ts=entry["ts"],
+                    values=entry["values"],
+                    created_by=created_by,
+                )
+            except (KeyError, TypeError, ValueError) as exc:
+                raise ValueError(f"reading[{index}] is invalid: {exc}") from exc
+            for result in results:
+                if result["status"] == "created":
+                    created += 1
+                elif result["status"] == "updated":
+                    updated += 1
+                else:
+                    unchanged += 1
+            points.extend(results)
+
+        return {
+            "readings_processed": len(readings),
+            "points_created": created,
+            "points_updated": updated,
+            "points_unchanged": unchanged,
+            "points": points,
+        }

@@ -6,22 +6,29 @@ Temporal activities for data ingestion.
 
 import asyncio
 import logging
-import re
 from datetime import UTC, datetime
 from typing import Any
 
-import duckdb
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
 from apps.core.config import get_settings
 from apps.core.lib.circuit_breaker import CircuitBreakerOpenError
 from apps.core.lib.contracts import get_contract, validate_schema
+from apps.core.lib.errors import IngestionError
 from apps.core.lib.retry_config import TIMEOUTS
 from apps.governance.lib.lineage import get_lineage_graph
+from apps.ingestion.lib.direct_utils import DirectFileIngester
+from apps.ingestion.lib.readings_analytics import (
+    SENSOR_READINGS_TABLE,
+    sync_sensor_readings,
+)
+from apps.ingestion.lib.sensor_store import (
+    SensorStoreUnavailable,
+    push_readings,
+)
 
 logger = logging.getLogger(__name__)
-_SAFE_IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
 class IngestActivities:
@@ -33,13 +40,34 @@ class IngestActivities:
     @activity.defn(name="run_ingestion")
     async def run_ingestion(self, params: dict[str, Any]) -> dict[str, Any]:
         """
-        Execute data ingestion job.
+        Execute a data ingestion job that actually moves data.
+
+        Exactly one data-movement spec must be present in ``params``:
+
+        - ``file_path`` (with ``table``): load a CSV/JSON/Parquet/Excel file into
+          the DuckDB analytics store via ``DirectFileIngester``. ``mode="full"``
+          replaces the target table with the file contents; ``mode="incremental"``
+          appends the file's rows to the existing table.
+        - ``readings``: persist sensor readings into the sensors store via
+          ``store_reading`` (``apps.sensors``). Each entry:
+          ``{"sensor_external_id", "ts", "values": {metric: value},
+          "quality"?: "ok"|"suspect"|"bad", "source_ip"?}``. One
+          ``SensorReading`` row is written per metric point.
+        - ``sync_sensor_readings``: export ``SensorReading`` rows from Postgres
+          into the DuckDB ``sensor_readings`` analytics table (idempotent).
+          Value: ``{"since"?, "until"?, "sensor_external_ids"?}`` (ISO-8601
+          bounds). With ``mode="incremental"`` and no ``since``, the export
+          resumes from the max ``ts`` already exported.
 
         Params:
             job_id: unique job identifier
-            source_id: source to ingest
+            source_id: provenance label for the ingestion source
             mode: "full" or "incremental"
-            tables: list of tables (optional)
+            tables: list of target tables (optional, reporting only)
+
+        Returns real row counts written by the data movement — never table
+        counts. A request without a data-movement spec fails with a non-retryable
+        error: counting rows is not ingestion.
         """
         job_id = params.get("job_id")
         source_id = params.get("source_id")
@@ -50,68 +78,154 @@ class IngestActivities:
             f"Starting ingestion activity for job {job_id}, source {source_id}"
         )
 
+        if mode not in ("full", "incremental"):
+            raise ApplicationError(
+                f"Unsupported ingestion mode: {mode}",
+                non_retryable=True,
+            )
+
+        specs = {
+            "file": params.get("file_path") is not None,
+            "sensor_readings": params.get("readings") is not None,
+            "readings_export": params.get("sync_sensor_readings") is not None,
+        }
+        if sum(specs.values()) != 1:
+            raise ApplicationError(
+                "run_ingestion requires exactly one data-movement spec: "
+                "'file_path' (+ 'table'), 'readings', or 'sync_sensor_readings'. "
+                "Counting rows in a table is not ingestion.",
+                non_retryable=True,
+            )
+
+        rows_read = 0
+        rows_written = 0
+        detail: dict[str, Any] = {}
+
         try:
-            # Ingestion pipeline steps with regular heartbeating.
-
-            # Step 1: Fetch source configuration.
-            activity.heartbeat("Fetching source configuration")
-            await asyncio.sleep(1)
-
-            # Step 2: Determine ingestion method based on source type and mode.
-            activity.heartbeat("Determining ingestion method")
-            if mode not in ("full", "incremental"):
-                raise ApplicationError(
-                    f"Unsupported ingestion mode: {mode}",
-                    non_retryable=True,
-                )
-            await asyncio.sleep(1)
-
-            # Step 3: Execute the core ingestion pipeline.
-            activity.heartbeat("Executing core ingestion logic")
-
-            # Baseline ingestion verification via real DuckDB connectivity.
-            conn = duckdb.connect(database=self.settings.duckdb_path, read_only=True)
-            conn.close()
-
-            # Step 4: Metadata
-            activity.heartbeat("Registering lineage")
-
-            # Query actual row count from DuckDB for the source table.
-            try:
-                conn = duckdb.connect(
-                    database=self.settings.duckdb_path, read_only=True
-                )
-                if not source_id or not _SAFE_IDENTIFIER.match(source_id):
-                    raise ValueError(
-                        f"Invalid source identifier for row count query: {source_id}"
+            if specs["file"]:
+                source_kind = "file"
+                file_path = params["file_path"]
+                table = params.get("table") or (tables[0] if tables else None)
+                if not table:
+                    raise ApplicationError(
+                        "file ingestion requires a target 'table'",
+                        non_retryable=True,
                     )
-                row_result = conn.execute(
-                    f"SELECT COUNT(*) FROM {source_id}"
-                ).fetchone()
-                row_count = row_result[0] if row_result else 0
-                conn.close()
-            except Exception as count_error:
-                activity.logger.warning(
-                    f"Could not count rows in {source_id}: {count_error}"
-                )
-                row_count = 0  # Graceful degradation
+                activity.heartbeat(f"Loading {file_path} into DuckDB table {table}")
+                ingester = DirectFileIngester(db_path=self.settings.duckdb_path)
+                try:
+                    load = await asyncio.to_thread(
+                        ingester.ingest_file,
+                        file_path,
+                        table,
+                        mode="replace" if mode == "full" else "append",
+                    )
+                finally:
+                    ingester.conn.close()
+                target_table = load["table"]
+                target_store = "duckdb"
+                rows_read = load["rows"]
+                rows_written = load["rows"]
+                detail = {
+                    "file": file_path,
+                    "table_rows_total": load["rows_total"],
+                    "load_mode": load["mode"],
+                }
+
+            elif specs["sensor_readings"]:
+                source_kind = "sensor_readings"
+                readings = params["readings"]
+                if not isinstance(readings, list) or not readings:
+                    raise ApplicationError(
+                        "'readings' must be a non-empty list of reading payloads",
+                        non_retryable=True,
+                    )
+                activity.heartbeat(f"Persisting {len(readings)} sensor readings")
+                try:
+                    # push_readings touches Django's synchronous ORM; Django
+                    # forbids ORM calls on the event loop, so run it in a
+                    # worker thread (same as a real Temporal worker must).
+                    pushed = await asyncio.to_thread(push_readings, readings)
+                except SensorStoreUnavailable as e:
+                    raise ApplicationError(str(e), non_retryable=True) from e
+                except (LookupError, ValueError, TypeError, KeyError) as e:
+                    raise ApplicationError(
+                        f"Invalid reading payload: {e}", non_retryable=True
+                    ) from e
+                target_table = "sensor_readings"
+                target_store = "sensor_store"
+                rows_read = pushed["readings_received"]
+                rows_written = pushed["points_written"]
+                detail = {
+                    "readings_received": pushed["readings_received"],
+                    "points_written": pushed["points_written"],
+                    "note": "readings are appended as new points regardless of mode",
+                }
+
+            else:
+                source_kind = "readings_export"
+                export_params = params["sync_sensor_readings"]
+                if export_params is None:
+                    export_params = {}
+                if not isinstance(export_params, dict):
+                    raise ApplicationError(
+                        "'sync_sensor_readings' must be an object",
+                        non_retryable=True,
+                    )
+                since = export_params.get("since")
+                until = export_params.get("until")
+                if mode == "incremental" and since is None and until is None:
+                    since = await asyncio.to_thread(self._duckdb_readings_watermark)
+                activity.heartbeat("Exporting SensorReading rows to DuckDB")
+                try:
+                    # sync_sensor_readings reads the Django ORM (SensorReading)
+                    # and writes DuckDB; run it off the event loop.
+                    export = await asyncio.to_thread(
+                        sync_sensor_readings,
+                        db_path=self.settings.duckdb_path,
+                        since=since,
+                        until=until,
+                        sensor_external_ids=export_params.get("sensor_external_ids"),
+                    )
+                except SensorStoreUnavailable as e:
+                    raise ApplicationError(str(e), non_retryable=True) from e
+                target_table = SENSOR_READINGS_TABLE
+                target_store = "duckdb"
+                rows_read = export["rows_read"]
+                rows_written = export["rows_written"]
+                detail = {
+                    "rows_replaced": export["rows_replaced"],
+                    "rows_appended": export["rows_appended"],
+                    "table_rows_total": export["table_rows_total"],
+                    "since": export["since"],
+                    "until": export["until"],
+                }
 
             result = {
                 "job_id": job_id,
                 "source_id": source_id,
                 "status": "completed",
-                "rows_ingested": row_count,
-                "tables_synced": tables or ["default_table"],
+                "mode": mode,
+                "source_kind": source_kind,
+                "target_table": target_table,
+                "target_store": target_store,
+                "rows_read": rows_read,
+                "rows_ingested": rows_written,
+                "tables_synced": tables or [target_table],
                 "completed_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+                "detail": detail,
             }
 
-            activity.logger.info(f"Ingestion activity for job {job_id} completed")
+            activity.logger.info(
+                f"Ingestion activity for job {job_id} completed: "
+                f"{rows_written} rows written to {target_store}:{target_table}"
+            )
             return result
 
-        except duckdb.Error as e:
-            # Database errors might be transient
-            activity.logger.error(f"DuckDB error during ingestion: {e}")
+        except ApplicationError:
             raise
+        except IngestionError as e:
+            raise ApplicationError(f"Ingestion failed: {e}", non_retryable=True) from e
         except CircuitBreakerOpenError:
             raise ApplicationError(
                 "Ingestion service circuit breaker is open", non_retryable=True
@@ -123,6 +237,24 @@ class IngestActivities:
         except Exception as e:
             activity.logger.error(f"Ingestion failed: {e}")
             raise
+
+    def _duckdb_readings_watermark(self) -> str | None:
+        """Return the max exported reading ``ts`` (ISO-8601) in DuckDB, or None."""
+        import duckdb
+
+        try:
+            conn = duckdb.connect(database=self.settings.duckdb_path, read_only=True)
+        except duckdb.Error:
+            return None
+        try:
+            row = conn.execute(f"SELECT MAX(ts) FROM {SENSOR_READINGS_TABLE}").fetchone()
+        except duckdb.Error:
+            return None
+        finally:
+            conn.close()
+        if not row or row[0] is None:
+            return None
+        return row[0].isoformat().replace("+00:00", "Z")
 
     @activity.defn(name="sync_airbyte")
     async def sync_airbyte(self, params: dict[str, Any]) -> dict[str, Any]:

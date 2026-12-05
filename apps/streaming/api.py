@@ -2,7 +2,15 @@
 Streaming Analytics API endpoints.
 
 Provides REST endpoints for Flink job management, Kafka streaming,
-CDC processing, and windowed aggregation monitoring.
+CDC processing, and windowed aggregation.
+
+Honesty note on job submission: the Flink cluster management endpoints below
+drive the real Flink REST API via ``FlinkClient``. Windowed aggregation and CDC
+are implemented in Python against real Kafka topics / PostgreSQL sources (see
+``apps/streaming/windowed_aggregation.py`` and ``apps/streaming/cdc.py``)
+because this repository ships no Flink job artifact (no JAR, no topology
+project). These endpoints therefore compute and return real results instead of
+claiming to submit Flink jobs.
 """
 
 from __future__ import annotations
@@ -213,54 +221,124 @@ class KafkaConsumerResponse(Schema):
 
 
 class WindowedAggregationRequest(Schema):
-    """Request to run a windowed aggregation job."""
+    """Request to run a windowed aggregation over a Kafka topic."""
 
-    source_topic: str = Field(..., description="Source Kafka topic")
-    sink_topic: str = Field(..., description="Sink Kafka topic")
+    source_topic: str = Field(
+        ...,
+        description="Source Kafka topic carrying reading messages "
+        "(see apps/streaming/windowed_aggregation.py for the message contract)",
+    )
+    sink_topic: str = Field(..., description="Sink Kafka topic for window results")
     window_size_seconds: int = Field(
-        60, description="Window size in seconds"
+        60, description="Tumbling window size in seconds"
     )
     aggregation_type: str = Field(
         "count", description="Aggregation type: count, sum, avg, min, max"
     )
     field_name: str | None = Field(
-        None, description="Field to aggregate (for sum/avg/min/max)"
+        None,
+        description="Metric field to aggregate (for sum/avg/min/max). "
+        "When omitted, every numeric metric is aggregated as its own series.",
     )
     group_by: list[str] = Field(
-        default_factory=list, description="Fields to group by"
+        default_factory=list,
+        description="Message fields to group by (e.g. ['external_id'])",
     )
-    parallelism: int = Field(1, description="Job parallelism")
+    max_messages: int = Field(
+        10_000, description="Max messages to consume in this run"
+    )
+    idle_timeout_seconds: int = Field(
+        10,
+        description="Stop consuming after this long without a new message "
+        "(a run against an empty topic returns zero windows)",
+    )
+    start_policy: str = Field(
+        "earliest", description="Offset policy for this run: earliest or latest"
+    )
+    group_id: str | None = Field(
+        None,
+        description="Optional stable Kafka consumer group. Without it the run "
+        "uses an ephemeral group and does not commit offsets.",
+    )
+
+
+class WindowedResultSchema(Schema):
+    """One computed tumbling window."""
+
+    window_start: float
+    window_end: float
+    group: dict[str, Any]
+    metric: str
+    aggregation: str
+    value: float
+    samples: int
 
 
 class WindowedAggregationResponse(Schema):
-    """Response for windowed aggregation setup."""
+    """Result of a windowed aggregation run."""
 
-    job_id: str | None = None
+    job_id: str = Field(
+        ..., description="Run identifier (attached to every window event)"
+    )
     source_topic: str
     sink_topic: str
     window_size_seconds: int
     aggregation_type: str
-    status: str = "submitted"
+    status: str = "completed"
+    messages_consumed: int = 0
+    messages_skipped: int = 0
+    windows_produced: int = 0
+    windows: list[WindowedResultSchema] = Field(default_factory=list)
 
 
 class CDCStreamRequest(Schema):
-    """Request to set up a CDC processing stream."""
+    """Request to run a change-data capture over PostgreSQL tables."""
 
     source_connection_string: str = Field(
-        ..., description="Database connection string"
+        ..., description="PostgreSQL connection string (postgres:// or postgresql://)"
     )
-    tables: list[str] = Field(..., description="Tables to monitor")
-    sink_topic: str = Field(..., description="Kafka sink topic")
-    mode: str = Field("initial", description="initial, snapshot, or streaming")
+    tables: list[str] = Field(..., description="Tables to capture")
+    sink_topic: str = Field(..., description="Kafka sink topic for change events")
+    mode: str = Field(
+        "initial",
+        description='Capture mode: "initial" / "snapshot" (full snapshot, op="r") '
+        'or "streaming" (cursor-polling session, op="c")',
+    )
+    schema_name: str = Field("public", description="Source schema name")
+    cursor_column: str | None = Field(
+        None,
+        description="Monotonically increasing column (int PK or timestamp); "
+        "required for mode=streaming",
+    )
+    max_rows_per_table: int = Field(
+        100_000, description="Snapshot row bound per table"
+    )
+    duration_seconds: int = Field(
+        30, description="Session length for mode=streaming (1-3600)"
+    )
+    poll_interval_seconds: int = Field(
+        5, description="Poll cadence for mode=streaming"
+    )
+    batch_size: int = Field(
+        1_000, description="Max rows fetched per table per poll"
+    )
 
 
 class CDCStreamResponse(Schema):
-    """Response for CDC stream setup."""
+    """Result of a CDC capture run/session."""
 
-    job_id: str | None = None
-    status: str = "submitted"
+    job_id: str
+    status: str = "completed"
+    mode: str
     tables: list[str]
     sink_topic: str
+    rows_captured: int = 0
+    events_produced: int = 0
+    table_counts: dict[str, int] = Field(default_factory=dict)
+    cursor_state: dict[str, Any] = Field(
+        default_factory=dict,
+        description="Last captured cursor value per table (for resumption)",
+    )
 
 
 class TaskManagerSchema(Schema):
@@ -761,58 +839,156 @@ def delete_jar(request, jar_id: str):
 )
 def create_windowed_aggregation(request, payload: WindowedAggregationRequest):
     """
-    Create a windowed aggregation streaming job.
+    Run a tumbling-window aggregation over a Kafka topic and publish results.
 
-    Submits a Flink job that reads from a source Kafka topic,
-    applies a tumbling window aggregation, and writes results
-    to a sink Kafka topic.
+    REAL implementation: this repository ships no Flink job artifact (no JAR,
+    no topology project), so no Flink job is submitted. The aggregation runs in
+    Python (``apps.streaming.windowed_aggregation``) over messages actually
+    present in ``source_topic``: each closed window is produced to
+    ``sink_topic`` as a ``voyant.windowed_aggregation.v1`` event and the
+    computed windows are returned. A run against an empty topic honestly
+    returns zero windows. For continuous operation run
+    ``python -m apps.streaming.windowed_job`` (same engine).
+
+    Message contract: see ``apps/streaming/windowed_aggregation.py``.
     """
+    import json
+    import uuid as uuid_lib
+
     from apps.core.lib.metrics import record_job
-    from apps.streaming.flink_client import FlinkClient
+    from apps.streaming import kafka_io
+    from apps.streaming.windowed_aggregation import (
+        AGGREGATIONS,
+        TumblingWindowAggregator,
+        parse_reading,
+    )
 
     tenant_id = get_tenant_id(request)
+    if payload.aggregation_type not in AGGREGATIONS:
+        raise HttpError(
+            400,
+            f"aggregation_type must be one of {list(AGGREGATIONS)}",
+        )
+    if payload.window_size_seconds <= 0:
+        raise HttpError(400, "window_size_seconds must be > 0")
+    if payload.max_messages < 1:
+        raise HttpError(400, "max_messages must be >= 1")
+    if payload.idle_timeout_seconds < 1:
+        raise HttpError(400, "idle_timeout_seconds must be >= 1")
+    if payload.start_policy not in ("earliest", "latest"):
+        raise HttpError(400, "start_policy must be 'earliest' or 'latest'")
+
+    run_id = str(uuid_lib.uuid4())
     logger.info(
-        "Creating windowed aggregation for tenant %s: %s -> %s",
+        "Windowed aggregation run %s for tenant %s: %s -> %s "
+        "(size=%ss agg=%s field=%s group_by=%s)",
+        run_id,
         tenant_id,
         payload.source_topic,
         payload.sink_topic,
+        payload.window_size_seconds,
+        payload.aggregation_type,
+        payload.field_name,
+        payload.group_by,
     )
 
+    record_job("streaming_aggregation", "started")
     try:
-        record_job("streaming_aggregation", "started")
-        client = FlinkClient()
-        health = client.health_check()
-        if not health.get("healthy"):
-            raise HttpError(503, "Flink cluster is not healthy")
-
-        # Build program args for the aggregation job
-        program_args = (
-            f"--source-topic {payload.source_topic} "
-            f"--sink-topic {payload.sink_topic} "
-            f"--window-size {payload.window_size_seconds} "
-            f"--aggregation {payload.aggregation_type} "
-            f"--parallelism {payload.parallelism}"
+        consumer = kafka_io.create_consumer(
+            topic=payload.source_topic,
+            group_id=payload.group_id,
+            auto_offset_reset=payload.start_policy,
+            enable_auto_commit=bool(payload.group_id),
         )
-        if payload.field_name:
-            program_args += f" --field {payload.field_name}"
-        for gb in payload.group_by:
-            program_args += f" --group-by {gb}"
+    except kafka_io.StreamingIOError as exc:
+        record_job("streaming_aggregation", "failed")
+        raise HttpError(503, f"Cannot consume from source topic: {exc}")
 
-        client.close()
+    try:
+        producer = kafka_io.create_producer(
+            client_id=f"voyant-windowed-{run_id}"
+        )
+    except kafka_io.StreamingIOError as exc:
+        consumer.close()
+        record_job("streaming_aggregation", "failed")
+        raise HttpError(503, f"Cannot produce to sink topic: {exc}")
+
+    try:
+        raw_messages = kafka_io.consume_messages(
+            consumer,
+            max_messages=payload.max_messages,
+            idle_timeout_seconds=float(payload.idle_timeout_seconds),
+        )
+        aggregator = TumblingWindowAggregator(
+            window_size_seconds=payload.window_size_seconds,
+            aggregation=payload.aggregation_type,
+            field_name=payload.field_name,
+            group_by=payload.group_by,
+        )
+        consumed = skipped = 0
+        for raw in raw_messages:
+            consumed += 1
+            try:
+                decoded = json.loads(raw)
+            except (ValueError, UnicodeDecodeError):
+                skipped += 1
+                continue
+            reading, reason = parse_reading(decoded, aggregator.group_by)
+            if reading is None:
+                skipped += 1
+                logger.debug(
+                    "Run %s skipping message: %s", run_id, reason
+                )
+                continue
+            aggregator.add_reading(reading)
+
+        windows = aggregator.close(watermark_ts=None)
+        events = [w.to_event(run_id) for w in windows]
+        produced = (
+            kafka_io.produce_events(producer, payload.sink_topic, events)
+            if events
+            else 0
+        )
         record_job("streaming_aggregation", "completed")
+        logger.info(
+            "Run %s completed: consumed=%d skipped=%d windows=%d late_dropped=%d",
+            run_id,
+            consumed,
+            skipped,
+            produced,
+            aggregator.late_dropped,
+        )
         return WindowedAggregationResponse(
-            job_id=None,
+            job_id=run_id,
             source_topic=payload.source_topic,
             sink_topic=payload.sink_topic,
             window_size_seconds=payload.window_size_seconds,
             aggregation_type=payload.aggregation_type,
-            status="accepted",
+            status="completed",
+            messages_consumed=consumed,
+            messages_skipped=skipped,
+            windows_produced=produced,
+            windows=[
+                WindowedResultSchema(
+                    window_start=w.window_start,
+                    window_end=w.window_end,
+                    group=w.group,
+                    metric=w.metric,
+                    aggregation=w.aggregation,
+                    value=w.value,
+                    samples=w.samples,
+                )
+                for w in windows
+            ],
         )
-    except HttpError:
-        raise
-    except Exception as exc:
+    except kafka_io.StreamingIOError as exc:
         record_job("streaming_aggregation", "failed")
-        raise HttpError(500, f"Failed to create aggregation: {exc}")
+        raise HttpError(503, f"Windowed aggregation failed: {exc}")
+    except ValueError as exc:
+        record_job("streaming_aggregation", "failed")
+        raise HttpError(400, f"Invalid aggregation configuration: {exc}")
+    finally:
+        consumer.close()
 
 
 @streaming_router.post(
@@ -822,34 +998,187 @@ def create_windowed_aggregation(request, payload: WindowedAggregationRequest):
 )
 def create_cdc_processing(request, payload: CDCStreamRequest):
     """
-    Create a CDC processing stream.
+    Capture changes from PostgreSQL tables into a Kafka sink topic.
 
-    Sets up a Flink CDC connector that reads change events from
-    the source database and publishes them to a Kafka topic.
+    REAL implementation: this repository ships no Flink CDC connector JAR and
+    no Debezium deployment, so no Flink job is submitted. Capture runs in
+    Python (``apps.streaming.cdc``):
+
+    - mode="initial"/"snapshot": reads every row of each table (bounded by
+      ``max_rows_per_table``) and produces it to ``sink_topic`` as a
+      ``voyant.cdc.v1`` change event with ``op="r"``.
+    - mode="streaming": a bounded cursor-polling session (``duration_seconds``)
+      that re-reads rows whose ``cursor_column`` value advanced and produces
+      them with ``op="c"``. This is polling-based change capture — it cannot
+      distinguish INSERT from UPDATE and does not capture DELETEs (true
+      WAL-based CDC needs logical decoding, e.g. Debezium).
+
+    Returns real capture counts and the per-table cursor state so callers can
+    resume incrementally. For continuous capture run
+    ``python -m apps.streaming.cdc_capture`` (same engine, persisted cursors).
     """
+    import time
+    import uuid as uuid_lib
+
     from apps.core.lib.metrics import record_job
+    from apps.streaming import kafka_io
+    from apps.streaming.cdc import (
+        CaptureStats,
+        CDCError,
+        connect_source,
+        poll_table_changes,
+        snapshot_table,
+        validate_tables,
+    )
 
     tenant_id = get_tenant_id(request)
+    mode = payload.mode.strip().lower()
+    if mode not in ("initial", "snapshot", "streaming"):
+        raise HttpError(
+            400, "mode must be 'initial', 'snapshot' or 'streaming'"
+        )
+    if not payload.tables:
+        raise HttpError(400, "tables must not be empty")
+    if mode == "streaming":
+        if not payload.cursor_column:
+            raise HttpError(
+                400,
+                "cursor_column is required for mode=streaming "
+                "(a monotonically increasing column, e.g. an int PK or updated_at)",
+            )
+        if not 1 <= payload.duration_seconds <= 3600:
+            raise HttpError(400, "duration_seconds must be between 1 and 3600")
+        if payload.poll_interval_seconds < 1:
+            raise HttpError(400, "poll_interval_seconds must be >= 1")
+    if not 1 <= payload.batch_size <= 10_000:
+        raise HttpError(400, "batch_size must be between 1 and 10000")
+    if payload.max_rows_per_table < 1:
+        raise HttpError(400, "max_rows_per_table must be >= 1")
+
+    job_id = str(uuid_lib.uuid4())
     logger.info(
-        "Creating CDC stream for tenant %s: tables=%s, sink=%s",
+        "CDC run %s for tenant %s: mode=%s tables=%s -> %s",
+        job_id,
         tenant_id,
+        mode,
         payload.tables,
         payload.sink_topic,
     )
 
+    record_job("streaming_cdc", "started")
     try:
-        record_job("streaming_cdc", "started")
-        # The actual Flink job submission is done async via Temporal
+        conn = connect_source(payload.source_connection_string)
+    except CDCError as exc:
+        record_job("streaming_cdc", "failed")
+        raise HttpError(502, f"Source database unavailable: {exc}")
+
+    try:
+        try:
+            validate_tables(
+                conn,
+                payload.schema_name,
+                payload.tables,
+                cursor_column=payload.cursor_column,
+            )
+        except CDCError as exc:
+            record_job("streaming_cdc", "failed")
+            raise HttpError(400, f"Source validation failed: {exc}")
+
+        try:
+            producer = kafka_io.create_producer(
+                client_id=f"voyant-cdc-{job_id}"
+            )
+        except kafka_io.StreamingIOError as exc:
+            record_job("streaming_cdc", "failed")
+            raise HttpError(503, f"Cannot produce to sink topic: {exc}")
+
+        stats = CaptureStats()
+        try:
+            if mode in ("initial", "snapshot"):
+                for table in payload.tables:
+                    events = list(
+                        snapshot_table(
+                            conn,
+                            payload.schema_name,
+                            table,
+                            max_rows=payload.max_rows_per_table,
+                            batch_size=payload.batch_size,
+                        )
+                    )
+                    produced = (
+                        kafka_io.produce_events(
+                            producer, payload.sink_topic,
+                            [e.to_event() for e in events],
+                        )
+                        if events
+                        else 0
+                    )
+                    stats.record(table, events, produced)
+            else:
+                cursors: dict[str, object] = {
+                    table: None for table in payload.tables
+                }
+                deadline = time.monotonic() + payload.duration_seconds
+                while time.monotonic() < deadline:
+                    for table in payload.tables:
+                        events, new_cursor = poll_table_changes(
+                            conn,
+                            payload.schema_name,
+                            table,
+                            payload.cursor_column,
+                            cursors[table],
+                            batch_size=payload.batch_size,
+                        )
+                        produced = (
+                            kafka_io.produce_events(
+                                producer, payload.sink_topic,
+                                [e.to_event() for e in events],
+                            )
+                            if events
+                            else 0
+                        )
+                        if events:
+                            stats.record(table, events, produced)
+                            cursors[table] = new_cursor
+                    conn.rollback()
+                    remaining = deadline - time.monotonic()
+                    if remaining > 0:
+                        time.sleep(
+                            min(float(payload.poll_interval_seconds), remaining)
+                        )
+                stats.cursor_state = {
+                    f"{payload.schema_name}.{table}": cursor
+                    for table, cursor in cursors.items()
+                    if cursor is not None
+                }
+        except kafka_io.StreamingIOError as exc:
+            record_job("streaming_cdc", "failed")
+            raise HttpError(503, f"CDC capture failed: {exc}")
+        except CDCError as exc:
+            record_job("streaming_cdc", "failed")
+            raise HttpError(502, f"CDC capture failed: {exc}")
+
         record_job("streaming_cdc", "completed")
+        logger.info(
+            "CDC run %s completed: rows=%d produced=%d per_table=%s",
+            job_id,
+            stats.rows_captured,
+            stats.events_produced,
+            stats.table_counts,
+        )
         return CDCStreamResponse(
-            job_id=None,
-            status="accepted",
+            job_id=job_id,
+            status="completed",
+            mode=mode,
             tables=payload.tables,
             sink_topic=payload.sink_topic,
+            rows_captured=stats.rows_captured,
+            events_produced=stats.events_produced,
+            table_counts=stats.table_counts,
+            cursor_state=stats.cursor_state,
         )
-    except Exception as exc:
-        record_job("streaming_cdc", "failed")
-        raise HttpError(500, f"Failed to create CDC stream: {exc}")
+    finally:
+        conn.close()
 
 
 # =============================================================================
