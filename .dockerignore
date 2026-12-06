@@ -19,6 +19,13 @@
 # ---------- SpiceDB wrapper image input ----------
 !infra/standalone/scripts/spicedb-entrypoint.sh
 
+# ---------- MQTT bridge image inputs ----------
+!docker/
+!docker/mqtt_bridge/
+!docker/mqtt_bridge/Dockerfile
+!docker/mqtt_bridge/requirements.txt
+!docker/mqtt_bridge/bridge.py
+
 # ---------- Re-ignore things that leak into allowed dirs ----------
 # Python bytecode — 46 dirs inside apps/, never needed in image
 **/__pycache__/

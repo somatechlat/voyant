@@ -658,7 +658,8 @@ def healthcheck(config: BridgeConfig) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(
-        level=os.environ.get("LOG_LEVEL", "INFO"),
+        # LOG_LEVEL may be any case ("info"/"INFO"); logging needs upper-case.
+        level=os.environ.get("LOG_LEVEL", "INFO").upper(),
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
     )
     config = BridgeConfig.from_env()

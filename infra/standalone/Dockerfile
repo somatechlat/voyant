@@ -41,6 +41,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Install Python dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+# django-mcp is excluded from requirements.txt (its `mcp[cli]~=1.9.2` pin is
+# over-strict). Install it without dependency resolution so it runs against the
+# latest mcp 1.x pinned above. Its only dep is mcp, already provided.
+RUN pip install --no-cache-dir --no-deps "django-mcp==0.3.1"
 
 # Optional: transcription dependencies (CPU/GPU controlled explicitly)
 # CPU-only default: VOYANT_WITH_TRANSCRIBE=0 means no Whisper/torch installed.

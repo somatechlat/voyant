@@ -209,7 +209,9 @@ def run(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(
-        level=os.environ.get("LOG_LEVEL", "INFO"),
+        # LOG_LEVEL is deployment-supplied and may be any case ("info"/"INFO");
+        # logging requires the canonical upper-case name.
+        level=os.environ.get("LOG_LEVEL", "INFO").upper(),
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
     )
     return run(build_parser().parse_args(argv))

@@ -129,7 +129,13 @@ services:
           cpus: '0.25'
           memory: 256M
     networks:
-      - voyant_cluster
+      voyant_cluster:
+        # Alias with a hyphen (valid RFC hostname). Django's split_domain_port
+        # rejects hostnames containing "_" (like the service name voyant_api)
+        # with 400 Invalid HTTP_HOST before ALLOWED_HOSTS is even consulted, so
+        # cross-container callers must address this service as voyant-api.
+        aliases:
+          - voyant-api
 
   voyant_worker:
     <<: *common
@@ -757,7 +763,8 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        mosquitto_passwd -b /mosquitto/config/password_file "$${MQTT_USERNAME:-voyant-device}" "$$(cat /run/secrets/mqtt_password)"
+        mosquitto_passwd -c -b /mosquitto/config/password_file "$${MQTT_USERNAME:-voyant-device}" "$$(cat /run/secrets/mqtt_password)"
+        chown mosquitto:mosquitto /mosquitto/config/password_file && chmod 640 /mosquitto/config/password_file
         exec mosquitto -c /mosquitto/config/mosquitto.conf
     environment:
       MQTT_USERNAME: ${MQTT_USERNAME:-voyant-device}
@@ -792,7 +799,7 @@ services:
       VOYANT_MQTT_PORT: "1883"
       VOYANT_MQTT_USERNAME: ${MQTT_USERNAME:-voyant-device}
       VOYANT_MQTT_PASSWORD_FILE: /run/secrets/mqtt_password
-      VOYANT_INGEST_BASE_URL: ${VOYANT_INGEST_BASE_URL:-http://voyant_api:8000}
+      VOYANT_INGEST_BASE_URL: ${VOYANT_INGEST_BASE_URL:-http://voyant-api:8000}
       VOYANT_DEVICE_TOKENS_FILE: /run/secrets/mqtt_bridge_device_tokens
       VOYANT_BRIDGE_KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
       VOYANT_BRIDGE_KAFKA_TOPIC: ${VOYANT_SENSOR_READINGS_TOPIC:-voyant.sensor.readings}

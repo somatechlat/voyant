@@ -3,12 +3,16 @@
 # Core (Django)
 Django>=5.0.0
 django-ninja>=1.1.0
-django-mcp>=0.3.1
+# django-mcp is installed in the Dockerfile with --no-deps: its only declared
+# dependency is `mcp[cli]~=1.9.2`, an over-strict pin that predates the
+# eval_type_backport fix. We run the latest mcp 1.x (1.30) + latest pydantic
+# together (verified: django_mcp.mount_mcp_server + FastMCP import cleanly).
+mcp[cli]>=1.30,<2
 django-cors-headers>=4.3.0
 channels>=4.1.0
 channels-redis>=4.2.0
 uvicorn[standard]>=0.24.0
-pydantic>=2.5.0
+pydantic>=2.14,<3
 pydantic-settings>=2.1.0
 
 # Database

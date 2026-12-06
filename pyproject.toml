@@ -27,11 +27,12 @@ dependencies = [
     "Django>=5.0.0",
     "django-ninja>=1.1.0",
     "django-mcp>=0.3.1",
+    "mcp[cli]>=1.30,<2",
     "django-cors-headers>=4.3.0",
     "django-channels>=4.1.0",
     "channels-redis>=4.2.0",
     "uvicorn[standard]>=0.24.0",
-    "pydantic>=2.5.0",
+    "pydantic>=2.14,<3",
     "pydantic-settings>=2.1.0",
     "python-dotenv>=1.0.0",
     # Database
@@ -134,6 +135,13 @@ dev = [
 [project.scripts]
 voyant-mcp = "apps.mcp.server:main"
 voyant = "cli.main:main"
+
+# django-mcp 0.3.1 declares `mcp[cli]~=1.9.2`, an over-strict pin that predates
+# the eval_type_backport fix and forces a pydantic<2.12 downgrade. We verified
+# django-mcp runs cleanly on the latest mcp 1.x + pydantic, so override the
+# transitive pin to the latest compatible line (matches requirements.txt).
+[tool.uv]
+override-dependencies = ["mcp[cli]>=1.30,<2"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["apps", "voyant_project", "cli"]
