@@ -858,6 +858,20 @@ services:
       VOYANT_WINDOWED_ALLOWED_LATENESS: ${VOYANT_WINDOWED_ALLOWED_LATENESS:-0}
       VOYANT_WINDOWED_START_POLICY: ${VOYANT_WINDOWED_START_POLICY:-earliest}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # Shared Settings (apps/core/config.py) require these outside env=local.
+      # Values come from Docker secrets via the *_FILE convention, the same
+      # wiring as voyant_api / voyant_worker.
+      DATABASE_URL_FILE: /run/secrets/database_url
+      REDIS_URL_FILE: /run/secrets/redis_url
+      MINIO_ACCESS_KEY_FILE: /run/secrets/minio_access_key
+      MINIO_SECRET_KEY_FILE: /run/secrets/minio_secret_key
+      KEYCLOAK_CLIENT_SECRET_FILE: /run/secrets/keycloak_client_secret
+    secrets:
+      - database_url
+      - redis_url
+      - minio_access_key
+      - minio_secret_key
+      - keycloak_client_secret
     depends_on:
       voyant_kafka:
         condition: service_started
@@ -891,7 +905,13 @@ services:
       - ./.env
     environment:
       KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
-      VOYANT_CDC_SOURCE_CONNECTION_STRING: ${VOYANT_CDC_SOURCE_CONNECTION_STRING:-}
+      # Source DSN: an explicitly set VOYANT_CDC_SOURCE_CONNECTION_STRING (e.g.
+      # in .env for an external source) takes precedence; otherwise the app
+      # database DSN from the database_url Docker secret is captured, matching
+      # the module docstring of apps/streaming/cdc_capture.py ("--source
+      # \"$DATABASE_URL\""). Do NOT also set the plain variable empty here:
+      # that would mask the _FILE resolution in apps/core/config.py.
+      VOYANT_CDC_SOURCE_CONNECTION_STRING_FILE: /run/secrets/database_url
       VOYANT_CDC_TABLES: ${VOYANT_CDC_TABLES:-}
       VOYANT_CDC_SCHEMA: ${VOYANT_CDC_SCHEMA:-public}
       VOYANT_CDC_SINK_TOPIC: ${VOYANT_CDC_SINK_TOPIC:-voyant.sensor.cdc}
@@ -899,6 +919,20 @@ services:
       VOYANT_CDC_POLL_INTERVAL_SECONDS: ${VOYANT_CDC_POLL_INTERVAL_SECONDS:-5}
       VOYANT_CDC_STATE_DIR: ${VOYANT_CDC_STATE_DIR:-/app/artifacts/cdc_state}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # Shared Settings (apps/core/config.py) require these outside env=local.
+      # Values come from Docker secrets via the *_FILE convention, the same
+      # wiring as voyant_api / voyant_worker.
+      DATABASE_URL_FILE: /run/secrets/database_url
+      REDIS_URL_FILE: /run/secrets/redis_url
+      MINIO_ACCESS_KEY_FILE: /run/secrets/minio_access_key
+      MINIO_SECRET_KEY_FILE: /run/secrets/minio_secret_key
+      KEYCLOAK_CLIENT_SECRET_FILE: /run/secrets/keycloak_client_secret
+    secrets:
+      - database_url
+      - redis_url
+      - minio_access_key
+      - minio_secret_key
+      - keycloak_client_secret
     depends_on:
       voyant_kafka:
         condition: service_started
