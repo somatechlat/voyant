@@ -45,14 +45,6 @@ class LLMProvider(models.Model):
     api_base_url = models.CharField(
         max_length=500, help_text="OpenAI-compatible API base URL"
     )
-    api_key = models.CharField(
-        max_length=500, blank=True, help_text="API key (encrypted in Vault)"
-    )
-    api_key_vault_path = models.CharField(
-        max_length=255,
-        blank=True,
-        help_text="Vault path for API key",
-    )
 
     # Capabilities
     supports_chat = models.BooleanField(default=True)

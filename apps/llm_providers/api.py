@@ -8,6 +8,7 @@ from typing import Any
 from ninja import Router
 from ninja.errors import HttpError
 
+from apps.core.lib.ai_config import try_resolve_api_key
 from apps.core.security.auth import require_permission
 from apps.llm_providers.models import ActiveLLMConfig, LLMModel, LLMProvider
 
@@ -81,7 +82,6 @@ def create_provider(request, payload: dict[str, Any]):
         slug=slug,
         description=payload.get("description", ""),
         api_base_url=payload.get("api_base_url", ""),
-        api_key=payload.get("api_key", ""),
         supports_chat=payload.get("supports_chat", True),
         supports_streaming=payload.get("supports_streaming", True),
         supports_json_mode=payload.get("supports_json_mode", False),
@@ -130,7 +130,6 @@ def update_provider(request, provider_id: str, payload: dict[str, Any]):
         "name",
         "description",
         "api_base_url",
-        "api_key",
         "status",
         "supports_chat",
         "supports_streaming",
@@ -280,22 +279,18 @@ def set_active_config(request, purpose: str, payload: dict[str, Any]):
 
 
 def _update_intent_engine_config(provider: LLMProvider, model: LLMModel, payload: dict):
-    """Update the Intent Engine's LLM configuration."""
-    from apps.intent.engine import get_intent_engine
+    """Invalidate the Intent Engine's cached config so it re-reads settings/registry.
 
-    engine = get_intent_engine()
-    engine._settings = engine._settings.model_copy(
-        update={
-            "llm_provider": provider.slug,
-            "llm_api_url": provider.api_base_url,
-            "llm_api_key": provider.api_key,
-            "llm_model": model.name,
-            "llm_temperature": payload.get("temperature", 0.1),
-            "llm_max_tokens": payload.get("max_tokens", 4096),
-            "llm_timeout_seconds": payload.get("timeout_seconds", 30),
-        }
-    )
-    engine._plan_cache.clear()
+    The engine resolves behaviour from Django settings and builds its failover
+    chain from the LLMProvider registry at call time (RULES §13) — there is no
+    mutable in-process config to patch and no raw key to copy. Switching the
+    active provider is a registry write (done by the caller); here we only drop
+    the engine's caches so the change is picked up on the next plan.
+    """
+    from apps.intent.engine import get_intent_engine, reset_failover_chain
+
+    reset_failover_chain()
+    get_intent_engine()._plan_cache.clear()
 
 
 @llm_router.post("/test", auth=require_permission("write:settings"))
@@ -316,11 +311,26 @@ def test_provider(request, payload: dict[str, Any]):
 
     model_name = model.name if model else payload.get("model", "gpt-3.5-turbo")
 
+    # Credential comes from the single point (settings.LLM_API_KEY) — never a
+    # plaintext DB column. Fail-closed: no key means the test cannot run.
+    api_key = try_resolve_api_key(provider.slug)
+    if not api_key:
+        return {
+            "status": "error",
+            "provider": provider.name,
+            "model": model_name,
+            "error": (
+                f"No credential configured for provider '{provider.slug}'. The "
+                f"single LLM credential (settings.LLM_API_KEY) is empty or belongs "
+                f"to another provider."
+            ),
+        }
+
     try:
         response = httpx.post(
             f"{provider.api_base_url}/chat/completions",
             headers={
-                "Authorization": f"Bearer {provider.api_key}",
+                "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
             },
             json={
