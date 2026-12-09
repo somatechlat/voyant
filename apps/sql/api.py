@@ -8,6 +8,7 @@ from ninja.errors import HttpError
 from admin.common.messages import get_message
 from apps.core.api_utils import auth_guard
 from apps.core.lib.trino import get_trino_client
+from apps.core.middleware import get_tenant_id
 from apps.core.security.auth import get_optional_user, require_permission
 
 logger = logging.getLogger(__name__)
@@ -336,13 +337,21 @@ def execute_sql(request, payload: SqlRequest):
     Executes an ad-hoc SQL query against the Trino engine for the current tenant.
 
     This endpoint strictly enforces a read-only policy via the underlying `TrinoClient`
-    to prevent any data modification or destructive operations.
+    to prevent any data modification or destructive operations. Queries run through
+    `execute_with_governance`, so row-level security filters and column masking
+    policies from `apps.governance` are enforced on every request.
     """
     # Security: Tenant validation and SQL query safety are handled by underlying TrinoClient.
+    user = get_optional_user(request)
     try:
         client = get_trino_client()
-        result = client.execute(
-            payload.sql, limit=payload.limit, parameters=payload.parameters
+        result = client.execute_with_governance(
+            payload.sql,
+            tenant_id=get_tenant_id(request),
+            user_id=user.user_id if user else None,
+            user_roles=list(user.roles) if user else [],
+            limit=payload.limit,
+            parameters=payload.parameters,
         )
         return SqlResponse(
             columns=result.columns,

@@ -171,3 +171,48 @@ class TestEndpointSignatures:
         sig = inspect.signature(get_columns)
         assert "table" in sig.parameters
         assert sig.parameters["schema"].default is None
+
+
+# =========================================================================
+# Governance enforcement
+# =========================================================================
+
+
+class TestGovernanceEnforcement:
+    def test_query_routes_through_execute_with_governance(self, monkeypatch):
+        """/sql/query must run through execute_with_governance so RLS filters
+        and column masking are enforced (GOV-F-003 / GOV-F-004)."""
+        from unittest.mock import MagicMock
+
+        from apps.core.lib.trino import QueryResult
+        from apps.sql import api as sql_api
+
+        client = MagicMock()
+        client.execute_with_governance.return_value = QueryResult(
+            columns=["x"],
+            rows=[[1]],
+            row_count=1,
+            truncated=False,
+            execution_time_ms=1,
+        )
+        monkeypatch.setattr(sql_api, "get_trino_client", lambda: client)
+        monkeypatch.setattr(
+            sql_api,
+            "get_optional_user",
+            lambda request: MagicMock(user_id="u1", roles=["analyst"]),
+        )
+        monkeypatch.setattr(sql_api, "get_tenant_id", lambda request=None: "t1")
+
+        result = sql_api.execute_sql(
+            request=MagicMock(),
+            payload=sql_api.SqlRequest(sql="SELECT 1 AS x", limit=10),
+        )
+
+        assert result.row_count == 1
+        kwargs = client.execute_with_governance.call_args.kwargs
+        assert kwargs["tenant_id"] == "t1"
+        assert kwargs["user_id"] == "u1"
+        assert kwargs["user_roles"] == ["analyst"]
+        assert kwargs["limit"] == 10
+        # The un-governed path must not be used
+        client.execute.assert_not_called()

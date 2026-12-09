@@ -199,10 +199,17 @@ class TrinoClient:
                 raise ValueError(f"Forbidden SQL keyword detected: '{kw.strip()}'")
 
     def _apply_limit(self, sql: str, limit: int) -> str:
-        # Do not modify the query if a LIMIT clause already exists.
-        if " LIMIT " in sql.upper():
+        """Enforce the system row cap authoritatively.
+
+        User SQL is always wrapped so a user-supplied ``LIMIT`` can never
+        exceed the cap. Metadata statements (``SHOW``/``DESCRIBE``/``EXPLAIN``)
+        cannot be wrapped and cannot take a ``LIMIT`` clause; their output is
+        naturally bounded, so they pass through unchanged.
+        """
+        stripped = re.sub(r"--[^\n]*", "", sql)
+        stripped = re.sub(r"/\*.*?\*/", "", stripped, flags=re.DOTALL).strip()
+        if stripped.upper().startswith(("SHOW", "DESCRIBE", "EXPLAIN")):
             return sql
-        # Wrap the original query and apply the system limit.
         return f"SELECT * FROM ({sql}) AS _q LIMIT {limit}"
 
     # ------------------------------------------------------------------

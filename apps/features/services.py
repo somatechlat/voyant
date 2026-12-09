@@ -11,12 +11,14 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from datetime import UTC, datetime
 from typing import Any
 
 from django.db import models
 from django.utils import timezone
 
+from apps.core.lib.trino import get_trino_client
 from apps.features.models import Feature, FeatureGroup, FeatureValue, FeatureVersion
 
 logger = logging.getLogger(__name__)
@@ -39,6 +41,9 @@ class FeatureComputeService:
         """
         Compute a single feature's values.
 
+        Evaluates the feature's SQL ``source_expression`` through the Trino
+        client and persists every returned row as a ``FeatureValue``.
+
         Args:
             feature: The Feature to compute.
             entity_key_value: Optional entity filter (e.g. a specific customer_id).
@@ -46,6 +51,10 @@ class FeatureComputeService:
 
         Returns:
             List of created FeatureValue dicts.
+
+        Raises:
+            ValueError: If the entity key column name is not a safe identifier.
+            RuntimeError: If the SQL engine is unavailable.
         """
         expression = feature.source_expression
         if not expression:
@@ -58,11 +67,14 @@ class FeatureComputeService:
         # Build SQL query from source_expression
         sql = expression
         if entity_key_value:
-            # Inject entity filter — safe when source_expression is a column/table ref
-            if "WHERE" not in sql.upper():
-                sql = f"SELECT * FROM ({sql}) WHERE {entity_key} = :entity_key_value"
-            else:
-                sql = f"SELECT * FROM ({sql}) WHERE {entity_key} = :entity_key_value"
+            safe_entity_key = re.sub(r"[^A-Za-z0-9_.]", "", entity_key)
+            if not safe_entity_key:
+                raise ValueError(f"Invalid entity key column: {entity_key!r}")
+            escaped_value = entity_key_value.replace("'", "''")
+            sql = (
+                f"SELECT * FROM ({sql}) AS _feature_src "
+                f"WHERE {safe_entity_key} = '{escaped_value}'"
+            )
 
         logger.info(
             "Computing feature %s.%s (entity=%s)",
@@ -71,34 +83,16 @@ class FeatureComputeService:
             entity_key_value or "ALL",
         )
 
-        try:
-            # Execute via Trino — deferred import to avoid circular deps
-            from apps.sql.services import execute_query  # type: ignore[import-untyped]
-
-            params = {}
-            if entity_key_value:
-                params["entity_key_value"] = entity_key_value
-
-            rows = execute_query(sql, params=params, limit=limit)
-        except ImportError:
-            # Fallback when SQL module is not yet wired — return empty
-            logger.warning("SQL engine unavailable — skipping compute for %s", feature.name)
-            return []
-        except Exception as exc:
-            logger.error("Compute failed for %s: %s", feature.name, exc)
-            return []
+        result = get_trino_client().execute(sql, limit=limit)
+        rows = [dict(zip(result.columns, row)) for row in result.rows]
 
         results: list[dict[str, Any]] = []
         now = timezone.now()
         tenant_id = feature.tenant_id
 
         for row in rows:
-            raw_value = row.get(feature.name) if isinstance(row, dict) else None
-            entity_val = (
-                str(row.get(entity_key, ""))
-                if isinstance(row, dict)
-                else (entity_key_value or "")
-            )
+            raw_value = row.get(feature.name)
+            entity_val = str(row.get(entity_key) or entity_key_value or "")
 
             fv, created = FeatureValue.objects.update_or_create(
                 feature=feature,

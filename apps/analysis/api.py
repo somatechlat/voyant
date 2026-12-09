@@ -46,8 +46,6 @@ class AnalyzeResponse(Schema):
     tenant_id: str
     status: str
     summary: dict[str, Any]
-    artifacts: dict[str, Any]
-    manifest: list[dict[str, Any]]
 
 
 def _resolve_table(payload: AnalyzeRequest) -> str | None:
@@ -97,9 +95,6 @@ def analyze(request, payload: AnalyzeRequest):
     job.started_at = datetime.now(UTC)
     job.save(update_fields=["status", "started_at"])
 
-    artifacts: dict[str, Any] = {}
-    manifest: list[dict[str, Any]] = []
-
     try:
         client = run_async(get_temporal_client)
         workflow_result = run_async(
@@ -114,6 +109,10 @@ def analyze(request, payload: AnalyzeRequest):
                     [kpi.model_dump() for kpi in payload.kpis] if payload.kpis else None
                 ),
                 "analyzers": payload.analyzers,
+                "analyzer_context": payload.analyzer_context or {},
+                "profile": payload.profile,
+                "run_analyzers": payload.run_analyzers,
+                "generate_artifacts": payload.generate_artifacts,
                 "job_id": job_id,
                 "tenant_id": tenant_id,
             },
@@ -131,8 +130,6 @@ def analyze(request, payload: AnalyzeRequest):
             tenant_id=tenant_id,
             status=job.status,
             summary=summary,
-            artifacts=artifacts,
-            manifest=manifest,
         )
     except Exception as exc:
         job.status = "failed"

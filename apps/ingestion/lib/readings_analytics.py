@@ -18,9 +18,10 @@ rows are upserted on the natural key ``(sensor_external_id, ts, metric)``.
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterable, Mapping, Sequence
 from contextlib import closing
 from datetime import UTC, datetime
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any
 
 import duckdb
 

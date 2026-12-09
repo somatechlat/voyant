@@ -20,8 +20,9 @@ from __future__ import annotations
 
 import importlib
 import logging
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import UTC, datetime
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any
 
 logger = logging.getLogger(__name__)
 

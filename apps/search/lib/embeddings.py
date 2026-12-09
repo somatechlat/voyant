@@ -5,7 +5,6 @@ Extract embeddings from unstructured text and images.
 
 Features:
 - Text embedding via TF-IDF (lightweight, no external models required).
-- Simple character-based embedder for pipeline testing.
 - Batch processing with L2 normalisation.
 - Cosine similarity and Euclidean distance for similarity search.
 - Variance-based dimensionality reduction.
@@ -20,19 +19,9 @@ import random
 from abc import ABC, abstractmethod
 from collections import Counter
 from dataclasses import dataclass
-from enum import StrEnum
 from typing import Any
 
 logger = logging.getLogger(__name__)
-
-
-class EmbeddingModel(StrEnum):
-    """Available embedding models."""
-
-    SIMPLE = "simple"  # Character-based (for testing)
-    TFIDF = "tfidf"  # TF-IDF (lightweight)
-    DENSE = "dense"  # Deterministic 1536-dim dense embeddings
-    SPARSE = "sparse"  # Sparse BM25 vectors
 
 
 @dataclass
@@ -86,63 +75,6 @@ class EmbeddingExtractor(ABC):
     @abstractmethod
     def model_name(self) -> str:
         pass
-
-
-class SimpleEmbedder(EmbeddingExtractor):
-    """
-    Character-frequency embedder for test pipelines only.
-
-    Raises RuntimeError if instantiated outside of test mode.
-    """
-
-    def __init__(self, dimensions: int = 64):
-        from apps.core.config import get_settings
-
-        env = get_settings().env
-        if env != "test":
-            raise RuntimeError(
-                "SimpleEmbedder is a test-only implementation. "
-                "Use 'tfidf' or 'dense' for production embeddings."
-            )
-        super().__init__(dimensions)
-        self.chars = "abcdefghijklmnopqrstuvwxyz0123456789 .,!?-"
-
-    @property
-    def model_name(self) -> str:
-        return "simple"
-
-    def embed(self, texts: list[str]) -> EmbeddingResult:
-        embeddings = []
-
-        for text in texts:
-            text_lower = text.lower()[:10000]  # Security: limit length
-
-            # Character frequency vector
-            vector = [0.0] * min(self.dimensions, len(self.chars))
-            for i, char in enumerate(self.chars[: self.dimensions]):
-                vector[i] = text_lower.count(char) / max(len(text_lower), 1)
-
-            # Pad to dimensions
-            while len(vector) < self.dimensions:
-                vector.append(0.0)
-
-            # Normalize
-            vector = self._normalize(vector)
-            embeddings.append(vector)
-
-        return EmbeddingResult(
-            embeddings=embeddings,
-            model=self.model_name,
-            dimensions=self.dimensions,
-            count=len(texts),
-        )
-
-    def _normalize(self, vector: list[float]) -> list[float]:
-        """L2 normalize a vector."""
-        magnitude = math.sqrt(sum(x**2 for x in vector))
-        if magnitude == 0:
-            return vector
-        return [x / magnitude for x in vector]
 
 
 class TFIDFEmbedder(EmbeddingExtractor):
@@ -457,7 +389,6 @@ def reduce_dimensions(
 # =============================================================================
 
 _EMBEDDERS = {
-    "simple": SimpleEmbedder,
     "tfidf": TFIDFEmbedder,
     "dense": DenseEmbedder,
 }
@@ -473,7 +404,7 @@ def embed_texts(
 
     Args:
         texts: List of text strings
-        model: Embedding model ("simple", "tfidf")
+        model: Embedding model ("tfidf", "dense")
         dimensions: Output dimensions
 
     Returns:
@@ -500,7 +431,7 @@ def get_embedding_extractor(
     Get an embedding extractor instance.
 
     Args:
-        model: Model name ("simple", "tfidf", "dense")
+        model: Model name ("tfidf", "dense")
         dimensions: Output dimensions (ignored for "dense" which is fixed at 1536)
 
     Returns:

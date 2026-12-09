@@ -5,6 +5,8 @@ Run: docker exec voyant_api python apps/llm_providers/seed.py
 
 from __future__ import annotations
 
+import os
+
 PROVIDERS = [
     {
         "name": "Groq",
@@ -170,7 +172,7 @@ PROVIDERS = [
         "slug": "mimo",
         "description": "Xiaomi MiMo models. OpenAI-compatible API.",
         "api_base_url": "https://api.mimo.xiaomi.com/v1",
-        "api_key": "[REDACTED-MIMO-API-KEY]",
+        "api_key": os.environ.get("VOYANT_MIMO_API_KEY", ""),
         "supports_chat": True,
         "supports_streaming": True,
         "supports_json_mode": False,

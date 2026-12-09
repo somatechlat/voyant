@@ -11,7 +11,7 @@ GOV-F-011
 from __future__ import annotations
 
 import logging
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from django.db import models
@@ -32,7 +32,7 @@ __all__ = [
 # ---------------------------------------------------------------------------
 
 
-class CellAccessDecision(str, Enum):
+class CellAccessDecision(StrEnum):
     """Outcome of a cell-level security evaluation."""
 
     ALLOW = "allow"

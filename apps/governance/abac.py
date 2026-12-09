@@ -11,7 +11,7 @@ GOV-F-012
 from __future__ import annotations
 
 import logging
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from django.db import models
@@ -33,7 +33,7 @@ __all__ = [
 # ---------------------------------------------------------------------------
 
 
-class ABACDecision(str, Enum):
+class ABACDecision(StrEnum):
     """Outcome of an ABAC policy evaluation."""
 
     ALLOW = "allow"

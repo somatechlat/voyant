@@ -339,5 +339,4 @@ class TestEmbeddings:
         Checks that `get_available_models` returns a list of supported embedding models.
         """
         models = get_available_models()
-        assert "simple" in models
         assert "tfidf" in models
