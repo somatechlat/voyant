@@ -736,7 +736,7 @@ services:
     environment:
       - |
         FLINK_PROPERTIES=
-        jobmanager.rpc.address: 0.0.0.0
+        jobmanager.rpc.address: voyant_flink_jobmanager
         jobmanager.rpc.bind-address: 0.0.0.0
         rest.address: 0.0.0.0
         rest.bind-address: 0.0.0.0

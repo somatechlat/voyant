@@ -19,13 +19,21 @@
 
 ---
 
-## 1. ACTIVE PLAN (Single Source of Truth)
+## 1. START HERE — Entry Points & Active Plan
 
-| Document | ID | Purpose | Status |
-|----------|-----|---------|--------|
-| **[Unified Development Plan](VOYANT_V4_UNIFIED_PLAN.md)** | VOYANT-UDP-V4.0 | THE plan: 6 tracks, 16 weeks, master checklist per module | **ACTIVE** |
+**Read in this order (any agent resuming the project):**
 
-Supersedes: SDP, PDP, Rapid Dev Plan, UI Plan, Frontend Plan (all archived).
+| Order | Document | File | Purpose |
+|-------|----------|------|---------|
+| 1 | **RULES.md** | [RULES.md](../RULES.md) | AUTHORITATIVE coding rules (non-negotiable) |
+| 2 | **Flightbook (run-book)** | [FLIGHTBOOK.md](operations/FLIGHTBOOK.md) | Gates M0–M6, QC cadence, agent roster, live status + handoff |
+| 3 | **v5 Master Plan** | [2026-12-08-VOYANT-V5-OPEN-PALANTIR-MASTER-PLAN.md](plans/2026-12-08-VOYANT-V5-OPEN-PALANTIR-MASTER-PLAN.md) | WHAT to build (roadmap, 4 missing subsystems) |
+| 4 | **Work log** | [a2a/LEDGER.md](plans/a2a/LEDGER.md) | What's done (append-only) |
+
+**Active plan (single source of truth):** the **v5 Master Plan** above (M0–M6).
+
+> Note: [VOYANT_V4_UNIFIED_PLAN.md](VOYANT_V4_UNIFIED_PLAN.md) is **SUPERSEDED**
+> (historical v4 checklist) — see its banner.
 
 ---
 
@@ -117,7 +125,8 @@ Each module has ONE authoritative doc containing ISO requirements + detailed des
 
 | Document | File | Content |
 |----------|------|---------|
-| RULES.md | [RULES.md](../RULES.md) | 12 VIBE coding rules (non-negotiable) |
+| RULES.md | [RULES.md](../RULES.md) | 16 VIBE coding rules (AUTHORITATIVE, non-negotiable) — incl. fail-closed/no-fallbacks, test-after-every-development, independent QC |
+| Flightbook | [operations/FLIGHTBOOK.md](operations/FLIGHTBOOK.md) | Campaign run-book: gates M0–M6, QC cadence, agent roster, live status + handoff |
 | README.md | [README.md](../README.md) | Project overview, setup, API docs |
 
 ---

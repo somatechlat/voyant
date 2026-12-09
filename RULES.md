@@ -4,6 +4,12 @@ Status: Active
 Scope: This repository (`voyant`)  
 Purpose: Execution rules for contributors and coding agents.
 
+> **AUTHORITATIVE RULES SOURCE.** This file is the single source of truth for
+> coding rules (per §13: no duplicates, one source per topic). The campaign
+> run-book (milestone gates M0–M6, QC cadence, agent roster, live status) lives
+> in `docs/operations/FLIGHTBOOK.md` and defers to this file for rules. Every
+> agent reads THIS file first, then the run-book. Master index: `docs/README.md`.
+
 ---
 
 ## 1) Roles Active On Every Task
@@ -144,3 +150,51 @@ All documentation must follow ISO/IEC/IEEE standards for document management:
 - **Index is truth:** `docs/README.md` is the master index. Every active document must be listed there.
 - **Archive, don't delete:** Superseded documents move to `docs/archive/`. Never remove historical records.
 - **Compliance:** ISO/IEC/IEEE 29148:2018 (requirements), ISO/IEC/IEEE 42010:2011 (architecture), ISO/IEC/IEEE 29119-1:2013 (testing), ISO 9001:2015 (quality).
+
+---
+
+## 14) Fail-Closed — No Fallbacks (non-negotiable)
+
+- **No silent degradation path.** If a dependency is unavailable, an engine
+  fails, or a write cannot be verified, the operation **fails loudly** with an
+  error. Forbidden: falling back to SQLite when Postgres is down; running inline
+  when Temporal is down; switching engines on outage; masking a dead primary with
+  a secondary; swallowing an exception in `except: pass` / `except: continue`.
+- **Security is never a fallback.** RLS, column masking, markings, and permission
+  checks are enforced on **every** path (SQL, API, GraphQL, MCP, search,
+  LLM-context). A security control that exists but is not wired counts as
+  **missing**, not "partial".
+- **Delete, don't decorate.** Fake/incomplete/dead/aspirational code is deleted
+  (DEAD→delete; FAKE→delete + spec the real engine; ASPIRATIONAL→delete;
+  INCOMPLETE with a tiny real fix→fix), never wrapped in a nicer-looking shim.
+- **Report failure as failure.** Do not present partial as complete.
+
+## 15) Test After Every Development (the anti-fake mechanism)
+
+Every unit of work, however small, follows this cycle before it counts as real:
+
+1. **SPECIFY** — confirm expected behavior (test-first where possible).
+2. **IMPLEMENT** — real code (no stub — §5).
+3. **TEST** — write AND run a test proving the behavior on the **real stack** (§8).
+4. **VERIFY** — an independent QC pass re-runs the proof (§16).
+5. **GATE** — only when 1–4 are green does the work count toward a milestone.
+
+Hard rules: a change with **no test** is a liability, not a change; a test that
+does not assert the real behavior is fake testing; a test that passes only via a
+fallback/masking path is worse than none. Work that cannot yet be tested on real
+infra is **"code written, unverified"** — tracked as such, never "done".
+
+## 16) Independent QC & Two-Party Verification
+
+- After every development unit and before every gate, an **independent QC pass**
+  verifies (does not trust the author's claim): re-run the tests on real infra;
+  fake-scan the diff (stubs, bare `return`, `TODO`, `NotImplementedError` in
+  claimed-complete paths, dead branches); fallback-scan (no new silent
+  degradation); truth-scan (docs numbers reproducible & consistent); security-scan
+  (RLS/masking/permissions wired on all touched data paths); coverage-delta.
+- **Two-party rule:** the author of a change may not be the one who marks it
+  verified. QC is a different agent (or the human lead).
+- QC verdicts: `PASS` (gate may proceed) / `FAIL` (return with exact defect) /
+  `BLOCKED` (needs infra or a decision → escalate). A `FAIL` is not a negotiation.
+- Milestone acceptance gates (M0–M6) are defined in the run-book
+  (`docs/operations/FLIGHTBOOK.md` §5) and open only on a QC `PASS`.

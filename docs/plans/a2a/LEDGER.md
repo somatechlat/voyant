@@ -74,3 +74,41 @@
   CONNECT/COMPETITIVE/system-architecture docs fixed); `doc_counts.json` regenerated via
   `verify_doc_counts.py --update` (459 decorators / 80 tools / 25 apps / 170 paths — gates green).
 - **Master plan:** §3.10 module codenames (AUGUR..FORTUNA) + §3.11 binding decisions added.
+
+### 2026-12-09 (lead) — FLIGHTBOOK established + multi-agent operation
+- Created `docs/operations/FLIGHTBOOK.md` (VOYANT-OPS-FLIGHTBOOK-1.0): 10 Prime
+  Directives (NO FAKE, NO FALLBACKS/fail-closed, MEASURED TRUTH, REAL INFRA,
+  nothing done without proof, HARD GATES, honest attribution, security-never-a-
+  fallback, delete-don't-decorate, report-failure-as-failure), the mandatory
+  test-after-every-development cycle (SPECIFY→IMPLEMENT→TEST→VERIFY→GATE), the
+  independent QC protocol (§4), and proven milestone gates M0–M6 (§5).
+- Binding on every agent. Author of a change may not verify it (two-party rule).
+- Deploying specialized agents under the Flightbook: Docs/Truth Agent (M0.2 doc
+  metric reconciliation), ADR Agent (M0.6 kernel ADRs). Lead drives the stack
+  verification + M0.1 test-suite-green (critical path) directly.
+- Root cause of earlier infra flakiness: Docker Desktop auto-updater killed the
+  engine mid-build (rpc EOF). Disabled auto-update (DisableUpdate=true); engine
+  stable at 29.10.1.
+
+## 2026-12-09 — kernel-design subagent (M0.6: four M1-subsystem ADRs)
+- Deliverables (new files, `docs/architecture/adr/` only): `005-lineage-event-schema.md`,
+  `006-marking-lattice-propagation.md`, `007-odl-v1-ontology-definition-language.md`,
+  `008-versioning-store-choice.md`; index updated in `adr/README.md`.
+- 005: OpenLineage RunEvent core + custom facets (code/ontology/markings/agent/eval/version);
+  Postgres append-only event log, graph = derived index; "untracked write = red build" via
+  static AST write-path registry + dynamic write↔event 1:1 E2E gate; transactional outbox
+  (fail-closed: no event → no commit).
+- 006: marking = (level, compartment-set) product lattice; join-most-restrictive propagation
+  over declared inputs, scope-max on undeclared (fail-closed); declassify only via privileged
+  role + reason + immutable audit; one policy schema → three gates (SQL, API serialization,
+  LLM-context) + shared conformance suite (PD-8).
+- 007: ODL v1 canonical YAML/JSON schema (object/link/interface/action/function/policy
+  sections), all-or-nothing validation w/ actionable errors, three-way document merge with
+  security elements never auto-merging, mapping table onto `apps/ontology/models.py`;
+  OWL/JSON-LD/OSI remain adapters (golden-file round-trip = M1 gate).
+- 008: D1 decision framework for Nessie vs Iceberg-native tags + spike brief (M2.a, 2 ew);
+  provisional lean = Postgres-mediated ref catalog (no new service), explicitly "to be
+  confirmed by spike measurements"; zero measured numbers asserted anywhere (PD-3/PD-10).
+- Status: all four Proposed; committed nothing — left for Lead review. No code touched;
+  files written only under `docs/architecture/adr/` per constraint. ADR claims consistent with
+  lead's ACTIVE `docs/**` claim.
