@@ -153,8 +153,14 @@ class Settings(BaseSettings):
 
                 try:
                     return json.loads(v)
-                except json.JSONDecodeError:
-                    pass
+                except json.JSONDecodeError as exc:
+                    # Fail-closed: a bracketed value is meant to be a JSON list. If
+                    # it is malformed, do NOT silently reparse it as CSV (which
+                    # would yield garbage hosts) — surface the bad config.
+                    raise ValueError(
+                        f"allowed_hosts looks like a JSON list but is not valid "
+                        f"JSON: {v!r}"
+                    ) from exc
             return [host.strip() for host in v.split(",") if host.strip()]
         return v
 
