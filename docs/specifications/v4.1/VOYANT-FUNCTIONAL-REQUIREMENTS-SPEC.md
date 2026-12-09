@@ -325,7 +325,7 @@ Capability numbers in parentheses map to the 74-capability inventory (§7).
 - `FR-VOY-F-043.01` (Implemented) Datasets SHALL support snapshot versioning and time travel (query by snapshot version or timestamp, version listing, version diff) via Iceberg-on-Trino.
 - `FR-VOY-F-043.02` (Missing) Dataset versions SHALL support branch-scoped writes and per-branch reads (see VOY-F-044).
 **Acceptance criteria.** (a) `FOR SYSTEM_TIME AS OF` queries return historical rows; (b) version diff lists added/removed/changed rows; (c) rollback to a prior version is possible as a new transaction.
-**Evidence.** `apps/ontology/time_travel.py` (Iceberg snapshot/time-travel/diff via Trino), `apps/core/lib/iceberg.py` (referenced client).
+**Evidence.** `apps/ontology/time_travel.py` (Iceberg snapshot/time-travel/diff via Trino `$snapshots`; the former REST catalog client was removed 2026-12-09 as unbacked).
 
 #### VOY-F-044 — Data + Code Co-Branching with Per-Branch Builds (cap 26)
 **Description.** A single branching model spanning datasets, code, ontology, and applications, where each branch has isolated data and its own builds.

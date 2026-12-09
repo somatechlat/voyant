@@ -124,7 +124,7 @@ Fortuna governed fortune and the fates of cities — and the ancient world's ans
 | Concern | Selection | Foundation | Rationale |
 |---|---|---|---|
 | Meter collection | Existing Prometheus metrics pipeline (ARGUS RFP-15) → metering exporters | CNCF (Prometheus) | No new instrumentation; FORTUNA consumes ARGUS signals. (Prometheus exception justification: shared with ARGUS RFP-15 E15-1) |
-| Durable ledger | **Apache Iceberg** table on MinIO/S3 (append-only events) + Postgres for hot aggregates | ASF TLP | **ASF-first choice**: open table format, append-only by construction, time-travel for audits, already in the architecture's storage layer (`apps/core/lib/iceberg.py` exists) |
+| Durable ledger | **Apache Iceberg** table on MinIO/S3 (append-only events) + Postgres for hot aggregates | ASF TLP | **ASF-first choice**: open table format, append-only by construction, time-travel for audits, already in the architecture's storage layer (Iceberg tables read via Trino; MNEMOSYNE RFP-06-FR-010 builds the managed table layer) |
 | Hot aggregates / quota state | Postgres (existing `voyant_postgres`) | PostgreSQL license | Transactional checks need row-level consistency; complements Iceberg |
 | Rate engine | In-repo pure-Python library (property-tested) | — | The math *is* the product promise (NFR-005); must be small enough to audit |
 | Reporting export | CSV + existing PDF engine (`apps/core/lib/pdf_engine.py`) | — | Reuse |

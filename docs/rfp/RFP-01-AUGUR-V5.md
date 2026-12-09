@@ -86,7 +86,7 @@ Scope = Palantir Foundry Ontology **semantic** elements (1)–(8). Verdicts:
 | 3 | Interfaces / polymorphism (shared shape across object types, interface-based queries) | Interface model with required/optional property lists + implementing types M2M: `apps/ontology/models.py:424-475` (`required_properties:440`, `implementing_types:452`). Interface query params in the query engine: `apps/ontology/query_engine.py:114` (InterfaceQueryParams). REST endpoint: `apps/ontology/api.py:1871`. | **Have** |
 | 4 | Function-backed computed properties (function evaluated per object, surfaced like a property) | Function model can attach to an object type: `apps/ontology/models.py:734`, `:796-803` (`attached_to_type`). Sandboxed execution exists: `apps/ontology/function_runner.py:138-139` (subprocess isolation). **But no computed-property binding or evaluation path exists** — repo-wide search for `computed_propert|ComputedProperty|computed_field` returns zero hits; `Function` results are never projected into query responses. | **Partial** |
 | 5a | Object instances with full history (every state of every object, time-travelable) | Object with optimistic-concurrency version + soft delete: `apps/ontology/models.py:217-244`. Per-action history: `ActionExecution` stores `previous_values` and `changes`: `apps/ontology/action_executor.py:33-87` (`previous_values:60`, `changes:65`). Cross-cutting audit: `apps/core/models.py:108` (AuditLog). **No general per-object history/version table** — history exists only for action-touched properties. | **Partial** |
-| 5b | Materialization of ontology state back to datasets (write-back to the lakehouse) | Nothing: repo-wide search for `materializ|write_back|writeback` returns zero hits. Object instances live in Postgres (`ontology_object` table, `apps/ontology/models.py:246-247`); the backing Iceberg dataset is read-only from AUGUR's perspective. Dataset-side time travel exists (`apps/ontology/time_travel.py:21` — `IcebergClient`, `:22` Trino, `:148` snapshot→version) but is not connected to object writes. | **Missing** |
+| 5b | Materialization of ontology state back to datasets (write-back to the lakehouse) | Nothing: repo-wide search for `materializ|write_back|writeback` returns zero hits. Object instances live in Postgres (`ontology_object` table, `apps/ontology/models.py:246-247`); the backing Iceberg dataset is read-only from AUGUR's perspective. Dataset-side time travel exists (`apps/ontology/time_travel.py:92` `TimeTravelService` — `list_versions :312` via Trino's `$snapshots`) but is not connected to object writes. | **Missing** |
 | 6 | Render/display hints per property (formats, units, locale-aware display, UI hints) | Only free-form metadata: `Property.metadata` JSONField documented as "display_name, description, etc.": `apps/ontology/models.py:190-194`. Group-level color/icon exist: `apps/ontology/models.py:105-115`. No structured hint schema (no number format, unit, precision, locale, or renderer binding). | **Partial** |
 | 7 | Time-series & geospatial as first-class facets (dedicated types, indexing, queries) | Geospatial: `GEOPOINT` property type `apps/ontology/models.py:148`; near-geo filter in the query engine `apps/ontology/query_engine.py:66` (GeoNearFilter), wired at `apps/ontology/api.py:1806`. Time-series: only generic `date`/`timestamp` primitives `apps/ontology/models.py:142-143` — no time-series facet semantics (no grain, no interpolation, no window queries as ontology concepts). | **Partial** |
 | 8 | Scenario / what-if awareness (sandboxed ontology edits, compare, merge) | Scenario engine (snapshot → apply changes → compare → merge): `apps/ontology/scenarios.py:164-453`; ontology branching with schema diff + merge: `apps/ontology/branching.py:172-391`; REST surface: `apps/ontology/branching_api.py:79-288`. **Both services are in-memory** (`ScenarioService._scenarios` class-level dict `apps/ontology/scenarios.py:188-197`; `BranchingService._branches` `apps/ontology/branching.py:194-199`) — not durable across restarts, not multi-process safe. | **Partial** |
@@ -207,7 +207,7 @@ schema evolution on publish, and lineage emitted to FATES. Executes via the
 *AC:* (a) after materialization, the backing dataset queried via Trino returns rows
 identical to the object set at the materialization version; (b) a failed
 materialization leaves the previous dataset snapshot readable (Iceberg snapshot
-semantics, cf. `apps/core/lib/iceberg.py:41`); (c) every run emits a FATES lineage
+semantics, cf. MNEMOSYNE RFP-06-FR-010); (c) every run emits a FATES lineage
 event; (d) computed properties are excluded unless declared materializable.
 **Priority: P0.**
 
@@ -333,7 +333,7 @@ instances and exports, deferring enforcement decisions to AEGIS.
 | Graph traversal | **Apache TinkerPop** (Gremlin) | ASF — **top-level** (2016; active, 4.0 in beta per 2026 board report) | Standard graph traversal API usable from many languages; provider-agnostic (works over PG-backed TinkerGraph/`sqlg`-class stores or a dedicated graph DB) |
 | Metadata/instance storage | **PostgreSQL** | PostgreSQL Global Development Group (PostgreSQL License) | See Exceptions below |
 | Semantic query execution | **Apache Trino** (existing) | ASF — top-level | Already integrated (`apps/core/lib/trino.py`, used by `apps/ontology/query_engine.py:24`); federated SQL over Iceberg |
-| Table format | **Apache Iceberg** (existing) | ASF — top-level | Already integrated (`apps/core/lib/iceberg.py:41`); snapshot semantics back FR-009/010 |
+| Table format | **Apache Iceberg** (existing) | ASF — top-level | Read today via Trino's Iceberg connector (`apps/ontology/time_travel.py:312` `$snapshots`); snapshot semantics back FR-009/010 |
 | Function runtime | Existing `FunctionRunner` (in-repo) | Voyant (Apache-2.0) | Subprocess-sandboxed Python/TS already built and tested (`apps/ontology/function_runner.py`, `function_runner_tests.py`) — no ASF project provides sandboxed multi-language function execution as a library |
 
 ### 5.1 Exceptions & why no ASF option qualifies
@@ -420,7 +420,7 @@ profile and recorded in `docs/operations/`.
 
 **Consumed:**
 - `apps/core/lib/trino.py` — `TrinoClient` (query execution).
-- `apps/core/lib/iceberg.py` — `IcebergClient`/`IcebergSnapshot` (dataset versions).
+- `apps/ontology/time_travel.py` — `TimeTravelService.list_versions` (dataset versions via Trino `$snapshots`).
 - CHRONOS orchestration API (RFP-03) — start/cancel/observe long-running jobs.
 - AEGIS — markings contract, enforcement hooks for reads/exports.
 - NOMOS — action-type references to object types (FK integrity).

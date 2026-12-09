@@ -1,10 +1,19 @@
 # VOYANT v4.0 — UNIFIED DEVELOPMENT PLAN
 
+> **SUPERSEDED 2026-12-09.** The single source of truth for development is now
+> [`docs/plans/2026-12-08-VOYANT-V5-OPEN-PALANTIR-MASTER-PLAN.md`](plans/2026-12-08-VOYANT-V5-OPEN-PALANTIR-MASTER-PLAN.md)
+> (M0–M6, module codenames AUGUR..FORTUNA). This document is retained as the
+> historical v4 execution checklist. Its "Current State" metrics predate the
+> 2026-12-08 code audit and are superseded by the measured values in
+> [`docs/README.md`](README.md). Several checklist items marked complete here
+> (CAPTCHA solver stack) were deleted 2026-12-08 as fabricated — see the
+> corrected items below.
+
 **Document ID:** VOYANT-UDP-4.0.0
 **Version:** 1.0.0
 **Date:** 2026-09-08
 **Classification:** Internal — Engineering
-**Status:** ACTIVE — Single Source of Truth
+**Status:** SUPERSEDED (2026-12-09) — retained as historical execution checklist
 **Supersedes:** VOYANT-SDP-4.0.0, VOYANT-PDP-4.0.0, VOYANT-RDP-4.0.0, FRONTEND_DEVELOPMENT_PLAN.md, UI_DEVELOPMENT_PLAN.md, dashboard/PLAN.md
 **Compliance:** ISO/IEC/IEEE 29148:2018 · ISO/IEC/IEEE 42010:2011 · ISO 9001:2015 §8.3 · ISO/IEC 25010:2011 · ISO/IEC 27001:2022 · ISO/IEC/IEEE 29119-1:2013
 **Traceability:** All work items reference VOYANT-SRS-4.0.0 requirement IDs
@@ -75,9 +84,11 @@ Any agent — human or AI — reads THIS document to know what to do next.
 
 ---
 
-## 1. Current State (Measured)
+## 1. State as of the 2026-09-11 Audit (superseded)
 
-### 1.1 Codebase Metrics (Audited 2026-09-11)
+> Current measured state: see [`docs/README.md`](README.md) (2026-12-08/09 audit).
+
+### 1.1 Codebase Metrics (Audited 2026-09-11 — superseded)
 
 | Dimension | Measured Value |
 |-----------|---------------|
@@ -110,7 +121,7 @@ Any agent — human or AI — reads THIS document to know what to do next.
 | Scraper templates | 51 |
 | Scraper ARM modules | 9 |
 
-### 1.2 Per-App Breakdown
+### 1.2 Per-App Breakdown (as of 2026-09-11)
 
 | App | Module | Files | LOC | Status |
 |-----|--------|-------|-----|--------|
@@ -134,7 +145,7 @@ Any agent — human or AI — reads THIS document to know what to do next.
 | llm_providers | M7 Voyant Agent | 3 | ~500 | Solid — 7 providers, 17 models |
 | ml_platform | M6 Voyant ML | 3 | ~800 | Solid — experiments, run logging, model registry, MLflow API, agent definition, evaluation |
 
-### 1.3 Dashboard State
+### 1.3 Dashboard State (as of 2026-09-11)
 
 | View | File | Status | Issues |
 |------|------|--------|--------|
@@ -212,7 +223,7 @@ All modules use descriptive, internationally-understood names. See `docs/specifi
 | M1 | **Voyant Connect** | Data integration & connectors | `ingestion/`, `discovery/` | 70% |
 | M2 | **Voyant Pipeline** | ETL, visual DAG, transforms, scheduling | `pipelines/`, `worker/` | 40% |
 | M3 | **Voyant Catalog** | Ontology — types, properties, links, actions | `ontology/` | 94% |
-| M4 | **Voyant Lakehouse** | Storage — Iceberg, versioning, time travel | `core/lib/iceberg.py`, MinIO | 30% |
+| M4 | **Voyant Lakehouse** | Storage — Iceberg, versioning, time travel | `ontology/time_travel.py` (Trino `$snapshots`), MinIO | 30% |
 | M5 | **Voyant Analyze** | Analytics — dashboards, charts, SQL, pivots | `sql/`, `dashboard/` | 50% |
 | M6 | **Voyant ML** | ML platform — experiments, registry, serving | `ml_platform/` | 75% |
 | M7 | **Voyant Agent** | Intent Engine, MCP tools, capsules, CLI/SDK | `intent/`, `mcp/`, `capsules/` | 80% |
@@ -426,9 +437,9 @@ Week:  1    2    3    4    5    6    7    8    9   10   11   12   13   14   15  
 - [x] T3-14: Template SDK for creating new templates [SCR: SCR-F-010]
 
 #### T3-C: Anti-Bot Engine (Week 5-6)
-- [x] T3-15: CAPTCHA solver — reCAPTCHA v2/v3 (>90% solve rate) [SCR: SCR-F-020]
-- [x] T3-16: CAPTCHA solver — hCaptcha (>85% solve rate) [SCR: SCR-F-021]
-- [x] T3-17: CAPTCHA solver — Cloudflare Turnstile (>85% solve rate) [SCR: SCR-F-022]
+- [x] T3-15: ~~CAPTCHA solver — reCAPTCHA v2/v3~~ **DELETED 2026-12-08** (fabricated capability; no solver exists)
+- [x] T3-16: ~~CAPTCHA solver — hCaptcha~~ **DELETED 2026-12-08** (fabricated capability; no solver exists)
+- [x] T3-17: ~~CAPTCHA solver — Cloudflare Turnstile~~ **DELETED 2026-12-08** (fabricated capability; no solver exists)
 - [x] T3-18: Multi-provider fallback chain: 2Captcha → AntiCaptcha → CapSolver [SCR: SCR-F-020]
 - [x] T3-19: IP rotation with proxy pool management [SCR: SCR-F-023]
 - [x] T3-20: Residential proxy integration (BrightData/SmartProxy/Oxylabs) [SCR: SCR-F-025]
@@ -487,7 +498,7 @@ Week:  1    2    3    4    5    6    7    8    9   10   11   12   13   14   15  
 - [x] T3-61: SCR-T-004: Run task with pagination [STP]
 - [x] T3-62: SCR-T-005: Run task with infinite scroll [STP]
 - [x] T3-63: SCR-T-006: Run task with login automation [STP]
-- [x] T3-64: SCR-T-007: Solve reCAPTCHA v2 [STP]
+- [x] T3-64: ~~SCR-T-007: Solve reCAPTCHA v2~~ **DELETED 2026-12-08** (fabricated capability)
 - [x] T3-65: SCR-T-008: Solve hCaptcha [STP]
 - [x] T3-66: SCR-T-011: Template execution (Amazon) [STP]
 - [x] T3-67: SCR-T-012: Template execution (Google Maps) [STP]
@@ -710,7 +721,7 @@ Week:  1    2    3    4    5    6    7    8    9   10   11   12   13   14   15  
 |---|---|---|---|---|
 | R-1 | Visual builder complexity slips | M | H | HTML/SVG first; defer WebGL; weekly demo gate |
 | R-2 | Infra sprawl (Ranger/Atlas/NiFi) | H | M | Deferred to integrate-on-demand; ADR required |
-| R-3 | CAPTCHA provider reliability | H | H | Multi-provider chain; >90% gate or feature flagged |
+| R-3 | ~~CAPTCHA provider reliability~~ | — | — | Removed 2026-12-08: no CAPTCHA capability exists |
 | R-4 | Prompt injection via Intent Engine | M | H | Adversarial suite; fail-closed validator; cost limits |
 | R-5 | Frontend single-point staffing | M | H | 0.5 backend cross-trained; ADR-004 patterns |
 | R-6 | Doc drift recurs | H | L | CI lint makes drift a build failure |
@@ -782,7 +793,7 @@ Each requires an ADR to re-enter scope:
 
 | Document ID | Title | Status |
 |-------------|-------|--------|
-| VOYANT-UDP-4.0.0 | **This document — Unified Development Plan** | **ACTIVE** |
+| VOYANT-UDP-4.0.0 | **This document — Unified Development Plan** | **SUPERSEDED** (v5 master plan) |
 | VOYANT-SRS-4.0.0 | Software Requirements Specification | Reference |
 | VOYANT-SCRAPER-SRS-4.0.0 | Scraper Module SRS | Reference |
 | VOYANT-SAD-4.0.0 | System Architecture Document | Reference |

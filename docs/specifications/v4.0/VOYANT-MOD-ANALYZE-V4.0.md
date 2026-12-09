@@ -934,51 +934,28 @@ Pattern-matching detection from user-provided hints (URLs, connection strings):
 
 ---
 
-### 1.5 Iceberg Integration (`apps/core/lib/iceberg.py`)
+### 1.5 Iceberg Snapshot Access (via Trino)
 
-**Class:** `IcebergClient` — REST catalog client for Apache Iceberg tables.
+Snapshot/version metadata for Iceberg tables is read through **Trino's
+`$snapshots` metadata table** by `apps/ontology/time_travel.py`
+(`TimeTravelService.list_versions`). There is no separate Iceberg REST catalog
+client in the codebase: the former `apps/core/lib/iceberg.py` client was
+removed (2026-12-09) because no REST catalog service is deployed and no
+`iceberg_catalog_url` setting exists — its "fallback to Trino" was the only
+path that ever executed. A native REST catalog client (with namespace/table
+management) is planned M2 work under RFP-06 MNEMOSYNE (dataset versioning).
 
-**Configuration:**
+**Read path (implemented):**
 
-| Setting | Description |
-|---------|-------------|
-| `iceberg_catalog_url` | REST catalog endpoint (e.g., `http://catalog:8181`) |
-| `iceberg_warehouse` | Warehouse name (default: `voyant-warehouse`) |
+| Operation | Implementation | Backend |
+|-----------|----------------|---------|
+| List versions | `TimeTravelService.list_versions` | `SELECT * FROM {schema}."{table}$snapshots"` via Trino |
+| Query as-of version | `TimeTravelService.query_by_version` | Trino `FOR VERSION AS OF` |
+| Query as-of timestamp | `TimeTravelService.query_by_timestamp` | Trino `FOR TIMESTAMP AS OF` |
+| Diff versions | `TimeTravelService.diff_versions` | Trino snapshot comparison |
 
-**`IcebergTable` Dataclass:**
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `namespace` | `str` | Namespace (e.g., `default`) |
-| `table_name` | `str` | Table name |
-| `location` | `str` | S3/MinIO storage location |
-| `current_snapshot_id` | `int\|None` | Current snapshot ID |
-| `schema_fields` | `list[dict]` | Current schema fields (`id`, `name`, `type`, `required`) |
-| `partition_spec` | `list[dict]` | Partition specifications |
-| `properties` | `dict[str,str]` | Table properties |
-| `snapshot_count` | `int` | Number of snapshots |
-
-**`IcebergSnapshot` Dataclass:**
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `snapshot_id` | `int` | Snapshot identifier |
-| `timestamp_ms` | `int` | Snapshot timestamp |
-| `operation` | `str` | Operation type (`append`, `overwrite`, `delete`) |
-| `summary` | `dict[str,str]` | Operation summary |
-| `manifest_list` | `str` | Manifest list path |
-
-**REST Catalog API Operations:**
-
-| Method | REST Endpoint | Description |
-|--------|--------------|-------------|
-| `list_namespaces()` | `GET /v1/namespaces` | List all namespaces |
-| `list_tables(namespace)` | `GET /v1/namespaces/{ns}/tables` | List tables in namespace |
-| `get_table(namespace, table)` | `GET /v1/namespaces/{ns}/tables/{t}` | Full table metadata |
-| `get_snapshots(namespace, table)` | `GET /v1/namespaces/{ns}/tables/{t}` | All snapshots |
-| `create_namespace(namespace)` | `POST /v1/namespaces` | Create namespace |
-| `drop_table(namespace, table, purge)` | `DELETE /v1/namespaces/{ns}/tables/{t}` | Drop table |
-| `is_available()` | `GET /v1/config` | Health check |
+Failures propagate to the caller as HTTP errors — an unavailable engine is
+reported as an error, never as "no versions".
 
 ---
 
