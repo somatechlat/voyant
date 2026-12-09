@@ -1,13 +1,13 @@
 # Dashboard and Scripts Module
 
-> **Source date**: 2026-09-04
+> **Source date**: 2026-12-08 (verified against the 2026-12-08 code audit)
 > **Files examined**: `dashboard/`, `scripts/`
 
 ## Overview
 
 The dashboard and scripts module covers two non-server components:
 
-1. **Dashboard** (`dashboard/`) — A client-side web UI built with Lit + Vite + Tailwind CSS
+1. **Dashboard** (`dashboard/`) — A client-side web UI built with Lit 3 + Vite, validated by Playwright end-to-end tests
 2. **Scripts** (`scripts/`) — Development, operations, verification, and example scripts
 
 ---
@@ -19,15 +19,18 @@ The dashboard and scripts module covers two non-server components:
 | Component | Technology | Version |
 |---|---|---|
 | Framework | Lit (Web Components) | ^3.3.2 |
-| Router | @lit-labs/router | ^0.1.4 |
-| CSS | @twind/core (Tailwind-in-JS) | ^1.1.3 |
+| Router | Hand-rolled (in `src/main.ts`) | — |
+| CSS | Tailwind (via CDN) | — |
+| Charts | ECharts | ^6.1.0 |
+| Editor | Monaco | ^0.56.0 |
 | Build | Vite | ^7.3.0 |
 | Runtime | Bun | Latest |
 | Language | TypeScript | ^5 |
+| E2E tests | Playwright (+ axe-core a11y) | ^1.63.0 |
 
 ### Configuration
 
-**`package.json`**: Private module, ESM (`"type": "module"`). Entry point `index.ts`.
+**`package.json`**: Private module, ESM (`"type": "module"`). Entry point `index.html` → `src/main.ts`.
 
 **`vite.config.ts`**: Dev server on port 3000 (host `0.0.0.0`), build output to `dist/`.
 
@@ -39,33 +42,52 @@ The dashboard and scripts module covers two non-server components:
 
 ```
 dashboard/src/
-├── main.ts                    # Application entry point
+├── main.ts                    # Application entry point (hand-rolled router)
 ├── styles/                    # CSS/style definitions
-├── components/
-│   ├── saas-glass-modal.ts    # Glassmorphism modal component
-│   ├── saas-infra-card.ts     # Infrastructure card component
-│   ├── saas-layout.ts         # Layout wrapper component
-│   └── saas-status-dot.ts     # Status indicator dot component
-└── views/
-    ├── view-login.ts          # Login page view
-    └── view-voyant-setup.ts   # Voyant setup wizard view
+├── lib/                       # Client helpers (API client, keyboard, etc.)
+├── components/                # 9 shared components (see below)
+└── views/                     # 27 views (see below)
 ```
 
 ### Components
 
-| Component | File | Description |
-|---|---|---|
-| `saas-glass-modal` | `saas-glass-modal.ts` | Modal dialog with glassmorphism styling |
-| `saas-infra-card` | `saas-infra-card.ts` | Card component for infrastructure status display |
-| `saas-layout` | `saas-layout.ts` | Page layout wrapper |
-| `saas-status-dot` | `saas-status-dot.ts` | Visual status indicator (dot) |
+The 2026-12-08 dead-code cleanup removed the old `saas-glass-modal`,
+`saas-infra-card`, `saas-layout`, `saas-stat-card`, `saas-status-dot` and the
+`voyant-command-palette`/`voyant-error-boundary`/`voyant-skeleton`/
+`voyant-theme-toggle`/`voyant-toast`/`voyant-virtual-list` set. The surviving
+shared components are:
+
+| Component | File |
+|---|---|
+| `saas-sidebar` | `saas-sidebar.ts` |
+| `voyant-browser-canvas` | `voyant-browser-canvas.ts` |
+| `voyant-chart` | `voyant-chart.ts` |
+| `voyant-data-table` | `voyant-data-table.ts` |
+| `voyant-detail-panel` | `voyant-detail-panel.ts` |
+| `voyant-graph-view` | `voyant-graph-view.ts` |
+| `voyant-metric-card` | `voyant-metric-card.ts` |
+| `voyant-monaco-editor` | `voyant-monaco-editor.ts` |
+| `voyant-pivot-table` | `voyant-pivot-table.ts` |
 
 ### Views
 
-| View | File | Description |
-|---|---|---|
-| Login | `view-login.ts` | Authentication/login page |
-| Voyant Setup | `view-voyant-setup.ts` | Initial setup wizard for Voyant configuration |
+27 views under `dashboard/src/views/`: `view-agents`, `view-alerting`,
+`view-approvals`, `view-audit`, `view-capsules`, `view-connectors`,
+`view-dashboard`, `view-dashboards`, `view-drift`, `view-features`,
+`view-governance`, `view-jobs`, `view-login`, `view-mcp`, `view-models`,
+`view-notifications`, `view-ontology`, `view-pipelines`, `view-scraper`,
+`view-search`, `view-settings`, `view-sources`, `view-sql`, `view-streaming`,
+`view-tenants`, `view-webhooks`, `view-workspaces`.
+
+Note: `view-drift.ts` is a leftover from the removed drift-detection stack —
+its backing `/ml/deployments/{id}/drift` endpoints no longer exist. Drift
+monitoring is not a current capability.
+
+### Testing
+
+- `playwright.config.ts` + `dashboard/e2e/` — Playwright end-to-end tests
+  (`bun run test:e2e`), including axe-core accessibility checks.
+- `scripts/test_dashboard_ui.py` — UI verification script.
 
 ### Build and Deployment
 
@@ -75,6 +97,9 @@ cd dashboard && bun install && bun run dev
 
 # Production build
 cd dashboard && bun run build  # outputs to dist/
+
+# E2E
+cd dashboard && bun run test:e2e
 
 # Docker
 docker build -f dashboard/Dockerfile .
@@ -93,9 +118,15 @@ scripts/
 │   ├── dev.sh            # Development server launcher
 │   └── wait-for-stack.sh # Wait for dependencies to be ready
 ├── ops/                  # Operations scripts
+│   ├── backup-cron.sh    # Backup cron helper
 │   ├── debug_imports.py  # Debug Python import issues
-│   └── deploy_spicedb_schema.py  # Deploy SpiceDB authorization schema
+│   ├── deploy_spicedb_schema.py  # Deploy SpiceDB authorization schema
+│   ├── RUNBOOK.md        # Operational runbook
+│   └── voyant.sh         # Service control helper
 ├── verification/         # Integration verification scripts
+│   ├── check_doc_truth.py        # Verify doc numbers against code ground truth
+│   ├── doc_counts.json           # Recorded measured counts
+│   ├── verify_doc_counts.py      # Verify recorded doc counts
 │   ├── verify_benchmark.py       # Verify benchmark workflow
 │   ├── verify_circuit_breakers.py # Verify circuit breaker patterns
 │   ├── verify_cleaning.py        # Verify data cleaning operations
@@ -104,14 +135,14 @@ scripts/
 │   ├── verify_observability.py   # Verify observability setup
 │   ├── verify_operational.py     # Verify operational workflows
 │   └── verify_vault.py           # Verify Vault secrets integration
+├── test_dashboard_ui.py  # Dashboard UI verification
 ├── sql/                  # SQL initialization
 │   └── init-db.sql       # Database initialization script
 └── examples/             # Example scripts
     ├── example_compras_publicas.py  # Public procurement scraping example
     ├── example_mcp_deep_archive.py  # MCP deep archive example
     ├── example_search_ai.py         # AI search example
-    ├── patiotuerca_crawl.py         # PatioTuercа crawling example
-    └── patiotuerca/                 # PatioTuercа data directory
+    └── patiotuerca_crawl.py         # PatioTuercа crawling example
 ```
 
 ### Development Scripts (`scripts/dev/`)
@@ -125,21 +156,27 @@ scripts/
 
 | Script | Description |
 |---|---|
+| `backup-cron.sh` | Scheduled backup helper |
 | `debug_imports.py` | Diagnostic tool for debugging Python import chain issues |
 | `deploy_spicedb_schema.py` | Deploys the SpiceDB authorization schema (relations, permissions) |
+| `RUNBOOK.md` | Operational runbook |
+| `voyant.sh` | Service control helper |
 
 ### Verification Scripts (`scripts/verification/`)
 
-Automated verification scripts for validating subsystem integration:
+Automated verification scripts for validating subsystem integration and
+documentation honesty:
 
 | Script | Target |
 |---|---|
+| `check_doc_truth.py` | Numeric documentation claims vs measured code ground truth |
+| `verify_doc_counts.py` | Recorded counts in `doc_counts.json` |
 | `verify_benchmark.py` | Benchmark workflow execution |
 | `verify_circuit_breakers.py` | Circuit breaker pattern implementation |
 | `verify_cleaning.py` | Data cleaning pipeline |
 | `verify_discovery.py` | Service discovery subsystem |
 | `verify_ml.py` | Machine learning pipeline |
-| `verify_observability.py` | Observability stack (metrics, logging, tracing) |
+| `verify_observability.py` | Observability setup (metrics, logging) |
 | `verify_operational.py` | Operational workflows (anomaly detection, sentiment, etc.) |
 | `verify_vault.py` | HashiCorp Vault secrets integration |
 
@@ -166,7 +203,7 @@ Automated verification scripts for validating subsystem integration:
 - **Lit** — Web Components framework
 - **Vite** — Build tool and dev server
 - **Bun** — JavaScript runtime and package manager
-- **Tailwind (via @twind/core)** — Utility-first CSS
+- **Tailwind (CDN)** — Utility-first CSS
 - **nginx** — Production serving
 
 ### Scripts

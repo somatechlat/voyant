@@ -11,7 +11,7 @@ The core framework is the Django project skeleton that wires together all applic
 
 ## `voyant_project/settings.py`
 
-**Path**: `voyant_project/settings.py` (405 lines)
+**Path**: `voyant_project/settings.py`
 
 The single Django settings module for the Voyant project. Configuration is driven by the `pydantic-settings` model in `apps/core.config.Settings` (accessed via `get_settings()`).
 
@@ -23,7 +23,7 @@ The single Django settings module for the Voyant project. Configuration is drive
 | Secret key | From `Settings.secret_key`; falls back to `VOYANT_LOCAL_FALLBACK_SECRET_KEY` in local/test only |
 | Database | Parses `DATABASE_URL` (PostgreSQL) via `_parse_database_url()`; supports SSL params from `security_settings` |
 | Vector DB | Milvus connection config (`MILVUS` dict) built from `Settings.milvus_uri` / `milvus_host` + `milvus_port` |
-| Installed apps | 13 apps: `core`, `workflows`, `analysis`, `sql`, `search`, `discovery`, `ingestion`, `governance`, `scraper`, `uptp_core`, `capsules`, `ontology` plus 3rd-party (`corsheaders`, `ninja`, `django_mcp`) |
+| Installed apps | 25 `apps.*` packages (`core`, `workflows`, `analysis`, `sql`, `search`, `discovery`, `ingestion`, `sensors`, `governance`, `scraper`, `uptp_core`, `capsules`, `ontology`, `admin_panel`, `ml_platform`, `intent`, `llm_providers`, `pipelines`, `dashboard_builder`, `features`, `notifications`, `workspaces`, `approvals`, `webhooks`, `graphql`) plus 3rd-party (`corsheaders`, `ninja`, `django_mcp`) |
 | Middleware stack (order) | CorsMiddleware → SecurityMiddleware → SessionMiddleware → CommonMiddleware → CsrfViewMiddleware → AuthenticationMiddleware → MessageMiddleware → XFrameOptionsMiddleware → **RequestIdMiddleware** → **TenantMiddleware** → **RBACMiddleware** → **SomaContextMiddleware** → **GovernancePolicyMiddleware** → **APIVersionMiddleware** |
 | Security headers | HSTS, content-type nosniff, XSS filter, referrer policy — all gated by `security_settings.security_enabled` |
 | CORS | `CORS_ALLOW_ALL_ORIGINS=False` always; origins/methods/headers from `security_settings` |
@@ -33,7 +33,7 @@ The single Django settings module for the Voyant project. Configuration is drive
 | Logging | 4 handlers: `console`, `file` (10 MB, 5 backups), `security` (10 MB, 30 backups), `audit` (10 MB, 365 backups). Loggers: `django`, `voyant`, `voyant.security`, `voyant.audit` |
 | Caching | Redis via `django_redis` |
 | Rate limiting | `RATELIMIT_USE_CACHE="default"`, prefix `"rl"` |
-| MCP config | `django-mcp` settings: title `"Voyant Data Intelligence"`, version `"3.0.0"`, instructions for AI agents |
+| MCP config | `django-mcp` settings: title `"Voyant Data Intelligence"`, version `"4.0.0"`, instructions for AI agents |
 
 ### Helper function: `_parse_database_url(url)`
 
@@ -43,7 +43,7 @@ Parses a `postgresql://` or `postgres://` URL into a Django `DATABASES` dict. Ap
 
 ## `voyant_project/urls.py`
 
-**Path**: `voyant_project/urls.py` (33 lines)
+**Path**: `voyant_project/urls.py`
 
 ### URL Patterns
 
@@ -63,7 +63,7 @@ All operational endpoints (`health`, `ready`, etc.) are stateless views defined 
 
 ## `voyant_project/asgi.py`
 
-**Path**: `voyant_project/asgi.py` (15 lines)
+**Path**: `voyant_project/asgi.py`
 
 The ASGI entrypoint. Creates the Django ASGI application and mounts the MCP server at `/mcp` using `django_mcp.mount_mcp_server()`. This allows AI agents to connect via HTTP/SSE for MCP tool invocation.
 
@@ -77,7 +77,7 @@ application = mount_mcp_server(django_http_app=django_asgi_app, mcp_base_path="/
 
 ## `apps/core/api.py`
 
-**Path**: `apps/core/api.py` (46 lines)
+**Path**: `apps/core/api.py`
 
 The centralized API router. Creates a single `NinjaAPI` instance (`api`) and registers all sub-application routers.
 
@@ -85,7 +85,7 @@ The centralized API router. Creates a single `NinjaAPI` instance (`api`) and reg
 
 - **Title**: `"Voyant API"`
 - **Description**: `"Autonomous Data Intelligence for AI Agents"`
-- **Version**: `"3.0.0"`
+- **Version**: `"4.0.0"`
 - **URL namespace**: `"v1"` (unique per test run to avoid registry collisions)
 
 ### Registered Routers
@@ -102,8 +102,31 @@ The centralized API router. Creates a single `NinjaAPI` instance (`api`) and reg
 | `/discovery` | `discovery_router` | `discovery` | `apps.discovery.api` |
 | `/search` | `router` | `search` | `apps.search.api` |
 | `/scrape` | `scrape_router` | `scrape` | `apps.scraper.api` |
+| `/scraper` | `template_router` | `scraper-templates` | `apps.scraper.template_api` |
+| `/scraper/v2` | `scraper_v2_router` | `scraper-v2` | `apps.scraper.api` |
 | `/capsules` | `capsules_router` | `capsules` | `apps.capsules.api` |
 | `/ingestion` | `ingestion_router` | `ingestion` | `apps.ingestion.api` |
+| `/admin` | `admin_router` | `admin` | `apps.admin_panel.api` |
+| `/ontology` | `ontology_router` | `ontology` | `apps.ontology.api` |
+| `/ml` | `ml_router` | `ml` | `apps.ml_platform.api` |
+| `/intent` | `intent_router` | `intent` | `apps.intent.api` |
+| `/llm` | `llm_router` | `llm-providers` | `apps.llm_providers.api` |
+| `/auth` | `auth_router` | `auth` | `apps.core.auth_api` |
+| `/pipelines` | `pipelines_router` | `pipelines` | `apps.pipelines.api` |
+| `/dashboards` | `dashboards_router` | `dashboards` | `apps.dashboard_builder.api` |
+| `/features` | `features_router` | `features` | `apps.features.api` |
+| `/notifications` | `notifications_router` | `notifications` | `apps.notifications.api` |
+| `/workspaces` | `workspaces_router` | `workspaces` | `apps.workspaces.api` |
+| `/approvals` | `approval_router` | `approvals` | `apps.approvals.api` |
+| `/webhooks` | `webhooks_router` | `webhooks` | `apps.webhooks.api` |
+| `/streaming` | `streaming_router` | `streaming` | `apps.streaming.api` |
+| `/uptp` | `uptp_router` | `uptp` | `apps.uptp_core.api` |
+| `/alerting` | `get_alerting_router()` | `alerting` | `apps.core.alerting` |
+| `/sensors` | `sensors_router` | `sensors` | `apps.sensors.api_ingest`, `apps.sensors.api_read` |
+| `/sensors` | `sensors_webhook_router` | `sensors-webhook` | `apps.sensors.webhook_in` |
+
+A separate NinjaAPI (`mlflow_api`) mounts the MLflow-compatible API
+(`apps.ml_platform.mlflow_api`). GraphQL is served by `apps.graphql`.
 
 ### Testing Safeguard
 

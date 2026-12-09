@@ -9,54 +9,55 @@
 
 ```
 voyant/
-├── apps/                    # 16 Django applications
+├── apps/                    # 28 Django app packages (25 registered in INSTALLED_APPS)
+│   ├── admin_panel/         # Administrative API
+│   ├── analysis/            # Statistical analysis API (dispatches to Temporal)
+│   ├── approvals/           # Approval gating for ontology actions
+│   ├── capsules/            # Installable intelligence recipes (install/execute/sign)
 │   ├── core/                # Base models, config, middleware, security, lib/
-│   ├── analysis/            # Statistical analysis, ML, NLP, forecasting
-│   ├── capsules/            # Installable intelligence recipes
-│   ├── discovery/           # Service catalog, OpenAPI parser
-│   ├── governance/          # Data contracts, lineage, policies, quotas
-│   ├── ingestion/           # DuckDB loader, Airbyte, quality rules
-│   ├── mcp/                 # MCP tool server (45 tools)
-│   ├── ontology/            # Entity/relationship management
-│   ├── scraper/             # OCTOPUS 9-ARM engine, Deep Research v2
+│   ├── dashboard_builder/   # Dashboard definitions API
+│   ├── discovery/           # Service catalog, OpenAPI parser, source detection
+│   ├── features/            # Feature computation
+│   ├── governance/          # Audit, RLS, column masking, contracts, quotas
+│   ├── graphql/             # GraphQL API
+│   ├── ingestion/           # DuckDB loader, Airbyte client, quality rules, sensors store
+│   ├── intent/              # Intent engine (NL -> fail-closed execution plans)
+│   ├── llm_providers/       # LLM provider/model registry (7 providers / 17 models)
+│   ├── mcp/                 # MCP tool server (80 tools)
+│   ├── ml_platform/         # ML tracking, registry, serving + MLflow-compatible API
+│   ├── notifications/       # Notification delivery
+│   ├── ontology/            # Ontology engine (14 data models, actions, scenarios)
+│   ├── pipelines/           # Pipeline authoring, DAG validation, transforms (no execution)
+│   ├── scraper/             # OCTOPUS 9-ARM engine, Deep Research v2, templates
 │   ├── search/              # Milvus vector store, embeddings
-│   ├── sql/                 # Trino SQL execution API
-│   ├── streaming/           # Apache Flink REST API bridge
+│   ├── sensors/             # IoT sensor registry + MQTT ingest
+│   ├── sql/                 # Trino/DuckDB SQL execution API (governance enforced)
+│   ├── streaming/           # Polling CDC (Postgres->Kafka), windowed aggregation
 │   ├── uptp_core/           # Universal Parametric Template Pattern
+│   ├── webhooks/            # HMAC-signed webhooks
 │   ├── worker/              # Temporal worker (activities + workflows)
-│   └── workflows/           # Job, Artifact, Preset models and API
+│   ├── workflows/           # Job, Artifact, Preset models and API
+│   └── workspaces/          # Workspaces and collaborations
 ├── voyant_project/          # Django project config
-│   ├── settings.py          # Main settings (403 lines)
-│   ├── security_settings.py # Security-specific config (316 lines)
+│   ├── settings.py          # Main settings
+│   ├── security_settings.py # Security-specific config
 │   ├── urls.py              # URL routing
 │   ├── asgi.py              # ASGI with MCP mount at /mcp
 │   ├── wsgi.py              # WSGI fallback
 │   └── __init__.py
-├── tests/                   # 121 test files, 2,202 test functions
-│   ├── analysis/            # 10 test files
-│   ├── capsules/            # 6 test files
-│   ├── core/                # 8 test files
-│   ├── discovery/           # 2 test files
-│   ├── governance/          # 5 test files
-│   ├── mcp_tools/           # 3 test files
-│   ├── ontology/            # 4 test files
-│   ├── scraper/             # 10 test files
-│   ├── search/              # 3 test files
-│   ├── security/            # 1 test file
-│   ├── sql/                 # 1 test file
-│   ├── streaming/           # 3 test files
-│   ├── unit/                # 20+ test files
-│   ├── uptp_core/           # 2 test files
-│   ├── worker/              # 11 test files
-│   ├── workflows/           # 4 test files
-│   └── *.py                 # 15 root-level test files
+├── tests/                   # Test suite (file/function counts verified in CI test report)
+│   ├── analysis/  capsules/  core/  discovery/  governance/  mcp_tools/
+│   ├── ontology/  scraper/  search/  security/  sql/  streaming/
+│   ├── unit/  uptp_core/  worker/  workflows/
+│   └── *.py                 # Root-level test files
 ├── infra/                   # Deployment infrastructure
-│   ├── standalone/          # Full 20-service Docker Compose
-│   └── integrated/          # Minimal 3-service mode
-├── docs/                    # Documentation (56 files)
+│   ├── standalone/          # Full ~28-service Docker Compose + Helm/k8s charts
+│   └── integrated/          # Minimal compose mode
+├── docs/                    # Documentation
 ├── scripts/                 # Dev, ops, verification, examples
-├── examples/                # Usage examples
-├── dashboard/               # Frontend (Lit 3 Web Components)
+├── dashboard/               # Frontend (Lit 3 + Vite, 27 views)
+├── cli/                     # Click CLI (~27 commands)
+├── sdk/                     # Python, TypeScript, Go SDKs (no Java SDK)
 ├── docker/                  # Sandbox Dockerfile
 ├── manage.py                # Django management
 ├── pyproject.toml           # Project config, pytest, ruff, mypy
@@ -94,7 +95,7 @@ voyant/
 | `r_bridge.py` | Rserve statistical engine bridge |
 | `retry_config.py` | Temporal retry policies |
 | `secrets.py` | Multi-backend secrets (memory/env/k8s/file/vault) |
-| `skywalking.py` | OpenTelemetry + SkyWalking OTLP tracing |
+| `skywalking.py` | OpenTelemetry tracing setup (OTLP exporter config) |
 | `spicedb_rbac.py` | Realm-aware RBAC via Authzed gRPC |
 | `superset_client.py` | Apache Superset BI integration |
 | `temporal_client.py` | Singleton Temporal client |
@@ -113,7 +114,7 @@ voyant/
 | ARM-3 | Evasion | curl-cffi + camoufox (anti-bot) |
 | ARM-4 | Crawl | Scrapy (large-scale site crawl) |
 | ARM-5 | API Intercept | Playwright XHR/JSON capture |
-| ARM-6 | Document | pdfplumber + unstructured (20+ formats) |
+| ARM-6 | Document | pdfplumber + Tika/unstructured (document parsing) |
 | ARM-7a | OCR | Tesseract (image text + bounding boxes) |
 | ARM-7b | Transcribe | OpenAI Whisper (audio/video) |
 | ARM-8 | Archive | Playwright interactive deep archiving |
@@ -149,4 +150,4 @@ voyant/
 ---
 
 **Document Version:** 4.0.0
-**Last Updated:** 2026-09-04
+**Last Updated:** 2026-12-08 (verified against code audit)

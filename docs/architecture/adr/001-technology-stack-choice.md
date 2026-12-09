@@ -32,8 +32,7 @@ We selected a modern Python-based stack with Django as the primary framework, co
 - **Kafka** - Event streaming and message queuing
 - **Keycloak** - Identity and access management
 - **Airbyte** - Data source connectors
-- **DataHub** - Metadata governance
-- **Lago** - Billing and usage tracking
+- **Governance** - Voyant-native audit, RLS, and column masking (an optional DataHub GMS metadata client exists in `apps/governance/lib/datahub.py`)
 
 ### Development and Deployment
 - **Docker Compose** - Development environment orchestration
@@ -127,10 +126,9 @@ We selected a modern Python-based stack with Django as the primary framework, co
 ## Future Considerations
 
 ### Potential Evolutions
-1. **Streaming Processing**: Apache Flink integration for real-time analytics
+1. **Streaming Processing**: Stream analytics currently run as Python jobs (polling CDC and tumbling-window aggregation over Kafka); no Flink jobs ship in the repository.
 2. **Lakehouse**: Apache Iceberg for advanced data lake capabilities
-3. **Governance**: Enhanced metadata management with Apache Atlas
-4. **Security**: Advanced policy enforcement with Apache Ranger
+3. **Governance**: Ranger/Atlas clients were removed in the 2026-12-08 cleanup; policy enforcement is Keycloak + OPA + SpiceDB with query-path RLS/column masking
 
 ### Maintenance Considerations
 1. **Security**: Regular security updates and patches
@@ -141,7 +139,6 @@ We selected a modern Python-based stack with Django as the primary framework, co
 ---
 
 **Related ADRs**:
-- Planned follow-up ADRs:
-  - ADR 002: API Design Pattern
-  - ADR 003: Workflow Orchestration
-  - ADR 004: Plugin System Architecture
+- ADR 002: Governance Systems Consolidation (Keycloak + SpiceDB; Ranger/Atlas deferred)
+- ADR 003: Intent Engine Trust Boundary
+- ADR 004: Frontend Stack (Lit 3 + Vite)

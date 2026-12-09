@@ -16,7 +16,7 @@ To support long-running UI manipulation and resource-heavy media extraction task
 * `ScrapeWorkflow` (`apps/scraper/workflow.py`): Loops through provided URLs, mechanically sequences the activities (Fetch page -> Extract Data -> [Process OCR] -> [Transcribe Media] -> Store Artifact).
 
 ## 4. Sub-Tools & Supported Activities
-The mechanical tasks are broken down into individual Temporal *Activities* inside `apps/scraper/activities.py`:
+The mechanical tasks are broken down into individual Temporal *Activities* inside `apps/scraper/activities/` (`fetch_activities.py`, `parse_activities.py`, `storage_activities.py`):
 
 | Tool / Activity | Execution Technology | Description |
 |-----------------|----------------------|-------------|

@@ -1,13 +1,13 @@
 # Streaming and Workers Module
 
-> **Source date**: 2026-09-04
+> **Source date**: 2026-12-08 (verified against the 2026-12-08 code audit)
 > **Files examined**: `apps/streaming/`, `apps/worker/worker_main.py`, `apps/worker/workflows/`, `apps/worker/activities/`
 
 ## Overview
 
 The streaming and workers module has two major components:
 
-1. **Streaming** (`apps/streaming/`) — Apache Flink integration for real-time stream processing (FR-21)
+1. **Streaming** (`apps/streaming/`) — Polling-based PostgreSQL change-data capture to Kafka, Python tumbling-window aggregation over Kafka topics, and a Kafka I/O helper. There is no Flink SQL and no Flink job artifact in this repository.
 2. **Worker** (`apps/worker/`) — The Temporal worker process that executes all workflows and activities
 
 ---
@@ -18,82 +18,82 @@ The streaming and workers module has two major components:
 
 ```
 apps/streaming/
-├── activities.py      # Temporal activities for Flink operations
-├── flink_client.py    # Apache Flink REST API client
-├── workflow.py         # Temporal workflow for streaming jobs
-└── jobs/               # (directory, not examined in detail)
+├── activities.py            # Temporal activities for the Flink JobManager REST bridge
+├── flink_client.py          # Flink JobManager REST API client (JAR submit/lifecycle)
+├── workflow.py              # Temporal workflow wrapping the Flink REST activities
+├── cdc.py                   # Polling-based PostgreSQL CDC capture engine
+├── cdc_capture.py           # Long-running CDC capture job (Kafka sink, cursor state)
+├── kafka_io.py              # Kafka produce/consume helpers
+├── windowed_aggregation.py  # Tumbling-window aggregation engine (Python)
+├── windowed_job.py          # Long-running windowed-aggregation job (Kafka→Kafka)
+└── api.py                   # Streaming REST API (17 endpoints)
 ```
 
-### `flink_client.py` (95 lines)
+### Change Data Capture (`cdc.py`, `cdc_capture.py`) — Polling, Not WAL
 
-#### `FlinkClient`
+Real change capture implemented in Python. Stated honestly:
 
-HTTP client for the Apache Flink JobManager REST API. Built on `httpx`.
+- Supported source: PostgreSQL via `psycopg` 3. Other engines raise `CDCError`.
+- `snapshot`/`initial` mode reads every requested row and emits it as a change
+  event (`op: "r"`).
+- `streaming` mode is **POLLING-based incremental capture**: it re-reads rows
+  whose monotonically increasing cursor column advanced since the last poll
+  (`op: "c"`). It cannot distinguish INSERT from UPDATE and does NOT capture
+  DELETEs. True WAL-based CDC is not implemented (the former WAL CDC stack was
+  removed in the 2026-12-08 cleanup).
+- Change events are published to a Kafka sink topic as `voyant.cdc.v1`; cursor
+  positions persist to a JSON state file so restarts resume instead of
+  re-reading.
 
-**Constructor**: `FlinkClient(jobmanager_url=None)` — resolves URL from parameter or `Settings.flink_jobmanager_url`. Raises `ValueError` if URL not configured.
+### Windowed Aggregation (`windowed_aggregation.py`, `windowed_job.py`)
 
-| Method | Signature | Endpoint | Timeout | Description |
-|---|---|---|---|---|
-| `get_overview` | `() -> dict` | `GET /overview` | 5s | Cluster stats (slots, task managers) |
-| `list_jobs` | `() -> dict` | `GET /jobs/overview` | 5s | List all Flink jobs |
-| `submit_jar` | `(jar_id, entry_class?, program_args?, parallelism?) -> str` | `POST /jars/{jar_id}/run` | 30s | Submit a JAR for execution; returns job ID |
-| `upload_jar` | `(jar_path: str) -> str` | `POST /jars/upload` | 60s | Upload a JAR file; returns JAR ID |
+Python tumbling-window engine run as a continuous Kafka→Kafka stream: readings
+are consumed from a source topic, aggregated per (group, metric) window, and
+each closed window is produced as a `voyant.windowed_aggregation.v1` event.
+This is the stream-analytics implementation used because the repository ships
+no Flink job artifact (JAR). Runs as the `voyant_windowed_aggregation` service
+in the standalone compose stack (the CDC capture job runs as
+`voyant_cdc_capture`).
+
+### `flink_client.py` — Flink REST Bridge (Optional)
+
+HTTP client for an Apache Flink JobManager REST API, built on `httpx`. Present
+as an operational bridge only: the repository ships no Flink job JAR and no
+Flink SQL; submitting jobs requires an external Flink cluster and artifact.
+
+| Method | Description |
+|---|---|
+| `get_overview` | Cluster stats (slots, task managers) |
+| `list_jobs` | List all Flink jobs |
+| `upload_jar` | Upload a JAR file; returns JAR ID |
+| `submit_jar` | Submit a JAR for execution; returns job ID |
 
 **Error handling**: `FlinkClientError` for connection failures, API errors, missing job IDs, and file not found.
 
-### `activities.py` (157 lines)
+### `activities.py` — `StreamingActivities`
 
-#### `FlinkJobResult` (dataclass)
+Temporal activities wrapping the REST bridge above:
 
-| Field | Type | Description |
-|---|---|---|
-| `success` | `bool` | Whether operation succeeded |
-| `job_id` | `str \| None` | Flink job ID |
-| `message` | `str` | Human-readable status |
-| `details` | `dict \| None` | Additional metadata |
+| Activity | Description |
+|---|---|
+| `get_cluster_overview` | Health check — fetches cluster stats |
+| `list_running_jobs` | Lists all running Flink jobs |
+| `submit_streaming_job` | Checks slots, uploads JAR if needed, submits via `FlinkClient.submit_jar()` |
 
-#### `StreamingActivities`
+`FlinkJobResult` (dataclass): `success`, `job_id`, `message`, `details`.
 
-Temporal activities for Flink operations.
+### `workflow.py` — `StreamingJobWorkflow`
 
-| Activity | Parameters | Description |
-|---|---|---|
-| `get_cluster_overview` | — | Health check — fetches cluster stats |
-| `list_running_jobs` | — | Lists all running Flink jobs |
-| `submit_streaming_job` | `(job_name, job_config)` | Submits a streaming job: checks available slots, uploads JAR if needed, submits |
-
-**`submit_streaming_job` flow**:
-1. Checks cluster slot availability
-2. Uploads JAR from `jar_path` if `jar_id` not provided
-3. Submits via `FlinkClient.submit_jar()`
-4. Returns `FlinkJobResult` with success/failure status
-
-### `workflow.py` (103 lines)
-
-#### `StreamingJobInput` (dataclass)
-
-| Field | Type | Description |
-|---|---|---|
-| `job_name` | `str` | Human-readable name |
-| `job_type` | `str` | Type (e.g. `"kpi_aggregation"`, `"anomaly_detection"`) |
-| `source_topic` | `str` | Kafka source topic |
-| `sink_topic` | `str \| None` | Kafka sink topic |
-| `config` | `dict \| None` | Additional config |
-
-#### `StreamingJobWorkflow`
-
-Temporal workflow that:
-1. Validates Flink cluster health via `get_cluster_overview` activity (30s timeout)
-2. Submits streaming job via `submit_streaming_job` activity (5min timeout)
-3. Returns `FlinkJobResult`
+Temporal workflow that validates cluster health via `get_cluster_overview`
+(30s timeout) and submits a streaming job via `submit_streaming_job` (5min
+timeout), returning a `FlinkJobResult`. `StreamingJobInput`: `job_name`,
+`job_type`, `source_topic`, `sink_topic`, `config`.
 
 ---
 
 ## Worker (`apps/worker/`)
 
-### `worker_main.py` (291 lines)
-
-The primary entry point for the Temporal worker process.
+### `worker_main.py` — Temporal Worker Entrypoint
 
 #### Initialization Sequence
 
@@ -117,7 +117,7 @@ The primary entry point for the Temporal worker process.
 
 ##### `"full"` Mode (default — all workflows and activities)
 
-**Workflows** (17 total):
+**Workflows** (registered in `worker_main.py`; count verified in CI):
 
 | Workflow | Source |
 |---|---|
@@ -138,8 +138,9 @@ The primary entry point for the Temporal worker process.
 | `SandboxWorkflow` | `apps.worker.workflows.sandbox_workflow` |
 | `CapsuleWorkflow` | `apps.worker.workflows.capsule_workflow` |
 | `DeepResearchWorkflowV2` | `apps.scraper.deep_research.workflow` |
+| `GDPRDeletionWorkflow` | `apps.worker.workflows.gdpr_deletion` |
 
-**Activities** (40+ total), grouped by domain:
+**Activities**, grouped by domain:
 
 | Domain | Activities | Source |
 |---|---|---|
@@ -159,6 +160,11 @@ The primary entry point for the Temporal worker process.
 | **Sandbox** | `run_python_sandbox` | `SandboxActivities` |
 | **Capsule** | `load_capsule`, `eval_condition`, `substitute_params`, `execute_step`, `cross_validate`, `generate_artifacts`, `store_report` | `CapsuleActivities` |
 | **Deep Research V2** | `generate_queries`, `search_all_engines`, `fetch_octopus`, `extract_content`, `score_sources`, `deduplicate`, `synthesize`, `cross_validate`, `generate_report`, `store_artifact` | `DeepResearchActivities` |
+| **GDPR** | GDPR deletion activities | `GDPRDeletionActivities` |
+
+Note: the former CDC Temporal workflow (`cdc_workflow.py`) was removed in the
+2026-12-08 cleanup. CDC now runs as a long-running process
+(`apps/streaming/cdc_capture.py`), not as a Temporal workflow.
 
 ### Activity Executor
 
@@ -186,14 +192,15 @@ The primary entry point for the Temporal worker process.
 | `regression_workflow.py` | `LinearRegressionWorkflow` |
 | `sandbox_workflow.py` | `SandboxWorkflow` |
 | `capsule_workflow.py` | `CapsuleWorkflow` |
+| `gdpr_deletion.py` | `GDPRDeletionWorkflow` |
 
 ---
 
 ## Dependencies and Integration Points
 
 - **Temporal** — Workflow orchestration (client from `apps.core.lib.temporal_client`)
-- **Apache Flink** — Stream processing (REST API via `FlinkClient`)
-- **Kafka** — Source/sink topics for streaming jobs
+- **Kafka** — CDC change events, sensor readings, windowed aggregation source/sink topics
+- **PostgreSQL (via psycopg 3)** — Polling CDC source
 - **Django ORM** — Required for activity persistence (initialized via `_setup_django()`)
 - **Prometheus** — Metrics exposition on `worker_metrics_port`
 - **SearXNG** — Sovereign search engine for deep research

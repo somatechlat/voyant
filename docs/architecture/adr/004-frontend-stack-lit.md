@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-09-08
-- **Context:** Two V4.0 planning documents conflicted. PALANTIR_FEATURE_MAP.md §10 prescribes "New Frontend (React)" with React Flow and Sigma.js React components. VOYANT_RAPID_DEVELOPMENT_PLAN.md (newer) mandates "Lit 3 + Vite + Tailwind — Already proven (13 views, 96KB). NOT React," with custom Lit canvases. The shipped dashboard (`dashboard/`) is Lit 3 + TypeScript + Vite with Tailwind via CDN, 13 views, 13 components, hand-rolled router, ECharts 6, Monaco 0.56, and a custom HTML/SVG graph view (Sigma.js abandoned in practice; deps unused). This ADR ratifies one stack to end the ambiguity.
+- **Context:** Two V4.0 planning documents conflicted. PALANTIR_FEATURE_MAP.md §10 prescribes "New Frontend (React)" with React Flow and Sigma.js React components. VOYANT_RAPID_DEVELOPMENT_PLAN.md (newer) mandates "Lit 3 + Vite + Tailwind — Already proven. NOT React," with custom Lit canvases. The shipped dashboard (`dashboard/`) is Lit 3 + TypeScript + Vite with Tailwind via CDN, 27 views (post-2026-12-08 dead-code removal; component count is deliberately not restated here as it is volatile), hand-rolled router, ECharts 6, Monaco, and a custom HTML/SVG graph view (Sigma.js abandoned in practice; deps unused). This ADR ratifies one stack to end the ambiguity.
 - **Forces:** Team size (1–1.5 frontend engineers); bundle size and cold-start targets (dashboard load <3s, PERF-T-009); longevity of web standards vs framework churn; the existing investment (13 working views); visual builders (DAG canvas, graph view, scraper builder) need custom canvas/SVG work that framework component models do not simplify.
 
 ## Decision

@@ -15,7 +15,7 @@ The workflows and execution module covers three areas:
 
 ## Workflows (`apps/workflows/`)
 
-### Models (`models.py`, 70 lines)
+### Models (`models.py`)
 
 #### `Job(TenantModel, UUIDModel)`
 
@@ -60,7 +60,7 @@ Property `job_id` returns `str(self.id)` (compatibility alias).
 | `parameters` | `JSONField` |
 | `status` | `CharField(64)` — default `"queued"` |
 
-### API (`api.py`, 572 lines)
+### API (`api.py`)
 
 #### Jobs Router (`/v1/jobs`)
 
@@ -80,7 +80,7 @@ Property `job_id` returns `str(self.id)` (compatibility alias).
 4. Start Temporal workflow via `get_temporal_client()`
 5. On failure, set job status to `"failed"`
 
-**Cancel**: Tries prefixes: `ingest`, `profile`, `quality`, `analyze`, `capsule`, `sandbox`, `streaming`, `scrape`, `research`, `benchmark`, `anomaly`, `sentiment`, `forecast`, `segment`, `regression`.
+**Cancel**: Tries the 15 workflow-id prefixes: `ingest`, `profile`, `quality`, `analyze`, `capsule`, `sandbox`, `streaming`, `scrape`, `research`, `benchmark`, `anomaly`, `sentiment`, `forecast`, `segment`, `regression`.
 
 #### Artifacts Router (`/v1/artifacts`)
 
@@ -109,15 +109,13 @@ Property `job_id` returns `str(self.id)` (compatibility alias).
 
 ## Analysis (`apps/analysis/`)
 
-### Models (`models.py`, 61 lines)
+### Models (`models.py`)
 
-#### `AnalysisJob(TenantModel, UUIDModel)`
+The deprecated `AnalysisJob` model was removed in v4.0.0 (migration
+`0002_remove_analysisjob...`). Analysis runs are tracked by `Job` from
+`apps.workflows.models`.
 
-**Table**: `voyant_analysis_job`
-
-**Deprecated** (not used by current API — uses `Job` from `apps.workflows.models` instead; scheduled for removal v4.0.0).
-
-### API (`api.py`, 137 lines)
+### API (`api.py`)
 
 #### Analyze Router (`/v1/analyze`)
 
@@ -139,7 +137,7 @@ Property `job_id` returns `str(self.id)` (compatibility alias).
 
 ## Scraper (`apps/scraper/`)
 
-### API (`api.py`, 432 lines)
+### API (`api.py`)
 
 #### Scraper Router (`/v1/scrape`)
 
@@ -156,6 +154,11 @@ Property `job_id` returns `str(self.id)` (compatibility alias).
 | `POST` | `/cancel` | `write:jobs` | `{"status", "job_id"}` | Cancel scrape job |
 | `GET` | `/result/{job_id}` | `read:*` | `ScrapeResultSchema` | Get scrape results with artifacts |
 | `GET` | `/metrics/{job_id}` | `read:*` | `dict` | Get scrape job metrics |
+| `GET` | `/health` | — | `dict` | Scraper feature availability (e.g. transcribe toggle) |
+
+Additional scraper routers: `/v1/scraper` (extraction-template API) and
+`/v1/scraper/v2` (OCTOPUS engine operations). The OCTOPUS dispatcher selects
+among 9 extraction arms; Deep Research v2 runs as its own workflow.
 
 ### Key Classes
 

@@ -11,11 +11,16 @@
 
 ## 1. EXECUTIVE SUMMARY
 
-Voyant implements **three-layer defense-in-depth authorization**:
+Voyant implements **defense-in-depth authorization**. Every call passes a
+per-call authorization chain: **module-enabled check -> RBAC (role/permission)
+-> OPA policy -> SpiceDB (ReBAC) -> data layer (markings, row-level security,
+column masking)**. The major layers:
 
 1. **Keycloak Realm + Role Authentication** (AuthN + coarse AuthZ)
-2. **SpiceDB Fine-Grained Relationship-Based Access Control** (ReBAC)
-3. **Role-Aware Data Filtering** (row-level, column-level, field-level)
+2. **RBAC permission checks** (`require_permission(...)` on API endpoints and MCP tools)
+3. **OPA policy evaluation** for high-risk operations
+4. **SpiceDB Fine-Grained Relationship-Based Access Control** (ReBAC)
+5. **Role-Aware Data Filtering** (row-level security and column masking, enforced in the SQL query path)
 
 **Golden Rule:** *No user can read, write, or execute any data outside their assigned role, realm, and tenant boundary. Period.*
 
@@ -770,7 +775,7 @@ class SecuritySettings(BaseSettings):
 - [x] Immutable audit log migration (`voyant_audit_log` table)
 - [x] RBAC audit event streaming to Kafka
 - [x] Ed25519 capsule signing
-- [x] 2,202 test functions including RBAC tests
+- [x] RBAC test coverage included in the suite (test counts verified in CI test report)
 
 ---
 

@@ -1,17 +1,17 @@
 # Data Lifecycle Module
 
-> **Source date**: 2026-09-04
+> **Source date**: 2026-12-08 (verified against the 2026-12-08 code audit)
 > **Files examined**: `apps/discovery/`, `apps/ingestion/`, `apps/governance/`
 
 ## Overview
 
-The data lifecycle module manages the end-to-end journey of data through Voyant: **discovery** (finding and registering data sources and services), **ingestion** (provisioning Airbyte connectors and loading data), and **governance** (data contracts, lineage tracking, policies, and resource quotas).
+The data lifecycle module manages the end-to-end journey of data through Voyant: **discovery** (finding and registering data sources and services), **ingestion** (provisioning Airbyte connectors and loading data), and **governance** (data contracts, lineage tracking, policies, resource quotas, audit, row-level security, and column masking). RLS and column masking are enforced in the SQL query path (`/sql/query`).
 
 ---
 
 ## Discovery (`apps/discovery/`)
 
-### Models (`models.py`, 114 lines)
+### Models (`models.py`)
 
 #### `Source(TenantModel, UUIDModel)`
 
@@ -50,7 +50,7 @@ The data lifecycle module manages the end-to-end journey of data through Voyant:
 
 Unique constraint: `(tenant_id, name)`.
 
-### Source Detection (`source_detection.py`, 86 lines)
+### Source Detection (`source_detection.py`)
 
 `detect_source_type(hint: str) -> dict` — Pattern-matching function that identifies source types from connection hints.
 
@@ -70,7 +70,7 @@ Unique constraint: `(tenant_id, name)`.
 
 Returns: `{"source_type", "connector", "properties", "confidence"}`
 
-### API (`api.py`, 222 lines)
+### API (`api.py`)
 
 #### Sources Router (`/v1/sources`)
 
@@ -97,7 +97,7 @@ Returns: `{"source_type", "connector", "properties", "confidence"}`
 
 ## Ingestion (`apps/ingestion/`)
 
-### Models (`models.py`, 100 lines)
+### Models (`models.py`)
 
 #### `IngestionJob(TenantModel, UUIDModel)`
 
@@ -120,7 +120,7 @@ Returns: `{"source_type", "connector", "properties", "confidence"}`
 
 Indexes: `(tenant_id, status, -created_at)`, `(source, -created_at)`, `(workflow_instance_id)`.
 
-### API (`api.py`, 212 lines)
+### API (`api.py`)
 
 #### Ingestion Router (`/v1/ingestion`)
 
@@ -143,7 +143,14 @@ Indexes: `(tenant_id, status, -created_at)`, `(source, -created_at)`, `(workflow
 
 ## Governance (`apps/governance/`)
 
-### Models (`models.py`, 359 lines)
+Governance enforcement is Voyant-native: policy middleware, audit logging,
+data contracts, row-level security (RLS), and column masking. RLS WHERE-clause
+injection and column masking are enforced in the SQL query path
+(`/sql/query`). An optional external DataHub GMS client
+(`apps/governance/lib/datahub.py`) exists only for metadata lookups and is not
+part of the enforcement chain.
+
+### Models (`models.py`)
 
 #### `DataContract(TenantModel, UUIDModel)`
 
@@ -210,7 +217,19 @@ Unique constraint: `(tenant_id, name)`.
 
 Tracks which tier a tenant is on and current resource usage.
 
-### Governance Middleware (`middleware.py`, 350 lines)
+#### Row-Level Security and Column Masking Models
+
+| Model | Table | Purpose |
+|---|---|---|
+| `RowSecurityPolicy` | `governance_row_security_policy` | Row-level security policy for tenant-scoped data filtering |
+| `SecurityPolicy` | `governance_security_policy` | Row-level security policy for query-time WHERE clause injection |
+| `ColumnMaskPolicy` | `governance_column_mask` | Column-level masking policy for PII/sensitive data protection |
+| `ColumnMask` | `governance_column_mask_def` | Column-level masking policy for sensitive data protection |
+| `DataClassification` | `governance_classification` | Data classification tags (PII, sensitive, confidential) |
+
+These policies are enforced in the SQL query path (`/sql/query`).
+
+### Governance Middleware (`middleware.py`)
 
 **`GovernancePolicyMiddleware`** — Intercepts every Django request (except exempt paths).
 
@@ -229,28 +248,32 @@ Tracks which tier a tenant is on and current resource usage.
 
 **Audit logging**: Both structured `voyant.audit` logger and `AuditLog` ORM model.
 
-### API (`api.py`, 366 lines)
+### API (`api.py`)
 
 #### Governance Router (`/v1/governance`)
 
 | Method | Path | Auth | Response | Description |
 |---|---|---|---|---|
-| `GET` | `/search` | `auth_guard` | `SearchResponse` | Search DataHub metadata via GraphQL |
-| `GET` | `/lineage/{urn}` | `auth_guard` | `LineageResponse` | Fetch upstream/downstream lineage from DataHub |
-| `GET` | `/schema/{urn}` | `auth_guard` | `SchemaResponse` | Fetch schema metadata from DataHub REST API |
+| `GET` | `/search` | `auth_guard` | `SearchResponse` | Search external metadata catalog via GraphQL |
+| `GET` | `/lineage/{urn}` | `auth_guard` | `LineageResponse` | Fetch upstream/downstream lineage from external metadata catalog |
+| `GET` | `/schema/{urn}` | `auth_guard` | `SchemaResponse` | Fetch schema metadata from external metadata catalog |
 | `GET` | `/quotas/tiers` | `auth_guard` | `list[QuotaTierInfo]` | List quota tiers |
 | `GET` | `/quotas/usage` | `auth_guard` | `QuotaUsageStatus` | Get current tenant quota usage |
 | `GET` | `/quotas/limits` | `auth_guard` | `QuotaUsageStatus` | Get tenant quota limits |
 | `POST` | `/quotas/set-tier` | `auth_guard` | `{"tenant_id", "tier", "status"}` | Update tenant quota tier |
 
-**DataHub integration**: Async `httpx` calls to DataHub GMS GraphQL API with 30s timeout.
+**Optional external metadata lookups**: `/search`, `/lineage/{urn}` and
+`/schema/{urn}` proxy an external DataHub GMS (`datahub_gms_url`, feature flag
+`enable_datahub`) via async `httpx` calls (30s timeout). These are convenience
+lookups only — policy enforcement (policies, contracts, RLS, masking, audit) is
+Voyant-native and does not depend on DataHub.
 
 ---
 
 ## Dependencies and Integration Points
 
 - **Airbyte** — Source/destination connector provisioning (`apps.ingestion.lib.airbyte_client`)
-- **DataHub GMS** — Metadata search, lineage, and schema via GraphQL/REST
+- **Optional DataHub GMS** — External metadata lookups (feature-flagged; not part of enforcement)
 - **Temporal** — Workflow orchestration for ingestion jobs
 - **SpiceDB** — Authorization (via `require_permission()` decorators)
 - **tenant_quotas** — Resource quota management (`apps.core.lib.tenant_quotas`)
