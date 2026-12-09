@@ -4,8 +4,8 @@ import logging
 from typing import Any
 
 import requests
+from django.conf import settings as django_settings
 
-from apps.core.config import get_settings
 from apps.core.lib.circuit_breaker import (
     CircuitBreakerConfig,
     CircuitBreakerOpenError,
@@ -13,7 +13,6 @@ from apps.core.lib.circuit_breaker import (
 )
 
 logger = logging.getLogger(__name__)
-settings = get_settings()
 
 
 class SearchClient:
@@ -31,10 +30,11 @@ class SearchClient:
 
         Args:
             api_key (Optional[str]): The API key for the Serper search engine. If None,
-                                     it defaults to the `SERPER_API_KEY` environment variable.
+                                     it defaults to the SERPER_API_KEY setting
+                                     (loaded from the gitignored secrets store).
         """
-        self.api_key = api_key or settings.serper_api_key
-        self.base_url = settings.serper_search_url
+        self.api_key = api_key or django_settings.SERPER_API_KEY
+        self.base_url = django_settings.SERPER_SEARCH_URL
 
     def search_apis(self, query: str, limit: int = 10) -> list[dict[str, str]]:
         """
@@ -50,23 +50,24 @@ class SearchClient:
         Returns:
             List[Dict[str, str]]: A list of dictionaries, where each dictionary
                                   contains "title", "link", and "snippet" of a search result.
-                                  Returns an empty list if the API key is missing or the search fails.
+
+        Raises:
+            RuntimeError: If Serper is not configured (missing base URL or API key)
+                or the search cannot be executed. Fail-closed: a search that cannot
+                run reports failure instead of pretending "no results".
         """
         if not self.base_url:
-            logger.warning(
-                "SERPER_SEARCH_URL not set. Returning empty search results for query: '%s'.",
-                query,
+            raise RuntimeError(
+                "SERPER_SEARCH_URL is not configured — cannot run external API "
+                f"search for query: '{query}'"
             )
-            return []
 
         # Ensure that the Serper API key is available.
         if not self.api_key:
-            logger.warning(
-                "SERPER_API_KEY not set. Returning empty search results for query: '%s'.",
-                query,
+            raise RuntimeError(
+                "SERPER_API_KEY is not configured — cannot run external API "
+                f"search for query: '{query}'"
             )
-            # Returning empty results on missing API key is a form of graceful degradation.
-            return []
 
         # Configure a circuit breaker for the external Serper API to enhance resilience.
         # This prevents repeated calls to a failing external service.
@@ -92,12 +93,13 @@ class SearchClient:
             # Execute the search request through the circuit breaker.
             return cb.call(_perform_search_request)
         except CircuitBreakerOpenError:
-            logger.warning(
-                "Serper API circuit breaker is open. Returning empty results for query: '%s'.",
+            logger.error(
+                "Serper API circuit breaker is open for query '%s' — search unavailable.",
                 query,
             )
-            # On circuit open, return empty results as a graceful degradation strategy.
-            return []
+            # Fail-closed: the circuit is open because Serper kept failing. Do not
+            # pretend "no results" — surface that the search is unavailable.
+            raise
         except Exception as e:
             logger.error(
                 f"External API search (Serper) failed for query '{query}': {e}"

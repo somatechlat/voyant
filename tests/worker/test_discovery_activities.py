@@ -27,22 +27,27 @@ def parser():
 
 
 class TestSearchForApis:
-    """Tests for the search_for_apis activity."""
+    """Tests for the search_for_apis activity.
+
+    Fail-closed contract: with no Serper credentials configured, the search must
+    raise rather than silently return an empty list (an empty list is
+    indistinguishable from "no results").
+    """
 
     def test_search_empty_query(self, activities):
-        """Empty query returns results (or empty list if no API key)."""
-        result = activities.search_for_apis({"query": "", "limit": 5})
-        assert isinstance(result, list)
+        """Empty query still fails loudly when search is unconfigured."""
+        with pytest.raises(RuntimeError, match="SERPER"):
+            activities.search_for_apis({"query": "", "limit": 5})
 
     def test_search_default_limit(self, activities):
-        """Default limit of 5 is used when not specified."""
-        result = activities.search_for_apis({"query": "test"})
-        assert isinstance(result, list)
+        """Default limit of 5 is used when not specified; unconfigured fails loudly."""
+        with pytest.raises(RuntimeError, match="SERPER"):
+            activities.search_for_apis({"query": "test"})
 
     def test_search_missing_query(self, activities):
-        """Missing query defaults to empty string."""
-        result = activities.search_for_apis({})
-        assert isinstance(result, list)
+        """Missing query defaults to empty string; unconfigured fails loudly."""
+        with pytest.raises(RuntimeError, match="SERPER"):
+            activities.search_for_apis({})
 
 
 class TestScanSpecUrl:
