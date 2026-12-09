@@ -21,6 +21,7 @@ from pymilvus import (
     MilvusClient,
     MilvusException,
 )
+from pymilvus.client.types import ConsistencyLevel
 
 logger = logging.getLogger(__name__)
 
@@ -78,17 +79,22 @@ _SCHEMA = CollectionSchema(
 class _MilvusConnection:
     """Lazy, resilient Milvus connection manager."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, uri: str | None = None) -> None:
         self._client: MilvusClient | None = None
         self._last_fail: float = 0.0
         self._backoff: float = 1.0
+        # Optional endpoint override (constructor injection). Production leaves
+        # this None so the endpoint comes from settings; resilience tests inject
+        # an unreachable URI to drive real connection-failure paths deterministically,
+        # independent of whether a live Milvus happens to be running.
+        self._uri = uri
 
     def _settings(self) -> dict[str, Any]:
         # Delayed import so Django settings are ready.
         from apps.core.config import get_settings
 
         s = get_settings()
-        uri = s.milvus_uri or f"http://{s.milvus_host}:{s.milvus_port}"
+        uri = self._uri or (s.milvus_uri or f"http://{s.milvus_host}:{s.milvus_port}")
         return {
             "uri": uri,
             "token": s.milvus_token or None,
@@ -131,39 +137,60 @@ class _MilvusConnection:
                 message=f"Milvus connection failed ({cfg['uri']}): {exc}"
             ) from exc
 
-    def ensure_collection(self) -> None:
-        """Create collection and indexes if they do not exist."""
-        client = self.client()
-        if client.has_collection(_COLLECTION_NAME):
-            return
+    def ensure_collection(self, *, load_timeout: float = 30.0) -> None:
+        """Create the collection and indexes if needed, and ensure it is loaded.
 
-        cfg = self._settings()
-        if not cfg["auto_create"]:
-            raise MilvusException(
-                message=f"Collection '{_COLLECTION_NAME}' does not exist and auto_create=False"
+        Milvus only serves searches against a *loaded* collection; a freshly
+        created or freshly ingested one otherwise lingers in a "recovering"
+        state and search fails. Ensuring it is loaded is readiness, not a
+        fallback.
+
+        The load is strictly bounded: pymilvus' ``load_collection(timeout=...)``
+        both submits the load and waits for it to reach the loaded state,
+        raising when it does not within the timeout. A collection that can never
+        load (e.g. corrupt segment metadata referencing missing objects) fails
+        loudly here instead of hanging every subsequent search.
+        """
+        client = self.client()
+        if not client.has_collection(_COLLECTION_NAME):
+            cfg = self._settings()
+            if not cfg["auto_create"]:
+                raise MilvusException(
+                    message=f"Collection '{_COLLECTION_NAME}' does not exist and auto_create=False"
+                )
+
+            index_params = client.prepare_index_params()
+            index_params.add_index(
+                field_name="embedding",
+                index_type="HNSW",
+                metric_type="COSINE",
+                M=16,
+                efConstruction=256,
+            )
+            index_params.add_index(
+                field_name="sparse_embedding",
+                index_type="SPARSE_INVERTED_INDEX",
+                metric_type="IP",
+                drop_ratio_build=0.2,
             )
 
-        index_params = client.prepare_index_params()
-        index_params.add_index(
-            field_name="embedding",
-            index_type="HNSW",
-            metric_type="COSINE",
-            M=16,
-            efConstruction=256,
-        )
-        index_params.add_index(
-            field_name="sparse_embedding",
-            index_type="SPARSE_INVERTED_INDEX",
-            metric_type="IP",
-            drop_ratio_build=0.2,
-        )
+            client.create_collection(
+                collection_name=_COLLECTION_NAME,
+                schema=_SCHEMA,
+                index_params=index_params,
+                consistency_level=ConsistencyLevel.Strong,
+            )
+            logger.info("Created Milvus collection '%s'", _COLLECTION_NAME)
 
-        client.create_collection(
-            collection_name=_COLLECTION_NAME,
-            schema=_SCHEMA,
-            index_params=index_params,
-        )
-        logger.info("Created Milvus collection '%s'", _COLLECTION_NAME)
+        try:
+            client.load_collection(_COLLECTION_NAME, timeout=load_timeout)
+        except Exception as exc:
+            raise MilvusException(
+                message=(
+                    f"Collection '{_COLLECTION_NAME}' failed to load within "
+                    f"{load_timeout}s — it may reference missing/corrupt segments: {exc}"
+                )
+            ) from exc
 
 
 _CONN = _MilvusConnection()
@@ -180,8 +207,9 @@ class VectorStore:
     tenant isolation via partition key, and auto-reconnection.
     """
 
-    def __init__(self) -> None:
-        _CONN.ensure_collection()
+    def __init__(self, *, conn: _MilvusConnection | None = None) -> None:
+        self._conn = conn if conn is not None else _CONN
+        self._conn.ensure_collection()
 
     # -- CRUD ----------------------------------------------------------------
 
@@ -205,15 +233,20 @@ class VectorStore:
             "source_type": str(meta.get("source_type", "unknown")),
             "created_at": int(time.time()),
         }
-        client = _CONN.client()
-        try:
-            client.upsert(collection_name=_COLLECTION_NAME, data=[row])
-        except Exception as exc:
-            logger.warning("Upsert failed, retrying with insert: %s", exc)
-            client.insert(collection_name=_COLLECTION_NAME, data=[row])
+        client = self._conn.client()
+        # The Milvus primary key `id` is auto-generated (auto_id=True), so a
+        # row-based upsert cannot address an existing row by the logical key
+        # `doc_id`. Upsert semantics are expressed as delete-by-doc_id + insert:
+        # idempotent, one code path, and no masked fallback. All reads key on
+        # `doc_id` (get/search/delete).
+        client.delete(
+            collection_name=_COLLECTION_NAME,
+            filter=f'doc_id == "{id}"',
+        )
+        client.insert(collection_name=_COLLECTION_NAME, data=[row])
 
     def get(self, id: str) -> VectorItem | None:
-        client = _CONN.client()
+        client = self._conn.client()
         results = client.query(
             collection_name=_COLLECTION_NAME,
             filter=f'doc_id == "{id}"',
@@ -235,7 +268,7 @@ class VectorStore:
         if tenant_id:
             expr_parts.append(f'tenant_id == "{tenant_id}"')
         expr = " and ".join(expr_parts)
-        _CONN.client().delete(collection_name=_COLLECTION_NAME, filter=expr)
+        self._conn.client().delete(collection_name=_COLLECTION_NAME, filter=expr)
 
     # -- Search --------------------------------------------------------------
 
@@ -258,7 +291,7 @@ class VectorStore:
             expr_parts.append(f'realm == "{realm}"')
         expr = " and ".join(expr_parts)
 
-        client = _CONN.client()
+        client = self._conn.client()
 
         def _search(
             data: Any, anns_field: str, metric_type: str, search_params: dict[str, Any]
@@ -271,6 +304,7 @@ class VectorStore:
                 limit=k * 2,
                 filter=expr,
                 output_fields=["doc_id", "embedding", "metadata"],
+                consistency_level=ConsistencyLevel.Strong,
             )
             out: dict[str, tuple[VectorItem, float]] = {}
             for query_result in raw:
