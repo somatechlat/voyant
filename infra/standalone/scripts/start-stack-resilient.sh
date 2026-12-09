@@ -13,34 +13,36 @@ PROJECT_NAME="${PROJECT_NAME:-voyant_cluster}"
 
 docker compose -p "$PROJECT_NAME" -f "$COMPOSE_FILE" --env-file "$ENV_FILE" down --remove-orphans
 
+# Volumes are never removed here (no `down -v`): named volumes are the
+# persistence contract (postgres, kafka, minio, elasticsearch, milvus, vault...).
 docker compose -p "$PROJECT_NAME" -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d
 
-services=(
-  voyant_api
-  voyant_worker
-  voyant_postgres
-  voyant_redis
-  voyant_kafka
-  voyant_minio
-  voyant_keycloak
-  voyant_temporal
-  voyant_temporal_ui
-  voyant_trino
-  voyant_vault
-  voyant_elasticsearch
-)
+# Verify the FULL resolved service set (all profiles), not a hard-coded subset.
+services=()
+while IFS= read -r line; do
+  services+=("$line")
+done < <(docker compose -p "$PROJECT_NAME" -f "$COMPOSE_FILE" --env-file "$ENV_FILE" config --services | sort)
+if (( ${#services[@]} < 28 )); then
+  echo "Expected 28 services from compose config, got ${#services[@]}" >&2
+  exit 1
+fi
 
+# A service is ready when it is running AND, if it has a healthcheck, healthy.
 health_or_running() {
   local name="$1"
-  local state
+  local state health
   state="$(docker inspect --format '{{.State.Status}}' "$name" 2>/dev/null || echo "missing")"
   if [[ "$state" != "running" ]]; then
     return 1
   fi
-  return 0
+  health="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$name" 2>/dev/null || echo "missing")"
+  case "$health" in
+    healthy|none) return 0 ;;
+    *) return 1 ;;
+  esac
 }
 
-deadline=$((SECONDS + 420))
+deadline=$((SECONDS + 600))
 while (( SECONDS < deadline )); do
   all_ok=1
   for s in "${services[@]}"; do
@@ -66,8 +68,9 @@ smoke_deadline=$((SECONDS + 300))
 while (( SECONDS < smoke_deadline )); do
   if curl -fsS http://localhost:45000/healthz >/dev/null \
     && curl -fsS http://localhost:45900/minio/health/live >/dev/null \
-    && curl -fsS http://localhost:45180/health/ready >/dev/null \
-    && curl -fsS http://localhost:45080/v1/info >/dev/null; then
+    && curl -fsS http://localhost:45190/health/ready >/dev/null \
+    && curl -fsS http://localhost:45080/v1/info >/dev/null \
+    && curl -fsS http://localhost:45200/_cluster/health >/dev/null; then
     break
   fi
   sleep 5

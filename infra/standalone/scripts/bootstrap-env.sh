@@ -21,6 +21,25 @@ fi
 
 mkdir -p "$SECRETS_DIR"
 
+# ---------------------------------------------------------------------------
+# Non-secret compose configuration in .env (idempotent; .env is gitignored so
+# this script is the tracked source of truth for these values).
+# COMPOSE_PROFILES must include every profile the full 28-service stack needs:
+# datahub (metadata) + streaming-jobs (CDC / windowed aggregation).
+# ---------------------------------------------------------------------------
+ENV_FILE="$STANDALONE_DIR/.env"
+ensure_env_var() {
+  local key="$1" val="$2"
+  if grep -qE "^${key}=" "$ENV_FILE" 2>/dev/null; then
+    # Normalize any stale value to the required one.
+    sed -i '' -E "s|^${key}=.*|${key}=${val}|" "$ENV_FILE"
+  else
+    printf '%s=%s\n' "$key" "$val" >> "$ENV_FILE"
+  fi
+}
+touch "$ENV_FILE"
+ensure_env_var "COMPOSE_PROFILES" "datahub,streaming-jobs"
+
 rand_hex() {
   openssl rand -hex 24
 }

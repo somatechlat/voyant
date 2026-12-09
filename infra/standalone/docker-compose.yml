@@ -33,9 +33,9 @@ x-common: &common
 
 x-healthcheck: &healthcheck
   interval: 30s
-  timeout: 10s
+  timeout: 20s
   retries: 5
-  start_period: 60s
+  start_period: 90s
 
 services:
   # ===========================================================================
@@ -339,7 +339,7 @@ services:
 
     healthcheck:
       <<: *healthcheck
-      test: ["CMD-SHELL", "kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1 || exit 1"]
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1 || exit 1"]
   voyant_minio:
     <<: *common
     image: minio/minio:RELEASE.2025-07-23T15-54-02Z@sha256:d249d1fb6966de4d8ad26c04754b545205ff15a62e4fd19ebd0f26fa5baacbc0
@@ -466,7 +466,7 @@ services:
 
     healthcheck:
       <<: *healthcheck
-      test: ["CMD", "tctl", "cluster", "health"]
+      test: ["CMD-SHELL", "tctl --address voyant_temporal:7233 cluster health >/dev/null 2>&1 || exit 1"]
   voyant_temporal_ui:
     <<: *common
     image: temporalio/ui:2.60.0@sha256:8b80702129a0bb3966eac8a5e8b91e7a08fc39e1eb47817ad77d4a70a2049078
@@ -493,7 +493,7 @@ services:
   # ===========================================================================
     healthcheck:
       <<: *healthcheck
-      test: ["CMD-SHELL", "node -e \"require('http').get('http://localhost:8080/',r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))\""]
+      test: ["CMD-SHELL", "wget -q -O /dev/null -T 5 http://localhost:8080/ || exit 1"]
   voyant_trino:
     <<: *common
     image: trinodb/trino:434@sha256:5d0df331a684e4ba73ad9afc68074e8c6c34c096230ed1bb111035a4364c936b
@@ -539,10 +539,10 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.5'
-          memory: 512M
+          cpus: '1.0'
+          memory: 1G
         reservations:
-          memory: 256M
+          memory: 512M
     networks:
       - voyant_cluster
 
@@ -555,7 +555,7 @@ services:
     command:
       - |
         export EBEAN_DATASOURCE_PASSWORD=$$(cat /run/secrets/postgres_password)
-        exec /bin/start-gms.sh
+        exec /datahub/datahub-gms/scripts/start.sh
     environment:
       DATAHUB_GMS_PORT: "8080"
       EBEAN_DATASOURCE_HOST: voyant_postgres:5432
@@ -598,7 +598,7 @@ services:
     command:
       - |
         export DATAHUB_SECRET=$$(cat /run/secrets/datahub_secret)
-        exec /bin/start-frontend.sh
+        exec /start.sh
     environment:
       DATAHUB_GMS_HOST: voyant-datahub-gms
       DATAHUB_GMS_PORT: "8080"
@@ -686,17 +686,25 @@ services:
       - |
         export KC_DB_PASSWORD=$$(cat /run/secrets/postgres_password)
         export KEYCLOAK_ADMIN_PASSWORD=$$(cat /run/secrets/keycloak_admin_password)
-        exec /opt/keycloak/bin/kc.sh start-dev --import-realm
+        # Production mode. HTTP is explicitly enabled: this standalone
+        # cluster terminates TLS at the ingress (voyant.soma.lat) and on
+        # localhost for tests. HTTPS key material is provisioned at deploy.
+        exec /opt/keycloak/bin/kc.sh start --import-realm --health-enabled=true --http-enabled=true
     environment:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://voyant_postgres:5432/keycloak
       KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_HEALTH_ENABLED: "true"
+      # Standalone cluster serves both localhost:45180 (host) and
+      # voyant_keycloak:8080 (in-cluster): derive frontend URLs per request.
+      KC_HOSTNAME_STRICT: "false"
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-voyant-admin}
     secrets:
       - postgres_password
       - keycloak_admin_password
     ports:
       - "45180:8080"
+      - "45190:9000"
     volumes:
       - ./config/keycloak/realm-voyant.json:/opt/keycloak/data/import/realm-voyant.json:ro
     depends_on:
@@ -708,10 +716,10 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.5'
-          memory: 384M
+          cpus: '1.0'
+          memory: 1G
         reservations:
-          memory: 64M
+          memory: 256M
     networks:
       - voyant_cluster
 
@@ -740,9 +748,9 @@ services:
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O- http://localhost:8081/overview 2>/dev/null | grep -q flink-version || exit 1"]
       interval: 15s
-      timeout: 5s
+      timeout: 20s
       retries: 15
-      start_period: 60s
+      start_period: 120s
     deploy:
       resources:
         limits:
