@@ -77,18 +77,22 @@ Requirements use **SHALL** (mandatory), **SHOULD** (recommended), **MAY** (optio
 ### 4.1 Architecture (factual)
 Voyant is a Django (Django Ninja REST) monolith with PostgreSQL metadata storage, Trino+Iceberg as the lakehouse query layer, DuckDB for local/in-process analytics, Temporal for durable orchestration, Kafka for streaming, a Lit-based SPA dashboard, an MCP server exposing platform tools, and Docker Compose/Helm deployment assets.
 
-### 4.2 Verified inventory (counted 2026-12-08)
+### 4.2 Verified inventory (counted 2026-12-09)
+
+Every count below is reproducible by `python3 scripts/verification/verify_doc_counts.py`
+(the CI doc-truth gate), except where the Evidence column names a different command.
 
 | Asset | Count | Evidence |
 |---|---|---|
-| Django apps | 28 | `apps/` directory listing |
-| REST route declarations (Django Ninja) | ≈436 | grep of `*_router.<verb>(` across `apps/` |
-| MCP tools | 80 (baseline) — ≈85 tool/handler defs counted | `apps/mcp/tools_*.py` |
-| Ontology models | 14 (ObjectType, ObjectTypeGroup, Property, Object, LinkType, Link, Interface, StructType, SharedProperty, ValueType, ActionType, Function, PIIDetection, QualityScore) | `apps/ontology/models.py` |
-| Temporal workflows registered in worker | 17 | `apps/worker/worker_main.py` |
-| Dashboard views (Lit) | 27 | `dashboard/src/views/` |
+| Django apps | 25 (`apps.*` in INSTALLED_APPS; 28 packages under `apps/`) | `voyant_project/settings.py`; `apps/` directory listing |
+| REST route declarations (Django Ninja) | 459 | `@*router.<verb>(` grep across `apps/` (`verify_doc_counts.py`) |
+| MCP tools | 80 | `apps/mcp/tools_*.py` (`@mcp_app.tool`) |
+| Ontology models | 14 model classes (ObjectType, ObjectTypeGroup, Property, Object, LinkType, Link, Interface, StructType, SharedProperty, ValueType, ActionType, Function, PIIDetection, QualityScore) plus 2 `TextChoices` enums | `apps/ontology/models.py` |
+| Temporal workflows | 18 | `@workflow.defn` in `apps/` (all 18 registered in `apps/worker/worker_main.py`) |
+| Temporal activities | 63 | `@activity.defn` in `apps/` (all 63 registered in default worker mode) |
+| Dashboard views (Lit) | 26 (`view-*.ts`, each one `@customElement`) | `dashboard/src/views/` |
 | SDKs | 3 (`sdk/python`, `sdk/typescript`, `sdk/go`) | `sdk/` |
-| Test functions (`def test_`) | ≈2,796 in 155 files | grep across `tests/` and `apps/` |
+| Test functions (`def test_`, incl. async) | 2,778 in `tests/` + `apps/`; 2,358 collected by pytest (`testpaths = ["tests"]`) | `verify_doc_counts.py`; `python3 -m pytest --collect-only -q` |
 | Helm charts | 2 (`infra/standalone/helm/voyant-udb`, `udb-api`) | `infra/standalone/helm/` |
 | Deployment stacks | Docker Compose (integrated + standalone), k8s manifests, Tiltfile | `infra/` |
 
@@ -560,7 +564,7 @@ Capability numbers in parentheses map to the 74-capability inventory (§7).
 - `FR-VOY-F-084.01` (Implemented) Every mutating and reading endpoint SHALL require a named permission (e.g. `write:pipelines`, `read:*`) via the auth guard; complementary ABAC engine evaluates attribute policies with deny-overrides combining.
 - `FR-VOY-F-084.02` (Implemented) Permission checks SHALL apply uniformly to REST and MCP tool entry points.
 **Acceptance criteria.** (a) Endpoint inventory audit: 100% of routes declare an auth/permission guard (measurable by grep + schema); (b) a denied ABAC decision returns 403 in `enforce` mode.
-**Evidence.** `apps/core/security/auth.py` (referenced `require_permission` across ~436 route declarations), `apps/governance/abac.py` (ABACEngine, `evaluate_abac`), `apps/governance/middleware.py` (GovernancePolicyMiddleware: enforce/warn/audit modes).
+**Evidence.** `apps/core/security/auth.py` (referenced `require_permission` across the REST route declarations in `apps/`; 459 route declarations counted per `verify_doc_counts.py`), `apps/governance/abac.py` (ABACEngine, `evaluate_abac`), `apps/governance/middleware.py` (GovernancePolicyMiddleware: enforce/warn/audit modes).
 
 #### VOY-F-085 — Scoped Sessions, Encryption, Comprehensive Audit (cap 54)
 **Description.** Session scoping, data protection (in transit/at rest), and a complete, tamper-evident audit trail.
@@ -866,10 +870,10 @@ Per characteristic: requirement (SHALL) and verified current state. Quality requ
 | **Functional suitability** | Functions cover the stated functional requirements with correct, complete results. | 11/74 functions Implemented; 40 Partial; 23 Missing (§6.1). Completeness is the dominant quality gap. |
 | **Performance efficiency** | Query/analysis responses bounded; streaming jobs sustain input rate; UI virtualizes large tables. | Virtual scrolling for 10K+ row tables (dashboard commit history), windowed streaming jobs with flush-on-shutdown; no systematic performance budget or load-test report verified (perf test dirs exist: `tests/performance`, `tests/load`). |
 | **Compatibility** | Interop via REST/GraphQL/OpenAPI/MCP; MLflow-compatible API; multi-SDK. | Verified: GraphQL (`apps/graphql/schema.py`), OpenAPI generation, MCP server, MLflow-compat API, 3 SDKs. Outbound MCP and Java SDK missing. |
-| **Usability** | Consistent dashboard UX; accessible rendering; discoverable objects. | 27 dashboard views, Playwright-validated suites, WCAG 2.1 AA contrast fixes in history; object-app UX limited by missing auto-views/write-back (VOY-F-103/100). |
+| **Usability** | Consistent dashboard UX; accessible rendering; discoverable objects. | 26 dashboard views, Playwright-validated suites, WCAG 2.1 AA contrast fixes in history; object-app UX limited by missing auto-views/write-back (VOY-F-103/100). |
 | **Reliability** | Durable orchestration, retries, resumable jobs, fail-closed security defaults. | Temporal workflows for analysis/ingest/CDC/ML; resumable CDC cursors; intent engine fail-closed. Weakness: pipeline runs reported active without an executor (VOY-F-048) — a reliability AND honesty defect. |
-| **Security** | AuthN/AuthZ everywhere, tenant isolation, policy enforcement at query layer, audit. | RBAC guards on ≈436 routes, ABAC engine, RLS/column masking on the Trino path, audit middleware. Missing: markings propagation, export propagation, tamper-evident audit, encryption scope (VOY-F-081/085/086). |
-| **Maintainability** | Modularity, analyzability, testability; no dead code; docs match code. | 28 apps, ≈2,796 test functions in 155 files; active dead-code cleanup (§4.3). Rule "no stubs/TODOs in production paths" still violated by the action-notification stub and the dangling pipeline workflow — tracked in this document as Partial/Missing. |
+| **Security** | AuthN/AuthZ everywhere, tenant isolation, policy enforcement at query layer, audit. | RBAC guards on the 459 route declarations, ABAC engine, RLS/column masking on the Trino path, audit middleware. Missing: markings propagation, export propagation, tamper-evident audit, encryption scope (VOY-F-081/085/086). |
+| **Maintainability** | Modularity, analyzability, testability; no dead code; docs match code. | 25 Django apps (28 packages under `apps/`), 2,778 test functions (`tests/` + `apps/`); active dead-code cleanup (§4.3). Rule "no stubs/TODOs in production paths" still violated by the action-notification stub and the dangling pipeline workflow — tracked in this document as Partial/Missing. |
 | **Portability** | Deploy to cloud, on-prem, air-gapped; environment-adaptive configuration. | Compose + Helm/k8s verified. Air-gapped delivery, release channels, and edge portability missing (VOY-F-110/116). |
 
 ---
@@ -878,7 +882,7 @@ Per characteristic: requirement (SHALL) and verified current state. Quality requ
 
 1. **Method.** Static code inspection (file reads, symbol greps, cross-references between call sites and definitions) of the repository tree at 2026-12-08, including the uncommitted cleanup working tree. Runtime execution of the stack was not part of this audit; statuses describe code presence and wiring, and acceptance criteria are written to be executable as tests per ISO/IEC/IEEE 29119 conventions.
 2. **Evidence rule.** Every `Implemented` entry cites files opened during this audit. `Partial — verification limited to X` marks entries where inspection could not cover all runtime behaviour.
-3. **Known verification limits.** (a) Endpoint count is a grep of route declarations (~436), not a served-schema count. (b) MCP tool count follows the baseline audit (80); an independent count of tool/handler definitions in `apps/mcp/tools_*.py` yields ≈85 including helpers. (c) SDK maturity assessed at directory/file level. (d) Dashboard behaviour assessed from view inventory and Playwright suites presence, not interactive execution.
+3. **Known verification limits.** (a) Endpoint count is a grep of route declarations (459, `verify_doc_counts.py`), not a served-schema count (the committed OpenAPI document exposes 170 paths). (b) MCP tool count is the 80 `@mcp_app.tool` registrations in `apps/mcp/`; a prior "≈85 tool/handler defs incl. helpers" figure had no reproducible definition and was retired per the doc-truth rule. (c) SDK maturity assessed at directory/file level. (d) Dashboard behaviour assessed from view inventory and Playwright suites presence, not interactive execution.
 4. **Change control.** This document is the v4.1 functional baseline. Any status change requires a code reference (file + test) and a revision of §6 and §7 in the same change.
 
 *End of document — VOYANT-FRS-4.1.0.*

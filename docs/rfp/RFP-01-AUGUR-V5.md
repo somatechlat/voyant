@@ -445,7 +445,7 @@ profile and recorded in `docs/operations/`.
    coordinate with the metering workstream (master plan §3.8).
 4. **History retention:** indefinite retention vs. tiered archival to the lakehouse;
    GDPR interplay for EU tenants needs a policy decision (FATES/AEGIS).
-5. **Master-plan count discrepancy:** VOYANT-V5-MASTER-PLAN-5.0.0 §1.3 cites
-   "Temporal (19 workflows / 71 activities)"; direct count on 2026-12-08 finds 18
-   `@workflow.defn` classes and 63 `@activity.defn` registrations in default worker
-   mode (see RFP-03). Reconcile the master-plan number or document its counting basis.
+5. **Master-plan count discrepancy:** resolved 2026-12-09 — VOYANT-V5-MASTER-PLAN §1.3
+   (previously "Temporal (19 workflows / 71 activities)") now cites the verified
+   18 `@workflow.defn` classes and 63 `@activity.defn` registrations in default worker
+   mode (see RFP-03).

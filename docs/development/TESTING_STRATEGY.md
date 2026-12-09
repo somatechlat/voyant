@@ -42,14 +42,20 @@ VOYANT_SECURITY_ENABLED=false
 
 ### 2.1 Current Status (Verified)
 
-- **Test counts** (files / functions) are volatile after the 2026-12-08
-  dead-code cleanup — cite the CI test report rather than a hardcoded number.
-- **Passing status is not "all green"**: the last full run before the cleanup
-  had failures, the majority infra-dependent (tests that need the Docker
+- **Test counts** (files / functions) are volatile: measured 2026-12-09 at
+  2,778 test functions defined (`tests/` + `apps/`) and 2,358 collected by
+  pytest (`tests/` only) — reproduce with
+  `python3 scripts/verification/verify_doc_counts.py` and
+  `python3 -m pytest --collect-only -q`; cite the CI test report for the
+  current run.
+- **Passing status is not "all green"**: the full run of 2026-12-09 against the
+  Docker stack measured 2,358 collected — 2,278 passed, 25 failed, 48 skipped,
+  9 errors — the majority infra-dependent (tests that need the Docker
   stack: Postgres :45432, Redis :45379, Keycloak, Temporal, SpiceDB :50051,
   Kafka, Milvus on localhost). Tests that require those services skip or fail
   outside the full stack.
-- **Coverage**: measured at roughly 42% on the last full run — below the CI
+- **Coverage**: measured 46% on the full-stack run of 2026-12-09
+  (`python3 -m pytest --cov=apps`) — below the CI
   gate (`--cov-fail-under=50`). Do not report the gate as met until CI proves
   it.
 
@@ -129,7 +135,7 @@ docker compose exec voyant_api python -m pytest --cov=apps --cov-report=term-mis
 |-----------|--------|------------|
 | Full-stack tests fail outside Docker | Require Postgres :45432, Redis :45379, Keycloak, Temporal, SpiceDB :50051, Kafka, Milvus on localhost | Run in Docker CI only; do not report "0 failing" for local runs |
 | Integration tests need services | Require MinIO, Kafka, Milvus | Skip in local, run in CI |
-| Coverage below gate | Measured ~42% vs `--cov-fail-under=50` | Treat the gate as currently unmet; raise coverage before claiming compliance |
+| Coverage below gate | Measured 46% (2026-12-09 full-stack run) vs `--cov-fail-under=50` | Treat the gate as currently unmet; raise coverage before claiming compliance |
 | NLTK tests may skip | VADER lexicon not installed | `pytest.importorskip` |
 | Prophet tests skip | Not in test venv | `pytest.importorskip` |
 | SpiceDB tests skip | `authzed` module not in local env | Run in Docker CI only |

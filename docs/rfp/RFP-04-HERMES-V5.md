@@ -227,7 +227,7 @@ Sequencing: H1→H2→{H3→H4, H6, H7}→{H5, H8}→H9. H5 may parallelize with
 
 - **Test levels:** unit (SDK, manifest, drift math), integration (connector ↔ SeaTunnel/Kafka Connect ↔ MNEMOSYNE), system (full sync jobs in the 28-service compose), acceptance (design-partner scenarios).
 - **Traceability:** every P0/P1 FR AC maps to ≥1 automated test ID (`tests/hermes/test_frNNN_*`); the FR→test matrix is generated and checked in CI (doc-truth gate).
-- **Entry criteria:** post-cleanup suite green (2,355-test baseline); MNEMOSYNE commit API (RFP-06) available in a stub-free test double (contract tests).
+- **Entry criteria:** post-cleanup suite green (2,358-test baseline); MNEMOSYNE commit API (RFP-06) available in a stub-free test double (contract tests).
 - **Exit criteria (module GA):** all P0 ACs green in CI; soak: 24-h mixed-workload run with zero acknowledged data loss; tamper suite (E-1 plugin + agent disable) green; performance targets of §4 measured by the certification kit on a reference node, results published in `docs/rfp/` appendix.
 - **Named system tests:** `T-HERMES-01` kill/resume batch sync; `T-HERMES-02` CDC snapshot→stream cutover (zero loss); `T-HERMES-03` DELETE propagation; `T-HERMES-04` dropped-column drift `block`/`evolve`; `T-HERMES-05` behind-firewall agent sync on drop-all-inbound network; `T-HERMES-06` unsigned plugin rejection; `T-HERMES-07` mixed-format ingest provenance; `T-HERMES-08` 24-h soak.
 - **Regression:** existing ingestion tests (`tests/worker/test_ingest_activities.py` etc.) must remain green; polling-CDC honesty tests (its documented limitations are asserted, not hidden).

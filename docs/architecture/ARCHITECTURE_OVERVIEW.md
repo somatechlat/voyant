@@ -48,7 +48,7 @@ document, which describes the code as it exists)
 ## 3. Component Responsibilities
 
 ### 3.1 API Layer
-- Django Ninja REST endpoints (422 endpoints as of the 2026-12-08 audit) for core workflows and metadata.
+- Django Ninja REST endpoints (459 endpoints as of 2026-12-09, per `scripts/verification/verify_doc_counts.py`) for core workflows and metadata.
 - MCP server for agent tool invocation (80 tools).
 - GraphQL API (`apps/graphql/`).
 - Middleware for request ID, tenant scoping, and Soma context propagation

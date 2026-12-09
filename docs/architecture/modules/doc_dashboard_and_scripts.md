@@ -46,7 +46,7 @@ dashboard/src/
 ├── styles/                    # CSS/style definitions
 ├── lib/                       # Client helpers (API client, keyboard, etc.)
 ├── components/                # 9 shared components (see below)
-└── views/                     # 27 views (see below)
+└── views/                     # 26 views (see below)
 ```
 
 ### Components
@@ -71,17 +71,17 @@ shared components are:
 
 ### Views
 
-27 views under `dashboard/src/views/`: `view-agents`, `view-alerting`,
+26 views under `dashboard/src/views/`: `view-agents`, `view-alerting`,
 `view-approvals`, `view-audit`, `view-capsules`, `view-connectors`,
-`view-dashboard`, `view-dashboards`, `view-drift`, `view-features`,
+`view-dashboard`, `view-dashboards`, `view-features`,
 `view-governance`, `view-jobs`, `view-login`, `view-mcp`, `view-models`,
 `view-notifications`, `view-ontology`, `view-pipelines`, `view-scraper`,
 `view-search`, `view-settings`, `view-sources`, `view-sql`, `view-streaming`,
 `view-tenants`, `view-webhooks`, `view-workspaces`.
 
-Note: `view-drift.ts` is a leftover from the removed drift-detection stack —
-its backing `/ml/deployments/{id}/drift` endpoints no longer exist. Drift
-monitoring is not a current capability.
+Note: `view-drift.ts` (drift-detection stack) was deleted with its backing
+`/ml/deployments/{id}/drift` endpoints; earlier docs counted it as a 27th
+view. Drift monitoring is not a current capability.
 
 ### Testing
 

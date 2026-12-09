@@ -55,8 +55,8 @@ voyant/
 │   └── integrated/          # Minimal compose mode
 ├── docs/                    # Documentation
 ├── scripts/                 # Dev, ops, verification, examples
-├── dashboard/               # Frontend (Lit 3 + Vite, 27 views)
-├── cli/                     # Click CLI (~27 commands)
+├── dashboard/               # Frontend (Lit 3 + Vite, 26 views)
+├── cli/                     # Click CLI (26 leaf commands in 7 groups + root)
 ├── sdk/                     # Python, TypeScript, Go SDKs (no Java SDK)
 ├── docker/                  # Sandbox Dockerfile
 ├── manage.py                # Django management

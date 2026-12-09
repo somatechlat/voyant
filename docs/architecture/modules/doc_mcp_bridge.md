@@ -179,4 +179,4 @@ Singleton instances reused across tool calls:
 - Source creation/deletion goes through ORM with tenant filtering
 - SQL tools delegate to `TrinoClient` with full read-only validation
 - SSRF protection on scrape tools (via `apps/scraper/security.py`)
-- MCP API token configured via `mcp_api_token` setting for upstream calls
+- MCP tools read metadata/SQL config from `Settings` (Datahub GMS + Trino); no separate MCP API token

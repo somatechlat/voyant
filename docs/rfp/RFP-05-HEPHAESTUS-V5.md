@@ -241,7 +241,7 @@ Sequencing: P1→P2→P3→P4→{P5, P6}→{P7, P8, P9}→P10. P8 may paralleliz
 ## 9. Appendix A — Interfaces
 
 **Consumed:**
-- CHRONOS (RFP-03): durable run lifecycle (start, checkpoint, retry, cancel, signal), 18 existing Temporal workflows / 64 activities (`@workflow.defn`/`@activity.defn` grep, post-cleanup 2026-12-08) remain the backbone — this RFP adds run-lifecycle workflows through CHRONOS's API, not raw Temporal calls outside it.
+- CHRONOS (RFP-03): durable run lifecycle (start, checkpoint, retry, cancel, signal), 18 existing Temporal workflows / 63 activities (`@workflow.defn`/`@activity.defn` grep, measured 2026-12-09) remain the backbone — this RFP adds run-lifecycle workflows through CHRONOS's API, not raw Temporal calls outside it.
 - MNEMOSYNE (RFP-06): `commit → snapshotRef`, dataset branch/tag/hash refs, branch-fallback resolution, snapshot compare (per-node diffs), release manifest (dataset snapshot + git SHA + ontology version).
 - FATES (RFP-07): lineage event schema; run records feed emitters (declared I/O → lineage by construction).
 - AEGIS (RFP-08): sandbox policy, RLS/column-masking injection, audit.

@@ -62,7 +62,7 @@ Benchmark = Palantir Contour (table-scale analysis + boards) + Quiver (object/ti
 
 **Tally: Have 1 · Partial 10 · Missing 5.**
 
-**Honest summary:** the dashboard *interaction layer* is real — grid, drag/drop, resize, config, save, WS refresh (`view-dashboards.ts`) — and the component library (9 components in `dashboard/src/components/`: saas-sidebar, voyant-browser-canvas, voyant-chart, voyant-data-table, voyant-detail-panel, voyant-graph-view, voyant-metric-card, voyant-monaco-editor, voyant-pivot-table) is genuine Lit 3 code. What is missing is the **analysis model beneath it**: no data-binding layer (widget bodies honestly show "No data yet"), no formulas, no server-side pivot, no maps/timelines, no cross-filtering, no parameters at dashboard scope, no embedding. The dashboard UI stack (Lit 3 + Vite 7 + ECharts 6 + Monaco 0.56 per `dashboard/package.json`) is the right base. Note the audit brief's "20 components" figure is not reproducible from `dashboard/src/` (9 shared components + 27 views + 4 lib modules, `customElement` definitions total 36 across views and components); the file-verified counts are used.
+**Honest summary:** the dashboard *interaction layer* is real — grid, drag/drop, resize, config, save, WS refresh (`view-dashboards.ts`) — and the component library (9 components in `dashboard/src/components/`: saas-sidebar, voyant-browser-canvas, voyant-chart, voyant-data-table, voyant-detail-panel, voyant-graph-view, voyant-metric-card, voyant-monaco-editor, voyant-pivot-table) is genuine Lit 3 code. What is missing is the **analysis model beneath it**: no data-binding layer (widget bodies honestly show "No data yet"), no formulas, no server-side pivot, no maps/timelines, no cross-filtering, no parameters at dashboard scope, no embedding. The dashboard UI stack (Lit 3 + Vite 7 + ECharts 6 + Monaco 0.56 per `dashboard/package.json`) is the right base. Note the audit brief's "20 components" figure is not reproducible from `dashboard/src/` (9 shared components + 26 views + 4 lib modules, `customElement` definitions total 35 across views and components); the file-verified counts are used.
 
 ---
 
@@ -298,7 +298,7 @@ Estimates in engineer-weeks (ew). **Basis:** decomposition to ≤2-ew tasks; anc
 ### 9.3 Claims this document does NOT make
 
 - No claim of Superset integration existing today — it is a scoped adoption (D12.2), not present code.
-- The brief's "20 components" and "+12 endpoints" figures are not reproducible: `dashboard/src/components/` holds 9 components (27 views, 4 lib modules, 36 `customElement` definitions total), and `apps/dashboard_builder/api.py` exposes 11 route handlers. Verified counts are used throughout.
+- The brief's "20 components" and "+12 endpoints" figures are not reproducible: `dashboard/src/components/` holds 9 components (26 views, 4 lib modules, 35 `customElement` definitions total), and `apps/dashboard_builder/api.py` exposes 11 route handlers. Verified counts are used throughout.
 - Apache ECharts is an ASF **Top-Level Project** (graduated 2021-01-26), not incubating; the brief's "incubating" note is corrected on verified evidence.
 - Effort figures (§6) are estimates with stated basis, not measurements.
 - Performance targets (§4) are targets to be measured on the reference profile; the Arrow 5× figure is a *gate threshold* chosen conservatively, not a measured result.

@@ -124,7 +124,6 @@ All sensitive credentials are stored in Vault KV v2 at the `secret/` mount point
 | `keycloak_client_secret` | Keycloak auth |
 | `spicedb_grpc_preshared_key` | SpiceDB auth |
 | `vault_token` | Vault self-token |
-| `mcp_api_token` | MCP API bearer token |
 | `serper_api_key` | Search API |
 | `unstructured_api_key` | Document processing |
 | `motherduck_token` | Cloud DuckDB |
@@ -188,12 +187,12 @@ Run after first deployment or after model changes (per-app migrations live in
 
 ### 5.2 REST API
 
-Django Ninja surface — **422 REST endpoints** (2026-12-08 code audit). For
-cross-checking, the repository's `scripts/verification/check_doc_truth.py`
-measures raw Ninja route decorators instead: 459 repo-wide, 440 across the
-`/v1/`-mounted routers listed below plus 19 on the separately mounted
-MLflow-compatible API. The two figures use different counting methods; the
-audited API-surface count (422) is the number to cite. Per-router counts below
+Django Ninja surface — **459 REST endpoints** (route decorators, measured
+2026-12-09 by `scripts/verification/verify_doc_counts.py`): 440 across the
+`/v1/`-mounted routers listed below, plus 19 on the separately mounted
+MLflow-compatible API. An earlier audit cited "422 endpoints" via an
+undocumented counting method; that figure is not reproducible and is retired
+per the doc-truth rule (RULES §6). Per-router counts below
 are as measured by `check_doc_truth.py`:
 
 | Router | Path Prefix | Endpoints |

@@ -42,7 +42,7 @@ Palantir Foundry is the most effective decision platform ever built — and it i
 
 ### 1.3 The Honest Math
 
-- Voyant today (audited 2026-12-08): 141K LOC Python, 28 app packages, 80 MCP tools, ~420 REST endpoints, Temporal (19 workflows / 71 activities), real ontology engine with action executor + undo + approvals + sandboxed function runner + time travel + branching, 2,355 tests (2,313 passing).
+- Voyant today (measured 2026-12-09 via `scripts/verification/verify_doc_counts.py`): 122,775 LOC Python (excl. migrations), 28 app packages (25 registered as Django apps), 80 MCP tools, 459 REST endpoints (Ninja route decorators), Temporal (18 workflows / 63 activities), real ontology engine with action executor + undo + approvals + sandboxed function runner + time travel + branching, 2,778 test functions (2,358 collected by pytest; suite status: see CI).
 - The gap to "v5" is not mostly new code — it is **four missing subsystems** (dataset versioning/co-branching, computed lineage, markings propagation, evals/HITL) plus **hardening what exists** (SQL-path security, pipeline execution, generated SDKs, air-gap delivery).
 - Total plan: **≈400 engineer-weeks (≈7.8 engineer-years)** across M0–M6 (§5.11). With 5 FTE: **~19–21 months to M6 start**. With 3 FTE: ~30 months, or descope per §5.12.
 - We are not competing with Palantir's 20-year, $10.8B-TCV, 954-customer head start on its home turf. We are competing for the **80% of organizations that will never buy Foundry** — and for whom no existing OSS slice-stack delivers the governed-write ontology + agent grounding combination. Prior "open-source Palantir" attempts (Helix Foundry, OpenFoundry, Scrydon) were narrow slices; none fused the seven capabilities (§4.3). That fusion is the plan.
@@ -119,7 +119,7 @@ Everything in this diagram either exists in the repo today (mapped in §3.9) or 
 
 ### 3.2 Ontology Kernel — Semantic + Kinetic (extends `apps/ontology`)
 
-**Exists today:** 15 models in `apps/ontology/models.py` (994 LOC), action executor with undo (`action_executor.py`, 975 LOC), approvals, sandboxed function runner, time travel, branching, validators, query engine.
+**Exists today:** 14 model classes (plus 2 `TextChoices` enums) in `apps/ontology/models.py` (994 LOC), action executor with undo (`action_executor.py`, 1,001 LOC), approvals, sandboxed function runner, time travel, branching, validators, query engine.
 
 **v5 additions:**
 
@@ -176,7 +176,7 @@ Every element above is exportable to OWL/JSON-LD/OSI; `submission_criteria` gene
 2. **Two-level branching (co-branching):** `voyant branch create feature/x` creates (a) a dataset branch (Nessie ref), (b) a paired Git branch for code/transforms/ODL, (c) an ontology branch (extends existing `branching.py`). One release manifest binds dataset snapshot + git SHA + ontology version. Merge = data merge + code merge + ontology merge under one command with conflict checks. This is the real Foundry "Global Branching" analog.
 3. **Real pipeline execution engine** over the existing transforms library:
    - Transform specs declare **inputs and outputs** (declarative build — lineage by construction, P4).
-   - Orchestration on **existing Temporal** (19 workflows / 71 activities already): run lifecycle, retries, checkpoints, backfills.
+   - Orchestration on **existing Temporal** (18 workflows / 63 activities already): run lifecycle, retries, checkpoints, backfills.
    - Runners: **DuckDB runner** (single-node, dev/edge) and **Trino runner** (distributed). Same transform spec, two engines.
    - Run catalog: every run records input snapshot refs + output snapshot refs + code SHA → lineage events.
 4. **Pipeline Builder (visual DAG):** authoring exists; v5 ships a **read-only execution viewer first** (DAG + run status + data diffs per node), editable visual builder later in M4. Drag-and-drop DAG editing is not on the critical path; correct execution is.
@@ -416,7 +416,7 @@ Phases are sequential with intentional overlap; each phase has a **hard acceptan
 
 | Phase | Goal | Effort (ew) | Calendar (5 FTE) | Hard gate |
 |---|---|---|---|---|
-| M0 | Honesty + hardening | 10 | Weeks 1–2 (mostly done 2026-12-08) | 2355/2355 tests green; SQL-path RLS proven; docs metric-reproducible |
+| M0 | Honesty + hardening | 10 | Weeks 1–2 (mostly done 2026-12-08) | 100% of collected tests green on real Postgres (no untracked skips; 2,358 collected as of 2026-12-09); SQL-path RLS proven; docs metric-reproducible |
 | M1 | Ontology v5 kernel + computed lineage + markings propagation | 72 | ~Q1 (weeks 3–17) | Every governed write emits lineage; markings propagate 3 hops; OWL round-trip |
 | M2 | Dataset versioning + co-branching + real pipeline execution | 84 | ~Q2 (weeks 18–34) | Branch→run→merge→query reproducible; kill/resume test; 100GB Trino run |
 | M3 | Agent platform: tools, permissions, evals, HITL | 78 | ~Q3 (weeks 35–50) | Eval suite in CI; permission fuzz denies+audits; simulated actions roll back |
@@ -431,12 +431,12 @@ Phases are sequential with intentional overlap; each phase has a **hard acceptan
 
 **Deliverables:**
 - Finish wiring RLS/column-masking (`governance/cell_security.py`, `abac.py`) into the SQL execution paths (`apps/sql`, Trino + DuckDB handlers) — the audit flagged this as "being wired".
-- Fix the 20 failing tests → 2355/2355 green; quarantine policy: no test skipped without a tracked reason.
-- Coverage lift on kernel apps (`ontology`, `governance`, `mcp`, `pipelines`) from 42% overall toward 55%+ on those apps (weighted, honest metric).
+- Drive the full test suite to green on real Postgres (25 failed + 9 errors of 2,358 collected, measured 2026-12-09; live count on the FLIGHTBOOK §2 M0.1 board); quarantine policy: no test skipped without a tracked reason.
+- Coverage lift on kernel apps (`ontology`, `governance`, `mcp`, `pipelines`) from 46% overall (measured 2026-12-09, `pytest --cov=apps`; environment-sensitive) toward 55%+ on those apps (weighted, honest metric).
 - CI: doc-truth gate (exists) + secret scanning + dependency audit + import-linter rules (apps may not import across layers ad hoc).
 - ADRs for the four M1 subsystems (lineage schema, marking lattice, ODL draft, versioning store choice).
 
-**Acceptance gates:** (1) CI 100% green on main; (2) tests prove a non-cleared role gets masked columns / row filters on both DuckDB and Trino paths; (3) `make metrics` (or successor) reproduces every number in docs; (4) import-linter clean.
+**Acceptance gates:** (1) CI 100% green on main; (2) tests prove a non-cleared role gets masked columns / row filters on both DuckDB and Trino paths; (3) `python3 scripts/verification/verify_doc_counts.py` reproduces every inventory number in docs; (4) import-linter clean.
 
 **Effort:** 10 ew (residual). **Deps:** none. **OUT of scope:** any new feature; any refactor not required for the gates above.
 
@@ -481,7 +481,7 @@ Phases are sequential with intentional overlap; each phase has a **hard acceptan
 **Deliverables (repo-mapped):**
 - **`apps/versioning`:** Iceberg tables + Nessie-style refs (spike: Nessie vs Iceberg-native tags — 2 ew, evidence-driven decision, ADR); dataset branch/tag/hash API; snapshot metadata in Postgres control plane.
 - **Co-branching:** `voyant branch` CLI + API creating dataset branch ↔ Git branch ↔ ontology branch; **release manifest** binding dataset snapshot + git SHA + ontology version; merged release with conflict checks; two-level merge command.
-- **Pipeline execution engine** (real, over `pipelines/transforms.py`): declarative I/O specs, Temporal orchestration (reuse 19 workflows/71 activities; add run-lifecycle workflows), **DuckDB runner + Trino runner**, checkpoints/retries/backfills, run catalog, lineage events per run.
+- **Pipeline execution engine** (real, over `pipelines/transforms.py`): declarative I/O specs, Temporal orchestration (reuse 18 workflows / 63 activities; add run-lifecycle workflows), **DuckDB runner + Trino runner**, checkpoints/retries/backfills, run catalog, lineage events per run.
 - **DAG run viewer** (read-only) in `dashboard/`: run status, per-node data diffs (snapshot compare), lineage links.
 - Object-property materialization from versioned tables (ontology ↔ lakehouse binding).
 
@@ -693,7 +693,7 @@ In cut order: (1) M6 packs → 1 pack; (2) M4 no-code builder → action forms +
 
 ### 5.13 The First 90 Days (founder checklist)
 
-**Weeks 1–2 (M0 residual):** fix 20 failing tests; finish SQL-path RLS/masking wiring with tests on DuckDB+Trino; coverage instrumentation on kernel apps; secret-scan + dependency audit in CI. *Founder: license decision (Apache-2.0 core + Ops tier), trademark check, this plan reviewed and committed.*
+**Weeks 1–2 (M0 residual):** drive the failing tests to green (live count on the M0.1 board); finish SQL-path RLS/masking wiring with tests on DuckDB+Trino; coverage instrumentation on kernel apps; secret-scan + dependency audit in CI. *Founder: license decision (Apache-2.0 core + Ops tier), trademark check, this plan reviewed and committed.*
 
 **Weeks 3–6:** M1 kickoff — ODL v1 draft ADR + schema; lineage event schema ADR (OpenLineage alignment); marking lattice ADR; versioning-store spike brief (runs in M2 window but decided here to unblock design). *Founder: recruit 2 engineers (kernel + data) or contractors; open 3 design-partner conversations (target: EU public-sector, industrial, market-intel); write the first public post: "Why the ontology should be portable."*
 
@@ -723,7 +723,7 @@ In cut order: (1) M6 packs → 1 pack; (2) M4 no-code builder → action forms +
 
 ### 6.4 Test & Infrastructure Debt
 
-- **Risk:** 20 failing tests and 42% coverage today; new subsystems land on sand; CI flakiness erodes the doc-truth gate's authority.
+- **Risk:** a not-yet-green test suite and ~46% coverage (both measured 2026-12-09; live counts on the FLIGHTBOOK §2 M0.1 board); new subsystems land on sand; CI flakiness erodes the doc-truth gate's authority.
 - **Mitigation:** coverage floors per phase (M0: kernel apps ≥55%; M1: lineage+governance ≥65%; M3: evals+gateway ≥70%); flaky-test quarantine with 5-day expiry; every acceptance gate in this plan ships as an automated test or scripted drill — if it can't be tested, it can't be claimed (verification-before-completion discipline).
 
 ### 6.5 Community Adoption
@@ -762,7 +762,7 @@ Each item is decided by a spike + ADR before it blocks its phase. Nothing here i
 
 | Milestone | Technical (hard) | Adoption / business (leading) |
 |---|---|---|
-| **M0** | 2355/2355 green; RLS proven on 2 engines; 100% doc numbers reproducible | Plan committed; 2 design-partner conversations active |
+| **M0** | Full suite green on real Postgres (100% of collected tests; no untracked skips); RLS proven on 2 engines; 100% doc numbers reproducible | Plan committed; 2 design-partner conversations active |
 | **M1** | 100% governed-write lineage coverage (CI-enforced); OWL round-trip ≥99.9% semantic fidelity (defined in spec); markings 3-hop propagation + cell-policy bypass attempts = 0 in pentest suite | 1 design partner's real ontology loaded + exported; first "portable ontology" blog with ≥1 external discussion thread |
 | **M2** | Release-manifest byte-reproducibility on DuckDB runner; kill/resume test passing; 100GB Trino run within ADR budget | 2 LOIs signed; partner #1 runs a versioned pipeline on their data |
 | **M3** | Eval suite in CI (regression-gated); permission fuzz 100×50 = 0 leaks; simulated-action rollback clean; demo scenario eval-scored | Partner #1's agents operate on their ontology under governance; ≥1 external model (open-weight) validated in broker |
@@ -776,7 +776,7 @@ Each item is decided by a spike + ADR before it blocks its phase. Nothing here i
 
 ## 8. Appendix — Codebase Verdicts (reuse / extend / rewrite / delete)
 
-Baseline: post-cleanup audit 2026-12-08 (141K LOC Python, 28 app packages, 80 MCP tools, ~420 REST endpoints, 2,355 tests / 2,313 passing, 28-service compose + Helm). Verdicts are binding for M0–M2 unless an ADR supersedes.
+Baseline: measured 2026-12-09 (`scripts/verification/verify_doc_counts.py`; supersedes the 2026-12-08 audit figures): 122,775 LOC Python (excl. migrations), 28 app packages (25 Django apps), 80 MCP tools, 459 REST endpoints (route decorators), 2,778 test functions / 2,358 collected (suite status: CI), 28-service compose + Helm. Verdicts are binding for M0–M2 unless an ADR supersedes.
 
 ### 8.1 Django apps
 
@@ -816,7 +816,7 @@ Baseline: post-cleanup audit 2026-12-08 (141K LOC Python, 28 app packages, 80 MC
 | `dashboard/` (27-view Lit) | **REUSE + EXTEND** | Real e2e via Playwright; add lineage view (M1), DAG run viewer (M2), object views + builder + write-back (M4) |
 | `cli/` | **EXTEND** | Gains `voyant branch`, runner, updater, bundle commands |
 | `sdk/` (Python/TS/Go partial) | **REGENERATE or DELETE** | M4 makes them generated artifacts; hand-maintained SDKs are drift machines — no middle ground |
-| `tests/` (2355) | **REUSE + FIX** | 20 failing → green (M0); coverage floors per §6.4 |
+| `tests/` (2,358 collected) | **REUSE + FIX** | all green (M0; live failure count on the M0.1 board); coverage floors per §6.4 |
 | `infra/`, `docker/` (28 services, Helm) | **REUSE + EXTEND** | Base for updater/air-gap/edge profiles (M5); compose stays the dev truth |
 | `docs/` | **REUSE (under doc-truth gate)** | v4.0 specs remain historical record; v5 specs written per subsystem in M1+; this plan is the program spine |
 | `scripts/`, `Makefile`, CI | **EXTEND** | Metrics reproduction, import-linter, secret/dependency scanning (M0) |

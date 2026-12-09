@@ -14,13 +14,20 @@ code, they have been corrected or the document has been deleted. The honest
 functional-requirements accounting lives in v4.1:
 
 - **74 functional capabilities: 11 Implemented / 40 Partial / 23 Missing**
-  (see `docs/specifications/v4.1/VOYANT-FUNCTIONAL-REQUIREMENTS-SPEC.md`).
-- Verified system facts (2026-12-08): 422 REST endpoints, 80 MCP tools,
-  14 ontology data models (+2 enums), 27 dashboard views, Python/TypeScript/Go
-  SDKs (no Java SDK), Click CLI (~27 commands).
-- Tests are **not** all passing: the last full run before cleanup had failures,
-  mostly infra-dependent (Docker stack on localhost:45xxx/:50051). Coverage is
-  around 42%.
+  (see `docs/specifications/v4.1/VOYANT-FUNCTIONAL-REQUIREMENTS-SPEC.md`;
+  reproduce the tally with `grep -cE '^\*\*Status: (Implemented|Partial|Missing) · Priority'`
+  against that file's 74 `#### VOY-F-` parent sections).
+- Verified system facts (2026-12-09, reproducible via
+  `python3 scripts/verification/verify_doc_counts.py`): 459 REST route
+  declarations, 80 MCP tools,
+  14 ontology data models (+2 enums), 26 dashboard views, Python/TypeScript/Go
+  SDKs (no Java SDK), Click CLI (26 leaf commands in 7 subcommand groups +
+  root; reproduce: `grep -rhoE '@[a-z_]+\.command\(' cli/ | wc -l`).
+- Tests are **not** all passing: the full run of 2026-12-09 against the Docker
+  stack measured 2,358 collected — 2,278 passed, 25 failed, 48 skipped, 9
+  errors (mostly infra-dependent) — with 46% coverage
+  (`python3 -m pytest --cov=apps` on the full stack; run-state is
+  environment-sensitive — cite the CI report for current status).
 
 ---
 

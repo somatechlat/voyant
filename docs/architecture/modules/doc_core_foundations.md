@@ -156,7 +156,7 @@ Method `get_value()` — type-casts the stored value based on `value_type`.
 
 **Prefix**: `VOYANT_` (all env vars prefixed automatically)
 
-**Secret keys** (enforced to come from Vault in non-local environments): `minio_access_key`, `minio_secret_key`, `keycloak_client_secret`, `serper_api_key`, `mcp_api_token`, `spicedb_grpc_preshared_key`, `motherduck_token`, `unstructured_api_key`, and 5 OAuth provider secrets.
+**Secret keys** (enforced to come from Vault in non-local environments): `minio_access_key`, `minio_secret_key`, `keycloak_client_secret`, `serper_api_key`, `spicedb_grpc_preshared_key`, `motherduck_token`, `unstructured_api_key`, and 5 OAuth provider secrets.
 
 **Runtime env keys**: `env`, `debug`, `secrets_backend`, `database_url`, `redis_url`, `kafka_bootstrap_servers`, `temporal_host`, `temporal_namespace`, `temporal_task_queue`, `minio_endpoint`, `datahub_gms_url`, `keycloak_url`, `keycloak_realm`, `soma_policy_url`, `soma_memory_url`, `soma_orchestrator_url`, `flink_jobmanager_url`, `scraper_allow_local_hosts`, and more.
 
@@ -183,7 +183,7 @@ Method `get_value()` — type-casts the stored value based on `value_type`.
 ### Validators
 
 - **`validate_secrets_backend`** — Forbids `secrets_backend="env"` in staging/production. Enforces Vault or K8s secrets.
-- **`validate_required_external_config`** — In non-local envs, requires: `database_url`, `redis_url`, `kafka_bootstrap_servers`, `temporal_host`, `minio_endpoint`, `minio_access_key`, `minio_secret_key`, `datahub_gms_url`, `keycloak_url`, `keycloak_realm`, `keycloak_client_id`, `keycloak_client_secret`, `mcp_api_url`.
+- **`validate_required_external_config`** — In non-local envs, requires: `database_url`, `redis_url`, `kafka_bootstrap_servers`, `temporal_host`, `minio_endpoint`, `minio_access_key`, `minio_secret_key`, `datahub_gms_url`, `keycloak_url`, `keycloak_realm`, `keycloak_client_id`, `keycloak_client_secret`.
 
 ### `_resolve_vault_secrets(settings)`
 

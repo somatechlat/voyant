@@ -57,7 +57,7 @@ In the Voyant sight/oracle naming strategy (Voyant = "seer"), PANTHEON — *pan*
 | 63 | OSDK: pro-code SDKs generated from OpenAPI (TypeScript, Python, Java) | Handwritten clients — Python 129 public methods (`sdk/python/voyant/*.py`), TS (`sdk/typescript/src`), Go 58 exported methods (`sdk/go/*.go`). Contract source: `docs/api/openapi.json` (170 paths, CI-enforced freshness at `.github/workflows/ci.yml:67-91`). No generation pipeline. **Java intentionally dead (removed M0) and stays dead** | Partial |
 | 64 | Auto-generated object views (full + panel) with render hints; embeddable in Workshop and Slate | Manual detail panel component (`dashboard/src/components/voyant-detail-panel.ts`), graph/table/pivot components (`voyant-graph-view.ts`, `voyant-data-table.ts`, `voyant-pivot-table.ts`), ontology admin view (`dashboard/src/views/view-ontology.ts`). No render-hint-driven auto-generation, no object-type→view mapping, no embed protocol | Partial |
 | 65 | Workflow tools: event automations UI, workflow lineage view, solution-design tooling | Real workflow runtime surface: Temporal client (`apps/core/lib/temporal_client.py`), workflow packages (`apps/workflows/`, `apps/streaming/workflow.py`), pipeline views (`dashboard/src/views/view-pipelines.ts`). No event-automation authoring UI, no workflow lineage view | Partial |
-| 66 | Documentation/knowledge surfaces that feed AIP in-platform assist | Large static doc corpus (`docs/`, ~2,355-test-verified README claims per CI doc-truth gate) and MCP tool surface (`apps/mcp`). No indexed in-platform knowledge surface wired to assist | Partial |
+| 66 | Documentation/knowledge surfaces that feed AIP in-platform assist | Large static doc corpus (`docs/`, ~2,358-test-verified README claims per CI doc-truth gate) and MCP tool surface (`apps/mcp`). No indexed in-platform knowledge surface wired to assist | Partial |
 
 **Tally: Have 0 · Partial 5 · Missing 1.**
 
@@ -118,7 +118,7 @@ Priority key: **P0** = ship-blocking for M4 exit; **P1** = required for GA; **P2
 | RFP-13-NFR-005 | Functional suitability — interoperability | Generated SDKs pass a shared cross-language contract suite (same fixtures → same request/response shapes) | Contract suite executed per language in CI |
 | RFP-13-NFR-006 | Usability | A competent analyst composes a write-back app in < 30 minutes unaided | Timed usability test (5 participants) at M4 exit |
 | RFP-13-NFR-007 | Portability — adaptability | App definitions are plain JSON + OWL-referenced type IDs; import/export requires no Voyant services beyond the API | Export bundle inspection test |
-| RFP-13-NFR-008 | Compatibility | Lit 3 + Vite dashboard stack preserved (27 views / 20 components); builder components reuse `dashboard/src/components/*` primitives | Component reuse audit in code review |
+| RFP-13-NFR-008 | Compatibility | Lit 3 + Vite dashboard stack preserved (26 views / 9 shared components); builder components reuse `dashboard/src/components/*` primitives | Component reuse audit in code review |
 
 ---
 
@@ -126,7 +126,7 @@ Priority key: **P0** = ship-blocking for M4 exit; **P1** = required for GA; **P2
 
 | Concern | Selection | License / Foundation | Rationale |
 |---|---|---|---|
-| Builder UI runtime | Lit 3 + Vite (existing stack) | BSD-3 (OpenJS-adjacent) | Already the dashboard's runtime (27 views); no ASF component provides a comparable typed web-component toolchain. **Exception E13-1** |
+| Builder UI runtime | Lit 3 + Vite (existing stack) | BSD-3 (OpenJS-adjacent) | Already the dashboard's runtime (26 views); no ASF component provides a comparable typed web-component toolchain. **Exception E13-1** |
 | Chart/graph widgets | Reuse `voyant-chart.ts` / `voyant-graph-view.ts`; evaluate **Apache ECharts** for new widget types | ECharts: Apache-2.0, ASF TLP | ASF-first for new visualization capability |
 | SDK generation | **openapi-generator** orchestrated by a thin in-repo pipeline | Apache-2.0 (project under OpenAPITools; not ASF) | No ASF tool generates high-quality TS+Python+Go clients from OpenAPI 3 (Apache CXF is Java-centric server-side). **Exception E13-2** |
 | Definition format | JSON Schema + OpenAPI 3.1 (docs/api/openapi.json as contract source) | OpenJS / OpenAPI Initiative | Standards-based, CI-verifiable |
@@ -165,7 +165,7 @@ Priority key: **P0** = ship-blocking for M4 exit; **P1** = required for GA; **P2
 | Levels | Unit (component state machines), integration (API round-trips), system (Playwright e2e in `dashboard/e2e/`, incl. `wysiwyg.spec.ts`), acceptance (timed write-back app build, FR-003/006 demo) |
 | Techniques | Requirements-based (one test-minimum per FR), boundary values (permission fuzz: owner/inherited/denied), state-transition (builder edit conflicts), data-flow (definition export→import round-trip) |
 | Traceability | Each FR row maps to ≥1 named test ID in the test catalog; CI doc-truth gate extends to RFP traceability table |
-| Entry criteria | M0 test suite green (2,355 baseline), NOMOS RFP-02 action API available in a branch sandbox |
+| Entry criteria | M0 test suite green (2,358 baseline), NOMOS RFP-02 action API available in a branch sandbox |
 | Exit criteria | All P0 FRs pass; P1 FRs pass or carry a dated waiver; contract suite green in 3 languages; no permission-fuzz escape (0 unlogged denials) |
 | Regression | Builder definition snapshots + SDK regeneration diff gate run on every PR |
 

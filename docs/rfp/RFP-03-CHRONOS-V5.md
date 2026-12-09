@@ -100,11 +100,11 @@ Verdicts: **Have**, **Partial**, **Missing** as defined in RFP-01.
 
 **Gap counts (9 rows): Have 1 · Partial 6 · Missing 2.**
 
-> **Count note (honesty):** the v5 master plan §1.3 says "19 workflows / 71
-> activities". The verified count on 2026-12-08 is **18 `@workflow.defn` classes** and
+> **Count note (honesty):** the v5 master plan §1.3 previously cited "19 workflows / 71
+> activities". The verified count (re-measured 2026-12-09 via `scripts/verification/verify_doc_counts.py`) is **18 `@workflow.defn` classes** and
 > **63 `@activity.defn` registrations** in default worker mode
 > (`apps/worker/worker_main.py:150-238`); scraper mode registers 1 workflow + 8
-> activities (`:138-148`). This RFP uses the verified counts; see RFP-01 App. B §5.
+> activities (`:138-148`). The master plan was reconciled to 18/63 on 2026-12-09; this RFP uses the verified counts; see RFP-01 App. B §5.
 
 ---
 
@@ -449,6 +449,6 @@ reference profile and recorded in `docs/operations/`.
 4. **Air-gap Temporal packaging:** bundling the dev server vs. a production
    cluster (Cassandra/PG/MySQL backend) in the air-gap image — size/support tradeoff
    for ARTEMIS-class deployments.
-5. **Count reconciliation:** master plan §1.3 "19 workflows / 71 activities" vs.
-   verified 18/63 (see §2 note) — the master plan should adopt the verified counting
-   basis or document its own.
+5. **Count reconciliation:** resolved 2026-12-09 — master plan §1.3 (previously
+   "19 workflows / 71 activities") now adopts the verified counting basis,
+   18 workflows / 63 activities (see §2 note).

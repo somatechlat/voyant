@@ -145,18 +145,28 @@ Each module has ONE authoritative doc containing ISO requirements + detailed des
 | Metric | Value |
 |--------|-------|
 | Version | 4.0.0 |
-| Python LOC | 89,873 (excl. migrations; measured 2026-12-08) |
-| TypeScript LOC | 16,109 (dashboard/src; measured 2026-12-08) |
-| Django apps | 25 (in INSTALLED_APPS) |
-| REST endpoints | 422 (+28 admin, +19 MLflow-compatible = 459 route decorators) |
+| Python LOC | 122,775 (all `*.py` excl. migrations; measured 2026-12-09) |
+| TypeScript LOC | 16,109 (dashboard/src; measured 2026-12-09) |
+| Django apps | 25 (in INSTALLED_APPS; 28 packages under `apps/`) |
+| REST endpoints | 459 (Django Ninja route decorators across `apps/`) |
 | MCP tools | 80 |
-| Temporal workflows | 18 workflows / 64 activities |
-| Test functions | See CI report (full suite runs against the Docker stack) |
+| Temporal | 18 workflows / 63 activities (`@workflow.defn` / `@activity.defn` in `apps/`) |
+| Test functions | 2,778 defined (`tests/` + `apps/`); 2,358 collected by pytest (`tests/`) — run status: CI report (full suite runs against the Docker stack) |
 | Playwright E2E | tests/e2e — result in CI report |
-| Docker services | 28 (standalone compose, images digest-pinned) |
+| Docker services | 28 (committed standalone compose, measured 2026-12-09; reproduce: `docker compose -f infra/standalone/docker-compose.yml config --services \| wc -l` — uncommitted infra WIP adds a 29th, a DataHub Postgres init service) |
 | Functional capability status | 74 capabilities: 11 Implemented / 40 Partial / 23 Missing (v4.1 FR spec) |
 | ISO 25010 coverage | NFRs specified per module in RFP-01..18; measured status in v4.1 spec |
 | Top P0 gaps | Pipeline execution engine · markings propagation · model-to-ontology binding · eval framework |
+
+*Every inventory metric above is reproducible by
+`python3 scripts/verification/verify_doc_counts.py` (the CI doc-truth gate);
+the pytest-collected test count is reproduced by
+`python3 -m pytest --collect-only -q`. The capability tally is reproduced from
+the v4.1 FR spec's 74 `#### VOY-F-` parent sections:
+`grep -oE '^\*\*Status: (Implemented|Partial|Missing) · Priority' docs/specifications/v4.1/VOYANT-FUNCTIONAL-REQUIREMENTS-SPEC.md | sort | uniq -c`.
+Counts were reconciled to one measured
+source of truth on 2026-12-09 (previously disagreeing with the v5 master plan
+§1.3 and the v4.1 FR spec §4.2).*
 
 ---
 
