@@ -40,13 +40,17 @@ from apps.intent.engine import (
 
 
 @pytest.fixture
-def engine():
-    """Create a fresh IntentEngine with default limits."""
+def engine(settings):
+    """Create a fresh IntentEngine with the LLM disabled (pure validation).
+
+    AI/LLM behavior is resolved from Django settings (single source of truth),
+    so the LLM is disabled there — this drives generate_plan's fail-closed
+    unavailable path instead of a live provider call.
+    """
     reset_intent_engine()
-    eng = IntentEngine()
-    eng._settings.llm_provider = "none"  # disable LLM for pure validation tests
-    eng._settings.intent_engine_enabled = True
-    return eng
+    settings.LLM_PROVIDER = "none"
+    settings.INTENT_ENGINE_ENABLED = True
+    return IntentEngine()
 
 
 @pytest.fixture
@@ -440,8 +444,6 @@ class TestLLMFailover:
 
         with patch("apps.intent.engine.get_failover_chain", return_value=chain):
             engine._call_single_provider = mock_call_single
-            # Need to enable LLM for this test
-            engine._settings.llm_provider = "groq"
             plan = engine._call_llm(
                 "show sources", IntentType.QUERY, {}, tenant_id
             )
@@ -468,7 +470,6 @@ class TestLLMFailover:
 
         with patch("apps.intent.engine.get_failover_chain", return_value=chain):
             engine._call_single_provider = mock_call_single
-            engine._settings.llm_provider = "groq"
             plan = engine._call_llm(
                 "show sources", IntentType.QUERY, {}, tenant_id
             )

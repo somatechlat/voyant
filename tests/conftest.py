@@ -38,13 +38,27 @@ _HostSide = _secrets_dir.is_dir()
 
 _pg_password = _read_secret("postgres_password", "")
 if _HostSide:
-    os.environ["VOYANT_DATABASE_URL"] = f"postgresql://voyant:{_pg_password}@localhost:45432/voyant"
+    _pg_url = f"postgresql://voyant:{_pg_password}@localhost:45432/voyant"
+    os.environ["VOYANT_DATABASE_URL"] = _pg_url
+    # The unprefixed DATABASE_URL is what Settings.database_url reads (alias) and
+    # what voyant_project.settings uses to build DATABASES. pyproject.toml's
+    # pytest-env hardcodes DATABASE_URL=...voyant:voyant@... which the live
+    # Postgres (initialized from infra/standalone/secrets) rejects. Overriding it
+    # here — at module import, before any connection is built — makes every suite
+    # use the one real credential source. No fallback: a wrong password fails.
+    os.environ["DATABASE_URL"] = _pg_url
     _redis_password = _read_secret("redis_password", "")
     os.environ["VOYANT_REDIS_URL"] = f"redis://:{_redis_password}@localhost:45379/0"
     os.environ["VOYANT_KEYCLOAK_URL"] = "http://localhost:45180"
     os.environ["VOYANT_TEMPORAL_HOST"] = "localhost:45233"
     os.environ["TEMPORAL_HOST"] = "localhost:45233"
     os.environ["VOYANT_SPICEDB_ENDPOINT"] = "localhost:50051"
+    # Kafka publishes EXTERNAL on host 45092 (advertised localhost:45092). The
+    # producer reads settings.kafka_bootstrap_servers (VOYANT_ prefixed); the
+    # consumer fixture reads KAFKA_BOOTSTRAP_SERVERS. Point both at the real host
+    # port so emit+consume land on the same broker as the running stack.
+    os.environ["VOYANT_KAFKA_BOOTSTRAP_SERVERS"] = "localhost:45092"
+    os.environ["KAFKA_BOOTSTRAP_SERVERS"] = "localhost:45092"
 else:
     # Running inside a Docker container — use Docker service hostnames.
     # VOYANT_DATABASE_URL and VOYANT_REDIS_URL are already set by
@@ -113,6 +127,59 @@ import apps.core.lib.temporal_client  # noqa: E402
 apps.core.lib.temporal_client._client = None
 
 
+def _database_config(test_name: str | None = None) -> dict:
+    """Build the Django ``default`` DB config from the real, secrets-based creds.
+
+    Single source of truth for test-database credentials (RULES §13). The real
+    Postgres password lives in ``infra/standalone/secrets/postgres_password``;
+    ``pyproject.toml``'s pytest-env hardcodes fake ``voyant:voyant`` credentials
+    that the live database rejects. No fallback: a wrong password fails loudly.
+    """
+    if _HostSide:
+        _url = os.environ.get("VOYANT_DATABASE_URL", "")
+        if _url and "://" in _url:
+            import urllib.parse
+
+            _p = urllib.parse.urlparse(_url)
+            _host = _p.hostname or "localhost"
+            _port = str(_p.port or 45432)
+            _password = _p.password or ""
+            _name = (_p.path or "/voyant").lstrip("/") or "voyant"
+            _user = _p.username or "voyant"
+        else:
+            _host, _port = "localhost", "45432"
+            _password, _name, _user = _pg_password, "voyant", "voyant"
+    else:
+        _host, _port = "voyant_postgres", "5432"
+        _password, _name, _user = _pg_password, "voyant", "voyant"
+    return {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": _name,
+        "USER": _user,
+        "PASSWORD": _password,
+        "HOST": _host,
+        "PORT": _port,
+        "TEST": {"NAME": test_name or "test_voyant"},
+    }
+
+
+# Apply the real DB credentials at IMPORT time — before pytest-django's session-
+# scoped django_db_setup runs create_test_db. Function-scoped fixtures run too
+# late for create_test_db; setting settings.DATABASES here means every suite's
+# test DB is created with the real password, not pyproject's fake one.
+from django.conf import settings as _django_settings  # noqa: E402
+from django.db import connections as _django_connections  # noqa: E402
+
+_default_db = _database_config()
+_django_settings.DATABASES = {
+    **getattr(_django_settings, "DATABASES", {}),
+    "default": _default_db,
+}
+for _conn in _django_connections.all():
+    _test_cfg = {**_conn.settings_dict.get("TEST", {}), **_default_db["TEST"]}
+    _conn.settings_dict.update({**_default_db, "TEST": _test_cfg})
+
+
 @pytest.fixture(autouse=True)
 def force_settings_isolation(settings):
     """
@@ -120,29 +187,10 @@ def force_settings_isolation(settings):
     """
     settings.SECRET_KEY = os.environ["VOYANT_SECRET_KEY"]
 
-    # Parse DATABASE_URL to extract connection details (password from secrets)
-    _database_url = os.environ.get("VOYANT_DATABASE_URL", "")
-    if _database_url and "://" in _database_url:
-        import urllib.parse
-        _parsed = urllib.parse.urlparse(_database_url)
-        _db_host = _parsed.hostname or ("localhost" if _HostSide else "voyant_postgres")
-        _db_port = str(_parsed.port or (45432 if _HostSide else 5432))
-        _db_password = _parsed.password or ""
-        _db_name = (_parsed.path or "/voyant").lstrip("/") or "voyant"
-        _db_user = _parsed.username or "voyant"
-    else:
-        _db_host = "localhost" if _HostSide else "voyant_postgres"
-        _db_port = "45432" if _HostSide else "5432"
-        _db_password = _pg_password or ""
-        _db_name = "voyant"
-        _db_user = "voyant"
-    settings.DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": _db_name,
-            "USER": _db_user,
-            "PASSWORD": _db_password,
-            "HOST": _db_host,
-            "PORT": _db_port,
-        }
-    }
+    # Re-apply the shared real-credential DB config per test, preserving any
+    # per-suite TEST.NAME isolation (e.g. tests/integration/conftest.py sets
+    # TEST.NAME=test_voyant_integration to avoid create/drop collisions).
+    _prev_test = settings.DATABASES.get("default", {}).get("TEST", {})
+    _db = _database_config()
+    _db["TEST"] = {**_db["TEST"], **dict(_prev_test)}
+    settings.DATABASES = {**settings.DATABASES, "default": _db}
