@@ -20,30 +20,48 @@ Voyant supports two deployment modes controlled by `VOYANT_DEPLOYMENT_MODE`:
 
 ## 2. Standalone Deployment (Production-Ready)
 
-### 2.1 Services (20)
+### 2.1 Services (~28, `infra/standalone/docker-compose.yml` is authoritative)
 
 | Category | Service | Image | Port |
 |----------|---------|-------|------|
 | Core | voyant_api | Custom Dockerfile | 45000:8000 |
 | Core | voyant_worker | Custom Dockerfile | 45090:9090 |
-| Data | voyant_postgres | postgres:16 | 45432:5432 |
-| Cache | voyant_redis | redis:7 | 45379:6379 |
-| Messaging | voyant_kafka | bitnami/kafka | 45092:9092 |
+| Frontend | voyant_dashboard | Custom Dockerfile (nginx) | 45001:80 |
+| Data | voyant_postgres | postgres:16-alpine | 45432:5432 |
+| Cache | voyant_redis | redis:7-alpine | 45379:6379 |
+| Messaging | voyant_kafka | apache/kafka:3.7.0 | 45092:9092 |
 | Object Storage | voyant_minio | minio/minio | 45900:9000, 45901:9001 |
-| SQL Engine | voyant_trino | trinodb/trino | 45080:8080 |
-| Vector DB | voyant_milvus | milvusdb/milvus | 19530 |
-| Vector Meta | voyant_etcd | quay.io/coreos/etcd | internal |
-| Workflow | voyant_temporal | temporalio/server | 45233:7233 |
-| Workflow UI | voyant_temporal_ui | temporalio/ui | 45089:8080 |
-| Identity | voyant_keycloak | keycloak/keycloak | 45180:8080 |
-| Secrets | voyant_vault | hashicorp/vault | 45820:8200 |
-| Authorization | voyant_spicedb | authzed/spicedb | 50051, 50052, 8443 |
+| Object Storage | voyant_minio_init | minio/mc (init job) | internal |
 | Search | voyant_searxng | searxng/searxng | 45088:8080 |
-| Governance | voyant_elasticsearch | elasticsearch | 45200:9200 |
-| Streaming | voyant_flink_jobmanager | flink:1.18.1 | 45082:8081 |
-| Streaming | voyant_flink_taskmanager | flink:1.18.1 | internal |
-| Anti-bot | voyant_browserless | browserless/chrome | 45300:3000 |
-| Anti-bot | voyant_flaresolverr | flaresolverr | 45191:8191 |
+| Workflow | voyant_temporal | temporalio/auto-setup:1.24.2 | 45233:7233 |
+| Workflow UI | voyant_temporal_ui | temporalio/ui | 45089:8080 |
+| SQL Engine | voyant_trino | trinodb/trino:434 | 45080:8080 |
+| Logging | voyant_elasticsearch | elasticsearch:7.17.16 | 45200:9200 |
+| Metadata (optional) | voyant_datahub_gms | linkedin/datahub-gms | 45081:8080 |
+| Metadata (optional) | voyant_datahub_frontend | linkedin/datahub-frontend-react | 45002:9002 |
+| Secrets | voyant_vault | hashicorp/vault:1.15 | 45820:8200 |
+| Authorization | voyant_spicedb | Custom Dockerfile | 50051, 50052, 8443 |
+| Identity | voyant_keycloak | quay.io/keycloak/keycloak:23.0 | 45180:8080 |
+| IoT | voyant_mqtt | eclipse-mosquitto:2.0 | 45183:1883 |
+| IoT | voyant_mqtt_bridge | Custom Dockerfile | internal |
+| Streaming | voyant_windowed_aggregation | Custom Dockerfile | internal |
+| Streaming | voyant_cdc_capture | Custom Dockerfile | internal |
+| Vector Meta | voyant_etcd | quay.io/coreos/etcd:v3.5.14 | internal |
+| Vector DB | voyant_milvus | milvusdb/milvus:v2.4.17 | 19530, 9091 |
+| Anti-bot | voyant_flaresolverr | ghcr.io/flaresolverr/flaresolverr | 45191:8191 |
+| Anti-bot | voyant_browserless | ghcr.io/browserless/chromium | 45300:3000 |
+| Streaming (optional) | voyant_flink_jobmanager | flink:1.18.1-java17 | 45082:8081 |
+| Streaming (optional) | voyant_flink_taskmanager | flink:1.18.1-java17 | internal |
+
+Honest scope notes:
+- The **streaming analytics path** is the Python jobs `voyant_cdc_capture`
+  (polling PostgreSQL CDC → Kafka) and `voyant_windowed_aggregation`
+  (Kafka→Kafka tumbling windows). The repository ships **no Flink job JAR and
+  no Flink SQL**; the Flink services are optional infra retained for the REST
+  bridge (`apps/streaming/flink_client.py`) and are not required to run Voyant.
+- The **DataHub services** back an optional metadata-lookup client only
+  (`apps/governance/lib/datahub.py`, feature flag `enable_datahub`). Governance
+  enforcement (policies, contracts, RLS, column masking, audit) is Voyant-native.
 
 ### 2.2 Startup
 
@@ -52,28 +70,24 @@ cd infra/standalone
 docker compose up -d
 ```
 
-Startup order is managed by `depends_on` with healthchecks:
-1. etcd, redis, postgres, minio (infrastructure)
-2. vault, kafka (messaging/secrets)
-3. spicedb, keycloak, elasticsearch (security/governance)
-4. trino, milvus, flink_jobmanager (analytics)
-5. flink_taskmanager (depends on jobmanager healthcheck)
-6. voyant_api, voyant_worker (application — depend on postgres, redis, kafka, vault)
-7. temporal, temporal_ui (workflow — depends on postgres)
+Startup order is managed by `depends_on` with healthchecks; the compose file is
+the authoritative dependency graph.
 
 ### 2.3 Health Checks
 
-All critical services have Docker healthchecks:
+Critical services carry Docker healthchecks (shared `x-healthcheck` anchor and
+per-service `test:` commands in the compose file):
 
-| Service | Healthcheck | Interval |
-|---------|------------|----------|
-| voyant_api | `curl -f http://localhost:8000/healthz` | 30s |
-| voyant_worker | `curl -f http://localhost:9090/metrics` | 30s |
-| voyant_postgres | `pg_isready` | 10s |
-| voyant_redis | `redis-cli ping` | 10s |
-| voyant_minio | `curl -f http://localhost:9000/minio/health/live` | 30s |
-| voyant_etcd | `etcdctl endpoint health` | 10s |
-| voyant_flink_jobmanager | `curl -f http://localhost:8081/overview` | 10s |
+| Service | Healthcheck |
+|---------|------------|
+| voyant_api | `curl -f http://localhost:8000/healthz` |
+| voyant_worker | `curl -f http://localhost:9090/metrics` |
+| voyant_dashboard | `curl -sf http://localhost/` |
+| voyant_postgres | `pg_isready -U voyant` |
+| voyant_redis | `redis-cli ping` (secret-backed password) |
+| voyant_minio | `curl -f http://localhost:9000/minio/health/live` |
+| voyant_etcd | `etcdctl endpoint health` |
+| voyant_milvus | `curl -f http://localhost:9091/healthz` |
 
 ---
 
@@ -109,6 +123,11 @@ All sensitive credentials are stored in Vault KV v2 at the `secret/` mount point
 | `serper_api_key` | Search API |
 | `unstructured_api_key` | Document processing |
 | `motherduck_token` | Cloud DuckDB |
+| `oauth_google_client_secret` / `oauth_github_client_secret` / `oauth_microsoft_client_secret` | OAuth per-provider secrets |
+
+LLM provider API keys are **not** Vault-managed secrets: they are read from the
+environment (for example the MiMo key via `VOYANT_MIMO_API_KEY`). Never commit
+or document API key values.
 
 ### 3.4 Non-Secret Configuration (.env)
 
@@ -146,7 +165,8 @@ environment:
 docker compose exec voyant_api python manage.py migrate
 ```
 
-25 migrations across all apps. Run after first deployment or after model changes.
+Run after first deployment or after model changes (per-app migrations live in
+`apps/<domain>/migrations/`).
 
 ---
 
@@ -161,24 +181,56 @@ docker compose exec voyant_api python manage.py migrate
 | `GET /status` | Administrative status report |
 | `GET /version` | API version metadata |
 
-### 5.2 REST API (199 endpoints under `/v1/`)
+### 5.2 REST API
+
+Django Ninja surface — **422 REST endpoints** (2026-12-08 code audit). For
+cross-checking, the repository's `scripts/verification/check_doc_truth.py`
+measures raw Ninja route decorators instead: 459 repo-wide, 440 across the
+`/v1/`-mounted routers listed below plus 19 on the separately mounted
+MLflow-compatible API. The two figures use different counting methods; the
+audited API-surface count (422) is the number to cite. Per-router counts below
+are as measured by `check_doc_truth.py`:
 
 | Router | Path Prefix | Endpoints |
 |--------|-------------|-----------|
-| sources_router | `/v1/sources` | CRUD + discover |
-| jobs_router | `/v1/jobs` | ingest, profile, quality, analyze, cancel |
-| sql_router | `/v1/sql` | query, tables, columns |
-| governance_router | `/v1/governance` | lineage, schema, quotas, search |
-| presets_router | `/v1/presets` | list, execute, kpi_templates |
-| artifacts_router | `/v1/artifacts` | list, download |
-| analyze_router | `/v1/analyze` | create analysis job |
-| discovery_router | `/v1/discovery` | services CRUD, scan |
-| search_router | `/v1/search` | query, index |
-| scrape_router | `/v1/scrape` | fetch, extract, ocr, parse_pdf, transcribe, deep_archive, start, status, cancel |
-| capsules_router | `/v1/capsules` | create, install, run, registry, export, import |
-| ingestion_router | `/v1/ingestion` | connect, provision-destination |
+| ontology_router (+ branching/scenario routers) | `/v1/ontology` | 80 |
+| governance_router | `/v1/governance` | 42 |
+| scraper_v2_router | `/v1/scraper/v2` | 40 |
+| admin_router | `/v1/admin` | 28 |
+| ml_router | `/v1/ml` | 28 |
+| streaming_router | `/v1/streaming` | 17 |
+| workspaces_router | `/v1/workspaces` | 16 |
+| features_router | `/v1/features` | 15 |
+| capsules_router | `/v1/capsules` | 14 |
+| pipelines_router | `/v1/pipelines` | 13 |
+| scrape_router | `/v1/scrape` | 12 |
+| dashboards_router | `/v1/dashboards` | 11 |
+| template_router | `/v1/scraper` | 11 |
+| uptp_router | `/v1/uptp` | 10 |
+| alerting router | `/v1/alerting` | 9 |
+| llm_router | `/v1/llm` | 9 |
+| sql_router | `/v1/sql` | 9 |
+| approval_router | `/v1/approvals` | 7 |
+| notifications_router | `/v1/notifications` | 7 |
+| jobs_router | `/v1/jobs` | 6 |
+| ingestion_router | `/v1/ingestion` | 6 |
+| intent_router | `/v1/intent` | 6 |
+| sources_router | `/v1/sources` | 6 |
+| webhooks_router | `/v1/webhooks` | 6 |
+| auth_router | `/v1/auth` | 5 |
+| presets_router | `/v1/presets` | 7 |
+| discovery_router | `/v1/discovery` | 4 |
+| search_router | `/v1/search` | 4 |
+| sensors routers | `/v1/sensors` | 9 |
+| artifacts_router | `/v1/artifacts` | 2 |
+| analyze_router | `/v1/analyze` | 1 |
 
-### 5.3 MCP Server (67 tools at `/mcp`)
+A separate NinjaAPI mount serves the **MLflow-compatible API** (19 endpoints),
+and GraphQL is served by `apps.graphql`. Pipeline endpoints cover authoring,
+DAG validation, transforms catalog, and import/export — **pipeline execution
+is not implemented** (planned gap).
+
+### 5.3 MCP Server (80 tools at `/mcp`)
 
 MCP is mounted via Django ASGI at `/mcp` using `django-mcp`. Transport: SSE (Server-Sent Events).
 
@@ -196,7 +248,7 @@ Four log channels: console, file (10MB rotation), security (30-day retention), a
 
 ### 6.3 Tracing
 
-OpenTelemetry with SkyWalking OTLP exporter. Initialized via `apps/core/lib/skywalking.py`.
+OpenTelemetry instrumentation helper (`apps/core/lib/skywalking.py`) configures an OTLP exporter for distributed tracing. No tracing backend ships with the stack — trace export requires an externally deployed collector (see `OTEL_COLLECTOR_SAMPLE.yaml`).
 
 ---
 
@@ -244,4 +296,4 @@ docker compose logs voyant_vault --tail 20
 ---
 
 **Document Version:** 4.0.0
-**Last Updated:** 2026-09-04
+**Last Updated:** 2026-12-08 (verified against code audit)

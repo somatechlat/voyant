@@ -1,8 +1,8 @@
-# Voyant v3.0.0 — Testing Strategy
+# Voyant v4.0.0 — Testing Strategy
 
-**Document ID:** VOYANT-TESTING-3.0.0
+**Document ID:** VOYANT-TESTING-4.0.0 (supersedes VOYANT-TESTING-3.0.0)
 **Status:** Active
-**Date:** 2026-09-04
+**Date:** 2026-12-08
 
 ---
 
@@ -40,36 +40,45 @@ VOYANT_SECURITY_ENABLED=false
 
 ## 2. Test Inventory
 
-### 2.1 Summary
+### 2.1 Current Status (Verified)
 
-| Metric | Count |
-|--------|-------|
-| Test files | 121 |
-| Test functions | 2,202 |
-| Test directories | 15 |
+- **Test counts** (files / functions) are volatile after the 2026-12-08
+  dead-code cleanup — cite the CI test report rather than a hardcoded number.
+- **Passing status is not "all green"**: the last full run before the cleanup
+  had failures, the majority infra-dependent (tests that need the Docker
+  stack: Postgres :45432, Redis :45379, Keycloak, Temporal, SpiceDB :50051,
+  Kafka, Milvus on localhost). Tests that require those services skip or fail
+  outside the full stack.
+- **Coverage**: measured at roughly 42% on the last full run — below the CI
+  gate (`--cov-fail-under=50`). Do not report the gate as met until CI proves
+  it.
 
-### 2.2 Coverage by Module
+### 2.2 Coverage by Module (Areas)
 
-| Module | Test Files | Test Functions | Coverage |
-|--------|-----------|---------------|----------|
-| `tests/core/` | 8 | ~120 | Config, auth, policy, RBAC, schema evolution |
-| `tests/unit/core/` | 20 | ~500 | All core/lib modules (artifact_store, circuit_breaker, contracts, druid, errors, events, iceberg, job_queue, metrics, middleware, namespace, pdf, plotly, plugin_registry, policy, quotas, sandbox, secrets, skywalking, superset, tenant_quotas, trino, views) |
-| `tests/worker/` | 11 | ~161 | All activity modules (analysis, discovery, generation, ingest, kpi, ml, operational, profile, quality, sandbox, stats) |
-| `tests/workflows/` | 4 | ~207 | Workflow models, API, types, all 13 workflow classes |
-| `tests/scraper/` | 10 | ~200 | Security, fetch/parse/storage/search activities, deep research (activities, agents, sources, credibility) |
-| `tests/analysis/` | 10 | ~200 | Adaptive sampling, anomaly, cleaning, forecasting, ml, nlp, segmentation, stats |
-| `tests/capsules/` | 6 | ~150 | Signing (Ed25519), core, execution, registry, integration, unit |
-| `tests/search/` | 3 | ~80 | Embeddings, Milvus store, search API |
-| `tests/governance/` | 5 | ~200 | API, contract validator, lineage, policy enforcer, schema evolution, policy enforcement middleware |
-| `tests/streaming/` | 3 | ~40 | Flink client, activities, workflow |
-| `tests/ontology/` | 4 | ~60 | Models, services, validators |
-| `tests/mcp_tools/` | 3 | ~50 | Tools core, catalog, scrape |
-| `tests/sql/` | 1 | ~20 | SQL API |
-| `tests/discovery/` | 2 | ~30 | Catalog, spec parser |
-| `tests/uptp_core/` | 2 | ~30 | Engine, parser |
-| `tests/ingestion/` | 2 | ~14 | Airbyte connect, connect activity |
-| `tests/security/` | 1 | ~10 | Security conftest |
-| Root-level tests | 15 | ~150 | Health, analytics, config, contracts, MCP, quotas, SQL guard, stats |
+| Module | What is covered |
+|--------|-----------------|
+| `tests/core/` | Config, auth, policy, RBAC, schema evolution |
+| `tests/unit/core/` | Core/lib modules (artifact_store, circuit_breaker, contracts, druid, errors, event_schema, events, iceberg, job_queue, metrics, middleware, namespace, pdf, plotly, plugin_registry, policy, sandbox, quotas, retry_config, secrets, skywalking (OTel setup), superset, tenant_quotas, trino, views) |
+| `tests/worker/` | Activity modules (analysis, discovery, generation, ingest, kpi, ml, operational, profile, quality, sandbox, stats) |
+| `tests/workflows/` | Workflow models, API, types, workflow classes |
+| `tests/scraper/` | Security, fetch/parse/storage/search activities, template API, deep research |
+| `tests/analysis/` | Adaptive sampling, anomaly, cleaning, forecasting, ml, nlp, segmentation, stats |
+| `tests/capsules/` | Signing (Ed25519), core, execution, registry, integration, unit |
+| `tests/search/` | Embeddings, Milvus store, search API |
+| `tests/governance/` | API, contract validator, lineage, policy enforcer, schema evolution, policy enforcement middleware |
+| `tests/streaming/` | Flink REST client, activities, workflow |
+| `tests/ontology/` | Models, services, validators, action executor |
+| `tests/mcp_tools/` | Tools core, catalog, scrape |
+| `tests/sql/` | SQL API |
+| `tests/discovery/` | Catalog, spec parser |
+| `tests/uptp_core/` | Engine, parser |
+| `tests/ingestion/` | Ingestion activities |
+| `tests/security/` | Security conftest |
+| Root-level tests | Health, analytics, config, contracts, MCP, quotas, SQL guard, stats |
+
+Per-module file/function counts are recorded in the CI test report
+(`scripts/verification/doc_counts.json` holds older snapshots; treat the CI
+report as authoritative).
 
 ---
 
@@ -118,13 +127,14 @@ docker compose exec voyant_api python -m pytest --cov=apps --cov-report=term-mis
 
 | Limitation | Reason | Mitigation |
 |-----------|--------|------------|
-| E2E tests need full cluster | Require Postgres, Redis, Temporal | Run in Docker CI only |
+| Full-stack tests fail outside Docker | Require Postgres :45432, Redis :45379, Keycloak, Temporal, SpiceDB :50051, Kafka, Milvus on localhost | Run in Docker CI only; do not report "0 failing" for local runs |
 | Integration tests need services | Require MinIO, Kafka, Milvus | Skip in local, run in CI |
+| Coverage below gate | Measured ~42% vs `--cov-fail-under=50` | Treat the gate as currently unmet; raise coverage before claiming compliance |
 | NLTK tests may skip | VADER lexicon not installed | `pytest.importorskip` |
 | Prophet tests skip | Not in test venv | `pytest.importorskip` |
 | SpiceDB tests skip | `authzed` module not in local env | Run in Docker CI only |
 
 ---
 
-**Document Version:** 3.0.0
-**Last Updated:** 2026-09-04
+**Document Version:** 4.0.0
+**Last Updated:** 2026-12-08

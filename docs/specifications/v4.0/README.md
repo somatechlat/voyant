@@ -1,8 +1,26 @@
-# Voyant v4.0 — Specifications
+# Voyant v4.0 — Specifications (Historical Set)
 
 **Directory:** `docs/specifications/v4.0/`
-**Status:** Active
-**Last Updated:** 2026-09-08
+**Status:** Historical / partially superseded — the living requirements source is `docs/specifications/v4.1/VOYANT-FUNCTIONAL-REQUIREMENTS-SPEC.md`
+**Last Updated:** 2026-12-08 (documentation truth pass after the 2026-12-08 code audit)
+
+---
+
+## Standing Truth Statement
+
+This directory is the **old v4.0 SRS set**. It predates the 2026-12-08 code
+audit and hard cleanup. Where its status/progress claims conflicted with the
+code, they have been corrected or the document has been deleted. The honest
+functional-requirements accounting lives in v4.1:
+
+- **74 functional capabilities: 11 Implemented / 40 Partial / 23 Missing**
+  (see `docs/specifications/v4.1/VOYANT-FUNCTIONAL-REQUIREMENTS-SPEC.md`).
+- Verified system facts (2026-12-08): 422 REST endpoints, 80 MCP tools,
+  14 ontology data models (+2 enums), 27 dashboard views, Python/TypeScript/Go
+  SDKs (no Java SDK), Click CLI (~27 commands).
+- Tests are **not** all passing: the last full run before cleanup had failures,
+  mostly infra-dependent (Docker stack on localhost:45xxx/:50051). Coverage is
+  around 42%.
 
 ---
 
@@ -10,34 +28,34 @@
 
 | File | Document ID | ISO Standard | Purpose | Status |
 |------|-------------|-------------|---------|--------|
-| `VOYANT_SRS_V4.md` | VOYANT-SRS-4.0.0 | ISO/IEC/IEEE 29148:2018 | Software Requirements Specification — 89 requirements across 7 domains | Active (Reference) |
-| `VOYANT_SCRAPER_SRS_V4.md` | VOYANT-SCRAPER-SRS-4.0.0 | ISO/IEC/IEEE 29148:2018 | Voyant Scrape (M8) SRS — 30 requirements, Octoparse parity | Active (Reference) |
-| `VOYANT_SAD_V4.md` | VOYANT-SAD-4.0.0 | ISO/IEC/IEEE 42010:2011 | System Architecture — 9-layer architecture, 30 services | Active (Reference) |
-| `VOYANT_STP_V4.md` | VOYANT-STP-4.0.0 | ISO/IEC/IEEE 29119-1:2013 | Software Test Plan — 200+ tests across 10 domains | Active (Reference) |
-| `PALANTIR_FEATURE_MAP.md` | PALANTIR-FEATURE-MAP-4.0.0 | Internal | Complete gap analysis vs Palantir Foundry (114 features) | Active (Reference) |
-| `ONTOLOGY_VIEWER_SPEC.md` | VOYANT-ONTOLOGY-VIEWER-SPEC-1.0 | ISO/IEC 29148 · 25010 · 42010 | Ontology Viewer & Designer — 5 views, interactions, algorithms (597 lines) | Normative for T2 |
-| `VOYANT_COMPETITIVE_BENCHMARK.md` | VOYANT-CB-4.0.0 | Internal | Deep competitive benchmark: Palantir + Databricks vs Voyant (1,046 lines, 520 table rows) | Active (Reference) |
-| `VOYANT_USER_JOURNEYS.md` | VOYANT-UJ-4.0.0 | Internal | 40 complete user journeys: Palantir vs Databricks vs Voyant step-by-step (2,796 lines) | Active (Reference) |
-| `MODULE_ONTOLOGY_ENGINE.md` | VOYANT-MOD-ONT-4.0.0 | Internal | Voyant Catalog (M3) deep design: 12 models, services, APIs, Palantir comparison (1,762 lines) | Active (Reference) |
-| `MODULE_DATA_INTELLIGENCE.md` | VOYANT-MOD-DI-4.0.0 | Internal | Voyant Analyze (M5) deep design: Trino, Milvus, Iceberg, Kafka, Temporal (1,418 lines) | Active (Reference) |
-| `MODULE_ML_AI_PLATFORM.md` | VOYANT-MOD-ML-4.0.0 | Internal | Voyant ML (M6) deep design: MLflow compat, AIP comparison, serving (1,846 lines) | Active (Reference) |
-| `MODULE_SCRAPER_OCTOPUS.md` | VOYANT-MOD-SCR-4.0.0 | Internal | Voyant Scrape (M8) deep design: 9 arms, anti-bot, templates, deep research (1,252 lines) | Active (Reference) |
-| `MODULE_UI_UX_DESIGN.md` | VOYANT-MOD-UI-4.0.0 | Internal | Voyant UI/UX deep design: all 13 views, 13 components, design system, WCAG (437 lines) | Active (Reference) |
-| `MODULE_AGENT_PLATFORM.md` | VOYANT-MOD-AP-4.0.0 | Internal | Voyant Agent (M7) deep design: Intent Engine, MCP, Capsules, CLI (1,714 lines) | Active (Reference) |
+| `VOYANT-MOD-ADMIN-V4.0.md` | VOY-SPEC-ADMIN-v4.0 | ISO/IEC/IEEE 29148:2018 | Admin module specification | Active (corrected) |
+| `VOYANT-MOD-AGENT-V4.0.md` | VOYANT-MOD-AGENT-4.0.0 | ISO/IEC/IEEE 29148:2018 | Agent & Intent Engine specification | Active (corrected) |
+| `VOYANT-MOD-ANALYZE-V4.0.md` | VOYANT-ISO-ANALYZE-4.0.0 | ISO/IEC/IEEE 29148:2018 | SQL Console functional specification | Active (corrected) |
+| `VOYANT-MOD-API-V4.0.md` | VOY-SPEC-API-v4.0 | ISO/IEC/IEEE 29148:2018 | API, SDKs and CLI specification | Active (corrected) |
+| `VOYANT-MOD-CATALOG-V4.0.md` | VOYANT-ISO-CATALOG-4.0.0 | ISO/IEC/IEEE 29148:2018 | Ontology Catalog specification | Active (corrected) |
+| `VOYANT-MOD-ML-V4.0.md` | VOYANT-MOD-ML-4.0.0 | ISO/IEC/IEEE 29148:2018 | ML platform specification (drift detection removed) | Active (corrected) |
+| `VOYANT-MOD-SCRAPE-V4.0.md` | VOYANT-MOD-SCRAPE-4.0.0 | ISO/IEC/IEEE 29148:2018 | Scraper (OCTOPUS) specification | Active (corrected) |
+| `VOYANT-MOD-SHIELD-V4.0.md` | VOY-SPEC-SHIELD-v4.0 | ISO/IEC/IEEE 29148:2018 | Governance Shield specification | Active (corrected) |
+| `VOYANT-MOD-UIUX-V4.0.md` | VOYANT-UIUX-4.0.0 | Internal | UI/UX design document | Active (corrected) |
+| `VOYANT-MOD-WORKSPACE-V4.0.md` | VOY-SPEC-WORKSPACE-v4.0 | ISO/IEC/IEEE 29148:2018 | Workspace/notifications/approvals specification | Active (corrected) |
+| `VOYANT-GRAPH-DESIGN-V1.0.md` | VOYANT-SRS-GRAPH-DESIGNER-4.0.0 | ISO/IEC/IEEE 29148:2018 | Ontology Graph Designer SRS (design target) | Draft |
+| `VOYANT-OVS-1.0.md` | VOYANT-ONTOLOGY-VIEWER-SPEC-1.0 | ISO/IEC 29148 · 25010 · 42010 | Ontology Viewer & Designer spec (design target) | Draft |
+| `VOYANT-SOC2-V4.0.md` | VOYANT-SOC2-4.0.0 | SOC 2 TSC | SOC 2 Type II readiness gap assessment | Draft (corrected) |
+| `VOYANT-STP-V4.0.md` | VOYANT-STP-4.0.0 | ISO/IEC/IEEE 29119-1:2013 | Software test plan (case catalog) | Draft (corrected) |
 
-## Superseded Documents
+## Deleted on 2026-12-08 (Fundamentally Obsolete or Incorrect)
 
-The following plans were archived to `docs/archive/v4.0-superseded-plans/` on 2026-09-08:
+| Former File | Reason |
+|-------------|--------|
+| `VOYANT-SRS-V4.0.md` | Old SRS with false completion claims ("83% implemented", "96% ISO detailed") and false measured-state tables; superseded by the v4.1 FR spec. |
+| `VOYANT-COMPETITIVE-V4.0.md` | 4,200-line feature matrix asserting "HAS = Fully implemented" for capabilities that are partial or deleted (CAPTCHA, drift detection, connectors, etc.). |
+| `VOYANT-SAD-V4.0.md` | Aspirational 9-layer architecture (APISIX, Ranger, Atlas, Flink, SkyWalking) that was never built; superseded by `docs/architecture/ARCHITECTURE_OVERVIEW.md`. |
+| `VOYANT-SCRAPER-SRS-V4.0.md` | Normative CAPTCHA-solving requirements for the CAPTCHA stack deleted in the 2026-12-08 cleanup; superseded by `VOYANT-MOD-SCRAPE-V4.0.md`. |
+| `VOYANT-MOD-CONNECT-V4.0.md` | Pipeline **execution** spec (run/schedule DAGs) for the execution engine deleted in the 2026-12-08 cleanup; pipeline execution is a planned gap. Authoring/validate/transforms remain. |
+| `VOYANT-MERGE-SPEC-V4.0.md` | Stale MIMO-requirement merge plan with "Done — Already works" verdicts that predate the cleanup; requirement traceability now lives in the v4.1 FR spec. |
 
-| Former File | Document ID | Superseded By | Reason |
-|-------------|-------------|---------------|--------|
-| `VOYANT_SDP_V4.md` | VOYANT-SDP-4.0.0 | VOYANT-UDP-4.0.0 | Delivery sequencing consolidated into Unified Plan |
-| `VOYANT_PDP_V4.md` | VOYANT-PDP-4.0.0 | VOYANT-UDP-4.0.0 | Track structure absorbed into Unified Plan |
-| `VOYANT_RAPID_DEVELOPMENT_PLAN.md` | VOYANT-RDP-4.0.0 | VOYANT-UDP-4.0.0 | Phase structure absorbed into Unified Plan |
+## Normative References
 
-## Normative Reference
-
-The **active plan** for all development work is:
-- **[VOYANT_V4_UNIFIED_PLAN.md](../../VOYANT_V4_UNIFIED_PLAN.md)** — VOYANT-UDP-4.0.0
-
-This is the single source of truth. Any agent reads this document to know what to build next.
+- **Requirements (living):** `docs/specifications/v4.1/VOYANT-FUNCTIONAL-REQUIREMENTS-SPEC.md`
+- **Architecture (as built):** `docs/architecture/ARCHITECTURE_OVERVIEW.md`
+- **Execution rules:** `RULES.md` (repo root) — no aspirational claims; docs must match the code.
