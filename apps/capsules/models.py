@@ -1,7 +1,14 @@
 """
 Voyant Capsule Models.
 
-Cross-compatible with somaAgent01 Capsule format v1.0.0.
+Capsules implement the somaAgent01 ``capsule-v2`` core contract — soul, brain,
+hands (tool registry + tool policy), memory pointer, body (resource limits)
+and governance — so exported bundles round-trip with somaAgent01.
+
+Voyant-specific extensions (kept out of the v2 core, exported under the
+``voyant_extensions`` key): ``capsule_type``, ``execution_graph``,
+``parameters_schema``, ``rbac_rules``, ``output_formats``.
+
 All models inherit TenantModel for realm + tenant_id isolation.
 """
 
@@ -95,14 +102,54 @@ class Capsule(TenantModel, TimeStampedModel):
     personality_traits = models.JSONField(default=dict)
     neuromodulator_baseline = models.JSONField(default=dict)
 
-    # Body (Voyant-specific payload)
+    # Core (somaAgent01 capsule-v2) — Brain, Hands policy, memory pointer
+    brain = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text=(
+            "capsule-v2 brain: model bindings "
+            "(chat_model/image_model/voice_model/browser_model) + iq_knobs"
+        ),
+    )
+    tool_policy = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="capsule-v2 hands policy: per-tool allow/deny and argument constraints",
+    )
+    memory_pointer = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text=(
+            "capsule-v2 memory pointer (reference, not payload): "
+            "tenant/namespace/recall_limit/similarity_threshold"
+        ),
+    )
+    neuromodulator_state = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="capsule-v2 neuromodulator state (runtime-tunable personality chemistry)",
+    )
+
+    # Voyant extensions (not part of the somaAgent01 capsule-v2 core)
     capsule_type = models.CharField(
         max_length=100, default="voyant.intelligence_recipe", db_index=True
     )
-    execution_graph = models.JSONField(default=list)
-    parameters_schema = models.JSONField(default=dict)
-    output_formats = models.JSONField(default=list)
-    rbac_rules = models.JSONField(default=dict)
+    execution_graph = models.JSONField(
+        default=list,
+        help_text="Voyant extension: ordered execution steps for this capsule",
+    )
+    parameters_schema = models.JSONField(
+        default=dict,
+        help_text="Voyant extension: parameter declarations for runs",
+    )
+    output_formats = models.JSONField(
+        default=list,
+        help_text="Voyant extension: permitted output formats",
+    )
+    rbac_rules = models.JSONField(
+        default=dict,
+        help_text="Voyant extension: required permission for execution",
+    )
 
     # Hands (Capabilities)
     capabilities = models.ManyToManyField(
@@ -149,6 +196,7 @@ class Capsule(TenantModel, TimeStampedModel):
 
     @property
     def soul(self) -> dict:
+        """capsule-v2 soul (identity)."""
         return {
             "system_prompt": self.system_prompt,
             "personality_traits": self.personality_traits,
@@ -156,7 +204,30 @@ class Capsule(TenantModel, TimeStampedModel):
         }
 
     @property
+    def hands(self) -> dict:
+        """capsule-v2 hands (tool registry + tool policy)."""
+        return {
+            "tool_registry": {
+                c.name: {"name": c.name, "description": c.description, "schema": c.schema}
+                for c in self.capabilities.filter(is_enabled=True)
+            },
+            "tool_policy": self.tool_policy,
+        }
+
+    @property
+    def voyant_extensions(self) -> dict:
+        """Voyant extension block — outside the somaAgent01 capsule-v2 core."""
+        return {
+            "capsule_type": self.capsule_type,
+            "execution_graph": self.execution_graph,
+            "parameters_schema": self.parameters_schema,
+            "rbac_rules": self.rbac_rules,
+            "output_formats": self.output_formats,
+        }
+
+    @property
     def body(self) -> dict:
+        """Canonical Voyant serialization (core + extensions) used for signing."""
         return {
             "capsule_type": self.capsule_type,
             "execution_graph": self.execution_graph,

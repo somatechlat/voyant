@@ -1,7 +1,10 @@
 """
 Capsule Import Service.
 
-Imports Capsule bundles from backup or transfer. Cross-compatible with somaAgent01.
+Imports Capsule bundles from backup or transfer. Accepts the somaAgent01
+``capsule-v2`` core shape (soul / brain / hands / memory_pointer / body /
+governance / neuromodulator_state + ``voyant_extensions``) and legacy
+Voyant 1.0.0 bundles (mapped into the same fields on import).
 """
 
 from __future__ import annotations
@@ -86,6 +89,25 @@ def import_capsule(
 
             soul = capsule_data.get("soul", {})
             body = capsule_data.get("body", {})
+            brain = capsule_data.get("brain", {})
+            hands = capsule_data.get("hands", {})
+            memory_pointer = capsule_data.get("memory_pointer", {})
+            ext = capsule_data.get("voyant_extensions")
+
+            if ext is None:
+                # Legacy Voyant 1.0.0 bundle: extensions lived inside body.
+                warnings.append(
+                    "Legacy 1.0.0 bundle: body fields mapped to capsule-v2 + "
+                    "voyant_extensions"
+                )
+                ext = {
+                    "capsule_type": body.get("capsule_type", "voyant.intelligence_recipe"),
+                    "execution_graph": body.get("execution_graph", []),
+                    "parameters_schema": body.get("parameters", {}),
+                    "rbac_rules": body.get("rbac", {}),
+                    "output_formats": body.get("output_formats", ["pdf", "markdown"]),
+                    "capabilities_whitelist": body.get("capabilities_whitelist", []),
+                }
 
             # Validate imported realm matches target realm for non-public capsules
             import_realm = capsule_data.get("realm", target_realm)
@@ -105,12 +127,18 @@ def import_capsule(
                 system_prompt=soul.get("system_prompt", ""),
                 personality_traits=soul.get("personality_traits", {}),
                 neuromodulator_baseline=soul.get("neuromodulator_baseline", {}),
-                capsule_type=body.get("capsule_type", "voyant.intelligence_recipe"),
-                execution_graph=body.get("execution_graph", []),
-                parameters_schema=body.get("parameters", {}),
-                output_formats=body.get("output_formats", ["pdf", "markdown"]),
-                rbac_rules=body.get("rbac", {}),
-                capabilities_whitelist=body.get("capabilities_whitelist", []),
+                # capsule-v2 core
+                brain=brain,
+                tool_policy=hands.get("tool_policy", {}),
+                memory_pointer=memory_pointer,
+                neuromodulator_state=capsule_data.get("neuromodulator_state", {}),
+                # Voyant extensions
+                capsule_type=ext.get("capsule_type", "voyant.intelligence_recipe"),
+                execution_graph=ext.get("execution_graph", []),
+                parameters_schema=ext.get("parameters_schema", {}),
+                output_formats=ext.get("output_formats", ["pdf", "markdown"]),
+                rbac_rules=ext.get("rbac_rules", {}),
+                capabilities_whitelist=ext.get("capabilities_whitelist", []),
                 resource_limits=body.get("resource_limits", {}),
                 constitution=None,
                 constitution_ref={},

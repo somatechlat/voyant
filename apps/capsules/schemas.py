@@ -86,18 +86,60 @@ class CapsuleSoul(BaseModel):
     neuromodulator_baseline: dict[str, float] = Field(default_factory=dict)
 
 
+class CapsuleBrain(BaseModel):
+    """somaAgent01 capsule-v2 brain: model bindings + IQ knobs."""
+
+    chat_model: dict[str, Any] = Field(default_factory=dict)
+    image_model: dict[str, Any] = Field(default_factory=dict)
+    voice_model: dict[str, Any] = Field(default_factory=dict)
+    browser_model: dict[str, Any] = Field(default_factory=dict)
+    iq_knobs: dict[str, Any] = Field(default_factory=dict)
+
+
+class CapsuleHands(BaseModel):
+    """somaAgent01 capsule-v2 hands: tool registry + tool policy."""
+
+    tool_registry: dict[str, Any] = Field(default_factory=dict)
+    tool_policy: dict[str, Any] = Field(default_factory=dict)
+
+
+class CapsuleMemoryPointer(BaseModel):
+    """somaAgent01 capsule-v2 memory pointer (reference, not payload)."""
+
+    tenant: str = Field(default="default")
+    namespace: str = Field(default="")
+    recall_limit: int = Field(default=10, ge=0)
+    similarity_threshold: float = Field(default=0.7, ge=0.0, le=1.0)
+
+
 class CapsuleBody(BaseModel):
-    capsule_type: str = Field(default="voyant.intelligence_recipe")
+    """Voyant extension body — fields below marked 'Voyant extension' are
+    outside the somaAgent01 capsule-v2 core (v2 body carries resource_limits only)."""
+
+    capsule_type: str = Field(
+        default="voyant.intelligence_recipe",
+        description="Voyant extension: capsule recipe type",
+    )
     capabilities_whitelist: list[str] = Field(default_factory=list)
     resource_limits: dict[str, Any] = Field(default_factory=dict)
     json_schema: dict[str, Any] = Field(default_factory=dict)
     config: dict[str, Any] = Field(default_factory=dict)
-    execution_graph: list[ExecutionStep] = Field(default_factory=list)
-    parameters: dict[str, ParameterSchema] = Field(default_factory=dict)
-    rbac: CapsuleRBAC = Field(
-        default_factory=lambda: CapsuleRBAC(required_permission="execute:research")
+    execution_graph: list[ExecutionStep] = Field(
+        default_factory=list,
+        description="Voyant extension: ordered execution steps",
     )
-    output_formats: list[str] = Field(default_factory=lambda: ["pdf", "markdown"])
+    parameters: dict[str, ParameterSchema] = Field(
+        default_factory=dict,
+        description="Voyant extension: run parameter declarations",
+    )
+    rbac: CapsuleRBAC = Field(
+        default_factory=lambda: CapsuleRBAC(required_permission="execute:research"),
+        description="Voyant extension: execution permission requirement",
+    )
+    output_formats: list[str] = Field(
+        default_factory=lambda: ["pdf", "markdown"],
+        description="Voyant extension: permitted output formats",
+    )
     triggers: list[dict[str, Any]] = Field(default_factory=list)
 
     @field_validator("output_formats")
@@ -121,6 +163,10 @@ class CapsuleCreateRequest(BaseModel):
     version: str = Field(default="1.0.0", max_length=50)
     description: str = Field(default="", max_length=5000)
     soul: CapsuleSoul = Field(default_factory=CapsuleSoul)
+    brain: CapsuleBrain = Field(default_factory=CapsuleBrain)
+    hands: CapsuleHands = Field(default_factory=CapsuleHands)
+    memory_pointer: CapsuleMemoryPointer = Field(default_factory=CapsuleMemoryPointer)
+    neuromodulator_state: dict[str, Any] = Field(default_factory=dict)
     body: CapsuleBody = Field(default_factory=CapsuleBody)
 
     model_config = ConfigDict(extra="forbid")
@@ -129,6 +175,10 @@ class CapsuleCreateRequest(BaseModel):
 class CapsuleUpdateRequest(BaseModel):
     description: str | None = None
     soul: CapsuleSoul | None = None
+    brain: CapsuleBrain | None = None
+    hands: CapsuleHands | None = None
+    memory_pointer: CapsuleMemoryPointer | None = None
+    neuromodulator_state: dict[str, Any] | None = None
     body: CapsuleBody | None = None
 
     model_config = ConfigDict(extra="forbid")

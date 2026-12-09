@@ -1,7 +1,10 @@
 """
 Capsule Export Service.
 
-Exports Capsule bundles compatible with somaAgent01 format v1.0.0.
+Exports Capsule bundles in the somaAgent01 ``capsule-v2`` core shape
+(spec_version ``capsule-v2``: soul / brain / hands / memory_pointer / body /
+governance / neuromodulator_state) so bundles round-trip with somaAgent01.
+Voyant-specific fields travel in the documented ``voyant_extensions`` block.
 """
 
 from __future__ import annotations
@@ -27,17 +30,39 @@ class CapsuleSoulExport:
 
 
 @dataclass
+class CapsuleBrainExport:
+    """capsule-v2 brain: model bindings + IQ knobs."""
+
+    chat_model: dict
+    image_model: dict
+    voice_model: dict
+    browser_model: dict
+    iq_knobs: dict
+
+
+@dataclass
+class CapsuleHandsExport:
+    """capsule-v2 hands: tool registry + tool policy."""
+
+    tool_registry: dict
+    tool_policy: dict
+
+
+@dataclass
+class CapsuleMemoryPointerExport:
+    """capsule-v2 memory pointer (reference, not payload)."""
+
+    tenant: str
+    namespace: str
+    recall_limit: int
+    similarity_threshold: float
+
+
+@dataclass
 class CapsuleBodyExport:
-    capsule_type: str
-    capabilities_whitelist: list
+    """capsule-v2 body: resource limits only (capabilities live in hands)."""
+
     resource_limits: dict
-    json_schema: dict
-    config: dict
-    execution_graph: list
-    parameters: dict
-    rbac: dict
-    output_formats: list
-    triggers: list
 
 
 @dataclass
@@ -48,7 +73,20 @@ class CapsuleGovernanceExport:
 
 
 @dataclass
+class CapsuleVoyantExtensionsExport:
+    """Voyant extension block — outside the somaAgent01 capsule-v2 core."""
+
+    capsule_type: str
+    execution_graph: list
+    parameters_schema: dict
+    rbac_rules: dict
+    output_formats: list
+    capabilities_whitelist: list
+
+
+@dataclass
 class CapsuleExport:
+    spec_version: str
     id: str
     name: str
     version: str
@@ -57,8 +95,13 @@ class CapsuleExport:
     status: str
     parent_id: str | None
     soul: CapsuleSoulExport
+    brain: CapsuleBrainExport
+    hands: CapsuleHandsExport
+    memory_pointer: CapsuleMemoryPointerExport
     body: CapsuleBodyExport
     governance: CapsuleGovernanceExport
+    neuromodulator_state: dict
+    voyant_extensions: CapsuleVoyantExtensionsExport
     created_at: str
     updated_at: str
 
@@ -75,7 +118,7 @@ class CapsuleInstanceExport:
 
 @dataclass
 class CapsuleBundleExport:
-    export_version: str = "1.0.0"
+    export_version: str = "capsule-v2"
     exported_at: str = ""
     export_checksum: str = ""
     capsule: CapsuleExport | None = None
@@ -99,7 +142,7 @@ def export_capsule(
     )
 
     bundle = CapsuleBundleExport(
-        export_version="1.0.0",
+        export_version="capsule-v2",
         exported_at=datetime.now(UTC).isoformat(),
         capsule=_export_capsule_core(capsule),
     )
@@ -130,7 +173,7 @@ def export_tenant_capsules(tenant_id: str) -> dict:
             logger.error("Failed to export capsule %s: %s", capsule.id, e)
 
     export = {
-        "tenant_export_version": "1.0.0",
+        "tenant_export_version": "capsule-v2",
         "tenant": tenant_id,
         "exported_at": datetime.now(UTC).isoformat(),
         "capsule_count": len(exports),
@@ -148,7 +191,11 @@ def verify_export_checksum(export_data: dict) -> bool:
 
 
 def _export_capsule_core(capsule: Capsule) -> CapsuleExport:
+    """Export core Capsule data in the somaAgent01 capsule-v2 shape."""
+    mp = capsule.memory_pointer or {}
+    brain = capsule.brain or {}
     return CapsuleExport(
+        spec_version="capsule-v2",
         id=str(capsule.id),
         name=capsule.name,
         version=capsule.version,
@@ -161,17 +208,33 @@ def _export_capsule_core(capsule: Capsule) -> CapsuleExport:
             personality_traits=capsule.personality_traits,
             neuromodulator_baseline=capsule.neuromodulator_baseline,
         ),
+        brain=CapsuleBrainExport(
+            chat_model=brain.get("chat_model", {}),
+            image_model=brain.get("image_model", {}),
+            voice_model=brain.get("voice_model", {}),
+            browser_model=brain.get("browser_model", {}),
+            iq_knobs=brain.get("iq_knobs", {}),
+        ),
+        hands=CapsuleHandsExport(
+            tool_registry={
+                c.name: {
+                    "name": c.name,
+                    "description": c.description,
+                    "schema": c.schema,
+                    "config": c.config,
+                }
+                for c in capsule.capabilities.filter(is_enabled=True)
+            },
+            tool_policy=capsule.tool_policy,
+        ),
+        memory_pointer=CapsuleMemoryPointerExport(
+            tenant=mp.get("tenant", capsule.tenant_id or "default"),
+            namespace=mp.get("namespace", f"agent_{str(capsule.id)[:8]}_chat_history"),
+            recall_limit=mp.get("recall_limit", 10),
+            similarity_threshold=mp.get("similarity_threshold", 0.7),
+        ),
         body=CapsuleBodyExport(
-            capsule_type=capsule.capsule_type,
-            capabilities_whitelist=capsule.capabilities_whitelist,
             resource_limits=capsule.resource_limits,
-            json_schema={},
-            config={},
-            execution_graph=capsule.execution_graph,
-            parameters=capsule.parameters_schema,
-            rbac=capsule.rbac_rules,
-            output_formats=capsule.output_formats,
-            triggers=[],
         ),
         governance=CapsuleGovernanceExport(
             constitution_ref=capsule.constitution_ref,
@@ -179,6 +242,15 @@ def _export_capsule_core(capsule: Capsule) -> CapsuleExport:
             certified_at=(
                 capsule.certified_at.isoformat() if capsule.certified_at else None
             ),
+        ),
+        neuromodulator_state=capsule.neuromodulator_state,
+        voyant_extensions=CapsuleVoyantExtensionsExport(
+            capsule_type=capsule.capsule_type,
+            execution_graph=capsule.execution_graph,
+            parameters_schema=capsule.parameters_schema,
+            rbac_rules=capsule.rbac_rules,
+            output_formats=capsule.output_formats,
+            capabilities_whitelist=capsule.capabilities_whitelist,
         ),
         created_at=capsule.created_at.isoformat() if capsule.created_at else "",
         updated_at=capsule.updated_at.isoformat() if capsule.updated_at else "",
