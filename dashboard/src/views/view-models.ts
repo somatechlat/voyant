@@ -58,22 +58,6 @@ interface EndpointMetrics {
     }>;
 }
 
-interface DriftReport {
-    deployment_id: string;
-    deployment_name: string;
-    features_checked: number;
-    features_drifted: number;
-    overall_drifted: boolean;
-    results: Array<{
-        feature_name: string;
-        drift_metric: string;
-        drift_value: number;
-        threshold: number;
-        is_drifted: boolean;
-        timestamp: string;
-    }>;
-}
-
 /* ── Component ─────────────────────────────────────────────────────────────── */
 
 @customElement('view-models')
@@ -92,10 +76,6 @@ export class ViewModels extends LitElement {
     @state() predictInput = '{\n  "input_data": [1, 2, 3, 4]\n}';
     @state() predictResult: Record<string, unknown> | null = null;
     @state() predictLoading = false;
-
-    // Drift section
-    @state() selectedEndpointDrift: DriftReport | null = null;
-    @state() driftLoading = false;
 
     // Metrics section
     @state() selectedEndpointMetrics: EndpointMetrics | null = null;
@@ -152,17 +132,6 @@ export class ViewModels extends LitElement {
         }
     }
 
-    async loadEndpointDrift(endpointId: string) {
-        this.driftLoading = true;
-        try {
-            this.selectedEndpointDrift = await api.get<DriftReport>(`/ml/deployments/${endpointId}/drift`);
-        } catch {
-            this.selectedEndpointDrift = null;
-        } finally {
-            this.driftLoading = false;
-        }
-    }
-
     async runPredict() {
         if (!this.predictEndpoint) return;
         this.predictLoading = true;
@@ -206,10 +175,6 @@ export class ViewModels extends LitElement {
             <span class="inline-block w-1.5 h-1.5 rounded-full ${dot[s] || dot.inactive}"></span>${s}</span>`;
     }
 
-    private driftStatusColor(status: boolean) {
-        return status ? 'text-red-600' : 'text-green-600';
-    }
-
     /* ── Render ───────────────────────────────────────────────────────────── */
 
     render() {
@@ -220,7 +185,7 @@ export class ViewModels extends LitElement {
             <div class="flex items-center justify-between mb-6">
                 <div>
                     <h1 class="text-2xl font-black font-display tracking-tight">Model Serving</h1>
-                    <p class="text-sm text-gray-500 mt-1">Manage model registry, endpoints, predictions, and drift monitoring</p>
+                    <p class="text-sm text-gray-500 mt-1">Manage model registry, endpoints, predictions</p>
                 </div>
                 <div class="flex gap-2">
                     <button class="px-4 py-1.5 text-sm font-semibold border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition-colors flex items-center gap-2"
@@ -383,7 +348,7 @@ export class ViewModels extends LitElement {
                     <td class="px-5 py-3">
                         <div class="flex gap-2">
                             <button class="text-xs text-blue-600 hover:underline"
-                                @click=${() => { this.loadEndpointMetrics(ep.id); this.loadEndpointDrift(ep.id); }}>Metrics</button>
+                                @click=${() => { this.loadEndpointMetrics(ep.id); }}>Metrics</button>
                             <button class="text-xs text-amber-600 hover:underline"
                                 @click=${() => this.rollbackDeployment(ep.id)}>Rollback</button>
                         </div>
@@ -393,48 +358,7 @@ export class ViewModels extends LitElement {
             </table>
         </div>
 
-        <!-- Drift & Metrics Inline -->
-        ${this.selectedEndpointDrift ? this.renderDriftSection() : ''}
         ${this.selectedEndpointMetrics ? this.renderMetricsSection() : ''}`;
-    }
-
-    /* ── Drift Section ────────────────────────────────────────────────────── */
-
-    private renderDriftSection() {
-        const report = this.selectedEndpointDrift!;
-        return html`
-        <div class="bg-white rounded-xl border border-gray-100 overflow-hidden mt-6">
-            <div class="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
-                <h2 class="text-sm font-semibold text-gray-700">Drift Report — ${report.deployment_name}</h2>
-                <span class="text-xs ${report.overall_drifted ? 'text-red-600' : 'text-green-600'} font-semibold">
-                    ${report.features_drifted} / ${report.features_checked} drifted
-                </span>
-            </div>
-            ${this.driftLoading ? html`<div class="p-8 text-center text-gray-500">Loading drift data...</div>` : html`
-            ${report.results.length === 0 ? html`<div class="p-8 text-center text-gray-500">No drift data available.</div>` : html`
-            <table class="w-full text-sm">
-                <thead><tr class="border-b border-gray-100 text-left text-xs text-gray-500 uppercase">
-                    <th class="px-5 py-2.5">Feature</th>
-                    <th class="px-5 py-2.5">Metric</th>
-                    <th class="px-5 py-2.5">Value</th>
-                    <th class="px-5 py-2.5">Threshold</th>
-                    <th class="px-5 py-2.5">Status</th>
-                </tr></thead>
-                <tbody>
-                ${report.results.map(r => html`
-                <tr class="border-b border-gray-50">
-                    <td class="px-5 py-2.5 font-medium">${r.feature_name}</td>
-                    <td class="px-5 py-2.5"><span class="px-1.5 py-0.5 text-xs bg-gray-100 rounded font-mono">${r.drift_metric}</span></td>
-                    <td class="px-5 py-2.5 font-mono text-xs">${r.drift_value.toFixed(4)}</td>
-                    <td class="px-5 py-2.5 font-mono text-xs">${r.threshold.toFixed(4)}</td>
-                    <td class="px-5 py-2.5">
-                        <span class="inline-block w-3 h-3 rounded-full ${r.is_drifted ? 'bg-red-500' : 'bg-green-500'}"></span>
-                        <span class="ml-1.5 text-xs ${this.driftStatusColor(r.is_drifted)}">${r.is_drifted ? 'Drifted' : 'OK'}</span>
-                    </td>
-                </tr>`)}
-                </tbody>
-            </table>`}`}
-        </div>`;
     }
 
     /* ── Metrics Section ──────────────────────────────────────────────────── */

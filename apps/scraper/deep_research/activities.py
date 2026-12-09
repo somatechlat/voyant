@@ -164,8 +164,8 @@ class DeepResearchActivities:
         """
         Fetch a URL via Octopus ARM-2 (dynamic) or ARM-3 (evasion).
 
-        Falls back to the existing ScrapeActivities.fetch_page if Octopus
-        arms are not yet available in the runtime.
+        Failures propagate to the caller (and Temporal's retry policy) — there is
+        no silent engine fallback.
 
         Args:
             params:
@@ -182,54 +182,32 @@ class DeepResearchActivities:
         job_id = str(params.get("job_id", ""))
         arm = str(params.get("arm", "auto"))
 
-        # Try Octopus dispatcher first.
-        try:
-            from apps.scraper.octopus import OctopusDispatcher, OctopusRequest
-            from apps.scraper.octopus.schemas import OctopusARM
+        # Fetch via Octopus. Failures propagate — no engine fallback.
+        from apps.scraper.octopus import OctopusDispatcher, OctopusRequest
+        from apps.scraper.octopus.schemas import OctopusARM
 
-            if arm == "auto":
-                # Prefer evasion for known high-bot pages, else dynamic.
-                arm_enum = OctopusARM.EVASION
-            else:
-                arm_enum = OctopusARM(arm)
+        if arm == "auto":
+            # Prefer evasion for known high-bot pages, else dynamic.
+            arm_enum = OctopusARM.EVASION
+        else:
+            arm_enum = OctopusARM(arm)
 
-            request = OctopusRequest(
-                url=url,
-                arm=arm_enum,
-                tenant_id=tenant_id,
-                job_id=job_id,
-                block_resources=True,
-                settle_ms=2000,
-            )
-            dispatcher = OctopusDispatcher()
-            result = await dispatcher.dispatch(request)
-            return {
-                "html": result.html or "",
-                "url": url,
-                "status_code": result.status_code or 0,
-                "fetched_at": datetime.now(UTC).isoformat(),
-                "error": result.error_message,
-            }
-        except Exception as exc:
-            logger.debug(f"[dr_fetch_octopus] Octopus unavailable ({exc}); fallback")
-
-        # Fallback to legacy fetch_page activity.
-        from apps.scraper.activities import ScrapeActivities
-
-        fetch_result = await ScrapeActivities().fetch_page(
-            {
-                "url": url,
-                "engine": "playwright",
-                "tenant_id": tenant_id,
-                "job_id": job_id,
-            }
+        request = OctopusRequest(
+            url=url,
+            arm=arm_enum,
+            tenant_id=tenant_id,
+            job_id=job_id,
+            block_resources=True,
+            settle_ms=2000,
         )
+        dispatcher = OctopusDispatcher()
+        result = await dispatcher.dispatch(request)
         return {
-            "html": fetch_result.get("html", ""),
+            "html": result.html or "",
             "url": url,
-            "status_code": fetch_result.get("status_code", 0),
-            "fetched_at": fetch_result.get("fetched_at", ""),
-            "error": None,
+            "status_code": result.status_code or 0,
+            "fetched_at": datetime.now(UTC).isoformat(),
+            "error": result.error_message,
         }
 
     @activity.defn(name="dr_extract_content")

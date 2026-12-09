@@ -1,7 +1,8 @@
 """Pipeline Builder — Django ORM models.
 
-Provides Pipeline, PipelineStep, and PipelineRun models for building,
-scheduling, and tracking multi-step data pipelines.
+Provides Pipeline and PipelineStep models for building and scheduling
+multi-step data pipelines. Pipeline execution is tracked by the Temporal
+worker (CHRONOS), not by a Django model.
 """
 
 from __future__ import annotations
@@ -160,105 +161,3 @@ class PipelineStep(UUIDModel):
     def __str__(self) -> str:
         label = self.name or f"Step {self.order}"
         return f"{self.pipeline.name}::{label} ({self.step_type})"
-
-
-class PipelineRun(TenantModel, UUIDModel):
-    """
-    A single execution of a pipeline.
-
-    Tracks the overall status, timing, and logs for a pipeline execution.
-    """
-
-    class Status(models.TextChoices):
-        QUEUED = "queued", "Queued"
-        RUNNING = "running", "Running"
-        SUCCEEDED = "succeeded", "Succeeded"
-        FAILED = "failed", "Failed"
-        CANCELLED = "cancelled", "Cancelled"
-        TIMEOUT = "timeout", "Timeout"
-
-    pipeline = models.ForeignKey(
-        Pipeline,
-        on_delete=models.CASCADE,
-        related_name="runs",
-        help_text="Pipeline being executed",
-    )
-    status = models.CharField(
-        max_length=20,
-        choices=Status.choices,
-        default=Status.QUEUED,
-        db_index=True,
-        help_text="Run status",
-    )
-    triggered_by = models.CharField(
-        max_length=256,
-        blank=True,
-        default="",
-        help_text="User or system that triggered this run",
-    )
-    trigger_type = models.CharField(
-        max_length=32,
-        choices=[
-            ("manual", "Manual"),
-            ("schedule", "Schedule"),
-            ("api", "API"),
-        ],
-        default="manual",
-        help_text="How this run was triggered",
-    )
-    parameters = models.JSONField(
-        default=dict,
-        blank=True,
-        help_text="Runtime parameters for this execution",
-    )
-    started_at = models.DateTimeField(
-        null=True,
-        blank=True,
-        help_text="When execution started",
-    )
-    completed_at = models.DateTimeField(
-        null=True,
-        blank=True,
-        help_text="When execution completed (success or failure)",
-    )
-    logs = models.TextField(
-        blank=True,
-        default="",
-        help_text="Aggregated execution logs",
-    )
-    result_summary = models.JSONField(
-        default=dict,
-        blank=True,
-        help_text="Summary of execution results (rows processed, errors, etc.)",
-    )
-    error_message = models.TextField(
-        blank=True,
-        default="",
-        help_text="Error message if the run failed",
-    )
-    steps_completed = models.PositiveIntegerField(
-        default=0,
-        help_text="Number of steps completed",
-    )
-    steps_total = models.PositiveIntegerField(
-        default=0,
-        help_text="Total number of steps in the pipeline",
-    )
-    temporal_workflow_id = models.CharField(
-        max_length=256,
-        blank=True,
-        default="",
-        help_text="Temporal workflow ID for tracking",
-    )
-
-    class Meta(TenantModel.Meta, UUIDModel.Meta):  # type: ignore[reportIncompatibleVariableOverride]
-        db_table = "voyant_pipeline_run"
-        indexes = [
-            models.Index(
-                fields=["pipeline_id", "-created_at"], name="idx_run_pipeline_created"
-            ),
-            models.Index(fields=["tenant_id", "status"], name="idx_run_tenant_status"),
-        ]
-
-    def __str__(self) -> str:
-        return f"Run({self.pipeline.name} [{self.status}] {self.id})"

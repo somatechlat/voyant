@@ -801,40 +801,6 @@ class Settings(BaseSettings):
         description="Whisper model name to load when transcription is enabled.",
     )
 
-    # --------------------------------------------------------------------------
-    # Anti-Bot Engine — CAPTCHA Solving & Proxy Configuration
-    # --------------------------------------------------------------------------
-    captcha_2captcha_key: str = Field(
-        default="",
-        alias="VOYANT_CAPTCHA_2CAPTCHA_KEY",
-        description="API key for 2Captcha solving service.",
-    )
-    captcha_anticaptcha_key: str = Field(
-        default="",
-        alias="VOYANT_CAPTCHA_ANTICAPTCHA_KEY",
-        description="API key for Anti-Captcha solving service.",
-    )
-    captcha_capsolver_key: str = Field(
-        default="",
-        alias="VOYANT_CAPTCHA_CAPSOLVER_KEY",
-        description="API key for CapSolver solving service.",
-    )
-    captcha_ai_enabled: bool = Field(
-        default=True,
-        alias="VOYANT_CAPTCHA_AI_ENABLED",
-        description="Enable AI-native CAPTCHA solving tiers (behavioral, audio, vision).",
-    )
-    captcha_whisper_model: str = Field(
-        default="base",
-        alias="VOYANT_CAPTCHA_WHISPER_MODEL",
-        description="Whisper model size for audio CAPTCHA bypass (tiny/base/small/medium/large).",
-    )
-    captcha_vision_llm_provider: str = Field(
-        default="groq",
-        alias="VOYANT_CAPTCHA_VISION_LLM_PROVIDER",
-        description="LLM provider slug for vision-based CAPTCHA solving.",
-    )
-
 
 def _resolve_vault_secrets(settings: Settings) -> dict[str, str]:
     """

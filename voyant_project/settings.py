@@ -74,9 +74,6 @@ SECRET_KEY = app_settings.secret_key
 if not SECRET_KEY and app_settings.env in {"test", "local"}:
     # In test/local mode, read from env var — never hardcode secrets
     SECRET_KEY = os.environ.get("VOYANT_LOCAL_FALLBACK_SECRET_KEY", "")
-if not SECRET_KEY and app_settings.env in {"local", "test"}:
-    # Development-only insecure fallback — never use in production
-    SECRET_KEY = "django-insecure-dev-only-key-change-in-production"
 if not SECRET_KEY:
     raise RuntimeError("SECRET_KEY must be configured")
 
@@ -197,25 +194,18 @@ ASGI_APPLICATION = "voyant_project.asgi.application"
 # --- Database Configuration ---
 # https://docs.djangoproject.com/en/stable/ref/settings/#databases
 # Database connection is configured via a single DATABASE_URL environment variable.
+# There is NO engine fallback: Voyant runs on PostgreSQL only (enterprise grade).
 DATABASE_URL = app_settings.database_url
 if not DATABASE_URL:
-    # For testing, read from env var — never hardcode credentials
+    # For testing, read from env var — never hardcode credentials.
+    # Must be a real PostgreSQL URL (see infra/standalone).
     if "pytest" in os.environ.get("_", "") or "test" in os.environ.get(
         "VOYANT_ENV", ""
     ):
         DATABASE_URL = os.environ.get("VOYANT_TEST_DATABASE_URL", "")
-if DATABASE_URL:
-    DATABASES = {"default": _parse_database_url(DATABASE_URL)}
-elif app_settings.env in {"local", "test"}:
-    # Development-only SQLite fallback — never use in production
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
-        }
-    }
-else:
-    raise RuntimeError("DATABASE_URL must be configured")
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL must be configured (PostgreSQL)")
+DATABASES = {"default": _parse_database_url(DATABASE_URL)}
 
 # --- Milus Vector Database Configuration ---
 _milvus_uri = app_settings.milvus_uri

@@ -184,7 +184,7 @@ class SourceType(DjangoObjectType):
 # Pipeline Types
 # ---------------------------------------------------------------------------
 
-from apps.pipelines.models import Pipeline, PipelineRun, PipelineStep  # noqa: E402
+from apps.pipelines.models import Pipeline, PipelineStep  # noqa: E402
 
 
 class PipelineStepTypeGQL(DjangoObjectType):
@@ -200,28 +200,6 @@ class PipelineStepTypeGQL(DjangoObjectType):
             "config",
             "retry_count",
             "timeout_seconds",
-        )
-
-
-class PipelineRunType(DjangoObjectType):
-    """GraphQL type for PipelineRun."""
-
-    class Meta:
-        model = PipelineRun
-        fields = (
-            "id",
-            "pipeline",
-            "status",
-            "triggered_by",
-            "trigger_type",
-            "parameters",
-            "started_at",
-            "completed_at",
-            "result_summary",
-            "error_message",
-            "steps_completed",
-            "steps_total",
-            "created_at",
         )
 
 
@@ -244,13 +222,9 @@ class PipelineType(DjangoObjectType):
         )
 
     steps_list = graphene.List(PipelineStepTypeGQL)
-    recent_runs = graphene.List(PipelineRunType, limit=graphene.Int(default_value=5))
 
     def resolve_steps_list(self, info: Any) -> Any:
         return self.steps.all().order_by("order")  # type: ignore[attr-defined]
-
-    def resolve_recent_runs(self, info: Any, limit: int = 5) -> Any:
-        return self.runs.all().order_by("-created_at")[:limit]  # type: ignore[attr-defined]
 
 
 # ---------------------------------------------------------------------------

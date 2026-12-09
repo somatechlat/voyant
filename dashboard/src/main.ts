@@ -25,7 +25,6 @@ import './views/view-agents';
 import './views/view-mcp';
 import './views/view-pipelines';
 import './views/view-dashboards';
-import './views/view-drift';
 import './views/view-notifications';
 import './views/view-workspaces';
 import './views/view-approvals';
@@ -66,7 +65,6 @@ router.setRoutes([
     { path: '/admin/mcp', component: () => auth() ? html`<view-mcp></view-mcp>` : html`` },
     { path: '/admin/pipelines', component: () => auth() ? html`<view-pipelines></view-pipelines>` : html`` },
     { path: '/admin/dashboards', component: () => auth() ? html`<view-dashboards></view-dashboards>` : html`` },
-    { path: '/admin/drift', component: () => auth() ? html`<view-drift></view-drift>` : html`` },
     { path: '/admin/notifications', component: () => auth() ? html`<view-notifications></view-notifications>` : html`` },
     { path: '/admin/workspaces', component: () => auth() ? html`<view-workspaces></view-workspaces>` : html`` },
     { path: '/admin/approvals', component: () => auth() ? html`<view-approvals></view-approvals>` : html`` },

@@ -22,6 +22,7 @@ from apps.ml_platform.api import ml_router
 from apps.ml_platform.mlflow_api import mlflow_router
 from apps.notifications.api import notifications_router
 from apps.ontology.api import ontology_router
+from apps.ontology.branching_api import branching_router, scenario_router
 from apps.pipelines.api import pipelines_router
 from apps.scraper.api import scrape_router, scraper_v2_router
 from apps.scraper.template_api import template_router
@@ -70,6 +71,8 @@ api.add_router("/capsules", capsules_router, tags=["capsules"])
 api.add_router("/ingestion", ingestion_router, tags=["ingestion"])
 api.add_router("/admin", admin_router, tags=["admin"])
 api.add_router("/ontology", ontology_router, tags=["ontology"])
+api.add_router("/ontology", branching_router, tags=["ontology-branches"])
+api.add_router("/ontology", scenario_router, tags=["ontology-scenarios"])
 api.add_router("/ml", ml_router, tags=["ml"])
 api.add_router("/intent", intent_router, tags=["intent"])
 api.add_router("/llm", llm_router, tags=["llm-providers"])

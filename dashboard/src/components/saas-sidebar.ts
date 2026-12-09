@@ -22,7 +22,6 @@ const NAV_ITEMS: NavItem[] = [
     { label: 'Settings', path: '/admin/settings', icon: 'settings' },
     { label: 'Tenants', path: '/admin/tenants', icon: 'users' },
     { label: 'Agents', path: '/admin/agents', icon: 'bot' },
-    { label: 'Drift Monitor', path: '/admin/drift', icon: 'activity' },
     { label: 'Pipelines', path: '/admin/pipelines', icon: 'workflow' },
     { label: 'Dashboards', path: '/admin/dashboards', icon: 'grid' },
     { label: 'MCP Playground', path: '/admin/mcp', icon: 'puzzle' },
