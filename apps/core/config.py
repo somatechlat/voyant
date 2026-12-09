@@ -38,10 +38,15 @@ def _resolve_docker_secrets() -> None:
         if file_path.is_file():
             try:
                 content = file_path.read_text().strip()
-                if content:
-                    os.environ[base_key] = content
-            except OSError:
-                pass  # File not readable — let pydantic-settings handle the missing value
+            except OSError as exc:
+                # Fail-closed: a declared secret file that exists but cannot be
+                # read is a misconfiguration. Silently treating it as "missing"
+                # would let the app start without a required credential.
+                raise RuntimeError(
+                    f"Secret file {file_path} (from {key}) exists but is unreadable: {exc}"
+                ) from exc
+            if content:
+                os.environ[base_key] = content
 
 
 # Run Docker secrets resolution at import time, before pydantic-settings reads env
@@ -58,6 +63,10 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(
         env_prefix="VOYANT_",
+        # Developer-local override only. Deployment config (infra/standalone/.env)
+        # is for Docker Compose interpolation and is NEVER auto-loaded here: it
+        # would leak VOYANT_ENV=production and service URLs into host/test runs.
+        # Real secrets come from *_FILE env vars via _resolve_docker_secrets().
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",  # Ignore extra fields from the environment
@@ -74,8 +83,6 @@ class Settings(BaseSettings):
         "api_port",
         "mcp_host",
         "mcp_port",
-        "mcp_api_url",
-        "mcp_api_token",
         "database_url",
         "redis_url",
         "kafka_bootstrap_servers",
@@ -96,8 +103,6 @@ class Settings(BaseSettings):
         "minio_access_key",
         "minio_secret_key",
         "keycloak_client_secret",
-        "serper_api_key",
-        "mcp_api_token",
         # SpiceDB
         "spicedb_grpc_preshared_key",
         # MotherDuck
@@ -356,16 +361,8 @@ class Settings(BaseSettings):
         alias="KEYCLOAK_CLIENT_SECRET",
         description="Keycloak client secret.",
     )
-    serper_api_key: str = Field(
-        default="",
-        alias="SERPER_API_KEY",
-        description="API key for Serper search integration.",
-    )
-    serper_search_url: str = Field(
-        default="",
-        alias="SERPER_SEARCH_URL",
-        description="Serper search endpoint URL.",
-    )
+    # Serper search config (SERPER_API_KEY / SERPER_SEARCH_URL) lives in
+    # voyant_project/settings.py — the single point for third-party API config.
     soma_policy_url: str = Field(
         default="",
         alias="SOMA_POLICY_URL",
@@ -559,7 +556,6 @@ class Settings(BaseSettings):
             "keycloak_realm": self.keycloak_realm,
             "keycloak_client_id": self.keycloak_client_id,
             "keycloak_client_secret": self.keycloak_client_secret,
-            "mcp_api_url": self.mcp_api_url,
         }
         missing = [name for name, value in required.items() if not str(value).strip()]
         if missing:
@@ -612,45 +608,9 @@ class Settings(BaseSettings):
         description="Metrics registration mode: 'off', 'basic', or 'full'.",
     )
 
-    # --------------------------------------------------------------------------
-    # LLM / Intent Engine Configuration
-    # --------------------------------------------------------------------------
-    llm_provider: str = Field(
-        default="groq",
-        description="LLM provider: 'groq', 'openai', 'local', 'none'.",
-    )
-    llm_api_url: str = Field(
-        default="https://api.groq.com/openai/v1",
-        description="LLM API base URL (Groq-compatible OpenAI API).",
-    )
-    llm_api_key: str = Field(
-        default="",
-        description="LLM API key (stored in Vault in production).",
-    )
-    llm_model: str = Field(
-        default="openai/gpt-oss-120b",
-        description="LLM model ID (e.g. 'openai/gpt-oss-120b', 'llama-3.3-70b-versatile').",
-    )
-    llm_temperature: float = Field(
-        default=0.1,
-        description="LLM temperature (0.0 = deterministic, 2.0 = creative).",
-    )
-    llm_max_tokens: int = Field(
-        default=4096,
-        description="LLM max completion tokens.",
-    )
-    llm_timeout_seconds: int = Field(
-        default=30,
-        description="LLM request timeout in seconds.",
-    )
-    llm_cache_enabled: bool = Field(
-        default=True,
-        description="Cache LLM-generated plans for reuse.",
-    )
-    intent_engine_enabled: bool = Field(
-        default=True,
-        description="Enable the Intent Engine for natural language queries.",
-    )
+    # LLM / Intent Engine behaviour and credentials live in
+    # voyant_project/settings.py (LLM_* / INTENT_ENGINE_ENABLED / LLM_API_KEY) —
+    # the single source of truth for the AI domain. Nothing here duplicates it.
 
     # --------------------------------------------------------------------------
     # API & Application Limits
@@ -665,14 +625,11 @@ class Settings(BaseSettings):
         default=8001,
         description="Port for the MCP server transport.",
     )
-    mcp_api_url: str = Field(
-        default="",
-        description="Upstream Voyant API URL used by MCP tools.",
-    )
-    mcp_api_token: str = Field(
-        default="",
-        description="Bearer token used by MCP tools when calling the Voyant API.",
-    )
+    # NOTE: The MCP server binds mcp_host:mcp_port and its tools call Datahub via
+    # datahub_gms_url / the Trino client directly. There is no "MCP→Voyant API"
+    # caller, so the former mcp_api_url / mcp_api_token fields were aspirational
+    # config and a dead provisioned secret. They were hard-removed — do not
+    # reintroduce credentials for a non-existent caller (RULES §13 one source).
     api_workers: int = Field(
         default=4, description="Number of worker processes for the API server."
     )
@@ -830,6 +787,8 @@ def _resolve_vault_secrets(settings: Settings) -> dict[str, str]:
             return {}
 
         mount = settings.secrets_vault_mount_point
+        from hvac.exceptions import InvalidPath
+
         for key in settings.SECRET_KEYS:
             # Vault paths match the field name directly (flat key structure)
             try:
@@ -840,9 +799,14 @@ def _resolve_vault_secrets(settings: Settings) -> dict[str, str]:
                 value = result["data"]["data"].get("value", "")
                 if value:
                     overrides[key] = value
-            except Exception:
-                # Secret not in Vault — that's fine, keep env/default
+            except InvalidPath:
+                # Secret genuinely not in Vault — expected; env/docker-secret
+                # provides it and the required-secret validator is the backstop.
                 pass
+            except Exception as exc:
+                # A real Vault error (network, permissions) must NOT be masked
+                # as "secret not present" — surface it loudly.
+                logger.warning("Vault error reading secret '%s': %s", key, exc)
 
         if overrides:
             logger.info("Loaded %d secrets from Vault", len(overrides))
