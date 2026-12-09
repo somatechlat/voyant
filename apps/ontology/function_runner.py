@@ -22,6 +22,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from django.db.models.signals import post_save
+
 from apps.ontology.models import Function
 
 logger = logging.getLogger(__name__)
@@ -58,7 +60,8 @@ class _FunctionCache:
     """Simple in-memory cache keyed by (tenant_id, function_id).
 
     ONT-F-031: Avoids repeated DB lookups for hot functions.
-    Entries are invalidated when the function's version changes.
+    Entries are invalidated when the function is saved (see the
+    ``post_save`` handler below) or explicitly evicted.
     """
 
     def __init__(self) -> None:
@@ -68,26 +71,14 @@ class _FunctionCache:
         return f"{tenant_id}:{function_id}"
 
     def get(self, tenant_id: str, function_id: str) -> Function | None:
-        """Return cached function if still valid, else None."""
-        key = self._key(tenant_id, function_id)
-        entry = self._entries.get(key)
+        """Return the cached function, or None on a cache miss.
+
+        Pure cache lookup — never touches the database.
+        """
+        entry = self._entries.get(self._key(tenant_id, function_id))
         if entry is None:
             return None
-        func: Function = entry["function"]
-        # Invalidate if version changed in DB
-        try:
-            current = Function.objects.get(
-                tenant_id=tenant_id,
-                id=function_id,
-                deleted_at__isnull=True,
-            )
-        except Function.DoesNotExist:
-            self._entries.pop(key, None)
-            return None
-        if current.version != func.version:
-            self._entries.pop(key, None)
-            return None
-        return current
+        return entry["function"]
 
     def put(self, function: Function) -> None:
         key = self._key(function.tenant_id, str(function.id))
@@ -102,6 +93,23 @@ class _FunctionCache:
 
 # Module-level singleton cache
 _function_cache = _FunctionCache()
+
+
+def _invalidate_on_function_save(sender, instance, **kwargs) -> None:
+    """Evict the cached function whenever it is saved.
+
+    This keeps the cache fresh without re-querying on every hit: any
+    version bump or edit to a Function goes through ``save()``, which
+    fires this handler and drops the stale entry.
+    """
+    _function_cache.invalidate(instance.tenant_id, str(instance.id))
+
+
+post_save.connect(
+    _invalidate_on_function_save,
+    sender=Function,
+    dispatch_uid="ontology_function_cache_invalidate",
+)
 
 
 # ---------------------------------------------------------------------------

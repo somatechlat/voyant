@@ -172,16 +172,14 @@ class ForecastWorkflow:
         """
         Executes the time series forecasting process.
 
-        This workflow delegates the forecasting model execution to the
-        `OperationalActivities.forecast_time_series` activity.
+        This workflow executes the registered "forecast_time_series" activity
+        (``MLActivities.forecast_time_series``).
 
         Args:
             params: A dictionary containing forecasting configuration:
                 - `values` (List[float]): Historical time series values.
                 - `dates` (List[str]): Corresponding ISO 8601 date strings.
                 - `periods` (int): Number of future periods to forecast.
-                - `method` (str): Forecasting method (e.g., "ema", "prophet").
-                - `confidence_level` (float): Confidence level for prediction intervals.
 
         Returns:
             A dictionary containing the forecast results, including predicted values

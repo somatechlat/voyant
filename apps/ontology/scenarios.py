@@ -563,8 +563,8 @@ class ScenarioService:
             ).first()
             if not source_ot or not target_ot:
                 raise ValueError("Source or target type not found")
-            from apps.ontology.models import LinkType as LT
-            LT.objects.create(
+            from apps.ontology.models import LinkType
+            LinkType.objects.create(
                 tenant_id=self.tenant_id,
                 name=payload["name"],
                 source_object_type=source_ot,
@@ -573,8 +573,8 @@ class ScenarioService:
             )
 
         elif ct == "remove_link":
-            from apps.ontology.models import LinkType as LT
-            lt = LT.objects.filter(
+            from apps.ontology.models import LinkType
+            lt = LinkType.objects.filter(
                 tenant_id=self.tenant_id, name=payload["name"], deleted_at__isnull=True
             ).first()
             if not lt:

@@ -26,6 +26,9 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 MAX_CACHED_MODELS = 10
 
+# Number of items processed per iteration in batch prediction.
+_BATCH_CHUNK_SIZE = 32
+
 
 class _ModelCache:
     """Thread-safe LRU cache for loaded model objects."""
@@ -375,57 +378,46 @@ class ModelServingEngine:
         self, endpoint_id: str, input_dataset: list[dict[str, Any]]
     ) -> dict[str, Any]:
         """
-        Run batch predictions via a Temporal workflow.
+        Run batch predictions synchronously over the single-predict path.
 
-        Submits a ``BatchPredictWorkflow`` to Temporal that fans out
-        predictions across the dataset and aggregates results.
+        The dataset is processed in chunks through :meth:`predict`, so every
+        item is scored by the real serving engine. Per-item failures are
+        collected in ``errors`` instead of aborting the whole batch.
 
         Returns:
-            dict with ``workflow_id``, ``run_id``, ``status``, ``dataset_size``.
+            dict with ``endpoint_id``, ``status``, ``dataset_size``,
+            ``predictions``, ``errors`` and ``latency_ms``.
         """
-        import asyncio
-
         from apps.ml_platform.models import ModelEndpoint
 
         endpoint = ModelEndpoint.objects.filter(id=endpoint_id).first()
         if not endpoint:
             raise ValueError(f"Endpoint {endpoint_id} not found")
 
-        workflow_id = f"batch-predict-{endpoint.name}-{int(time.time())}"
+        predictions: list[Any] = []
+        errors: list[dict[str, Any]] = []
+        start = time.monotonic()
 
-        async def _start_workflow() -> dict[str, str]:
-            from apps.core.lib.temporal_client import get_temporal_client
+        for chunk_start in range(0, len(input_dataset), _BATCH_CHUNK_SIZE):
+            chunk = input_dataset[chunk_start : chunk_start + _BATCH_CHUNK_SIZE]
+            for offset, item in enumerate(chunk):
+                try:
+                    result = self.predict(endpoint_id, item)
+                    predictions.append(result["prediction"])
+                except Exception as exc:
+                    errors.append({"index": chunk_start + offset, "error": str(exc)})
 
-            client = await get_temporal_client()
-            result = await client.start_workflow(
-                "BatchPredictWorkflow",
-                {
-                    "endpoint_id": str(endpoint.id),
-                    "endpoint_name": endpoint.name,
-                    "model_version_id": str(endpoint.model_version_id),
-                    "input_dataset": input_dataset,
-                },
-                id=workflow_id,
-                task_queue="voyant-main",
-            )
-            return {"workflow_id": workflow_id, "run_id": result.run_id}
-
-        try:
-            wf_info = asyncio.run(_start_workflow())
-            return {
-                **wf_info,
-                "status": "submitted",
-                "dataset_size": len(input_dataset),
-                "endpoint_id": str(endpoint.id),
-            }
-        except Exception as exc:
-            logger.exception("Failed to start batch predict workflow")
-            return {
-                "workflow_id": workflow_id,
-                "status": "failed",
-                "error": str(exc),
-                "dataset_size": len(input_dataset),
-            }
+        latency_ms = (time.monotonic() - start) * 1000
+        return {
+            "endpoint_id": str(endpoint.id),
+            "endpoint_name": endpoint.name,
+            "status": "completed" if not errors else "completed_with_errors",
+            "dataset_size": len(input_dataset),
+            "predictions": predictions,
+            "errors": errors,
+            "latency_ms": round(latency_ms, 2),
+            "timestamp": datetime.now(UTC).isoformat(),
+        }
 
     # ── Health Check ─────────────────────────────────────────────────────
 

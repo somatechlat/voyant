@@ -629,30 +629,6 @@ class FlinkClient:
                 f"Failed to submit JAR {jar_id}: {e}"
             ) from e
 
-    def submit_sql_query(
-        self,
-        sql_statement: str,
-        execution_config: dict[str, Any] | None = None,
-    ) -> str:
-        """
-        Submit a SQL query via the Flink SQL Gateway (1.16+).
-
-        Args:
-            sql_statement: The SQL statement to execute.
-            execution_config: Optional execution configuration.
-
-        Returns:
-            The operation handle ID.
-        """
-        payload: dict[str, Any] = {"statement": sql_statement}
-        if execution_config:
-            payload["executionConfig"] = execution_config
-
-        result = self._post("/sql/execute", json=payload)
-        operation_handle = result.get("operationHandle", "")
-        logger.info("Submitted SQL query, operation=%s", operation_handle)
-        return operation_handle
-
     # --------------------------------------------------------------------------
     # Health
     # --------------------------------------------------------------------------

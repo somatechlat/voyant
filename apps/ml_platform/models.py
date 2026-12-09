@@ -268,74 +268,7 @@ class AgentEvaluation(TenantModel, UUIDModel):
         return f"Eval({self.name} [{self.status}] score={self.overall_score})"
 
 
-# ── Serving & Drift Monitoring Models ────────────────────────────────────────
-
-
-class DriftReport(UUIDModel):
-    """
-    Per-feature drift measurement for a deployed model.
-
-    Stores the result of a statistical drift test (KS test, chi-square, or PSI)
-    for a single feature at a point in time.
-    """
-
-    deployment = models.ForeignKey(
-        ModelEndpoint,
-        on_delete=models.CASCADE,
-        related_name="drift_reports",
-    )
-    tenant_id = models.CharField(
-        max_length=128,
-        db_index=True,
-        help_text="Tenant identifier for multi-tenancy isolation",
-    )
-    feature_name = models.CharField(
-        max_length=255,
-        db_index=True,
-        help_text="Name of the feature being tested for drift",
-    )
-    drift_metric = models.CharField(
-        max_length=50,
-        help_text="Statistical test used: ks_statistic, chi_square, or psi",
-    )
-    drift_value = models.FloatField(
-        help_text="Computed drift metric value",
-    )
-    threshold = models.FloatField(
-        help_text="Threshold above which drift is flagged",
-    )
-    is_drifted = models.BooleanField(
-        default=False,
-        db_index=True,
-        help_text="True if drift_value exceeds threshold",
-    )
-    details = models.JSONField(
-        default=dict,
-        blank=True,
-        help_text="Additional details: p-values, bin counts, sample sizes, etc.",
-    )
-    timestamp = models.DateTimeField(
-        auto_now_add=True,
-        db_index=True,
-    )
-
-    class Meta:  # type: ignore[reportIncompatibleVariableOverride]
-        db_table = "ml_drift_report"
-        ordering = ["-timestamp"]
-        indexes = [
-            models.Index(
-                fields=["deployment", "-timestamp"],
-                name="idx_drift_deploy_time",
-            ),
-            models.Index(
-                fields=["tenant_id", "is_drifted"],
-                name="idx_drift_tenant_flag",
-            ),
-        ]
-
-    def __str__(self) -> str:
-        status = "DRIFTED" if self.is_drifted else "ok"
-        return f"Drift({self.feature_name} [{self.drift_metric}={self.drift_value:.4f}] {status})"
+# ── Serving Metrics Models ─────────────────────────────────────────────────
 
 
 class ServingMetric(UUIDModel):

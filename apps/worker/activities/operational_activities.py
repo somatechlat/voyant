@@ -3,8 +3,7 @@ Operational Activities: Building Blocks for Automated Data Operations.
 
 This module defines Temporal activities that execute various operational tasks
 related to data management and analysis. These activities leverage specialized
-primitives for data cleaning, anomaly detection, sentiment analysis, and time
-series forecasting.
+primitives for data cleaning, anomaly detection, and sentiment analysis.
 
 They are designed to be integrated into workflows that automate routine data
 quality checks, anomaly monitoring, and predictive analytics.
@@ -14,11 +13,8 @@ import logging
 from typing import Any
 
 from temporalio import activity
-from temporalio.exceptions import ApplicationError
 
 from apps.analysis.lib.cleaning_primitives import DataCleaningPrimitives
-from apps.analysis.lib.forecast_primitives import PROPHET_AVAILABLE, ForecastPrimitives
-from apps.analysis.lib.forecasting import forecast
 from apps.analysis.lib.ml_primitives import MLPrimitives
 from apps.analysis.lib.nlp_primitives import NLPPrimitives
 
@@ -40,8 +36,6 @@ class OperationalActivities:
         self.ml = MLPrimitives()
         self.nlp = NLPPrimitives()
         self.cleaner = DataCleaningPrimitives()
-        # This instance is used for Prophet-based forecasting.
-        self.prophet = ForecastPrimitives()
 
     @activity.defn(name="clean_data")
     def clean_data(self, params: dict[str, Any]) -> dict[str, Any]:
@@ -209,72 +203,3 @@ class OperationalActivities:
                 "improvement": quality_score_after - quality_score_before,
             },
         }
-
-    @activity.defn(name="forecast_time_series")
-    def forecast_time_series(self, params: dict[str, Any]) -> dict[str, Any]:
-        """
-        Generates a time series forecast using various methods.
-
-        Args:
-            params: A dictionary containing forecasting parameters:
-                - `values` (List[float]): Historical time series values.
-                - `dates` (Optional[List[str]]): Corresponding ISO 8601 date strings.
-                - `periods` (int, optional): Number of future periods to forecast. Defaults to 7.
-                - `method` (str, optional): Forecasting method ("ema", "linear", "prophet"). Defaults to "ema".
-                - `confidence_level` (float, optional): Confidence level for prediction intervals. Defaults to 0.95.
-
-        Returns:
-            A dictionary containing the forecast results, including predicted values
-            and confidence intervals.
-
-        Raises:
-            ApplicationError: If no values are provided, or if Prophet is
-                                     requested but not available, or forecasting fails.
-        """
-        values = params.get("values", [])
-        dates = params.get("dates")
-        periods = params.get("periods", 7)
-        method = params.get("method", "ema")
-        confidence = params.get("confidence_level", 0.95)
-
-        activity.logger.info(f"Forecasting {periods} periods using method: '{method}'.")
-
-        if not values:
-            raise ApplicationError(
-                "No values provided for forecasting activity.", non_retryable=True
-            )
-
-        try:
-            # Handle Prophet-based forecasting if requested and available.
-            if method == "prophet":
-                if not PROPHET_AVAILABLE:
-                    # Production Rule: Real implementations. If Prophet is explicitly requested
-                    # and not available, it's a hard failure to avoid unexpected behavior.
-                    raise RuntimeError(
-                        "Prophet library is not available in this environment."
-                    )
-                if not dates:
-                    raise RuntimeError("Dates are required for Prophet forecasting.")
-
-                return self.prophet.forecast_prophet(
-                    dates=dates, values=values, periods=periods
-                )
-
-            # Use native forecasting methods (EMA, Linear, etc.).
-            result = forecast(
-                values=values,
-                periods=periods,
-                method=method,
-                confidence_level=confidence,
-                dates=dates,
-            )
-
-            return result.to_dict()
-
-        except Exception as e:
-            activity.logger.error(
-                f"Forecasting activity failed with method '{method}': {e}"
-            )
-            raise ApplicationError(
-                f"Forecasting failed: {e}", non_retryable=True
-            ) from e

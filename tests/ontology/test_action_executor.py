@@ -214,6 +214,76 @@ class TestCheckRules:
         assert len(violations) == 1
         assert violations[0]["code"] == "permission_denied"
 
+    def test_default_checker_uses_authenticated_user(
+        self, executor, object_type, ticket
+    ):
+        """Default checker enforces the real user's derived permissions."""
+        from apps.core.middleware import current_user_var
+        from apps.core.security.auth import User
+
+        action = ActionType.objects.create(
+            tenant_id=TENANT,
+            name="admin_only_default",
+            status=ActionType.STATUS_ACTIVE,
+            target_object_type=object_type,
+            rules=[{"type": "permission_check"}],
+            required_permission="admin.destroy",
+        )
+
+        def _user(permissions: list[str]) -> User:
+            return User(
+                user_id="u-1",
+                email="u@example.com",
+                username="u",
+                tenant_id=TENANT,
+                realm="default",
+                roles=[],
+                permissions=permissions,
+                token="",
+            )
+
+        # User without the permission → denied
+        token = current_user_var.set(_user([]))
+        try:
+            violations = executor.check_rules(
+                action, ticket, tenant_id=TENANT, actor="eve"
+            )
+            assert [v["code"] for v in violations] == ["permission_denied"]
+        finally:
+            current_user_var.reset(token)
+
+        # User holding the exact permission → allowed
+        token = current_user_var.set(_user(["admin.destroy"]))
+        try:
+            assert executor.check_rules(action, ticket, tenant_id=TENANT) == []
+        finally:
+            current_user_var.reset(token)
+
+        # Wildcard admin permission → allowed
+        token = current_user_var.set(_user(["*"]))
+        try:
+            assert executor.check_rules(action, ticket, tenant_id=TENANT) == []
+        finally:
+            current_user_var.reset(token)
+
+    def test_default_checker_fails_closed_without_user(
+        self, executor, object_type, ticket, monkeypatch
+    ):
+        """With auth enforcement on and no user in context, deny."""
+        monkeypatch.setattr(
+            "apps.core.security.auth._auth_disabled", lambda: False
+        )
+        action = ActionType.objects.create(
+            tenant_id=TENANT,
+            name="admin_only_no_user",
+            status=ActionType.STATUS_ACTIVE,
+            target_object_type=object_type,
+            rules=[{"type": "permission_check"}],
+            required_permission="admin.destroy",
+        )
+        violations = executor.check_rules(action, ticket, tenant_id=TENANT)
+        assert [v["code"] for v in violations] == ["permission_denied"]
+
 
 # =========================================================================
 # Execute Action

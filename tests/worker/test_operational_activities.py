@@ -2,11 +2,10 @@
 Tests for OperationalActivities.
 
 Tests clean_data, detect_anomalies, analyze_sentiment_batch, fix_data_quality,
-and forecast_time_series using real primitives. No mocking.
+using real primitives. No mocking.
 """
 
 import pytest
-from temporalio.exceptions import ApplicationError
 from temporalio.testing import ActivityEnvironment
 
 from apps.worker.activities.operational_activities import OperationalActivities
@@ -209,110 +208,3 @@ class TestFixDataQuality:
         data = [{"a": 1, "b": "x"}, {"a": 2, "b": "y"}]
         result = ops.fix_data_quality({"data": data})
         assert result["quality_report"]["original_rows"] == 2
-
-
-class TestForecastTimeSeries:
-    """Tests for the forecast_time_series activity.
-
-    Note: forecast_time_series is a sync method, so we call it directly
-    (not via env.run) or use env.run without await.
-    """
-
-    def test_forecast_ema(self, ops, env):
-        """EMA forecast returns predictions."""
-        values = [float(100 + i * 2) for i in range(30)]
-        result = env.run(
-            ops.forecast_time_series,
-            {"values": values, "periods": 7, "method": "ema"},
-        )
-        assert "predictions" in result
-        assert len(result["predictions"]) == 7
-
-    def test_forecast_linear(self, ops, env):
-        """Linear forecast returns predictions with correct stats handling."""
-        values = [float(100 + i * 3) for i in range(30)]
-        result = env.run(
-            ops.forecast_time_series,
-            {"values": values, "periods": 5, "method": "linear"},
-        )
-        assert "predictions" in result
-        assert len(result["predictions"]) == 5
-        assert result["method"] == "linear"
-        # Verify non-numeric stats (e.g. 'trend') don't crash round()
-        assert "stats" in result
-
-    def test_forecast_empty_values_raises(self, ops, env):
-        """Empty values raises non-retryable ApplicationError."""
-        with pytest.raises(ApplicationError, match="No values provided"):
-            env.run(ops.forecast_time_series, {"values": []})
-
-    def test_forecast_missing_values_raises(self, ops, env):
-        """Missing values key raises non-retryable ApplicationError."""
-        with pytest.raises(ApplicationError, match="No values provided"):
-            env.run(ops.forecast_time_series, {})
-
-    def test_forecast_with_dates(self, ops, env):
-        """Forecast with dates includes date in predictions."""
-        dates = [f"2024-01-{i:02d}" for i in range(1, 31)]
-        values = [float(100 + i) for i in range(30)]
-        result = env.run(
-            ops.forecast_time_series,
-            {"values": values, "dates": dates, "periods": 5, "method": "ema"},
-        )
-        assert "predictions" in result
-        if result["predictions"] and "date" in result["predictions"][0]:
-            assert result["predictions"][0]["date"] is not None
-
-    def test_forecast_default_method(self, ops, env):
-        """Default method is 'ema'."""
-        values = [float(50 + i) for i in range(20)]
-        result = env.run(ops.forecast_time_series, {"values": values, "periods": 3})
-        assert result["method"] == "ema"
-
-    def test_forecast_default_periods(self, ops, env):
-        """Default periods is 7."""
-        values = [float(50 + i) for i in range(20)]
-        result = env.run(ops.forecast_time_series, {"values": values})
-        assert len(result["predictions"]) == 7
-
-    def test_forecast_confidence_intervals(self, ops, env):
-        """Predictions include confidence bounds."""
-        values = [float(100 + i * 2) for i in range(30)]
-        result = env.run(
-            ops.forecast_time_series,
-            {"values": values, "periods": 5, "confidence_level": 0.95},
-        )
-        for pred in result["predictions"]:
-            assert "lower_bound" in pred
-            assert "upper_bound" in pred
-            assert pred["lower_bound"] <= pred["value"] <= pred["upper_bound"]
-
-    def test_forecast_prophet_not_available_raises(self, ops, env):
-        """Prophet method raises error if Prophet is not installed."""
-        try:
-            from prophet import Prophet  # noqa: F401
-            pytest.skip("Prophet is installed, cannot test unavailable path")
-        except ImportError:
-            pass
-
-        values = [float(100 + i) for i in range(30)]
-        dates = [f"2024-01-{i:02d}" for i in range(1, 31)]
-        with pytest.raises(ApplicationError, match="Forecasting failed"):
-            env.run(
-                ops.forecast_time_series,
-                {"values": values, "dates": dates, "periods": 7, "method": "prophet"},
-            )
-
-    def test_forecast_prophet_without_dates_raises(self, ops, env):
-        """Prophet method without dates raises error."""
-        try:
-            from prophet import Prophet  # noqa: F401
-        except ImportError:
-            pytest.skip("Prophet not installed")
-
-        values = [float(100 + i) for i in range(30)]
-        with pytest.raises(ApplicationError, match="Forecasting failed"):
-            env.run(
-                ops.forecast_time_series,
-                {"values": values, "periods": 7, "method": "prophet"},
-            )

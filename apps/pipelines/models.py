@@ -167,7 +167,6 @@ class PipelineRun(TenantModel, UUIDModel):
     A single execution of a pipeline.
 
     Tracks the overall status, timing, and logs for a pipeline execution.
-    Individual step results are stored in PipelineStepRun.
     """
 
     class Status(models.TextChoices):
@@ -263,59 +262,3 @@ class PipelineRun(TenantModel, UUIDModel):
 
     def __str__(self) -> str:
         return f"Run({self.pipeline.name} [{self.status}] {self.id})"
-
-
-class PipelineStepRun(UUIDModel):
-    """
-    Execution record for an individual step within a pipeline run.
-    """
-
-    class Status(models.TextChoices):
-        PENDING = "pending", "Pending"
-        RUNNING = "running", "Running"
-        SUCCEEDED = "succeeded", "Succeeded"
-        FAILED = "failed", "Failed"
-        SKIPPED = "skipped", "Skipped"
-
-    pipeline_run = models.ForeignKey(
-        PipelineRun,
-        on_delete=models.CASCADE,
-        related_name="step_runs",
-        help_text="Parent pipeline run",
-    )
-    step = models.ForeignKey(
-        PipelineStep,
-        on_delete=models.CASCADE,
-        related_name="runs",
-        help_text="Pipeline step being executed",
-    )
-    status = models.CharField(
-        max_length=20,
-        choices=Status.choices,
-        default=Status.PENDING,
-        db_index=True,
-    )
-    started_at = models.DateTimeField(null=True, blank=True)
-    completed_at = models.DateTimeField(null=True, blank=True)
-    output_data = models.JSONField(
-        default=dict,
-        blank=True,
-        help_text="Step output (result data, artifact references, etc.)",
-    )
-    logs = models.TextField(blank=True, default="")
-    error_message = models.TextField(blank=True, default="")
-    attempt = models.PositiveIntegerField(
-        default=1,
-        help_text="Execution attempt number (incremented on retry)",
-    )
-
-    class Meta(UUIDModel.Meta):  # type: ignore[reportIncompatibleVariableOverride]
-        db_table = "voyant_pipeline_step_run"
-        indexes = [
-            models.Index(
-                fields=["pipeline_run_id", "step_id"], name="idx_steprun_run_step"
-            ),
-        ]
-
-    def __str__(self) -> str:
-        return f"StepRun({self.step} [{self.status}])"

@@ -183,7 +183,7 @@ class PIIDetector:
             else:
                 detections[name_result.pii_type] = name_result
 
-        # 3. ML-based detection (placeholder)
+        # 3. Statistical token analysis (person/location patterns)
         ml_results = self._detect_by_ml(column_name, sample_values)
         for ml_result in ml_results:
             existing = detections.get(ml_result.pii_type)

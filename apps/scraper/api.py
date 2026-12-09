@@ -440,134 +440,17 @@ def get_scrape_metrics(request, job_id: str):
     }
 
 
-# ============================================================================
-# CAPTCHA Solver Integration
-# ============================================================================
-
-
-class CaptchaTestSchema(Schema):
-    """Request schema for testing the CAPTCHA solver."""
-
-    captcha_type: str = (
-        "recaptcha_v2"  # recaptcha_v2 | recaptcha_v3 | hcaptcha | turnstile
-    )
-    site_key: str
-    page_url: str
-    action: str | None = None
-    min_score: float = 0.3
-
-
-class CaptchaStatusSchema(Schema):
-    """Response schema for CAPTCHA solver status."""
-
-    configured: bool
-    providers: dict[str, bool]
-    provider_count: int
-
-
-@scrape_router.post("/captcha/test", auth=require_permission("write:jobs"))
-def test_captcha_solver(request, payload: CaptchaTestSchema):
-    """
-    Test the CAPTCHA solver by attempting to solve a challenge.
-
-    Sends a solve request to the configured CAPTCHA provider chain.
-    Useful for verifying that API keys are valid and the solver works.
-    """
-    from .services.captcha_solver import (
-        CaptchaSolveError,
-        MultiProviderCaptchaSolver,
-    )
-
-    try:
-        solver = MultiProviderCaptchaSolver.from_settings()
-    except CaptchaSolveError as e:
-        return 503, {"error": str(e), "status": "no_providers_configured"}
-
-    async def _solve():
-        method_map = {
-            "recaptcha_v2": solver.solve_recaptcha_v2,
-            "recaptcha_v3": solver.solve_recaptcha_v3,
-            "hcaptcha": solver.solve_hcaptcha,
-            "turnstile": solver.solve_turnstile,
-        }
-        solve_fn = method_map.get(payload.captcha_type)
-        if not solve_fn:
-            return {
-                "status": "error",
-                "error": f"Unknown captcha_type: {payload.captcha_type}. "
-                f"Must be one of: {', '.join(method_map.keys())}",
-            }
-
-        kwargs: dict = {}
-        if payload.action:
-            kwargs["action"] = payload.action
-        if payload.captcha_type == "recaptcha_v3":
-            kwargs["min_score"] = payload.min_score
-
-        token = await solve_fn(payload.site_key, payload.page_url, **kwargs)
-        return {
-            "status": "solved",
-            "captcha_type": payload.captcha_type,
-            "token_length": len(token),
-            "token_preview": (
-                f"{token[:20]}...{token[-10:]}" if len(token) > 30 else token
-            ),
-        }
-
-    try:
-        result = run_async(_solve)
-        return result
-    except CaptchaSolveError as e:
-        return 502, {"status": "solve_failed", "error": str(e)}
-    except Exception as e:
-        logger.exception("CAPTCHA test failed unexpectedly")
-        return 500, {"status": "error", "error": str(e)}
-
-
-@scrape_router.get("/captcha/status", response=CaptchaStatusSchema)
-def get_captcha_status(request):
-    """
-    Get CAPTCHA solver configuration status.
-
-    Returns which providers are configured (have API keys set)
-    without exposing the actual key values.
-    """
-    providers = {
-        "2captcha": bool(settings.captcha_2captcha_key),
-        "anticaptcha": bool(settings.captcha_anticaptcha_key),
-        "capsolver": bool(settings.captcha_capsolver_key),
-    }
-    configured_count = sum(1 for v in providers.values() if v)
-    return {
-        "configured": configured_count > 0,
-        "providers": providers,
-        "provider_count": configured_count,
-    }
-
-
 @scrape_router.get("/health")
 def scraper_health(request):
     """
     Scraper service health check.
 
     Reports operational status of the scraper subsystem including
-    CAPTCHA solver availability, default engine, and feature flags.
+    default engine and feature flags.
     """
-    captcha_providers = {
-        "2captcha": bool(settings.captcha_2captcha_key),
-        "anticaptcha": bool(settings.captcha_anticaptcha_key),
-        "capsolver": bool(settings.captcha_capsolver_key),
-    }
-    captcha_configured = any(captcha_providers.values())
-
     return {
         "status": "healthy",
         "service": "scraper",
-        "captcha": {
-            "configured": captcha_configured,
-            "providers": captcha_providers,
-            "provider_count": sum(1 for v in captcha_providers.values() if v),
-        },
         "defaults": {
             "engine": settings.scraper_default_engine,
             "timeout_seconds": settings.scraper_default_timeout_seconds,

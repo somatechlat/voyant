@@ -21,7 +21,6 @@ from typing import Any
 from ninja import Field, Router, Schema
 from ninja.errors import HttpError
 
-from apps.core.config import get_settings
 from apps.core.middleware import get_tenant_id
 from apps.core.security.auth import require_permission
 
@@ -181,43 +180,6 @@ class JobExceptionsResponse(Schema):
     job_id: str
     exception_history: list[dict[str, Any]] = []
     truncated: bool = False
-
-
-class SubmitSQLRequest(Schema):
-    """Request to submit a Flink SQL query."""
-
-    sql: str = Field(..., description="SQL statement to execute")
-    execution_config: dict[str, Any] | None = Field(
-        None, description="Execution configuration overrides"
-    )
-
-
-class SubmitSQLResponse(Schema):
-    """Response after submitting a SQL query."""
-
-    operation_handle: str
-    status: str = "submitted"
-
-
-class KafkaConsumerRequest(Schema):
-    """Request to create a Kafka consumer for streaming."""
-
-    topic: str = Field(..., description="Kafka topic to consume from")
-    group_id: str = Field(..., description="Consumer group ID")
-    bootstrap_servers: str | None = Field(
-        None, description="Kafka bootstrap servers (uses default if omitted)"
-    )
-    auto_offset_reset: str = Field("latest", description="Earliest or latest")
-    max_messages: int = Field(100, description="Max messages per poll")
-
-
-class KafkaConsumerResponse(Schema):
-    """Status of Kafka consumer creation."""
-
-    topic: str
-    group_id: str
-    status: str
-    message: str = ""
 
 
 class WindowedAggregationRequest(Schema):
@@ -750,35 +712,6 @@ def get_job_exceptions(request, job_id: str):
 
 
 # =============================================================================
-# Endpoints — SQL Gateway
-# =============================================================================
-
-
-@streaming_router.post(
-    "/sql/submit",
-    response=SubmitSQLResponse,
-    auth=require_permission("write:streaming"),
-)
-def submit_sql(request, payload: SubmitSQLRequest):
-    """Submit a SQL query via the Flink SQL Gateway."""
-    from apps.streaming.flink_client import FlinkClient
-
-    try:
-        client = FlinkClient()
-        handle = client.submit_sql_query(
-            sql_statement=payload.sql,
-            execution_config=payload.execution_config,
-        )
-        client.close()
-        return SubmitSQLResponse(
-            operation_handle=handle,
-            status="submitted",
-        )
-    except Exception as exc:
-        raise HttpError(500, f"Failed to submit SQL: {exc}")
-
-
-# =============================================================================
 # Endpoints — JAR Management
 # =============================================================================
 
@@ -1179,76 +1112,3 @@ def create_cdc_processing(request, payload: CDCStreamRequest):
         )
     finally:
         conn.close()
-
-
-# =============================================================================
-# Endpoints — Kafka Consumer
-# =============================================================================
-
-
-@streaming_router.post(
-    "/kafka/consumer",
-    response=KafkaConsumerResponse,
-    auth=require_permission("write:streaming"),
-)
-def create_kafka_consumer(request, payload: KafkaConsumerRequest):
-    """
-    Create a Kafka consumer for real-time message consumption.
-
-    Tests connectivity to the specified Kafka topic and group.
-    Used as a pre-flight check before submitting streaming jobs.
-    """
-
-    settings = get_settings()
-    servers = payload.bootstrap_servers or settings.kafka_bootstrap_servers
-
-    if not servers:
-        raise HttpError(400, "Kafka bootstrap servers not configured")
-
-    try:
-        # Attempt to create a KafkaAdminClient for topic validation
-        from kafka import KafkaConsumer as KafkaConsumerLib
-
-        consumer = KafkaConsumerLib(
-            payload.topic,
-            bootstrap_servers=servers,
-            group_id=payload.group_id,
-            auto_offset_reset=payload.auto_offset_reset,
-            consumer_timeout_ms=1000,
-            enable_auto_commit=False,
-        )
-        # Quick partition check
-        partitions = consumer.partitions_for_topic(payload.topic)
-        consumer.close()
-
-        if partitions is None:
-            raise HttpError(
-                404,
-                f"Kafka topic '{payload.topic}' does not exist or has no partitions",
-            )
-
-        logger.info(
-            "Kafka consumer test passed: topic=%s, partitions=%d, group=%s",
-            payload.topic,
-            len(partitions),
-            payload.group_id,
-        )
-        return KafkaConsumerResponse(
-            topic=payload.topic,
-            group_id=payload.group_id,
-            status="connected",
-            message=f"Topic has {len(partitions)} partition(s).",
-        )
-    except ImportError:
-        # kafka-python not installed — skip validation
-        logger.warning("kafka-python not installed, skipping consumer validation")
-        return KafkaConsumerResponse(
-            topic=payload.topic,
-            group_id=payload.group_id,
-            status="accepted",
-            message="Kafka validation skipped (kafka-python not installed).",
-        )
-    except HttpError:
-        raise
-    except Exception as exc:
-        raise HttpError(500, f"Kafka consumer test failed: {exc}")

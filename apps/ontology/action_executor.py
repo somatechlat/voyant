@@ -125,12 +125,24 @@ class UndoResult:
 
 def default_permission_check(tenant_id: str, actor: str, permission: str) -> bool:
     """
-    Stub permission checker. Always returns True.
+    ONT-F-027: Check ``permission`` for the current caller.
 
-    Replace with SpiceDB / Authzed integration when auth layer is ready.
-    ONT-F-027: permission_check rule delegates here.
+    Delegates to the authenticated user's derived permissions — the same
+    machinery enforced by ``apps.core.security.auth.require_permission``.
+    When no user is in context (background execution), the check is allowed
+    only if auth enforcement is disabled (local dev); otherwise it fails
+    closed. ``actor`` is informational: identity comes from the request
+    context, not from the free-form actor string.
     """
-    return True
+    from apps.core.middleware import get_current_user
+
+    user = get_current_user()
+    if user is not None:
+        return bool(user.has_permission(permission))
+
+    from apps.core.security.auth import _auth_disabled
+
+    return _auth_disabled()
 
 
 # ---------------------------------------------------------------------------
@@ -151,8 +163,9 @@ class ActionExecutor:
         result = executor.execute(tenant_id, action_type_id, object_id, params)
     """
 
-    # Allow overriding for testing
-    permission_checker: Any = default_permission_check
+    # Injectable permission check; defaults to the authenticated user's
+    # derived permissions via :func:`default_permission_check`.
+    permission_checker: Any = staticmethod(default_permission_check)
 
     # ------------------------------------------------------------------
     # Public API
@@ -340,7 +353,7 @@ class ActionExecutor:
         ONT-F-027: Execute post-action side effects.
 
         Supported side effect types:
-          - notification: log a notification event (stub)
+          - notification: write a notification event to the application log
           - webhook: POST to a URL via httpx
           - audit_log: write to AuditLog model
           - field_update: update additional object properties
@@ -811,7 +824,10 @@ def _side_effect_notification(
     **_: Any,
 ) -> None:
     """
-    ONT-F-027: Log a notification event (stub — no email/webhook yet).
+    ONT-F-027: Write a notification event to the application log.
+
+    Delivery is log-only: no email or webhook is sent. Side effects that
+    must reach external systems should use the ``webhook`` side effect.
 
     Side effect format: ``{"type": "notification", "channel": "email"}``
     """
@@ -942,9 +958,11 @@ def _undo_status_revert(
     Undo rule format: ``{"type": "status_revert", "field": "status"}``
     """
     field_name = rule.get("field", "status")
-    previous = execution.previous_values.get(field_name)
-    if previous is not None:
-        obj.properties[field_name] = previous
+    if field_name in execution.previous_values:
+        obj.properties[field_name] = execution.previous_values[field_name]
+        return [field_name]
+    if field_name in obj.properties:
+        del obj.properties[field_name]
         return [field_name]
     return []
 
@@ -959,13 +977,21 @@ def _undo_field_revert(
     ONT-F-028: Revert specific field changes.
 
     Undo rule format: ``{"type": "field_revert", "fields": ["assignee", "priority"]}``
+
+    Fields that existed before the action are restored to their previous
+    value; fields the action added are removed. Fields that were neither
+    are left untouched and not reported as reverted.
     """
     fields = rule.get("fields", [])
     reverted: list[str] = []
     for field_name in fields:
         if field_name in execution.previous_values:
             obj.properties[field_name] = execution.previous_values[field_name]
-            reverted.append(field_name)
+        elif field_name in obj.properties:
+            del obj.properties[field_name]
+        else:
+            continue
+        reverted.append(field_name)
     return reverted
 
 

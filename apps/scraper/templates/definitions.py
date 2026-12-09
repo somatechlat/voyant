@@ -1,4 +1,4 @@
-"""Scraper v4.0 — 51 pre-built templates for popular websites."""
+"""Scraper v4.0 — 52 pre-built templates for popular websites."""
 
 TEMPLATES = [
     # ── E-Commerce (10) ──────────────────────────────────────────────────

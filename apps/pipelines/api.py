@@ -1,12 +1,11 @@
 """Pipeline Builder API — Django Ninja REST endpoints.
 
-Provides CRUD for pipelines, steps, pipeline runs, and
-the ability to trigger pipeline execution via Temporal workflows.
+Provides CRUD for pipelines and steps, DAG validation, the transform
+catalog, and pipeline import/export.
 """
 
 from __future__ import annotations
 
-import logging
 from typing import Any
 
 from django.utils import timezone as tz
@@ -15,8 +14,6 @@ from ninja.errors import HttpError
 
 from apps.core.middleware import get_tenant_id
 from apps.core.security.auth import require_permission
-
-logger = logging.getLogger(__name__)
 
 pipelines_router = Router(tags=["pipelines"], auth=require_permission("read:*"))
 
@@ -85,36 +82,6 @@ class StepOut(Schema):
     timeout_seconds: int
 
 
-class PipelineRunOut(Schema):
-    id: str
-    pipeline_id: str
-    status: str
-    triggered_by: str
-    trigger_type: str
-    parameters: dict[str, Any]
-    started_at: str | None = None
-    completed_at: str | None = None
-    steps_completed: int
-    steps_total: int
-    error_message: str
-    temporal_workflow_id: str
-    tenant_id: str
-    created_at: str
-    updated_at: str
-
-
-class StepRunOut(Schema):
-    id: str
-    pipeline_run_id: str
-    step_id: str
-    status: str
-    started_at: str | None = None
-    completed_at: str | None = None
-    output_data: dict[str, Any]
-    error_message: str
-    attempt: int
-
-
 # ── Pipeline CRUD ────────────────────────────────────────────────────────────
 
 
@@ -145,26 +112,6 @@ def _to_step_out(s: Any) -> dict[str, Any]:
         "config": s.config,
         "retry_count": s.retry_count,
         "timeout_seconds": s.timeout_seconds,
-    }
-
-
-def _to_run_out(r: Any) -> dict[str, Any]:
-    return {
-        "id": str(r.id),
-        "pipeline_id": str(r.pipeline_id),
-        "status": r.status,
-        "triggered_by": r.triggered_by,
-        "trigger_type": r.trigger_type,
-        "parameters": r.parameters,
-        "started_at": r.started_at.isoformat() if r.started_at else None,
-        "completed_at": r.completed_at.isoformat() if r.completed_at else None,
-        "steps_completed": r.steps_completed,
-        "steps_total": r.steps_total,
-        "error_message": r.error_message,
-        "temporal_workflow_id": r.temporal_workflow_id,
-        "tenant_id": r.tenant_id,
-        "created_at": r.created_at.isoformat(),
-        "updated_at": r.updated_at.isoformat(),
     }
 
 
@@ -328,165 +275,6 @@ def delete_step(request, step_id: str):
 
     step.delete()
     return {"deleted": True, "id": step_id}
-
-
-# ── Pipeline Runs ────────────────────────────────────────────────────────────
-
-
-@pipelines_router.post(
-    "/{pipeline_id}/run",
-    response={202: PipelineRunOut},
-    auth=require_permission("write:pipelines"),
-)
-def trigger_run(request, pipeline_id: str, params: dict[str, Any] | None = None):
-    """Trigger a pipeline run. Starts a Temporal workflow for execution."""
-    from apps.pipelines.models import Pipeline, PipelineRun
-
-    tenant_id = get_tenant_id(request)
-    pipeline = Pipeline.objects.filter(
-        id=pipeline_id, tenant_id=tenant_id, deleted_at__isnull=True
-    ).first()
-    if not pipeline:
-        raise HttpError(404, f"Pipeline {pipeline_id} not found")
-
-    if pipeline.status != "active":
-        raise HttpError(
-            400, f"Pipeline must be 'active' to run (current: {pipeline.status})"
-        )
-
-    step_count = pipeline.steps.count()  # type: ignore[attr-defined]
-
-    run = PipelineRun.objects.create(
-        tenant_id=tenant_id,
-        pipeline=pipeline,
-        status="queued",
-        triggered_by=(
-            request.user.username
-            if hasattr(request, "user") and request.user.is_authenticated
-            else "api"
-        ),
-        trigger_type="api",
-        parameters=params or {},
-        steps_total=step_count,
-    )
-
-    # Attempt to start Temporal workflow
-    try:
-        from apps.core.api_utils import run_async
-        from apps.core.lib.temporal_client import get_temporal_client
-
-        client = run_async(get_temporal_client)
-        workflow_id = f"pipeline-{run.id}"
-        run_async(
-            client.start_workflow,
-            "PipelineExecutionWorkflow",
-            {
-                "pipeline_id": str(pipeline.id),
-                "run_id": str(run.id),
-                "tenant_id": tenant_id,
-                "parameters": params or {},
-            },
-            id=workflow_id,
-            task_queue="voyant-pipelines",
-        )
-        run.status = "running"
-        run.temporal_workflow_id = workflow_id
-        run.started_at = tz.now()
-        run.save(update_fields=["status", "temporal_workflow_id", "started_at"])
-    except Exception as exc:
-        logger.warning(
-            "Failed to start Temporal workflow for pipeline run %s: %s", run.id, exc
-        )
-        run.status = "running"
-        run.started_at = tz.now()
-        run.save(update_fields=["status", "started_at"])
-
-    return 202, _to_run_out(run)
-
-
-@pipelines_router.get("/{pipeline_id}/runs", response=list[PipelineRunOut])
-def list_runs(request, pipeline_id: str, status: str | None = None, limit: int = 20):
-    """List runs for a pipeline."""
-    from apps.pipelines.models import PipelineRun
-
-    tenant_id = get_tenant_id(request)
-    qs = PipelineRun.objects.filter(pipeline_id=pipeline_id, tenant_id=tenant_id)
-    if status:
-        qs = qs.filter(status=status)
-    qs = qs.order_by("-created_at")[:limit]
-    return [_to_run_out(r) for r in qs]
-
-
-@pipelines_router.get("/runs/{run_id}", response=PipelineRunOut)
-def get_run(request, run_id: str):
-    """Get pipeline run details."""
-    from apps.pipelines.models import PipelineRun
-
-    tenant_id = get_tenant_id(request)
-    run = PipelineRun.objects.filter(id=run_id, tenant_id=tenant_id).first()
-    if not run:
-        raise HttpError(404, f"Pipeline run {run_id} not found")
-    return _to_run_out(run)
-
-
-@pipelines_router.post(
-    "/runs/{run_id}/cancel",
-    auth=require_permission("write:pipelines"),
-)
-def cancel_run(request, run_id: str):
-    """Cancel a running pipeline."""
-    from apps.pipelines.models import PipelineRun
-
-    tenant_id = get_tenant_id(request)
-    run = PipelineRun.objects.filter(id=run_id, tenant_id=tenant_id).first()
-    if not run:
-        raise HttpError(404, f"Pipeline run {run_id} not found")
-
-    if run.status not in ("queued", "running"):
-        raise HttpError(400, f"Cannot cancel run in '{run.status}' status")
-
-    # Cancel Temporal workflow if we have an ID
-    if run.temporal_workflow_id:
-        try:
-            from apps.core.api_utils import run_async
-            from apps.core.lib.temporal_client import get_temporal_client
-
-            client = run_async(get_temporal_client)
-            handle = client.get_workflow_handle(run.temporal_workflow_id)
-            run_async(handle.cancel)
-        except Exception as exc:
-            logger.warning(
-                "Failed to cancel Temporal workflow %s: %s",
-                run.temporal_workflow_id,
-                exc,
-            )
-
-    run.status = "cancelled"
-    run.completed_at = tz.now()
-    run.save(update_fields=["status", "completed_at"])
-    return {"status": "cancelled", "run_id": str(run.id)}
-
-
-@pipelines_router.get("/runs/{run_id}/steps", response=list[StepRunOut])
-def list_step_runs(request, run_id: str):
-    """Get step execution details for a pipeline run."""
-    from apps.pipelines.models import PipelineStepRun
-
-    qs = PipelineStepRun.objects.filter(pipeline_run_id=run_id).select_related("step")
-    return [
-        {
-            "id": str(sr.id),
-            "pipeline_run_id": str(sr.pipeline_run_id),  # type: ignore[attr-defined]
-            "step_id": str(sr.step_id),  # type: ignore[attr-defined]
-            "status": sr.status,
-            "started_at": sr.started_at.isoformat() if sr.started_at else None,
-            "completed_at": sr.completed_at.isoformat() if sr.completed_at else None,
-            "output_data": sr.output_data,
-            "error_message": sr.error_message,
-            "attempt": sr.attempt,
-        }
-        for sr in qs
-    ]
 
 
 # ── DAG Validation ───────────────────────────────────────────────────────────
@@ -692,39 +480,3 @@ def list_transforms(request):
     from apps.pipelines.transforms import TransformRegistry
 
     return TransformRegistry.list_types()
-
-
-# ── Run Detail with Step Runs ────────────────────────────────────────────────
-
-
-class PipelineRunDetailOut(PipelineRunOut):
-    step_runs: list[StepRunOut] = []
-
-
-@pipelines_router.get("/runs/{run_id}/detail", response=PipelineRunDetailOut)
-def get_run_detail(request, run_id: str):
-    """Get pipeline run details including step-level execution records."""
-    from apps.pipelines.models import PipelineRun, PipelineStepRun
-
-    tenant_id = get_tenant_id(request)
-    run = PipelineRun.objects.filter(id=run_id, tenant_id=tenant_id).first()
-    if not run:
-        raise HttpError(404, f"Pipeline run {run_id} not found")
-
-    run_data = _to_run_out(run)
-    step_runs_qs = PipelineStepRun.objects.filter(pipeline_run_id=run.id).select_related("step")
-    run_data["step_runs"] = [
-        {
-            "id": str(sr.id),
-            "pipeline_run_id": str(sr.pipeline_run_id),  # type: ignore[attr-defined]
-            "step_id": str(sr.step_id),  # type: ignore[attr-defined]
-            "status": sr.status,
-            "started_at": sr.started_at.isoformat() if sr.started_at else None,
-            "completed_at": sr.completed_at.isoformat() if sr.completed_at else None,
-            "output_data": sr.output_data,
-            "error_message": sr.error_message,
-            "attempt": sr.attempt,
-        }
-        for sr in step_runs_qs
-    ]
-    return run_data

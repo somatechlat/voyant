@@ -532,10 +532,10 @@ def predict(request, endpoint_name: str, payload: dict[str, Any]):
 @ml_router.post("/predict-batch/{endpoint_name}", auth=require_permission("write:ml"))
 def predict_batch(request, endpoint_name: str, payload: dict[str, Any]):
     """
-    Batch prediction via Temporal workflow.
+    Batch prediction.
 
-    Submits a dataset to the batch prediction workflow. Returns immediately
-    with workflow tracking information.
+    Scores every item in ``input_dataset`` through the serving engine's
+    single-predict path and returns the aggregated predictions.
 
     Body::
 
@@ -605,31 +605,6 @@ def get_deployment_metrics(request, deployment_id: str):
             for m in metrics
         ],
     }
-
-
-@ml_router.get("/deployments/{deployment_id}/drift")
-def get_deployment_drift(request, deployment_id: str):
-    """
-    Get drift reports for a deployment.
-
-    Returns per-feature drift measurements including metric type,
-    computed value, threshold, and drift status.
-    """
-    tenant_id = get_tenant_id(request)
-    endpoint = ModelEndpoint.objects.filter(
-        id=deployment_id, tenant_id=tenant_id
-    ).first()
-    if not endpoint:
-        raise HttpError(404, "Deployment not found")
-
-    try:
-        from apps.ml_platform.drift import get_drift_detector
-
-        detector = get_drift_detector()
-        report = detector.generate_drift_report(deployment_id)
-        return report
-    except ValueError as exc:
-        raise HttpError(404, str(exc))
 
 
 @ml_router.post(

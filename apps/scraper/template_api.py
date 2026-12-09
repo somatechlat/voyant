@@ -164,6 +164,20 @@ def get_template(request, template_id: str):
 )
 def run_template(request, template_id: str, payload: RunTemplatePayload):
     """Execute a template with parameter substitution. Starts a real Temporal workflow."""
+    tenant_id = get_tenant_id(request) or "default"
+    return execute_template(template_id, payload.parameters or {}, tenant_id)
+
+
+def execute_template(
+    template_id: str, parameters: dict[str, Any], tenant_id: str
+) -> dict[str, Any]:
+    """Execute a scrape template with parameter substitution.
+
+    Starts the real Temporal ``ScrapeWorkflow`` (``apps.scraper.workflow``);
+    if Temporal is unavailable, runs the scrape inline with Playwright.
+    Shared by the template API and the intent engine's
+    ``voyant.scraper.template.run`` tool.
+    """
     from apps.scraper.models import ScrapeJob
     from apps.scraper.security import SSRFError, validate_urls
 
@@ -171,8 +185,7 @@ def run_template(request, template_id: str, payload: RunTemplatePayload):
     if not t:
         raise HttpError(404, "Template not found")
 
-    tenant_id = get_tenant_id(request) or "default"
-    params = payload.parameters or {}
+    params = parameters or {}
 
     # Substitute parameters into workflow
     workflow = _substitute_workflow(t.workflow or [], params)
@@ -214,9 +227,7 @@ def run_template(request, template_id: str, payload: RunTemplatePayload):
     # Start Temporal workflow for real execution
     try:
         from apps.core.config import get_settings
-        from apps.worker.workflows.scrape_workflow import (
-            ScrapeWorkflow,  # type: ignore[reportMissingImports]
-        )
+        from apps.scraper.workflow import ScrapeWorkflow
 
         settings = get_settings()
         _start_workflow_sync(
@@ -288,7 +299,7 @@ def preview_template(request, template_id: str, params: str = ""):
 
 
 def _substitute_workflow(workflow: list[dict], params: dict[str, Any]) -> list[dict]:
-    """Substitute {{param}} placeholders in workflow steps."""
+    """Substitute ``{{param}}`` template tokens in workflow steps."""
     import json
 
     workflow_str = json.dumps(workflow)

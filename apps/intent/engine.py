@@ -164,6 +164,8 @@ class IntentPlan:
     assumptions: list[str] = field(default_factory=list)
     cached: bool = False
     raw_llm_response: str = ""
+    status: str = "ok"  # "ok" | "unavailable"
+    error: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -172,6 +174,8 @@ class IntentPlan:
             "steps": self.steps,
             "assumptions": self.assumptions,
             "cached": self.cached,
+            "status": self.status,
+            "error": self.error,
         }
 
 
@@ -546,7 +550,11 @@ class IntentEngine:
             self._settings.llm_provider == "none"
             or not self._settings.intent_engine_enabled
         ):
-            plan = self._generate_fallback(intent, intent_type, schema, tenant_id)
+            plan = self._unavailable_plan(
+                intent_type,
+                "LLM plan generation is disabled "
+                "(llm_provider=none or intent engine disabled).",
+            )
         else:
             plan = self._call_llm(intent, intent_type, schema, tenant_id)
 
@@ -569,7 +577,7 @@ class IntentEngine:
         """Call LLM with failover chain for plan generation.
 
         Tries providers in order: primary → Groq → OpenAI → Anthropic → MiMo.
-        Falls back to keyword-based plan if all providers fail.
+        Returns an explicit ``status="unavailable"`` plan if all providers fail.
         """
         schema_str = json.dumps(schema, indent=2)[:3000]
 
@@ -610,13 +618,16 @@ Generate a JSON execution plan for this intent."""
                     exc,
                 )
 
-        # All providers failed — log and fall back
+        # All providers failed — fail closed with an explicit unavailable plan
         logger.error(
             "All %d LLM providers failed: %s",
             len(failures),
             json.dumps(failures),
         )
-        return self._generate_fallback(intent, intent_type, schema, tenant_id)
+        return self._unavailable_plan(
+            intent_type,
+            f"All {len(failures)} LLM provider(s) failed: {json.dumps(failures)}",
+        )
 
     def _call_single_provider(
         self,
@@ -674,81 +685,21 @@ Generate a JSON execution plan for this intent."""
                 raw_llm_response=content,
             )
 
-    def _generate_fallback(
-        self,
-        intent: str,
-        intent_type: IntentType,
-        schema: dict[str, Any],
-        tenant_id: str,
-    ) -> IntentPlan:
-        """Generate a plan without LLM (keyword-based fallback)."""
-        steps: list[dict[str, Any]] = []
-        assumptions: list[str] = []
+    def _unavailable_plan(self, intent_type: IntentType, reason: str) -> IntentPlan:
+        """Build an explicit ``status="unavailable"`` plan — never fabricates steps.
 
-        if intent_type == IntentType.QUERY and schema.get("object_types"):
-            ot = schema["object_types"][0]
-            props = [p["name"] for p in ot.get("properties", [])][:20]
-            columns = ", ".join(props) if props else "*"
-            steps.append(
-                {
-                    "tool": "voyant.sql",
-                    "params": {
-                        "sql": f"SELECT {columns} FROM {ot['name'].lower()} LIMIT 1000"
-                    },
-                }
-            )
-            assumptions.append(f"Fallback: querying {ot['name']}")
-
-        elif intent_type == IntentType.SEARCH:
-            steps.append(
-                {
-                    "tool": "voyant.vector.search",
-                    "params": {"query": intent, "limit": 5},
-                }
-            )
-            assumptions.append("Fallback: semantic vector search")
-
-        elif intent_type == IntentType.ANALYZE:
-            steps.append(
-                {
-                    "tool": "voyant.analyze",
-                    "params": {"analyzers": ["profiling"]},
-                }
-            )
-            assumptions.append("Fallback: general profiling analysis")
-
-        elif intent_type == IntentType.ONTOLOGY:
-            steps.append(
-                {
-                    "tool": "voyant.ontology.types.list",
-                    "params": {},
-                }
-            )
-            assumptions.append("Fallback: listing ontology types")
-
-        elif intent_type == IntentType.GOVERNANCE:
-            steps.append(
-                {
-                    "tool": "voyant.quotas.usage",
-                    "params": {},
-                }
-            )
-            assumptions.append("Fallback: checking quota usage")
-
-        elif intent_type == IntentType.SCRAPER:
-            steps.append(
-                {
-                    "tool": "voyant.scraper.template.run",
-                    "params": {"template_id": "", "parameters": {}},
-                }
-            )
-            assumptions.append("Fallback: scraper template (needs template_id)")
-
+        Fail-closed: when no LLM provider can produce a plan, the engine
+        returns an empty plan carrying the reason so callers can distinguish
+        "no plan could be generated" from a real plan.
+        """
+        logger.warning("Plan generation unavailable: %s", reason)
         return IntentPlan(
             intent_type=intent_type,
-            confidence=0.3,
-            steps=steps,
-            assumptions=assumptions,
+            confidence=0.0,
+            steps=[],
+            assumptions=[],
+            status="unavailable",
+            error=reason,
         )
 
     def _check_prompt_injection(self, intent: str) -> None:
@@ -939,13 +890,18 @@ Generate a JSON execution plan for this intent."""
             "voyant.artifacts.": _handle_artifacts,
             "voyant.tables.": _handle_tables,
             "voyant.governance.": _handle_governance,
+            "voyant.scraper.": _handle_scrape,
             "scrape.": _handle_scrape,
         }
         for prefix, handler in prefix_handlers.items():
             if tool.startswith(prefix):
                 return handler(tool, params, tenant_id)
 
-        return {"status": "skipped", "reason": f"Unknown tool: {tool}"}
+        logger.warning("No handler for tool %s — reporting unsupported", tool)
+        return {
+            "status": "unsupported",
+            "error": f"No executor for tool: {tool}",
+        }
 
 
 # ── Direct tool handlers ───────────────────────────────────────────────────
@@ -1320,12 +1276,10 @@ def _handle_quotas(tool: str, params: dict, tenant_id: str) -> dict:
 
 
 def _handle_kpi_templates(tool: str, params: dict, tenant_id: str) -> dict:
-    from apps.analysis.lib.kpi_templates import KPITemplateRegistry  # type: ignore[attr-defined]
-
-    registry = KPITemplateRegistry()
+    from apps.analysis.lib import kpi_templates
 
     if tool == "voyant.kpi_templates.list":
-        templates = registry.list_templates(category=params.get("category"))
+        templates = kpi_templates.list_templates(category=params.get("category"))
         return {
             "templates": [
                 {"name": t["name"], "category": t["category"]} for t in templates
@@ -1333,17 +1287,27 @@ def _handle_kpi_templates(tool: str, params: dict, tenant_id: str) -> dict:
         }
 
     if tool == "voyant.kpi_templates.get":
-        template = registry.get_template(params.get("name", ""))
+        template = kpi_templates.get_template(params.get("name", ""))
         if not template:
             return {"error": "Template not found"}
-        return template
+        return {
+            "name": template.name,
+            "category": template.category,
+            "description": template.description,
+            "sql": template.sql,
+            "required_columns": template.required_columns,
+            "optional_columns": template.optional_columns,
+            "output_columns": template.output_columns,
+        }
 
     if tool == "voyant.kpi_templates.render":
-        sql = registry.render(params.get("name", ""), params.get("params", {}))
+        sql = kpi_templates.render_template(
+            params.get("name", ""), params.get("params", {})
+        )
         return {"sql": sql}
 
     if tool == "voyant.kpi_templates.categories":
-        return {"categories": registry.list_categories()}
+        return {"categories": kpi_templates.get_categories()}
 
     return {"error": f"Unknown KPI template tool: {tool}"}
 
@@ -1520,65 +1484,129 @@ def _handle_governance(tool: str, params: dict, tenant_id: str) -> dict:
 
 def _handle_scrape(tool: str, params: dict, tenant_id: str) -> dict:
     if tool == "scrape.fetch":
-        from apps.scraper.lib.octopus.dispatcher import (
-            OctopusDispatcher,  # type: ignore[reportMissingImports]
-        )
+        from apps.core.api_utils import run_async
+        from apps.scraper.octopus.dispatcher import OctopusDispatcher
+        from apps.scraper.octopus.schemas import OctopusARM, OctopusRequest
 
-        dispatcher = OctopusDispatcher()
-        result = dispatcher.fetch(
-            url=params.get("url", ""),
-            engine=params.get("engine", "playwright"),
-            timeout=params.get("timeout", 30),
+        engine = params.get("engine", "playwright")
+        arm = {
+            "httpx": OctopusARM.STATIC,
+            "static": OctopusARM.STATIC,
+            "playwright": OctopusARM.DYNAMIC,
+            "dynamic": OctopusARM.DYNAMIC,
+            "camoufox": OctopusARM.EVASION,
+            "curl_cffi": OctopusARM.EVASION,
+            "scrapy": OctopusARM.CRAWL,
+        }.get(engine, OctopusARM.DYNAMIC)
+        result = run_async(
+            OctopusDispatcher().dispatch,
+            OctopusRequest(
+                url=params.get("url", ""),
+                arm=arm,
+                tenant_id=tenant_id,
+                timeout_seconds=params.get("timeout", 30),
+            ),
         )
-        return {"status": "fetched", "url": params.get("url"), "size": len(str(result))}
+        return {
+            "status": "fetched" if result.success else "failed",
+            "url": result.url,
+            "status_code": result.status_code,
+            "html_bytes": len(result.html or ""),
+            "extracted_fields": result.extracted_fields,
+            "error_code": result.error_code,
+            "error_message": result.error_message,
+        }
 
     if tool == "scrape.extract":
-        from apps.scraper.lib.html_parser import extract_data  # type: ignore[reportMissingImports]
+        from apps.scraper.parsing.html_parser import HTMLParser
 
-        result = extract_data(
-            html=params.get("html", ""),
+        result = HTMLParser().extract(
+            raw_html=params.get("html", ""),
             selectors=params.get("selectors", {}),
-            url=params.get("url", ""),
         )
         return {"data": result}
 
     if tool == "scrape.ocr":
-        from apps.scraper.lib.ocr import process_ocr  # type: ignore[reportMissingImports]
+        from apps.scraper.parsing.ocr_processor import OCRProcessor
 
-        result = process_ocr(
-            images=params.get("images", []),
-            language=params.get("language", "spa+eng"),
-        )
-        return {"text": result}
+        processor = OCRProcessor(language=params.get("language", "spa+eng"))
+        return {"results": processor.batch_extract(params.get("images", []))}
 
     if tool == "scrape.parse_pdf":
-        from apps.scraper.lib.pdf_parser import parse_pdf  # type: ignore[reportMissingImports]
+        from apps.scraper.parsing.pdf_parser import PDFParser
 
-        result = parse_pdf(
-            pdf_url=params.get("pdf_url", ""),
+        result = PDFParser().parse(
+            pdf_path=params.get("pdf_url", ""),
             extract_tables=params.get("extract_tables", False),
         )
         return {"content": result}
 
     if tool == "scrape.transcribe":
-        return {
-            "status": "not_available",
-            "reason": "Transcription requires Whisper model",
-        }
+        from apps.core.api_utils import run_async
+        from apps.scraper.octopus.dispatcher import OctopusDispatcher
+        from apps.scraper.octopus.schemas import OctopusARM, OctopusRequest
+
+        results = []
+        for media_url in params.get("media_urls", []):
+            result = run_async(
+                OctopusDispatcher().dispatch,
+                OctopusRequest(
+                    url=media_url,
+                    arm=OctopusARM.TRANSCRIBE,
+                    tenant_id=tenant_id,
+                    language=params.get("language", "en"),
+                    whisper_model=params.get("whisper_model", "base"),
+                    transcription_format=params.get("format", "text"),
+                ),
+            )
+            results.append(
+                {
+                    "url": result.url,
+                    "success": result.success,
+                    "transcription": result.transcription,
+                    "transcription_language": result.transcription_language,
+                    "segments": result.transcription_segments,
+                    "error_code": result.error_code,
+                    "error_message": result.error_message,
+                }
+            )
+        return {"results": results}
 
     if tool == "scrape.deep_archive":
+        from apps.core.api_utils import run_async
+        from apps.scraper.octopus.dispatcher import OctopusDispatcher
+        from apps.scraper.octopus.schemas import OctopusARM, OctopusRequest
+
+        result = run_async(
+            OctopusDispatcher().dispatch,
+            OctopusRequest(
+                url=params.get("url", ""),
+                arm=OctopusARM.ARCHIVE,
+                tenant_id=tenant_id,
+                interaction_selectors=params.get("interaction_selectors", []),
+                download_patterns=params.get("download_patterns", []),
+                target_dir=params.get("target_dir", "scrapes/archive"),
+                timeout_ms=params.get("timeout_ms", 60000),
+            ),
+        )
         return {
-            "status": "not_available",
-            "reason": "Deep archive requires Playwright setup",
+            "status": "archived" if result.success else "failed",
+            "url": result.url,
+            "artifact_uri": result.artifact_uri,
+            "files_downloaded": result.files_downloaded,
+            "interaction_states": list(result.interaction_states),
+            "error_code": result.error_code,
+            "error_message": result.error_message,
         }
 
     if tool == "voyant.scraper.template.run":
-        from apps.scraper.models import ScrapeTemplate
+        from apps.scraper.template_api import execute_template
 
-        template = ScrapeTemplate.objects.filter(id=params.get("template_id")).first()
-        if not template:
-            return {"error": "Template not found"}
-        return {"template": template.name, "status": "dispatched"}
+        return execute_template(
+            params.get("template_id", ""),
+            params.get("parameters", {}),
+            tenant_id,
+        )
 
     return {"error": f"Unknown scraper tool: {tool}"}
 

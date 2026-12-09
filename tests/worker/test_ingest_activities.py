@@ -730,17 +730,3 @@ class TestSyncAirbyte:
         except Exception as e:
             # Airbyte client initialization may fail first
             assert "airbyte" in str(e).lower() or "base_url" in str(e).lower()
-
-
-class TestConnectAirbyteSource:
-    """Tests for connect_airbyte_source parameter validation."""
-
-    @pytest.mark.asyncio
-    async def test_missing_source_definition_id(self, activities, env):
-        """Missing source_definition_id raises non-retryable error."""
-        with pytest.raises(
-            ApplicationError, match="source_definition_id is required"
-        ):
-            await env.run(
-                activities.connect_airbyte_source, {"source_id": "src-1"}
-            )
