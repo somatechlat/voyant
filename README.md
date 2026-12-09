@@ -7,10 +7,10 @@
 - **Document ID:** VOYANT-README-5.0.0
 - **Status:** Active (v5 architecture in progress)
 - **Version:** 5.0.0
-- **Last Updated:** 2026-12-08
+- **Last Updated:** 2026-12-09
 - **Compliance:** ISO/IEC 25010 (quality), ISO/IEC/IEEE 29148 (requirements)
 
-> **Truth note.** Every number and capability in this file was verified against the code on 2026-12-08.
+> **Truth note.** Every number and capability in this file was verified against the code on 2026-12-09. Inventory metrics are reproducible via `python3 scripts/verification/verify_doc_counts.py`.
 > Voyant does not ship stubs, fakes, or aspirational claims presented as fact (see `RULES.md`). Where a
 > capability is planned but not yet built, it is marked **Planned** and specified in the RFP series.
 
@@ -126,15 +126,15 @@ This is Palantir's "agent grounding + permission inheritance," done open and pro
 - **Search** (`apps/search`) — Milvus hybrid retrieval (dense + sparse).
 
 ### 6. Surfaces
-- **Dashboard** — Lit 3 + Vite, 27 views, Playwright e2e.
-- **CLI** — Click, ~27 commands.
+- **Dashboard** — Lit 3 + Vite, 26 views, Playwright e2e.
+- **CLI** — Click, 26 leaf commands in 7 groups (+ root).
 - **SDKs** — Python (~129 methods), TypeScript (~77), Go (~56). *(Java SDK removed — it did not compile.)*
 
 ---
 
 ## API surface
 
-**REST:** 422 endpoints (Django Ninja) across sources, jobs, analyze, SQL, artifacts, governance, discovery, search, scrape, capsules, ontology, ML, streaming, and more.
+**REST:** 459 endpoints (Django Ninja) across sources, jobs, analyze, SQL, artifacts, governance, discovery, search, scrape, capsules, ontology, ML, streaming, and more.
 **GraphQL:** single-query access to the platform graph.
 **MCP:** 80 tools (`voyant.*`, `scrape.*`) for agent orchestration.
 

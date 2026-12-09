@@ -37,7 +37,6 @@ export REDIS_URL_FILE="$SECRETS_DIR/redis_url"
 export MINIO_ACCESS_KEY_FILE="$SECRETS_DIR/minio_access_key"
 export MINIO_SECRET_KEY_FILE="$SECRETS_DIR/minio_secret_key"
 export KEYCLOAK_CLIENT_SECRET_FILE="$SECRETS_DIR/keycloak_client_secret"
-export VOYANT_MCP_API_TOKEN_FILE="$SECRETS_DIR/mcp_api_token"
 export VOYANT_SPICEDB_GRPC_PRESHARED_KEY_FILE="$SECRETS_DIR/spicedb_grpc_preshared_key"
 export VOYANT_SECRETS_VAULT_TOKEN_FILE="$SECRETS_DIR/vault_token"
 

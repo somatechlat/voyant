@@ -79,7 +79,6 @@ services:
     ports:
       - "${VOYANT_MCP_PORT}:8001"
     environment:
-      VOYANT_MCP_API_URL: ${VOYANT_MCP_API_URL}
       VOYANT_DEPLOYMENT_MODE: integrated
     env_file:
       - ../../.env

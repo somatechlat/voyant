@@ -47,8 +47,8 @@ docker compose --env-file .env.integrated up -d
 # Check Voyant health
 curl "${VOYANT_API_HEALTHCHECK_URL}"
 
-# Test MCP (from agent)
-curl -X POST "${VOYANT_MCP_API_URL}/mcp" \
+# Test MCP (from agent) — the MCP server is published on VOYANT_MCP_PORT (see docker-compose.yml)
+curl -X POST "http://localhost:${VOYANT_MCP_PORT}/mcp" \
   -H "Content-Type: application/json" \
   -d '{"method": "voyant.analyze", "params": {...}}'
 ```
