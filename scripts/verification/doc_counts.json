@@ -1,6 +1,6 @@
 {
-  "django_apps": 16,
-  "mcp_tools": 67,
+  "django_apps": 25,
+  "mcp_tools": 80,
   "openapi_paths": 170,
-  "rest_endpoints": 239
+  "rest_endpoints": 459
 }

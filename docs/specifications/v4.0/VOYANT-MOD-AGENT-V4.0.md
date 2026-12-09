@@ -1186,7 +1186,7 @@ def tool_sql(sql: str, limit: int = 1000):
 
 | # | Tool Name | Parameters | Description |
 |---|-----------|-----------|-------------|
-| 12 | `voyant.lineage` | `urn: str, direction?: str, depth?: int` | Fetch upstream/downstream data lineage from DataHub |
+| 12 | `voyant.lineage` | `urn: str, direction?: str, depth?: int` | Fetch upstream/downstream data lineage from the external metadata catalog (optional DataHub GMS client) |
 | 13 | `voyant.preset` | `preset_name: str, payload: dict, tenant_id?` | Execute a preset job |
 | 14 | `voyant.sources.list` | `tenant_id?` | List all registered data sources |
 | 15 | `voyant.sources.get` | `source_id: str, tenant_id?` | Get source details including connection config |
@@ -1196,7 +1196,7 @@ def tool_sql(sql: str, limit: int = 1000):
 | 19 | `voyant.artifacts.list` | `job_id: str, tenant_id?` | List all artifacts for a job |
 | 20 | `voyant.tables.list` | `schema?` | List Trino tables |
 | 21 | `voyant.tables.columns` | `table: str, schema?` | Get column definitions for a table |
-| 22 | `voyant.governance.schema` | `urn: str` | Get schema metadata from DataHub |
+| 22 | `voyant.governance.schema` | `urn: str` | Get schema metadata from the external metadata catalog (optional DataHub GMS client) |
 | 23 | `voyant.quotas.tiers` | (none) | List all quota tiers |
 | 24 | `voyant.quotas.usage` | `tenant_id?` | Get current quota usage |
 | 25 | `voyant.quotas.limits` | `tenant_id?` | Get quota limits for current tier |

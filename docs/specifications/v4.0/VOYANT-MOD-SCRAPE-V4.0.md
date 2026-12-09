@@ -27,14 +27,14 @@
 
 ### 1.1 Purpose
 
-The Scraper Engine is Voyant's comprehensive web data extraction platform. It provides visual workflow building, template-based scraping, anti-bot evasion (CAPTCHA solving, fingerprint randomization, proxy rotation), and agent-native MCP tool access. All scraping is **pure execution** — agents provide selectors and URLs; no LLM is used in the scraping path itself.
+The Scraper Engine is Voyant's comprehensive web data extraction platform. It provides visual workflow building, template-based scraping, anti-bot evasion (TLS fingerprint impersonation via curl-cffi/camoufox, browser fingerprint randomization, proxy rotation), and agent-native MCP tool access. All scraping is **pure execution** — agents provide selectors and URLs; no LLM is used in the scraping path itself. **CAPTCHA solving is not implemented** — the former CAPTCHA stack was deleted in the 2026-12-08 cleanup and Voyant has zero CAPTCHA solving.
 
 ### 1.2 Key Differentiators
 
 | Differentiator | Description |
 |---|---|
-| **Scraper Octopus v4.0** | 9-arm architecture covering templates, workflows, builder, jobs, results, CAPTCHA, proxies, fingerprints, and agent skills |
-| **4-Tier Hybrid CAPTCHA Solver** | Behavioral simulation → Audio/Whisper bypass → Vision LLM → Commercial human farms |
+| **Scraper Octopus v4.0** | 9-arm architecture covering templates, workflows, builder, jobs, results, proxies, fingerprints, and agent skills |
+| **Anti-Bot Evasion** | curl-cffi TLS impersonation + camoufox browser hardening, fingerprint randomization, proxy rotation (no CAPTCHA solving) |
 | **Visual Workflow Builder** | Browser-based point-and-click workflow composition with live preview |
 | **Agent-Native** | 13 MCP tools for autonomous agent-driven scraping |
 | **Zero-LLM Execution** | Scraping path has no LLM dependency — deterministic, auditable, fast |
@@ -48,7 +48,7 @@ The Scraper Engine is Voyant's comprehensive web data extraction platform. It pr
 - Template CRUD and execution
 - Visual workflow builder with step palette
 - Job lifecycle management and result export
-- Anti-bot: CAPTCHA solving, fingerprint randomization, proxy rotation
+- Anti-bot: TLS fingerprint impersonation (curl-cffi/camoufox), fingerprint randomization, proxy rotation (CAPTCHA solving is not implemented)
 - Agent skill definitions
 
 ---
@@ -61,7 +61,6 @@ The Scraper Engine is Voyant's comprehensive web data extraction platform. It pr
 | **Agent (AI)** | Invokes MCP tools for autonomous scraping | Via MCP tool auth |
 | **Admin** | Manages templates, proxies, fingerprints, schedules | `write:jobs`, admin |
 | **System (Temporal)** | Orchestrates workflow execution | Internal |
-| **External CAPTCHA APIs** | 2Captcha, AntiCaptcha, CapSolver | API key auth |
 
 ---
 
@@ -178,16 +177,13 @@ The Scraper Engine is Voyant's comprehensive web data extraction platform. It pr
 | FR-SCR-023 | System shall validate all URLs against SSRF attacks before execution | P0 | `api.py:200-203` |
 | FR-SCR-024 | System shall export results as JSON or CSV via client-side Blob generation | P1 | `view-scraper.ts:387-414` |
 
-### 4.4 CAPTCHA Solving
+### 4.4 CAPTCHA Solving (Removed)
 
-| FR-ID | Requirement | Priority | Ref |
-|---|---|---|---|
-| FR-SCR-030 | System shall solve reCAPTCHA v2, v3, hCaptcha, and Cloudflare Turnstile | P0 | `captcha_solver.py:45-100` |
-| FR-SCR-031 | System shall chain CAPTCHA providers (2Captcha → AntiCaptcha → CapSolver) with automatic failover | P0 | `captcha_solver.py:609-716` |
-| FR-SCR-032 | System shall provide 4-tier hybrid solving: behavioral → audio → vision → human farm | P0 | `captcha_hybrid.py:22-310` |
-| FR-SCR-033 | Tier 1 behavioral solver shall simulate mouse movements (Bézier curves), scrolling, and keyboard events | P1 | `captcha_behavioral.py:38-248` |
-| FR-SCR-034 | Tier 2 audio solver shall transcribe reCAPTCHA audio challenges via Whisper STT (faster-whisper preferred) | P1 | `captcha_audio.py:24-347` |
-| FR-SCR-035 | Tier 3 vision solver shall use a vision LLM to solve image CAPTCHAs and hCaptcha grids | P1 | `captcha_vision.py:37-419` |
+The CAPTCHA-solving stack (4-tier hybrid solver, multi-provider chain)
+existed in earlier revisions but was **deleted in the 2026-12-08 cleanup**.
+Requirements FR-SCR-030 through FR-SCR-035 are **retired**; Voyant has zero
+CAPTCHA solving. Any CAPTCHA challenge must be handled out-of-band (e.g. by
+the operator or a third-party service outside Voyant).
 
 ### 4.5 Anti-Bot Infrastructure
 
@@ -370,9 +366,10 @@ The Scraper Engine is Voyant's comprehensive web data extraction platform. It pr
 | POST | `/scrape/cancel` | → {status, job_id} | write:jobs | Cancel job | `api.py:378-400` |
 | GET | `/scrape/result/{job_id}` | → ScrapeResultSchema | read:* | Get artifacts | `api.py:403-424` |
 | GET | `/scrape/metrics/{job_id}` | → metrics dict | read:* | Job metrics | `api.py:427-440` |
-| POST | `/scrape/captcha/test` | CaptchaTestSchema | write:jobs | Test CAPTCHA solver | `api.py:468-524` |
-| GET | `/scrape/captcha/status` | → CaptchaStatusSchema | read:* | CAPTCHA config status | `api.py:527-545` |
-| GET | `/scrape/health` | → health dict | read:* | Service health check | `api.py:548-583` |
+| GET | `/scrape/health` | → health dict | read:* | Service health check | `api.py:443-460` |
+
+(The former `/scrape/captcha/test` and `/scrape/captcha/status` endpoints were
+removed with the CAPTCHA stack in the 2026-12-08 cleanup.)
 
 ### 6.2 v4.0 Scraper Octopus API (`scraper_v2_router`)
 
@@ -430,53 +427,12 @@ The Scraper Engine is Voyant's comprehensive web data extraction platform. It pr
 
 ## 7. Anti-Bot Engine Architecture
 
-### 7.1 4-Tier Hybrid CAPTCHA Solver Chain
+### 7.1 CAPTCHA Handling (Removed)
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    HybridCaptchaSolver                           │
-│                   (captcha_hybrid.py:22)                        │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  CAPTCHA Type          Chain                                    │
-│  ─────────────         ──────────────────────────────           │
-│  reCAPTCHA v3  →  Tier 1 (behavioral)  →  Tier 4 (human farm) │
-│  reCAPTCHA v2  →  Tier 2 (audio/whisper) → Tier 4 (human farm)│
-│  hCaptcha      →  Tier 3 (vision LLM)  →  Tier 4 (human farm) │
-│  Turnstile     →  Tier 4 (human farm) directly                 │
-│                                                                 │
-├─────────────────────────────────────────────────────────────────┤
-│ Tier 1: BehavioralCaptchaSolver (captcha_behavioral.py:22)     │
-│   - Bézier curve mouse movement simulation                     │
-│   - Natural scroll events (2-4 down, 40% scroll-back)          │
-│   - Keyboard events (Tab, Arrow keys)                          │
-│   - Page dwell time (3-7 seconds)                              │
-│   - Target: reCAPTCHA v3 score ≥ 0.7                           │
-│   - Cost: $0, Latency: <1s                                     │
-├─────────────────────────────────────────────────────────────────┤
-│ Tier 2: AudioCaptchaSolver (captcha_audio.py:90)               │
-│   - Clicks reCAPTCHA checkbox → finds audio challenge           │
-│   - Downloads MP3 from audio source URL                        │
-│   - Transcribes via faster-whisper (preferred) or openai-whisper│
-│   - Cleans transcript (alphanumeric only)                      │
-│   - Types answer, clicks verify                                │
-│   - Retries with different Whisper model sizes                 │
-│   - Cost: $0, Latency: 2-3s                                    │
-├─────────────────────────────────────────────────────────────────┤
-│ Tier 3: VisionCaptchaSolver (captcha_vision.py:37)             │
-│   - Resolves LLM config: explicit → DB → env settings          │
-│   - Text CAPTCHA: screenshot → base64 → vision LLM → parse     │
-│   - hCaptcha grid: screenshot → LLM identifies tiles → click   │
-│   - OpenAI-compatible /chat/completions with image_url          │
-│   - Cost: ~$0.01, Latency: 3-5s                                │
-├─────────────────────────────────────────────────────────────────┤
-│ Tier 4: MultiProviderCaptchaSolver (captcha_solver.py:609)     │
-│   - Chains: 2Captcha → AntiCaptcha → CapSolver                  │
-│   - Each provider: submit task → poll result (5s interval)      │
-│   - 300s timeout per provider                                  │
-│   - Cost: $1-3/1K solves, Latency: 10-60s                      │
-└─────────────────────────────────────────────────────────────────┘
-```
+The former 4-tier hybrid CAPTCHA solver chain (behavioral → audio/Whisper →
+vision LLM → commercial providers) was **deleted in the 2026-12-08 cleanup**.
+Voyant has zero CAPTCHA solving; sites presenting CAPTCHA challenges are a
+known limitation. Anti-bot capabilities are limited to those in §7.2–§7.3.
 
 ### 7.2 Fingerprint Randomizer
 
@@ -547,13 +503,9 @@ The `ProxyManager` (`proxy_manager.py:127-308`) manages proxy rotation:
 | System | Integration | Direction | Ref |
 |---|---|---|---|
 | **Temporal** | Workflow orchestration for all scrape jobs | Outbound | `api.py:144-169` |
-| **Playwright** | Browser automation engine | Outbound | `fingerprint.py:237`, `captcha_behavioral.py:170` |
+| **Playwright** | Browser automation engine | Outbound | `fingerprint.py:237` |
 | **MinIO/S3** | Artifact storage | Outbound | `models.py:108` |
-| **2Captcha** | Commercial CAPTCHA solving | Outbound | `captcha_solver.py:148-296` |
-| **AntiCaptcha** | Commercial CAPTCHA solving | Outbound | `captcha_solver.py:304-449` |
-| **CapSolver** | Commercial CAPTCHA solving | Outbound | `captcha_solver.py:457-601` |
-| **Whisper (faster/openai)** | Audio transcription for Tier 2 | Outbound | `captcha_audio.py:24-53` |
-| **Vision LLM (OpenAI-compat)** | Image CAPTCHA solving for Tier 3 | Outbound | `captcha_vision.py:132-193` |
+| **Whisper (faster/openai)** | Audio/video transcription (ARM-7b) | Outbound | `parse_activities.py` |
 | **Redis** | Event publishing (scraper events) | Outbound | `api.py:223` |
 | **MCP Protocol** | Agent tool invocation | Inbound | `tools_scraper_ops.py` |
 
@@ -563,7 +515,6 @@ The `ProxyManager` (`proxy_manager.py:127-308`) manages proxy rotation:
 
 | Attribute | Target | Evidence |
 |---|---|---|
-| **CAPTCHA Solve Rate** | >90% hybrid (SRS SCR-F-020) | 4-tier chain with fallback |
 | **SSRF Protection** | 100% URL validation | `api.py:200-203` |
 | **Template Search Latency** | <500ms with debounce | `view-scraper.ts:171` (400ms debounce) |
 | **Job Execution** | Durable via Temporal | Auto-retry, cancellation, timeout |
@@ -580,11 +531,6 @@ The `ProxyManager` (`proxy_manager.py:127-308`) manages proxy rotation:
 | Template model | `apps/scraper/models.py` | 123–186 |
 | Core API | `apps/scraper/api.py` | 1–583 |
 | v4.0 API | `apps/scraper/api.py` | 588–1700+ |
-| CAPTCHA solver chain | `apps/scraper/services/captcha_solver.py` | 1–777 |
-| Behavioral solver | `apps/scraper/services/captcha_behavioral.py` | 1–257 |
-| Audio solver | `apps/scraper/services/captcha_audio.py` | 1–347 |
-| Vision solver | `apps/scraper/services/captcha_vision.py` | 1–419 |
-| Hybrid orchestrator | `apps/scraper/services/captcha_hybrid.py` | 1–323 |
 | Proxy manager | `apps/scraper/services/proxy_manager.py` | 1–395 |
 | Fingerprint randomizer | `apps/scraper/services/fingerprint.py` | 1–533 |
 | MCP scraper tools | `apps/mcp/tools_scraper_ops.py` | 1–1295 |
@@ -1118,7 +1064,7 @@ Orchestrates the full 10-step deep research pipeline with retry policies (3 atte
 | 5 | Static Page Scraping | ✅ | ✅ ARM-1 | ✅ | Parity |
 | 6 | JavaScript Rendering | ✅ Chromium | ✅ Playwright | ✅ | Parity |
 | 7 | Anti-Bot Evasion | ✅ | ✅ ARM-3 (curl-cffi + camoufox) | ✅ Enhanced | Voyant has dual-mode evasion |
-| 8 | CAPTCHA Solving | ✅ AI-powered | ❌ | 🔄 Multi-provider | Octoparse advantage |
+| 8 | CAPTCHA Solving | ✅ AI-powered | ❌ | ❌ Removed (no solving) | Octoparse advantage |
 | 9 | IP Rotation | ✅ 10K+ residential | 🔄 Basic proxy | 🔄 Planned pool | Octoparse advantage |
 | 10 | Browser Fingerprinting | ✅ | ✅ curl-cffi impersonation + camoufox | ✅ Enhanced | Voyant has two approaches |
 | 11 | Pagination (Next Button) | ✅ Auto-detect | ✅ Auto-detect (10 patterns) | ✅ | Parity |
@@ -1224,16 +1170,16 @@ Orchestrates the full 10-step deep research pipeline with retry policies (3 atte
 
 ### 3.2 CAPTCHA Solving
 
-| Aspect | Bright Data | ScrapingBee | Voyant (Planned) |
+| Aspect | Bright Data | ScrapingBee | Voyant |
 |--------|-------------|-------------|-------------------|
-| reCAPTCHA v2 | ✅ | ✅ | 🔄 Multi-provider chain |
-| reCAPTCHA v3 | ✅ | ✅ | 🔄 |
-| hCaptcha | ✅ | ✅ | 🔄 |
-| Cloudflare Turnstile | ✅ | ✅ | 🔄 |
-| Solve Rate | >95% | >90% | Target: >90% |
-| Solving Method | Built-in | Built-in | Planned: 2Captcha → CapSolver → Anti-Captcha chain |
+| reCAPTCHA v2 | ✅ | ✅ | ❌ |
+| reCAPTCHA v3 | ✅ | ✅ | ❌ |
+| hCaptcha | ✅ | ✅ | ❌ |
+| Cloudflare Turnstile | ✅ | ✅ | ❌ |
+| Solve Rate | >95% | >90% | N/A — no CAPTCHA solving |
+| Solving Method | Built-in | Built-in | None (CAPTCHA stack removed 2026-12-08) |
 
-**Voyant's Approach:** A multi-provider CAPTCHA solving chain with automatic fallback. The chain tries the cheapest/fastest provider first and escalates on failure. This provides higher effective solve rates than any single provider.
+**Voyant's Approach:** No CAPTCHA solving. The former multi-provider chain design (see §5.1) was retired unimplemented; sites presenting CAPTCHA challenges are a known limitation.
 
 ### 3.3 API Comparison
 
@@ -1311,44 +1257,13 @@ Apache 2.0 license. Docker/K8s deployment. Full data sovereignty. No data leaves
 
 ## 5. Anti-Bot Engine Design
 
-### 5.1 CAPTCHA Solving — Multi-Provider Chain
+### 5.1 CAPTCHA Solving (Retired Design)
 
-```
-CAPTCHA Detection
-    ↓
-Provider Chain (ordered by cost/speed):
-    1. 2Captcha    — Cheapest, ~$1–3/1000 solves
-    2. CapSolver    — Fast, AI-powered
-    3. Anti-Captcha — High reliability
-    ↓
-Solve Result → Inject into page → Continue workflow
-```
-
-**Design:**
-```python
-class CaptchaSolverChain:
-    """Multi-provider CAPTCHA solving with automatic fallback."""
-    
-    providers = [
-        TwoCaptchaProvider(api_key=...),
-        CapSolverProvider(api_key=...),
-        AntiCaptchaProvider(api_key=...),
-    ]
-    
-    async def solve(self, captcha_type, site_key, page_url) -> str:
-        for provider in self.providers:
-            try:
-                token = await provider.solve(captcha_type, site_key, page_url)
-                if token:
-                    return token
-            except Exception:
-                continue
-        raise CaptchaSolveFailed("All providers exhausted")
-```
-
-**Supported Types:** reCAPTCHA v2, reCAPTCHA v3, hCaptcha, Cloudflare Turnstile, FunCAPTCHA.
-
-**Target:** >90% solve rate across all types.
+The multi-provider CAPTCHA-solving chain (2Captcha → CapSolver →
+Anti-Captcha) described in earlier revisions of this design was **never
+shipped and the implementing code was deleted in the 2026-12-08 cleanup**.
+Voyant has zero CAPTCHA solving and no CAPTCHA roadmap item; this section is
+retained only as a record of the retired design direction.
 
 ### 5.2 IP Rotation — Proxy Pool Architecture
 
@@ -1740,7 +1655,6 @@ Use the visual builder to interactively create a workflow, then export as JSON t
 | Metric | Target | Strategy |
 |--------|--------|----------|
 | Field extraction accuracy | >99% | Validated selectors, fallback chains |
-| CAPTCHA solve rate | >90% | Multi-provider chain with fallback |
 | Content extraction quality | >95% | 5-library fallback chain |
 | Deduplication precision | >95% | MinHash/LSH with 0.85 threshold |
 | Cross-validation accuracy | >90% | 4-gram overlap with ≥2 source requirement |

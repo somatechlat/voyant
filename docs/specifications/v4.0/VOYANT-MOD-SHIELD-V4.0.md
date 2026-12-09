@@ -53,7 +53,7 @@ The Shield also manages:
 | Data contract lifecycle                           | Data quality scoring algorithms     |
 | Quota tier management                             | Trino server-side configuration     |
 | Catalog browsing (Iceberg / Trino)                | DataHub deployment                  |
-| Lineage graph (in-memory + DataHub)               | ML model governance                 |
+| Lineage graph (Voyant-native + optional DataHub lookups)          | ML model governance                 |
 | GDPR deletion workflow orchestration              | Manual data deletion                |
 
 ### 1.2 References
@@ -212,7 +212,7 @@ The Shield also manages:
 | GOV-F-002     | The system SHALL support versioned data contracts with schema definitions and quality rules. | P0 | Implemented |
 | GOV-F-002.1   | Contracts SHALL be unique per (tenant_id, name, version).          | P0 | Implemented |
 | GOV-F-002.2   | Contract statuses SHALL include: `draft`, `active`, `deprecated`, `archived`. | P0 | Implemented |
-| GOV-F-002.3   | Each contract SHALL reference a dataset URN from DataHub.          | P1 | Implemented |
+| GOV-F-002.3   | Each contract SHALL reference a dataset URN (DataHub-compatible URN format). | P1 | Implemented |
 
 ### 4.3 Row-Level Security (RLS)
 
@@ -273,7 +273,7 @@ The Shield also manages:
 |---------------|--------------------------------------------------------------------|----------|---------|
 | GOV-F-009     | The system SHALL provide a lineage graph API returning nodes and edges. | P0 | Implemented |
 | GOV-F-009.1   | The lineage graph SHALL support centering on a specific node with configurable depth. | P0 | Implemented |
-| GOV-F-009.2   | The lineage graph SHALL integrate with DataHub for upstream/downstream relationships. | P1 | Implemented |
+| GOV-F-009.2   | The lineage graph SHALL optionally look up upstream/downstream relationships from the external metadata catalog (DataHub GMS client). | P1 | Partial — Voyant-native lineage graph implemented; DataHub lookups feature-flagged |
 
 ### 4.10 GDPR Right-to-Deletion (GOV-F-010)
 
@@ -306,7 +306,7 @@ The Shield also manages:
 | `tenant_id`        | VARCHAR(255)     | NOT NULL, indexed             | Owning tenant                         |
 | `name`             | VARCHAR(255)     | NOT NULL                      | Contract name                         |
 | `description`      | TEXT             | nullable                      | Detailed description                  |
-| `dataset_urn`      | VARCHAR(512)     | NOT NULL, indexed             | DataHub dataset URN                   |
+| `dataset_urn`      | VARCHAR(512)     | NOT NULL, indexed             | Dataset URN (DataHub-compatible format) |
 | `schema_definition`| JSON             | default `{}`                  | JSON schema for data structure        |
 | `quality_rules`    | JSON             | default `[]`                  | List of quality rules/constraints     |
 | `status`           | VARCHAR(16)      | `draft`/`active`/`deprecated`/`archived` | Current status            |
@@ -461,7 +461,7 @@ All endpoints are mounted under `/v1/governance/`.
 
 | Method   | Path                                | FR-ID      | Description                          | Auth                      |
 |----------|-------------------------------------|------------|--------------------------------------|---------------------------|
-| `GET`    | `/search`                           | GOV-F-009  | Search governed datasets via DataHub | `read:*`                  |
+| `GET`    | `/search`                           | GOV-F-009  | Search external metadata catalog (optional DataHub GMS client) | `read:*`                  |
 | `GET`    | `/lineage/{urn}`                    | GOV-F-009  | Get lineage graph for a dataset URN  | `read:*`                  |
 | `GET`    | `/schema/{urn}`                     | GOV-F-008  | Get schema for a dataset             | `read:*`                  |
 | `GET`    | `/quotas/tiers`                     | GOV-F-011  | List all quota tiers                 | `read:*`                  |
@@ -628,7 +628,7 @@ Where `channel` is one of: `ontology_changes`, `job_status`, `agent_events`, `sc
 | System         | Integration Type    | Direction | Description                                      |
 |----------------|---------------------|-----------|--------------------------------------------------|
 | **Trino**      | SQL injection       | Outbound  | RLS/mask enforcement via query rewriting          |
-| **DataHub**    | GraphQL API         | Outbound  | Metadata search, lineage, schema retrieval        |
+| **Optional DataHub GMS** | GraphQL API  | Outbound  | Metadata lookups only (feature-flagged; not enforcement) |
 | **Iceberg REST** | REST catalog      | Outbound  | Catalog browsing (namespaces, tables, columns)    |
 | **Temporal**   | Workflow orchestration| Outbound  | GDPR deletion workflow execution                  |
 | **Keycloak**   | JWT authentication  | Inbound   | Token validation for all API + WebSocket auth     |

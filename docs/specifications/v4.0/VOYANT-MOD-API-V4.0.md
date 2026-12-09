@@ -383,7 +383,7 @@ interface VoyantClientOptions {
 
 | Method   | Path                                | Description                    |
 |----------|-------------------------------------|--------------------------------|
-| `GET`    | `/v1/governance/search`             | Search datasets via DataHub    |
+| `GET`    | `/v1/governance/search`             | Search external metadata catalog (optional DataHub GMS client) |
 | `GET`    | `/v1/governance/lineage/{urn}`      | Get lineage graph              |
 | `GET`    | `/v1/governance/schema/{urn}`       | Get dataset schema             |
 | `GET`    | `/v1/governance/quotas/tiers`       | List quota tiers               |
@@ -848,7 +848,7 @@ const result = await client.capsules.run({
 | **Keycloak**   | JWT authentication  | Inbound   | Token validation for all API requests            |
 | **PostgreSQL** | Django ORM          | Internal  | All data persistence                             |
 | **Trino**      | SQL execution       | Outbound  | SQL query execution, table/column metadata       |
-| **DataHub**    | GraphQL API         | Outbound  | Metadata search, lineage, schema                 |
+| **Optional DataHub GMS** | GraphQL API | Outbound  | Metadata lookups only (feature-flagged) |
 | **Temporal**   | Workflow orchestration| Outbound | Async job execution, GDPR deletion               |
 | **Redis**      | Cache + Channel layer| Internal | Caching, WebSocket pub/sub                       |
 | **Kafka**      | Event streaming     | Outbound  | Domain event publishing                          |

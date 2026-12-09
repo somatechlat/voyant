@@ -311,6 +311,55 @@ One model, three speeds (P7):
 | Metering / observability | compute records scattered | OTel wiring | `apps/metering`, pricing API | M5 |
 | Standards / ecosystem | CI doc-truth gate | — | OSI adapters, packs, OSS governance | M6 |
 
+### 3.10 Module Codenames (RFP series `docs/rfp/RFP-01..18-V5.md`)
+
+| # | Codename | Domain | RFP | Maps to (§3.9) |
+|---|---|---|---|---|
+| 01 | AUGUR | Ontology (semantic + kinetic) | RFP-01 | Ontology semantic engine |
+| 02 | NOMOS | Governed actions / write-back | RFP-02 | Ontology kinetic engine |
+| 03 | CHRONOS | Orchestration (Temporal) | RFP-03 | Pipeline execution (orchestration) |
+| 04 | HERMES | Integration & connectivity | RFP-04 | — (connectors, hybrid links) |
+| 05 | HEPHAESTUS | Pipelines & transforms | RFP-05 | Pipeline execution (runners) |
+| 06 | MNEMOSYNE | Data foundation & versioning | RFP-06 | Dataset versioning / co-branching |
+| 07 | FATES | Computed lineage | RFP-07 | Computed lineage |
+| 08 | AEGIS | Security & markings | RFP-08 | Markings / security propagation |
+| 09 | PYTHIA | Agent platform | RFP-09 | Agent runtime — **binds somaAgent01** |
+| 10 | CRUCIBLE | Evals | RFP-10 | Evals + HITL |
+| 11 | DELPHI | Natural-language operator | RFP-11 | `apps/intent` |
+| 12 | PRISM | Analytics & notebooks | RFP-12 | SQL/console/BI |
+| 13 | PANTHEON | Application spectrum | RFP-13 | App spectrum |
+| 14 | PHAROS | Delivery & deployment | RFP-14 | Delivery (Apollo-class) |
+| 15 | ARGUS | Observability | RFP-15 | Observability |
+| 16 | ARTEMIS | Edge / disconnected ops | RFP-16 | Edge profile |
+| 17 | AGORA | Marketplace & standards | RFP-17 | Standards / ecosystem |
+| 18 | FORTUNA | Metering & economics | RFP-18 | Metering / pricing API |
+
+### 3.11 Binding Decisions (approved)
+
+1. **PYTHIA binds to somaAgent01 — we do NOT rebuild the agent runtime.**
+   somaAgent01 owns: the native tool-calling loop, fail-closed per-call authz
+   (`UnifiedGate` → OPA + SpiceDB + guardrails), HITL approve/deny round-trip, the
+   LiteLLM model broker, Temporal jobs and Capsule identity (Ed25519 + JCS).
+   Voyant keeps and grows: the MCP layer (80 governed tools), the NL→intent engine,
+   and the ontology.
+2. **Memory & learning bind to somabrain** (`/api/memory/*`, `/api/context/*`;
+   contract in `soma-compatibility.json`) — consolidated by somafractalmemory.
+3. **Integration seam re-pointing:** `SOMA_*_URL` config moves off the dormant
+   `somaAgentHub` dialect (`/v1/evaluate`, `/v1/remember`, `/v1/sessions`) onto the
+   active triad (somaAgent01 `/api/v2` + Keycloak; somabrain). The Hub dialect is
+   deprecated. Today only `SOMA_POLICY_URL` has a real consumer
+   (`apps/core/lib/policy.py`); `soma_orchestrator_url` / `SOMA_IDENTITY_URL` are
+   dead config to be removed in M1.
+4. **Capsule format = somaAgent01 `capsule-v2`** (soul / brain / hands /
+   memory_pointer / body / governance), with `execution_graph`, `parameters_schema`,
+   `rbac_rules`, `output_formats`, `capsule_type` carried as documented
+   `voyant_extensions`. Implemented 2026-12-08 (migration
+   `0003_capsule_brain_capsule_memory_pointer_and_more`); bundles round-trip.
+5. **Access model:** Voyant is a headless capability backend. Identity (human and
+   agent/Capsule) is asserted by somaAgent01 (Keycloak OIDC). Access is gated
+   per call: module-enabled → RBAC → OPA → SpiceDB → data layer
+   (markings / RLS / column masking).
+
 ---
 
 ## 4. Competitive Positioning

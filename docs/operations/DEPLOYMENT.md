@@ -13,12 +13,17 @@ Voyant supports two deployment modes controlled by `VOYANT_DEPLOYMENT_MODE`:
 
 | Mode | Services | Use Case |
 |------|----------|----------|
-| **Standalone** | 20 services | Full self-contained infrastructure |
-| **Integrated** | 3 services | Connects to external SomaAgentHub |
+| **Standalone** | ~28 services | Full self-contained infrastructure |
+| **Integrated** | 3 services | Minimal API/MCP stack intended to run alongside the active Soma triad (somaAgent01, somabrain, somafractalmemory) |
+
+Note on Soma wiring: the `SOMA_POLICY_URL` / `SOMA_MEMORY_URL` /
+`SOMA_ORCHESTRATOR_URL` / `SOMA_IDENTITY_URL` variables currently point at the
+DORMANT somaAgentHub repository and are being re-pointed to the active triad.
+Do not treat the dormant Hub as the live integration.
 
 ---
 
-## 2. Standalone Deployment (Production-Ready)
+## 2. Standalone Deployment
 
 ### 2.1 Services (~28, `infra/standalone/docker-compose.yml` is authoritative)
 

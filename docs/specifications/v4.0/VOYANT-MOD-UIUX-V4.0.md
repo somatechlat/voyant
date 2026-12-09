@@ -101,7 +101,7 @@
 | 4 | **Pipeline Builder** | DAG canvas, node config, run history, scheduling | `view-pipelines.ts` | **Missing** | NL→pipeline via Intent Engine, Temporal durability |
 | 5 | **Workshop** | Low-code app builder, component palette, drag-drop layout | No equivalent | **Missing** | Capsule Builder (agent-deployable recipes) |
 | 6 | **Quiver** | Collaborative notebooks, cell editor, kernel management | No equivalent | **Missing** (deferred V4.1) | MCP integration, agent-generated cells |
-| 7 | **AIP Logic Studio** | AI workflow builder, LLM config, tool picker | `view-agents.ts` | **Missing** | 67 MCP tools, deterministic execution |
+| 7 | **AIP Logic Studio** | AI workflow builder, LLM config, tool picker | `view-agents.ts` | **Missing** | 80 MCP tools, deterministic execution |
 | 8 | **AIP Agent Builder** | Agent definition, evaluation, deployment, monitoring | Part of `view-agents.ts` | **Missing** | AI judge evaluation, capsule integration |
 | 9 | **Pipeline Operations** | Build history, health monitoring, alerts, resource usage | `view-jobs.ts` | **Basic** | Temporal replay, workflow visualization |
 
@@ -134,7 +134,7 @@
 | 7 | **Unity Catalog** | 3-level hierarchy, permissions, lineage | `view-governance.ts` | **Basic** | Ontology graph > flat hierarchy, agent-level governance |
 | 8 | **Genie** | NL chat → SQL → visualization | No equivalent | **Missing** | Intent Engine (not just SQL — scrape, analyze, build ontology) |
 | 9 | **Lakeflow** | Pipeline editor, quality expectations, monitoring | No equivalent | **Missing** | Temporal-based pipelines, NL→DAG |
-| 10 | **Agent Bricks** | Agent definition, tools, evaluation | `view-agents.ts` | **Missing** | 67 MCP tools, deterministic execution, capsule system |
+| 10 | **Agent Bricks** | Agent definition, tools, evaluation | `view-agents.ts` | **Missing** | 80 MCP tools, deterministic execution, capsule system |
 
 ### 3.2 Databricks Strengths Voyant Must Match
 

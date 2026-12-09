@@ -10,28 +10,27 @@
 
 ## 1. Test Strategy
 
-### 1.1 Current State (Measured)
+### 1.1 Current State (Verified)
 
 | Metric | Value |
 |--------|-------|
-| Test files | 148 |
-| Test functions | 2,203 |
-| Passing | 2,128 |
-| Skipped | 51 |
-| Failing | 0 |
-| Coverage target | >80% |
+| Test counts (files/functions) | Volatile — cite the CI test report |
+| Passing status | Not "all green": the last full run before the 2026-12-08 cleanup had failures, mostly infra-dependent (Docker stack required) |
+| Coverage | Measured ~42% on the last full run — below the CI gate (`--cov-fail-under=50`) |
 
 ### 1.2 Test Pyramid
 
 ```
         ┌─────────┐
-        │  E2E    │  10 tests (Playwright)
+        │  E2E    │  Playwright (dashboard)
        ┌┴─────────┴┐
-       │Integration │  200+ tests (API, DB, Temporal)
+       │Integration │  API, DB, Temporal
       ┌┴───────────┴┐
-      │    Unit      │  2000+ tests (functions, models, utils)
+      │    Unit      │  Functions, models, utils
       └─────────────┘
 ```
+
+(Per-tier counts are volatile — cite the CI test report.)
 
 ### 1.3 Test Types
 
@@ -48,7 +47,7 @@
 
 ## 2. Test Plan by Domain
 
-### 2.1 Ontology Engine (65 tests)
+### 2.1 Ontology Engine 
 
 | ID | Test | Type | Priority |
 |----|------|------|----------|
@@ -79,7 +78,7 @@
 | ONT-T-025 | Graph view renders | E2E | P1 |
 | ONT-T-026–065 | Additional edge cases | Unit/Integration | P1/P2 |
 
-### 2.2 Data Intelligence (14 tests)
+### 2.2 Data Intelligence 
 
 | ID | Test | Type | Priority |
 |----|------|------|----------|
@@ -98,7 +97,7 @@
 | DATA-T-013 | Streaming job submission | Integration | P2 |
 | DATA-T-014 | Pipeline builder execution | Integration | P1 |
 
-### 2.3 Scraper Module (25 tests)
+### 2.3 Scraper Module 
 
 | ID | Test | Type | Priority |
 |----|------|------|----------|
@@ -108,7 +107,7 @@
 | SCR-T-004 | Pagination (next button) | Integration | P0 |
 | SCR-T-005 | Infinite scroll | Integration | P0 |
 | SCR-T-006 | Login automation | Integration | P0 |
-| SCR-T-007 | Solve reCAPTCHA v2 | Integration | P0 |
+| SCR-T-007 | ~~Solve reCAPTCHA v2~~ (retired — CAPTCHA stack removed 2026-12-08) | Integration | — |
 | SCR-T-008 | Solve hCaptcha | Integration | P0 |
 | SCR-T-009 | IP rotation | Integration | P1 |
 | SCR-T-010 | Fingerprint randomization | Unit | P1 |
@@ -128,7 +127,7 @@
 | SCR-T-024 | SSRF protection | Security | P0 |
 | SCR-T-025 | Credential encryption | Security | P0 |
 
-### 2.4 ML Platform (6 tests)
+### 2.4 ML Platform 
 
 | ID | Test | Type | Priority |
 |----|------|------|----------|
@@ -137,9 +136,9 @@
 | ML-T-003 | Model serving endpoint | Integration | P1 |
 | ML-T-004 | MLflow API compatibility | Integration | P1 |
 | ML-T-005 | Agent definition + evaluation | Integration | P1 |
-| ML-T-006 | Model drift detection | Integration | P1 |
+| ML-T-006 | ~~Model drift detection~~ (retired — drift stack removed 2026-12-08) | Integration | — |
 
-### 2.5 Intent Engine (5 tests)
+### 2.5 Intent Engine 
 
 | ID | Test | Type | Priority |
 |----|------|------|----------|
@@ -149,19 +148,19 @@
 | INT-T-004 | Plan validation against ontology | Unit | P0 |
 | INT-T-005 | Plan caching + reuse | Integration | P0 |
 
-### 2.6 Governance (7 tests)
+### 2.6 Governance 
 
 | ID | Test | Type | Priority |
 |----|------|------|----------|
 | GOV-T-001 | RBAC enforcement (SpiceDB) | Integration | P0 |
-| GOV-T-002 | Row-level security (Ranger) | Integration | P1 |
+| GOV-T-002 | Row-level security (query-time WHERE injection) | Integration | P1 |
 | GOV-T-003 | Column-level masking | Integration | P1 |
 | GOV-T-004 | Audit logging | Integration | P0 |
 | GOV-T-005 | Policy enforcement middleware | Integration | P0 |
 | GOV-T-006 | Data contract validation | Integration | P1 |
 | GOV-T-007 | Tenant isolation | Integration | P0 |
 
-### 2.7 API Contract (8 tests)
+### 2.7 API Contract 
 
 | ID | Test | Type | Priority |
 |----|------|------|----------|
@@ -174,7 +173,7 @@
 | API-T-007 | Error responses follow schema | Contract | P0 |
 | API-T-008 | Pagination works correctly | Integration | P0 |
 
-### 2.8 UI/E2E (12 tests)
+### 2.8 UI/E2E 
 
 | ID | Test | Type | Priority |
 |----|------|------|----------|
@@ -191,7 +190,7 @@
 | UI-T-011 | Settings: edit value | E2E | P0 |
 | UI-T-012 | All 13 routes: zero JS errors | E2E | P0 |
 
-### 2.9 Performance (10 tests)
+### 2.9 Performance 
 
 | ID | Test | Type | Target |
 |----|------|------|--------|
@@ -206,7 +205,7 @@
 | PERF-T-009 | Dashboard load time | Performance | <3s |
 | PERF-T-010 | MCP tool response time | Performance | <500ms |
 
-### 2.10 Security (10 tests)
+### 2.10 Security 
 
 | ID | Test | Type | Priority |
 |----|------|------|----------|

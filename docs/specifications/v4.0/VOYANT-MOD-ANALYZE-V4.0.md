@@ -1305,7 +1305,7 @@ get_cluster_overview (health check) → submit_streaming_job
 | **Data Layout** | Z-ordering, liquid clustering | Sort orders, partition transforms |
 | **Format** | Parquet + transaction log JSON | Parquet/ORC/Avro + manifest files |
 | **Catalog** | Unity Catalog (proprietary) | REST Catalog (open standard) |
-| **Multi-Engine** | Databricks-native; limited interop | Trino, Spark, Flink, Hive, Presto all supported |
+| **Multi-Engine** | Databricks-native; limited interop | Format supports Trino, Spark, Flink, Hive, Presto (Voyant queries via Trino) |
 | **Vendor Lock-in** | Tightly coupled to Databricks runtime | Fully open; any Iceberg-compatible engine |
 | **Snapshot Management** | VACUUM command; configurable retention | REST catalog API; explicit snapshot operations |
 | **Row-Level Deletes** | DELETE via Delta log | Position delete files, copy-on-write, merge-on-read |
@@ -1357,29 +1357,28 @@ get_cluster_overview (health check) → submit_streaming_job
 | **Scheduling** | Built-in triggers (file, time, manual) | Temporal schedules, cron triggers |
 | **Cost** | Databricks compute (DBU) | Self-hosted workers (infrastructure cost) |
 | **Multi-Step** | Auto-resolved from dependencies | Explicit 3-step pipeline (validate → ingest → lineage) |
-| **Streaming** | Continuous mode | Streaming via Flink (stub) |
+| **Streaming** | Continuous mode | Polling CDC + Python windowed aggregation |
 
-### 2.5 Streaming: Databricks Structured Streaming vs Voyant Flink Stub
+### 2.5 Streaming: Databricks Structured Streaming vs Voyant (Python Streaming)
 
-| Feature | Databricks Structured Streaming | Voyant Flink (Current) |
+| Feature | Databricks Structured Streaming | Voyant (Current) |
 |---------|-------------------------------|----------------------|
-| **Maturity** | Production-grade since 2016 | Stub (362 LOC) |
-| **Engine** | Spark Structured Streaming | Apache Flink REST API |
-| **Processing Model** | Micro-batch + continuous | Not implemented (REST client only) |
-| **Exactly-Once** | Checkpointing + WAL | Not implemented |
-| **State Management** | RocksDB state store | Not implemented |
-| **Window Support** | Tumbling, sliding, session windows | Not implemented |
+| **Maturity** | Production-grade since 2016 | Python jobs (polling CDC + windowed aggregation) |
+| **Engine** | Spark Structured Streaming | Python (`apps/streaming/`); no Flink jobs ship |
+| **Processing Model** | Micro-batch + continuous | Poll-based incremental + tumbling windows |
+| **Exactly-Once** | Checkpointing + WAL | Not implemented (at-least-once; cursor resume) |
+| **State Management** | RocksDB state store | JSON cursor state file |
+| **Window Support** | Tumbling, sliding, session windows | Tumbling windows only (Python) |
 | **Watermarks** | Event-time watermarks | Not implemented |
-| **Sources** | Kafka, Delta, Kinesis, files | Not implemented |
-| **Sinks** | Kafka, Delta, JDBC, console | Not implemented |
-| **CDC** | Auto CDC with APPLY CHANGES | Not implemented |
-| **Monitoring** | Streaming metrics, progress tracking | Flink REST API `get_overview` |
+| **Sources** | Kafka, Delta, Kinesis, files | PostgreSQL (polling CDC), Kafka |
+| **Sinks** | Kafka, Delta, JDBC, console | Kafka (`voyant.cdc.v1`, `voyant.windowed_aggregation.v1`) |
+| **CDC** | Auto CDC with APPLY CHANGES | Polling CDC (no DELETE capture, no WAL) |
+| **Monitoring** | Streaming metrics, progress tracking | Job health endpoints + Prometheus |
 
-**Current Voyant Flink Implementation (What Exists):**
-- `FlinkClient`: REST API client for Flink JobManager (overview, list jobs, submit JAR, upload JAR).
-- `StreamingActivities`: Temporal activities wrapping Flink operations.
-- `StreamingJobWorkflow`: Temporal workflow for health check → job submission.
-- No actual streaming logic (Flink SQL, windowing, CDC, state management).
+**Current Voyant Streaming Implementation (What Exists):**
+- `cdc.py` / `cdc_capture.py`: polling PostgreSQL CDC — cursor-based incremental reads, snapshot mode, Kafka sink, resumable cursor state.
+- `windowed_aggregation.py` / `windowed_job.py`: Python tumbling-window aggregation (Kafka→Kafka).
+- `FlinkClient`: REST API client for an external Flink JobManager (overview, list jobs, submit JAR, upload JAR) — an optional operational bridge only; the repository ships no Flink job artifact and no Flink SQL.
 
 ### 2.6 NL BI: Databricks Genie vs Voyant Intent Engine
 
@@ -1411,7 +1410,7 @@ get_cluster_overview (health check) → submit_streaming_job
 | **Scheduling** | Visual scheduling with dependencies | Temporal cron triggers |
 | **Parameters** | Pipeline parameters with defaults | Not yet implemented |
 | **Subgraphs** | Reusable pipeline blocks | Not yet implemented |
-| **Streaming** | Flink-backed streaming pipelines | Flink client stub |
+| **Streaming** | Flink-backed streaming pipelines | Polling CDC + windowed aggregation (Python) |
 | **Monitoring** | Real-time pipeline health dashboard | Temporal UI + job status API |
 | **Dataset Branching** | Git-like dataset branches | Not implemented |
 | **LLM Transforms** | AI-powered data transformations | Not implemented |
@@ -1509,7 +1508,7 @@ Natural Language Query
 | **Idempotency** | Activity-level idempotency guarantees | Framework-managed | Framework-managed |
 | **Failure Recovery** | Automatic retry with exponential backoff | Automatic | Automatic |
 | **Observability** | Workflow graph + activity logs | Pipeline UI | Pipeline UI |
-| **Cross-Service** | Workflows span Django, Airbyte, Trino, Kafka, Flink | Databricks-only | Palantir-only |
+| **Cross-Service** | Workflows span Django, Airbyte, Trino, Kafka, Python streaming jobs | Databricks-only | Palantir-only |
 
 **Voyant Workflow Stack:**
 
@@ -1542,7 +1541,7 @@ Natural Language Query
 | **Portability** | Locked to Databricks runtime | Any Iceberg-compatible engine |
 | **Cost** | DBU-based pricing | Infrastructure only |
 | **Data Governance** | Unity Catalog | SpiceDB + Keycloak + DataHub |
-| **Multi-Engine** | Databricks-only | Trino + Spark + Flink + Hive |
+| **Multi-Engine** | Databricks-only | Trino (Voyant) + any Iceberg-compatible engine (Spark/Flink/Hive ecosystem) |
 | **Vendor Risk** | Single vendor dependency | No vendor dependency |
 
 ---
@@ -1600,15 +1599,19 @@ Natural Language Query
 | `GET` | `/api/v1/discovery/services/{name}` | `read:*` | `get_service` | Get service |
 | `POST` | `/api/v1/discovery/scan` | `write:sources` | `scan_spec` | Scan OpenAPI spec |
 
-### 5.5 Streaming API (v4.0 Planned)
+### 5.5 Streaming API (as built — Flink JobManager REST bridge + streaming jobs)
 
 | Method | Endpoint | Auth | MCP Tool | Description |
 |--------|----------|------|----------|-------------|
-| `GET` | `/api/v1/streaming/overview` | `read:*` | `get_cluster_overview` | Flink cluster status |
-| `GET` | `/api/v1/streaming/jobs` | `read:*` | `list_streaming_jobs` | List running Flink jobs |
-| `POST` | `/api/v1/streaming/jobs` | `write:streaming` | `submit_streaming_job` | Submit streaming job |
+| `GET` | `/api/v1/streaming/overview` | `read:*` | `get_cluster_overview` | External Flink JobManager status (optional bridge) |
+| `GET` | `/api/v1/streaming/jobs` | `read:*` | `list_streaming_jobs` | List jobs on the external Flink cluster |
+| `POST` | `/api/v1/streaming/jobs` | `write:streaming` | `submit_streaming_job` | Submit a JAR job to the external Flink cluster |
 | `DELETE` | `/api/v1/streaming/jobs/{job_id}` | `write:streaming` | `cancel_streaming_job` | Cancel streaming job |
 | `GET` | `/api/v1/streaming/jobs/{job_id}` | `read:*` | `get_streaming_job` | Get job details |
+
+The streaming router additionally exposes CDC capture and windowed-aggregation
+job management (the Python streaming path — see §6.5). The Flink bridge is
+optional; no Flink job artifact ships with the repository.
 
 ### 5.6 Iceberg API (v4.0 Planned)
 
@@ -1631,16 +1634,21 @@ Natural Language Query
 | `GET` | `/api/v1/quality/rules` | `read:*` | `list_quality_rules` | List quality rules |
 | `GET` | `/api/v1/quality/alerts` | `read:*` | `get_quality_alerts` | Get quality alerts |
 
-### 5.8 Pipeline API (v4.0 Planned)
+### 5.8 Pipeline API
+
+Implemented (authoring only): pipeline CRUD, step CRUD, DAG validation,
+export/import, and transforms catalog. **Pipeline execution (run/schedule) is
+a planned gap — not implemented.**
 
 | Method | Endpoint | Auth | MCP Tool | Description |
 |--------|----------|------|----------|-------------|
-| `POST` | `/api/v1/pipelines` | `write:pipelines` | `create_pipeline` | Create pipeline |
-| `GET` | `/api/v1/pipelines` | `read:*` | `list_pipelines` | List pipelines |
-| `GET` | `/api/v1/pipelines/{id}` | `read:*` | `get_pipeline` | Get pipeline |
-| `PUT` | `/api/v1/pipelines/{id}` | `write:pipelines` | `update_pipeline` | Update pipeline |
-| `POST` | `/api/v1/pipelines/{id}/run` | `write:pipelines` | `run_pipeline` | Trigger pipeline run |
-| `GET` | `/api/v1/pipelines/{id}/runs` | `read:*` | `get_pipeline_runs` | Get pipeline run history |
+| `POST` | `/api/v1/pipelines` | `write:pipelines` | — | Create pipeline |
+| `GET` | `/api/v1/pipelines` | `read:*` | — | List pipelines |
+| `GET` | `/api/v1/pipelines/{id}` | `read:*` | — | Get pipeline |
+| `PUT` | `/api/v1/pipelines/{id}` | `write:pipelines` | — | Update pipeline |
+| `POST` | `/api/v1/pipelines/{id}/validate` | `write:pipelines` | — | Validate pipeline DAG |
+| `POST` | `/api/v1/pipelines/{id}/run` | `write:pipelines` | — | **Planned gap — not implemented** |
+| `GET` | `/api/v1/pipelines/{id}/runs` | `read:*` | — | **Planned gap — not implemented** |
 
 ---
 
@@ -1648,20 +1656,26 @@ Natural Language Query
 
 ### 6.1 Current State vs Target
 
-| Component | v3.0 Status | v4.0 Target |
+| Component | Current (as built) | Target / Gap |
 |-----------|-------------|-------------|
-| Flink Client | REST API wrapper (95 LOC) | Full Flink SQL client |
-| Streaming Activities | 3 Temporal activities | 8+ activities |
-| Streaming Workflow | Health check → submit | Full lifecycle management |
-| Kafka Producer | Fully implemented | Add consumer support |
-| Event Schema | 7 canonical schemas | 20+ schemas |
-| Flink SQL | Not implemented | Flink SQL DDL/DML |
-| Windowing | Not implemented | Tumbling, sliding, session |
-| CDC | Not implemented | Debezium → Flink CDC |
-| State Management | Not implemented | RocksDB state backend |
-| Exactly-Once | Not implemented | Checkpointing + Kafka transactions |
+| Flink Client | REST API wrapper (JobManager bridge; optional) | Full Flink SQL client (retired direction) |
+| Streaming Activities | 3 Temporal activities (Flink REST bridge) | — |
+| Streaming Workflow | Health check → submit (Flink bridge) | — |
+| CDC | Polling PostgreSQL CDC (`cdc.py`, `cdc_capture.py`) | WAL/Debezium capture (gap) |
+| Windowing | Tumbling windows (Python, `windowed_job.py`) | Sliding/session windows (gap) |
+| Kafka Producer/Consumer | Implemented (`kafka_io.py`) | — |
+| Event Schema | Canonical schemas in `apps/core/lib/event_schema.py` | — |
+| Flink SQL | Not implemented (retired direction) | — |
+| State Management | JSON cursor state file | Durable state backend (gap) |
+| Exactly-Once | Not implemented (at-least-once) | Checkpointing + Kafka transactions (gap) |
 
-### 6.2 Full Streaming Architecture (v4.0 Design)
+### 6.2 Streaming Architecture (v4.0 Design — Debezium/Flink boxes retired)
+
+> The Debezium CDC and Flink Streaming boxes below reflect the **retired**
+> target design. As built: change capture is **polling CDC**
+> (`apps/streaming/cdc_capture.py`) and stream analytics is **Python
+> windowed aggregation** (`apps/streaming/windowed_job.py`). No Flink jobs or
+> Debezium connectors ship with the repository.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -1686,7 +1700,7 @@ Natural Language Query
            │                                      │
            ▼                                      ▼
 ┌──────────────────┐                    ┌──────────────────┐
-│  Trino Batch     │                    │  Flink Streaming │
+│  Trino Batch     │                    │  Python Streaming│
 │  (SQL queries)   │                    │  ┌────────────┐  │
 │                  │                    │  │ Tumbling   │  │
 │  - SELECT        │                    │  │ Sliding    │  │
@@ -1716,7 +1730,7 @@ Natural Language Query
 | Topic | Partitions | Retention | Key | Description |
 |-------|-----------|-----------|-----|-------------|
 | `voyant.raw.ingestion` | 12 | 7 days | `source_id` | Raw ingested data events |
-| `voyant.cdc.changes` | 12 | 3 days | `table_name` | Debezium CDC change events |
+| `voyant.cdc.changes` | 12 | 3 days | `table_name` | CDC change events (polling CDC emits `voyant.cdc.v1`) |
 | `voyant.jobs.lifecycle` | 6 | 30 days | `tenant_id` | Job started/completed/failed |
 | `voyant.quality.alerts` | 6 | 30 days | `tenant_id` | Quality threshold breaches |
 | `voyant.lineage.updates` | 6 | 90 days | `dataset_urn` | Lineage graph updates |
@@ -1759,83 +1773,24 @@ Natural Language Query
 | `intent.query_executed` | 1.0.0 | `intent`, `generated_sql`, `confidence`, `row_count` | `voyant.intent.queries` |
 | `governance.policy_evaluated` | 1.0.0 | `policy_id`, `decision`, `resource`, `principal` | `voyant.governance.policies` |
 
-### 6.5 Flink Streaming Pipeline Design (v4.0)
+### 6.5 Flink Streaming Pipeline Design (Retired)
 
-#### 6.5.1 Flink SQL Pipeline Template
+Earlier revisions of this section specified a Flink SQL streaming pipeline
+(Kafka source/sink DDL, windowed KPI aggregation), new Flink Temporal
+activities (`submit_flink_sql`, `cancel_flink_job`, savepoint management),
+and an extended `StreamingJobWorkflow`. **None of this was built and the
+direction is retired**: the repository ships no Flink JAR and no Flink SQL.
 
-```sql
--- Real-time KPI Aggregation Pipeline
-CREATE TABLE kafka_source (
-    event_time TIMESTAMP(3),
-    source_id STRING,
-    metric_name STRING,
-    metric_value DOUBLE,
-    WATERMARK FOR event_time AS event_time - INTERVAL '5' SECOND
-) WITH (
-    'connector' = 'kafka',
-    'topic' = 'voyant.raw.ingestion',
-    'properties.bootstrap.servers' = '${KAFKA_BOOTSTRAP_SERVERS}',
-    'format' = 'json'
-);
+The implemented streaming path is Python:
 
-CREATE TABLE kpi_sink (
-    window_start TIMESTAMP(3),
-    window_end TIMESTAMP(3),
-    metric_name STRING,
-    avg_value DOUBLE,
-    max_value DOUBLE,
-    min_value DOUBLE,
-    count BIGINT,
-    PRIMARY KEY (metric_name, window_start) NOT ENFORCED
-) WITH (
-    'connector' = 'kafka',
-    'topic' = 'voyant.stream.kpi',
-    'format' = 'json'
-);
-
-INSERT INTO kpi_sink
-SELECT
-    TUMBLE_START(event_time, INTERVAL '1' MINUTE) AS window_start,
-    TUMBLE_END(event_time, INTERVAL '1' MINUTE) AS window_end,
-    metric_name,
-    AVG(metric_value) AS avg_value,
-    MAX(metric_value) AS max_value,
-    MIN(metric_value) AS min_value,
-    COUNT(*) AS count
-FROM kafka_source
-GROUP BY TUMBLE(event_time, INTERVAL '1' MINUTE), metric_name;
-```
-
-#### 6.5.2 New Temporal Activities (v4.0)
-
-| Activity | Description |
-|----------|-------------|
-| `submit_flink_sql` | Submit Flink SQL job via REST API |
-| `cancel_flink_job` | Cancel a running Flink job |
-| `get_flink_job_status` | Get status of a specific Flink job |
-| `get_flink_job_metrics` | Get metrics (throughput, latency, backpressure) |
-| `savepoint_flink_job` | Trigger a savepoint for state snapshotting |
-| `restore_flink_job` | Restore from a savepoint |
-| `list_flink_jars` | List available JARs on the cluster |
-| `deploy_flink_sql_jar` | Deploy a Flink SQL JAR with pipeline config |
-
-#### 6.5.3 Extended StreamingJobWorkflow (v4.0)
-
-```
-┌─────────────┐    ┌──────────────┐    ┌─────────────────┐
-│ Validate     │───▶│ Health Check │───▶│ Deploy Pipeline │
-│ Config       │    │ (Flink)      │    │ (SQL or JAR)    │
-└─────────────┘    └──────────────┘    └────────┬────────┘
-                                                │
-                   ┌────────────────────────────┘
-                   ▼
-┌──────────────┐    ┌──────────────┐    ┌─────────────────┐
-│ Monitor      │───▶│ Collect      │───▶│ Record Lineage  │
-│ (heartbeat)  │    │ Metrics      │    │ & Emit Events   │
-└──────────────┘    └──────────────┘    └─────────────────┘
-```
-
----
+- **Polling PostgreSQL CDC** — `apps/streaming/cdc.py` + `cdc_capture.py`
+  (cursor-based incremental reads; emits `voyant.cdc.v1` events to Kafka;
+  no WAL/Debezium capture).
+- **Tumbling-window aggregation** — `apps/streaming/windowed_aggregation.py`
+  + `windowed_job.py` (Kafka→Kafka, emits `voyant.windowed_aggregation.v1`
+  events).
+- **Flink REST bridge** — `apps/streaming/flink_client.py` +
+  `StreamingActivities` remain as an optional JobManager REST client only.
 
 ## 7. Event-Driven Architecture
 
@@ -1874,9 +1829,9 @@ Application Code
 ```
 ┌─────────────────────── Data Plane ───────────────────────┐
 │                                                           │
-│  Airbyte Sync ──▶ Kafka ──▶ Flink ──▶ Iceberg           │
-│  Debezium CDC ──▶ Kafka ──▶ Flink ──▶ Iceberg + Milvus  │
-│  Scrapers ──────▶ Kafka ──▶ Flink ──▶ Iceberg           │
+│  Airbyte Sync ──▶ Kafka ──▶ Python jobs ──▶ Iceberg       │
+│  Polling CDC ───▶ Kafka ──▶ Python jobs ──▶ Iceberg + Milvus  │
+│  Scrapers ──────▶ Kafka ──▶ Python jobs ──▶ Iceberg       │
 │                                                           │
 └───────────────────────────────────────────────────────────┘
                            │
@@ -2108,9 +2063,20 @@ Records that fail validation are stored in a dedicated quarantine dataset with f
 
 ## 11. CDC Pipeline Architecture (Deep Specification)
 
-*Sourced from Deep-Dive Module & Function Spec §2.2.3*
+*Sourced from Deep-Dive Module & Function Spec §2.2.3 — **updated 2026-12-08
+to the as-built implementation**.*
 
-CDC (Change Data Capture) is supported as a first-class ingestion pattern. The CDC pipeline captures row-level changes from source databases and propagates them to the platform with sub-5-second latency.
+CDC (Change Data Capture) is supported as an ingestion pattern via **polling
+incremental capture** (`apps/streaming/cdc.py` + `cdc_capture.py`): rows whose
+monotonically increasing cursor column advanced since the last poll are
+re-read and emitted as change events (`op: "c"`) to a Kafka sink topic
+(`voyant.cdc.v1`), with cursor positions persisted to a JSON state file so
+restarts resume instead of re-reading. `snapshot`/`initial` mode reads every
+requested row (`op: "r"`). Limitations, stated honestly: PostgreSQL only
+(other engines raise `CDCError`), INSERT cannot be distinguished from UPDATE,
+DELETEs are **not** captured, and there is no WAL-based capture — the
+Debezium/WAL design in the diagram below is a **retired target**, not the
+implemented path.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -2147,11 +2113,11 @@ CDC (Change Data Capture) is supported as a first-class ingestion pattern. The C
 │    "transaction_id": "txn_abc123"                               │
 │  }                                                               │
 │                                                                  │
-│  Guarantees:                                                     │
-│  • At-least-once delivery (exactly-once at Iceberg level)        │
-│  • Ordering guaranteed per source table (LSN/offset ordering)    │
-│  • Latency: < 5 seconds from source commit to platform           │
-│  • Schema change propagation: automatic for additive changes     │
+│  Guarantees (as built — polling CDC):                           │
+│  • At-least-once delivery; cursor-based resume                  │
+│  • Poll-interval latency (not sub-5-second WAL capture)        │
+│  • No DELETE capture; no transaction/LSN ordering              │
+│  • Debezium/WAL design above is a retired target               │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -2159,19 +2125,18 @@ CDC (Change Data Capture) is supported as a first-class ingestion pattern. The C
 
 | Operation | Code | Description | `before` | `after` |
 |-----------|------|-------------|----------|---------|
-| Create | `c` | New row inserted | `null` | Full row |
-| Update | `u` | Existing row modified | Previous state | New state |
-| Delete | `d` | Row removed | Full row | `null` |
+| Change | `c` | Row seen with an advanced cursor value (INSERT and UPDATE indistinguishable) | `null` | Full row |
 | Read/Snapshot | `r` | Initial full table scan | `null` | Full row |
+
+Retired in the design but **not implemented**: `u` (update with previous
+state) and `d` (delete) — polling CDC cannot capture them.
 
 ### 11.2 Supported CDC Sources
 
-| Source | Mechanism | Connector |
-|--------|-----------|-----------|
-| PostgreSQL 14+ | Logical replication (pg_logical) | Debezium PostgreSQL connector |
-| MySQL 8+ | Binlog | Debezium MySQL connector |
-| MongoDB 6+ | Change Streams | Debezium MongoDB connector |
-| DynamoDB | DynamoDB Streams | AWS-native connector |
+| Source | Mechanism | Status |
+|--------|-----------|--------|
+| PostgreSQL 14+ | Polling incremental capture (cursor column) | Implemented (`cdc.py`) |
+| MySQL / MongoDB / DynamoDB | WAL/binlog/streams (Debezium-style) | Not implemented (retired design) |
 
 ---
 

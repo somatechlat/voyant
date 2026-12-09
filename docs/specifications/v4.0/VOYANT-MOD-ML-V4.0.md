@@ -1,8 +1,8 @@
 # ISO Module Specification: ML Platform
 
-> **Module:** `apps/ml_platform` + `dashboard/src/views/view-drift.ts`  
+> **Module:** `apps/ml_platform`  
 > **Version:** 4.0 — Phase 3 ML Platform  
-> **Status:** Production  
+> **Status:** Draft (as-built; drift detection removed 2026-12-08)  
 > **Standard:** ISO/IEC/IEEE 29148:2018  
 
 ---
@@ -17,7 +17,7 @@
 6. [API Endpoints](#6-api-endpoints)
 7. [MLflow Compatibility Matrix](#7-mlflow-compatibility-matrix)
 8. [Model Serving Engine](#8-model-serving-engine)
-9. [Drift Detection Engine](#9-drift-detection-engine)
+9. [Drift Detection Engine (Removed)](#9-drift-detection-engine-removed)
 10. [Agent Definition & Evaluation](#10-agent-definition--evaluation)
 11. [Integration Points](#11-integration-points)
 12. [Quality Attributes](#12-quality-attributes)
@@ -29,18 +29,16 @@
 
 ### 1.1 Purpose
 
-The ML Platform is Voyant's end-to-end machine learning lifecycle management system. It provides experiment tracking, model registry, real-time and batch model serving, drift monitoring with statistical tests, and an AI agent definition/evaluation framework. The platform is **MLflow-compatible**, enabling drop-in use with the standard `mlflow` Python client.
+The ML Platform is Voyant's end-to-end machine learning lifecycle management system. It provides experiment tracking, model registry, real-time and batch model serving, and an AI agent definition/evaluation framework. The platform is **MLflow-compatible**, enabling drop-in use with the standard `mlflow` Python client. (Drift detection was removed in the 2026-12-08 cleanup — see §9.)
 
 ### 1.2 Key Differentiators
 
 | Differentiator | Description |
 |---|---|
 | **MLflow Drop-in Compatible** | Full `/api/2.0/mlflow/*` endpoint surface — `mlflow.set_tracking_uri("voyant")` works out of the box |
-| **Integrated Drift Detection** | KS test (numeric), chi-square (categorical), PSI (prediction) — zero external dependency |
 | **Model Serving with LRU Cache** | In-memory model cache with pickle/joblib/ONNX format support, MinIO artifact fetching |
 | **Approval-Gated Production** | Production deployment requires approval workflow (403 → approval request) |
 | **Agent Evaluation Framework** | AI judge model evaluates agent quality with test cases, scoring, and pass/fail metrics |
-| **Real-Time Drift Dashboard** | Live feature drift visualization with prediction distribution comparison charts |
 
 ### 1.3 Scope
 
@@ -48,7 +46,6 @@ The ML Platform is Voyant's end-to-end machine learning lifecycle management sys
 - Model registry (register, version, stage transition with approval gates)
 - Real-time single prediction and batch prediction via Temporal
 - Latency percentile monitoring (p50/p95/p99)
-- Feature drift detection (KS test, chi-square) and prediction drift (PSI)
 - Agent definition (model, prompt, tools, guardrails)
 - Agent evaluation (test cases, AI judge, scoring)
 - MLflow-compatible REST API (experiments, runs, models, versions)
@@ -60,7 +57,7 @@ The ML Platform is Voyant's end-to-end machine learning lifecycle management sys
 | Actor | Role | Permissions |
 |---|---|---|
 | **ML Engineer** | Creates experiments, logs runs, registers models | `read:ml`, `write:ml` |
-| **Data Scientist** | Runs evaluations, monitors drift, analyzes results | `read:ml` |
+| **Data Scientist** | Runs evaluations, analyzes results | `read:ml` |
 | **Platform Admin** | Manages deployments, approves production, rollbacks | `write:ml`, admin |
 | **MLflow Client** | Standard Python client interacting via compat API | `write:ml` |
 | **Agent Builder** | Defines and evaluates AI agents | `write:ml`, `execute:ml` |
@@ -69,74 +66,14 @@ The ML Platform is Voyant's end-to-end machine learning lifecycle management sys
 
 ## 3. Screen Mockups
 
-### 3.1 Model Drift Monitoring Dashboard
+### 3.1 Model Drift Monitoring (Removed)
 
-```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ ☰  Model Drift Monitoring                              [🔄 Refresh]     │
-│ Track feature drift, prediction distribution shifts, and model health   │
-│──────────────────────────────────────────────────────────────────────────│
-│ ┌──────────────────┐ ┌──────────────────┐ ┌──────────────────┐ ┌──────────────┐ │
-│ │ Total Deployments│ │ Models w/ Drift  │ │ Healthy Models   │ │ Alerts (24h) │ │
-│ │       12         │ │       3 ⚠️       │ │       9 ✅       │ │      7 🔔    │ │
-│ └──────────────────┘ └──────────────────┘ └──────────────────┘ └──────────────┘ │
-│──────────────────────────────────────────────────────────────────────────│
-│ Drift Overview                                    12 deployments         │
-│──────────────────────────────────────────────────────────────────────────│
-│ Model Name      │ Version │ Endpoint         │ Status  │ Last Check │ Drifted│
-│─────────────────│─────────│──────────────────│─────────│────────────│────────│
-│ churn-predictor │ v3      │ /predict/churn   │ 🟡 drift│ 2m ago     │   3    │
-│ fraud-detector  │ v7      │ /predict/fraud   │ 🔴 crit │ 5m ago     │   6    │
-│ recommender     │ v2      │ /predict/recs    │ 🟢 OK   │ 1m ago     │   0    │
-│ price-optimizer │ v1      │ /predict/price   │ 🟢 OK   │ 3m ago     │   0    │
-│                 │         │                  │         │            │[Details]│
-│                 │         │                  │         │            │[Ack]   │
-└──────────────────────────────────────────────────────────────────────────┘
-```
-
-### 3.2 Drift Detail Slide-In Panel
-
-```
-┌──────────────────────────────────────────────────────────────┐
-│ churn-predictor v3  [🟡 drifted] [/predict/churn]    [✕]    │
-│──────────────────────────────────────────────────────────────│
-│ Last Check: 2m ago    │ Features Drifted: 3  │ Status: drift │
-│──────────────────────────────────────────────────────────────│
-│                                                              │
-│ FEATURE DRIFT                                                │
-│ ┌──────────────┬─────────┬────────┬─────────┬──────────────┐│
-│ │ Feature      │ Metric  │ Value  │Threshold│ Status       ││
-│ │──────────────│─────────│────────│─────────│──────────────││
-│ │ age          │ KS      │ 0.1523 │ 0.1000  │ ▓▓▓▓▓▓░░ 🟡 ││
-│ │ income       │ KS      │ 0.0891 │ 0.1000  │ ▓▓▓▓▓░░░ 🟢 ││
-│ │ tenure       │ KS      │ 0.2104 │ 0.1000  │ ▓▓▓▓▓▓▓░ 🔴 ││
-│ │ plan_type    │ Chi²    │ 12.34  │ 0.05    │ ▓▓▓▓▓▓▓▓ 🔴 ││
-│ └──────────────┴─────────┴────────┴─────────┴──────────────┘│
-│                                                              │
-│ PREDICTION DISTRIBUTION                                      │
-│ ┌──────────────────────────────────────────────────────────┐│
-│ │ ▓▓▓▓▓▓▓▓▓░░░  Training                                  ││
-│ │ ░░░▓▓▓▓▓▓▓▓▓  Current                                   ││
-│ │  Low  ────────────────────────────  High                 ││
-│ └──────────────────────────────────────────────────────────┘│
-│                                                              │
-│ LATENCY OVER TIME                                            │
-│ ┌──────────────────────────────────────────────────────────┐│
-│ │ p99 ─── ─ ─ ─ ── ─ ─ ────                               ││
-│ │ p95 ──── ─ ─── ─── ────                                  ││
-│ │ p50 ───────────────────                                  ││
-│ │ Time ─────────────────────────────→                      ││
-│ └──────────────────────────────────────────────────────────┘│
-│                                                              │
-│ ALERT HISTORY                                                │
-│ ┌─ 🔴 critical ────────────────────────────────────────────┐│
-│ │ Feature 'tenure' KS=0.2104 > 0.1 threshold              ││
-│ │ 5 minutes ago                                            ││
-│ └──────────────────────────────────────────────────────────┘│
-│                                                              │
-│ [Acknowledge Drift]  [Close]                                 │
-└──────────────────────────────────────────────────────────────┘
-```
+The drift monitoring dashboard and drift detail slide-in panel shown in
+earlier revisions documented the drift stack that was **deleted in the
+2026-12-08 cleanup** (engine `drift.py`, `DriftReport` model, drift REST
+endpoints). `dashboard/src/views/view-drift.ts` still exists but is a
+leftover calling removed endpoints and is pending deletion — it is not a
+supported view.
 
 ### 3.3 Agent Definitions Table
 
@@ -194,16 +131,12 @@ The ML Platform is Voyant's end-to-end machine learning lifecycle management sys
 | FR-ML-024 | System shall support pickle (.pkl), joblib (.joblib), and ONNX (.onnx) formats | P1 | `serving.py:81-120` |
 | FR-ML-025 | System shall record per-minute serving metrics (latency p50/p95/p99, throughput, error rate) | P1 | `serving.py:486-525` |
 
-### 4.4 Drift Monitoring
+### 4.4 Drift Monitoring (Removed)
 
-| FR-ID | Requirement | Priority | Ref |
-|---|---|---|---|
-| FR-ML-030 | System shall detect numeric feature drift via two-sample Kolmogorov-Smirnov test | P0 | `drift.py:92-153` |
-| FR-ML-031 | System shall detect categorical feature drift via chi-square test | P0 | `drift.py:155-219` |
-| FR-ML-032 | System shall detect prediction drift via Population Stability Index (PSI) | P0 | `drift.py:254-342` |
-| FR-ML-033 | System shall persist drift reports with feature name, metric, value, threshold, and is_drifted flag | P0 | `drift.py:403-455` |
-| FR-ML-034 | System shall send notifications when drift is detected | P1 | `drift.py:435-455` |
-| FR-ML-035 | System shall generate comprehensive drift reports for deployments | P1 | `drift.py:346-401` |
+Requirements FR-ML-030 through FR-ML-035 (KS test, chi-square, PSI, drift
+reports, drift notifications) are **retired**. The implementing code
+(`apps/ml_platform/drift.py`, `DriftReport`, drift endpoints) was deleted in
+the 2026-12-08 cleanup and drift detection is not implemented.
 
 ### 4.5 Agent Definition & Evaluation
 
@@ -305,23 +238,11 @@ The ML Platform is Voyant's end-to-end machine learning lifecycle management sys
 | `invocation_count` | PositiveIntegerField | default=0 | Total invocations |
 | `avg_latency_ms` | FloatField | default=0.0 | Exponential moving average |
 
-### 5.7 DriftReport
+### 5.7 DriftReport (Removed)
 
-**Table:** `ml_drift_report` — `models.py:274-338`
-
-| Field | Type | Constraints | Description |
-|---|---|---|---|
-| `deployment` | FK → ModelEndpoint | CASCADE | Target deployment |
-| `tenant_id` | CharField(128) | indexed | Multi-tenant |
-| `feature_name` | CharField(255) | indexed | Feature being tested |
-| `drift_metric` | CharField(50) | | ks_statistic / chi_square / psi |
-| `drift_value` | FloatField | | Computed metric value |
-| `threshold` | FloatField | | Threshold for flagging |
-| `is_drifted` | BooleanField | indexed | True if value > threshold |
-| `details` | JSONField | default=dict | p-values, bin counts, sample sizes |
-| `timestamp` | DateTimeField | auto_now_add, indexed | Measurement time |
-
-**Indexes:** `(deployment, -timestamp)`, `(tenant_id, is_drifted)`
+The `DriftReport` model (`ml_drift_report`) was **removed in the 2026-12-08
+cleanup** (migration `0004_remove_driftreport.py`). No drift records are
+stored.
 
 ### 5.8 ServingMetric
 
@@ -399,8 +320,7 @@ The ML Platform is Voyant's end-to-end machine learning lifecycle management sys
 | POST | `/ml/predict/{name}` | write:ml | Real-time prediction | `api.py:494-529` |
 | POST | `/ml/predict-batch/{name}` | write:ml | Batch prediction | `api.py:532-565` |
 | GET | `/ml/deployments/{id}/metrics` | read:* | Serving metrics | `api.py:571-607` |
-| GET | `/ml/deployments/{id}/drift` | read:* | Drift report | `api.py:610-632` |
-| POST | `/ml/deployments/{id}/rollback` | write:ml | Rollback deployment | `api.py:635-720` |
+| POST | `/ml/deployments/{id}/rollback` | write:ml | Rollback deployment | `api.py:610-704` |
 | GET | `/ml/agents` | read:ml | List agents | `api.py:732-749` |
 | POST | `/ml/agents` | write:ml | Create agent | `api.py:752-770` |
 | GET | `/ml/agents/{id}` | read:ml | Get agent + evals | `api.py:773-804` |
@@ -533,51 +453,19 @@ POST /ml/predict/{endpoint_name}
 
 ---
 
-## 9. Drift Detection Engine
+## 9. Drift Detection Engine (Removed)
 
-### 9.1 Statistical Tests
+The drift detection engine (two-sample KS test for numeric features,
+chi-square for categoricals, PSI for prediction distributions, persisted
+drift reports, and drift alerting) was **deleted in the 2026-12-08
+cleanup**. Neither the engine (`apps/ml_platform/drift.py`), the
+`DriftReport` model, nor the `/ml/deployments/{id}/drift` endpoints exist
+any more, and there is no drift roadmap item. Earlier revisions of this
+section documented the removed statistical tests and alert flow.
 
-| Test | Use Case | Threshold | Implementation | Ref |
-|---|---|---|---|---|
-| **KS Test** | Numeric features | KS > 0.1 | Two-sample Kolmogorov-Smirnov with empirical CDF | `drift.py:92-153` |
-| **Chi-Square** | Categorical features | p < 0.05 | Frequency table comparison with regularized incomplete gamma | `drift.py:155-219` |
-| **PSI** | Prediction distributions | PSI ≥ 0.2 | Binned distribution comparison (10 bins) | `drift.py:254-342` |
-
-### 9.2 Threshold Configuration
-
-```python
-# drift.py:24-26
-KS_THRESHOLD = 0.1        # Kolmogorov-Smirnov statistic
-PSI_THRESHOLD = 0.2       # Population Stability Index
-CHI2_PVALUE_THRESHOLD = 0.05  # Chi-square p-value
-```
-
-### 9.3 Drift Report Flow
-
-```
-POST /ml/deployments/{id}/drift
-  → get_drift_detector().generate_drift_report(deployment_id)
-    → Fetch DriftReport records from DB
-    → Count features_checked, features_drifted
-    → Build per-feature results
-    → Return {deployment_id, features_checked, features_drifted,
-               overall_drifted, results[], generated_at}
-```
-
-### 9.4 Alert Flow
-
-```
-drift.check_and_alert(deployment_id, feature_name, drift_result, tenant_id)
-  → Create DriftReport record in DB
-  → If is_drifted:
-      → NotificationService.create(
-          type="warning",
-          title="Data drift detected: {endpoint.name}",
-          message="Feature '{feature_name}' has drifted. Metric: {metric}={value} (threshold: {threshold})"
-        )
-```
-
----
+Related but distinct: segment-proportion drift for customer segmentation
+(`detect_segment_drift` in `apps/analysis/lib/segmentation.py`) is a real,
+separate analysis utility and is unaffected by this removal.
 
 ## 10. Agent Definition & Evaluation
 
@@ -629,7 +517,6 @@ POST /ml/evaluations/{id}/run
 | **MinIO** | Artifact storage (model files) | Outbound | `serving.py:275-309` |
 | **Content-Addressable Store** | Hash-based artifact retrieval | Outbound | `serving.py:258-266` |
 | **Approval Service** | Production deployment gates | Outbound | `api.py:250-269` |
-| **Notification Service** | Drift alerts | Outbound | `drift.py:436-455` |
 | **Intent Engine** | Agent evaluation execution | Outbound | `api.py:920-938` |
 | **WebSocket** | Live agent session tracking | Bidirectional | `view-agents.ts:194-340` |
 
@@ -641,9 +528,8 @@ POST /ml/evaluations/{id}/run
 |---|---|---|
 | **MLflow Compatibility** | 100% endpoint coverage | 19/19 endpoints implemented |
 | **Prediction Latency** | <100ms (cached model) | LRU cache + `serving.py:349-352` |
-| **Drift Detection** | Zero-dependency statistical tests | Pure Python KS, chi-square, PSI |
 | **Multi-Tenancy** | Full isolation on all queries | tenant_id filtering |
-| **Thread Safety** | Model cache + drift detector | `threading.Lock` on singletons |
+| **Thread Safety** | Model cache | `threading.Lock` on singletons |
 | **Stage Safety** | Valid transitions only | `api.py:237-248` validation map |
 | **Approval Workflow** | Production gate enforcement | 403 with approval request ID |
 | **Rollback** | Automatic version promotion/demotion | `api.py:635-720` |
@@ -658,8 +544,6 @@ POST /ml/evaluations/{id}/run
 | Native API | `apps/ml_platform/api.py` | 1–963 |
 | MLflow compat API | `apps/ml_platform/mlflow_api.py` | 1–859 |
 | Serving engine | `apps/ml_platform/serving.py` | 1–542 |
-| Drift detector | `apps/ml_platform/drift.py` | 1–472 |
-| Drift dashboard | `dashboard/src/views/view-drift.ts` | 1–486 |
 | Agent definitions view | `dashboard/src/views/view-agents.ts` | 1–733+ |
 
 ---
@@ -2525,7 +2409,6 @@ This section provides the deep architecture for the Feature Store, complementing
 │  • Percentiles: p1, p5, p25, p50, p75, p95, p99                 │
 │  • Distinct_count, cardinality                                   │
 │  • Distribution histogram (configurable bins)                    │
-│  • Drift metrics: KS-statistic vs. reference distribution       │
 └─────────────────────────────────────────────────────────────────┘
 ```
 

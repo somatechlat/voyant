@@ -50,27 +50,33 @@ Each module has ONE authoritative doc containing ISO requirements + detailed des
 
 | # | Module | Document ID | File | Lines | Content |
 |---|--------|-------------|------|-------|---------|
-| M1 | Voyant Connect | VOYANT-MOD-CONNECT-V4.0 | [VOYANT-MOD-CONNECT-V4.0.md](specifications/v4.0/VOYANT-MOD-CONNECT-V4.0.md) | 798 | Pipeline Builder: DAG validation, 12 transforms, import/export |
 | M3 | Voyant Catalog | VOYANT-MOD-CATALOG-V4.0 | [VOYANT-MOD-CATALOG-V4.0.md](specifications/v4.0/VOYANT-MOD-CATALOG-V4.0.md) | 2,787 | 43 FRs, 12 models, query engine, time travel, PII, quality |
-| M5 | Voyant Analyze | VOYANT-MOD-ANALYZE-V4.0 | [VOYANT-MOD-ANALYZE-V4.0.md](specifications/v4.0/VOYANT-MOD-ANALYZE-V4.0.md) | 2,181 | SQL Console, Trino, Milvus, Iceberg, Kafka |
-| M6 | Voyant ML | VOYANT-MOD-ML-V4.0 | [VOYANT-MOD-ML-V4.0.md](specifications/v4.0/VOYANT-MOD-ML-V4.0.md) | 2,769 | MLflow compat, drift detection, model serving, agents |
+| M5 | Voyant Analyze | VOYANT-MOD-ANALYZE-V4.0 | [VOYANT-MOD-ANALYZE-V4.0.md](specifications/v4.0/VOYANT-MOD-ANALYZE-V4.0.md) | 2,146 | SQL Console, Trino, Milvus, Iceberg, Kafka |
+| M6 | Voyant ML | VOYANT-MOD-ML-V4.0 | [VOYANT-MOD-ML-V4.0.md](specifications/v4.0/VOYANT-MOD-ML-V4.0.md) | 2,652 | MLflow compat, model serving, agents |
 | M7 | Voyant Agent | VOYANT-MOD-AGENT-V4.0 | [VOYANT-MOD-AGENT-V4.0.md](specifications/v4.0/VOYANT-MOD-AGENT-V4.0.md) | 2,426 | Intent Engine, 80 MCP tools, Capsules, CLI, OSDK |
-| M8 | Voyant Scrape | VOYANT-MOD-SCRAPE-V4.0 | [VOYANT-MOD-SCRAPE-V4.0.md](specifications/v4.0/VOYANT-MOD-SCRAPE-V4.0.md) | 1,850 | 9 arms, deep research v2, CAPTCHA, anti-bot, templates |
+| M8 | Voyant Scrape | VOYANT-MOD-SCRAPE-V4.0 | [VOYANT-MOD-SCRAPE-V4.0.md](specifications/v4.0/VOYANT-MOD-SCRAPE-V4.0.md) | 1,764 | 9 arms, deep research v2, anti-bot, templates |
 | M9 | Voyant Shield | VOYANT-MOD-SHIELD-V4.0 | [VOYANT-MOD-SHIELD-V4.0.md](specifications/v4.0/VOYANT-MOD-SHIELD-V4.0.md) | 670 | RLS, column masking, GDPR, SOC2, RBAC |
 | M10 | Voyant Workspace | VOYANT-MOD-WORKSPACE-V4.0 | [VOYANT-MOD-WORKSPACE-V4.0.md](specifications/v4.0/VOYANT-MOD-WORKSPACE-V4.0.md) | 767 | Workspaces, notifications, approvals, WebSocket |
 | M11 | Voyant Admin | VOYANT-MOD-ADMIN-V4.0 | [VOYANT-MOD-ADMIN-V4.0.md](specifications/v4.0/VOYANT-MOD-ADMIN-V4.0.md) | 630 | System dashboard, jobs, settings, tenants |
-| M12 | Voyant API | VOYANT-MOD-API-V4.0 | [VOYANT-MOD-API-V4.0.md](specifications/v4.0/VOYANT-MOD-API-V4.0.md) | 895 | REST API, Python/TS/Go/Java SDKs, CLI |
-| — | UI/UX Design | VOYANT-MOD-UIUX-V4.0 | [VOYANT-MOD-UIUX-V4.0.md](specifications/v4.0/VOYANT-MOD-UIUX-V4.0.md) | 764 | 38 views, 16 components, design system, WCAG |
+| M12 | Voyant API | VOYANT-MOD-API-V4.0 | [VOYANT-MOD-API-V4.0.md](specifications/v4.0/VOYANT-MOD-API-V4.0.md) | 895 | REST API, Python/TS/Go SDKs (handwritten), CLI |
+| — | UI/UX Design | VOYANT-MOD-UIUX-V4.0 | [VOYANT-MOD-UIUX-V4.0.md](specifications/v4.0/VOYANT-MOD-UIUX-V4.0.md) | 764 | 26 views, 9 shared components, design system, WCAG |
 
-**Total: 11 module specs, 16,537 lines**
+**Total: 10 module specs, 15,501 lines** (measured 2026-12-08)
+
+> **Deleted 2026-12-08:** `VOYANT-MOD-CONNECT-V4.0.md` (pipeline **execution** spec) — the
+> execution engine does not exist; pipeline execution is a planned gap (see the v4.1
+> FR spec and RFP-05 HEPHAESTUS).
 
 ---
 
 ## 4. COMPETITIVE ANALYSIS
 
-| Document ID | File | Lines | Content |
-|-------------|------|-------|---------|
-| VOYANT-COMPETITIVE-V4.0 | [VOYANT-COMPETITIVE-V4.0.md](specifications/v4.0/VOYANT-COMPETITIVE-V4.0.md) | 4,208 | Palantir feature map + 3-way benchmark + 40 user journeys |
+| Document ID | File | Content |
+|-------------|------|---------|
+| VOYANT-PALANTIR-EQ-4.1 | [VOYANT-PALANTIR-EQUIVALENCE-DEEP-DIVE.md](specifications/v4.1/VOYANT-PALANTIR-EQUIVALENCE-DEEP-DIVE.md) | 135-feature Foundry/AIP/Gotham teardown vs the 18 Voyant modules, with citations |
+
+> **Deleted 2026-12-08:** `VOYANT-COMPETITIVE-V4.0.md` asserted "HAS = fully implemented" for
+> partial and deleted capabilities; superseded by the evidence-based deep-dive above.
 
 ---
 
@@ -79,7 +85,6 @@ Each module has ONE authoritative doc containing ISO requirements + detailed des
 | Document ID | File | Content |
 |-------------|------|---------|
 | VOYANT-ARCH-V4.0 | [ARCHITECTURE_OVERVIEW.md](architecture/ARCHITECTURE_OVERVIEW.md) | 7 design goals, 5-layer architecture |
-| VOYANT-SYSARCH-V4.0 | [voyant_system_architecture.md](architecture/voyant_system_architecture.md) | 10 modules, tool manifest, infrastructure |
 | VOYANT-STRUCT-V4.0 | [PROJECT_STRUCTURE.md](architecture/PROJECT_STRUCTURE.md) | Directory layout, core lib, OCTOPUS engine |
 | VOYANT-RBAC-V3.1 | [RBAC_ARCHITECTURE.md](architecture/RBAC_ARCHITECTURE.md) | 3-layer defense-in-depth, SpiceDB |
 | VOYANT-SCRAPER-ARCH | [scraper_architecture.md](architecture/scraper_architecture.md) | Agent-Tool paradigm, OCTOPUS arms |
@@ -94,8 +99,8 @@ Each module has ONE authoritative doc containing ISO requirements + detailed des
 
 | Document ID | File | Content |
 |-------------|------|---------|
-| VOYANT-TEST-STRAT | [TESTING_STRATEGY.md](development/TESTING_STRATEGY.md) | 148 test files, 2,203 functions |
-| VOYANT-DEPLOY-V4.0 | [DEPLOYMENT.md](operations/DEPLOYMENT.md) | Standalone (20 services) + Integrated (3 services) |
+| VOYANT-TEST-STRAT | [TESTING_STRATEGY.md](development/TESTING_STRATEGY.md) | Test strategy + CI gates (live counts in the CI report) |
+| VOYANT-DEPLOY-V4.0 | [DEPLOYMENT.md](operations/DEPLOYMENT.md) | Standalone (28 services) + Integrated compose |
 | VOYANT-DR-RUNBOOK | [RUNBOOK.md](../scripts/ops/RUNBOOK.md) | 9 failure scenarios, backup strategy |
 
 ---
@@ -131,18 +136,18 @@ Each module has ONE authoritative doc containing ISO requirements + detailed des
 | Metric | Value |
 |--------|-------|
 | Version | 4.0.0 |
-| Python LOC | ~73,416 |
-| TypeScript LOC | ~9,099 |
-| Django apps | 22 |
-| REST endpoints | ~240 |
+| Python LOC | 89,873 (excl. migrations; measured 2026-12-08) |
+| TypeScript LOC | 16,109 (dashboard/src; measured 2026-12-08) |
+| Django apps | 25 (in INSTALLED_APPS) |
+| REST endpoints | 422 (+28 admin, +19 MLflow-compatible = 459 route decorators) |
 | MCP tools | 80 |
-| Temporal workflows | 17 |
-| Test functions | 2,203 (2,128 passing, 51 skipped, 0 failing) |
-| Playwright E2E | 17/17 passing |
-| Docker services | 20 |
-| SRS completion (high-level) | 83% (69/89) |
-| ISO FR completion (detailed) | 96% (363/377) |
-| Remaining gaps | 14 (2 P0, 7 P1, 5 P2) |
+| Temporal workflows | 18 workflows / 64 activities |
+| Test functions | See CI report (full suite runs against the Docker stack) |
+| Playwright E2E | tests/e2e — result in CI report |
+| Docker services | 28 (standalone compose, images digest-pinned) |
+| Functional capability status | 74 capabilities: 11 Implemented / 40 Partial / 23 Missing (v4.1 FR spec) |
+| ISO 25010 coverage | NFRs specified per module in RFP-01..18; measured status in v4.1 spec |
+| Top P0 gaps | Pipeline execution engine · markings propagation · model-to-ontology binding · eval framework |
 
 ---
 
@@ -176,6 +181,7 @@ Program spine: [2026-12-08-VOYANT-V5-OPEN-PALANTIR-MASTER-PLAN.md](plans/2026-12
 | 4.0.0 | 2026-09-08 | Voyant Engineering | Unified plan created; scattered plans archived; index restructured |
 | 4.1.0 | 2026-09-09 | MiMoCode Agent | Added 8 module design docs (14,343 lines); competitive benchmark + user journeys |
 | 5.0.0 | 2026-09-16 | MiMoCode Agent | Module naming standardization: all modules use Voyant [Name] (M1–M16) scheme |
+| 6.1.0 | 2026-12-08 | Documentation truth purge. Deleted 7 obsolete v4.0 specs (competitive, SRS, SAD, scraper-SRS, connect, merge, system-architecture) whose claims were fabricated or described deleted subsystems. Corrected every current-state metric to measured values; removed CAPTCHA/drift/Java-SDK/Ranger claims. Added 18 module RFPs (AUGUR..FORTUNA), the v4.1 ISO FR spec (74 capabilities), the Palantir equivalence deep-dive and the v5 master plan. |
 | 6.0.0 | 2026-09-11 | MiMoCode Agent | **Documentation overhaul.** ISO-compliant file naming (VOYANT-{TYPE}-{VERSION}.md). Merged 16 duplicate module docs into 11. Merged 3 competitive analysis docs into 1. Updated all versions from 3.0.0 to 4.0.0. Reconciled SRS from 57% to 83%. Renamed architecture DESIGN.md to ARCHITECTURE_OVERVIEW.md. Pruned dead links. |
 
 ---

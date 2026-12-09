@@ -52,3 +52,25 @@
   MLflow is a Linux Foundation project (NOT ASF) — affects RFP-10 build-vs-adopt analysis.
 - Cross-refs aligned to sibling RFP naming map (PYTHIA 09, AUGUR 01, NOMOS 02, CHRONOS 03, MNEMOSYNE 06,
   FATES 07, AEGIS 08) discovered in docs/rfp/ written by parallel subagents.
+
+## 2026-12-08 (lead) — Post-purge hard-removal residuals + infra hardening
+- **Purge complete:** MiMo key redacted across 225 commits (0 blobs/commits/objects contain it);
+  history force-pushed to `origin/main` (all SHAs changed; backup branch `backup-pre-purge-*` local).
+- **Residual removals:** `PipelineRun` model + GraphQL type + resolver (migration
+  `pipelines/0003_remove_pipelinerun`); 6 dead `captcha_*` settings; dashboard drift surface
+  (`view-drift.ts`, routes, DriftReport UI); `_run_inline` shadow executor deleted —
+  Temporal start failures now fail closed (503 + job FAILED). `dr_fetch_octopus` no longer
+  silently switches engines. Stale `voyant_lago_*` + `lago` DB/column remnants removed from
+  infra scripts.
+- **Capsule-v2 realignment:** model + export/import + API now implement somaAgent01
+  `capsule-v2` (brain/tool_policy/memory_pointer/neuromodulator_state);
+  `execution_graph/parameters_schema/rbac_rules` = documented `voyant_extensions`.
+  Migration `capsules/0003_capsule_brain_capsule_memory_pointer_and_more`. Round-trip tests added.
+- **No-fallback policy:** SQLite fallback + insecure secret-key fallback removed from
+  `voyant_project/settings.py` (fail-closed: DATABASE_URL/SECRET_KEY required).
+- **Docker hardening:** all 21 images tag@digest pinned (digests verified via registry/local);
+  12 healthchecks added; compose validated.
+- **Docs truth:** `docs/README.md` current-state metrics corrected (dead links to deleted
+  CONNECT/COMPETITIVE/system-architecture docs fixed); `doc_counts.json` regenerated via
+  `verify_doc_counts.py --update` (459 decorators / 80 tools / 25 apps / 170 paths — gates green).
+- **Master plan:** §3.10 module codenames (AUGUR..FORTUNA) + §3.11 binding decisions added.
