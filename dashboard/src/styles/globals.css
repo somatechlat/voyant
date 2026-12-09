@@ -2,7 +2,6 @@
  * VOYANT Design System v4.0
  * Base: Existing SaaS light theme (brand=#FF4D00, ink=#050505, surface=#f5f5f5)
  * Upgrade: 8px grid, refined typography, smooth animations, glass effects
- * Dark mode: optional via [data-theme="dark"]
  */
 
 :root {
@@ -90,25 +89,6 @@
   --sidebar-width: 240px;
   --sidebar-collapsed: 64px;
   --topbar-height: 56px;
-}
-
-/* Dark mode override */
-[data-theme="dark"] {
-  --saas-bg-page: #0C0F17;
-  --saas-bg-card: #141820;
-  --saas-bg-hover: #1A1F2B;
-  --saas-bg-elevated: #1A1F2B;
-  --saas-bg-surface: #0C0F17;
-  --saas-bg-sidebar: #111520;
-  --saas-bg-input: #1A1F2B;
-  --saas-text-primary: #F1F5F9;
-  --saas-text-secondary: #94A3B8;
-  --saas-text-muted: #64748B;
-  --saas-border: #1E293B;
-  --saas-border-hover: #334155;
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.2);
-  --shadow-md: 0 4px 6px rgba(0,0,0,0.25);
-  --shadow-lg: 0 10px 15px rgba(0,0,0,0.3);
 }
 
 /* ==========================================
@@ -335,19 +315,4 @@ textarea:focus-visible,
 [tabindex]:focus-visible {
     outline: 2px solid var(--saas-brand);
     outline-offset: 2px;
-}
-
-/* Skip navigation link */
-.skip-nav {
-    position: absolute;
-    top: -40px;
-    left: 0;
-    background: var(--saas-brand);
-    color: white;
-    padding: 8px 16px;
-    z-index: 10000;
-    transition: top 0.2s;
-}
-.skip-nav:focus {
-    top: 0;
 }

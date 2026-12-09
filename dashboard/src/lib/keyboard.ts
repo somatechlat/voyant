@@ -33,8 +33,8 @@ export function initKeyboard() {
         // Don't fire shortcuts when typing in inputs
         const target = e.target as HTMLElement;
         if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
-            // Only allow Cmd+K and Escape in inputs
-            if (!((e.metaKey || e.ctrlKey) && e.key === 'k') && e.key !== 'Escape') {
+            // Only allow Escape in inputs
+            if (e.key !== 'Escape') {
                 return;
             }
         }
@@ -57,16 +57,6 @@ export function initKeyboard() {
 
 /** Default shortcuts for the Voyant dashboard. */
 export function registerDefaultShortcuts() {
-    registerShortcut({
-        key: 'k',
-        modifiers: ['meta'],
-        description: 'Open command palette',
-        category: 'Navigation',
-        action: () => {
-            // Triggered by the command palette component itself
-        },
-    });
-
     registerShortcut({
         key: '?',
         description: 'Show keyboard shortcuts',

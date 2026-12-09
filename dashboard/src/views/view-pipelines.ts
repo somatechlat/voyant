@@ -32,20 +32,6 @@ interface Pipeline {
     updated_at: string;
 }
 
-interface PipelineRun {
-    id: string;
-    pipeline_id: string;
-    status: string;
-    triggered_by: string;
-    trigger_type: string;
-    started_at: string | null;
-    completed_at: string | null;
-    steps_completed: number;
-    steps_total: number;
-    error_message: string;
-    created_at: string;
-}
-
 interface DAGNode {
     id: string;
     step_type: string;
@@ -180,11 +166,6 @@ export class ViewPipelines extends LitElement {
     @state() transforms: TransformInfo[] = [];
     @state() saving = false;
 
-    // Runs
-    @state() pipelineRuns: PipelineRun[] = [];
-    @state() runsLoading = false;
-    @state() showRunHistory = false;
-
     // Canvas pan
     @state() canvasPanX = 0;
     @state() canvasPanY = 0;
@@ -219,7 +200,7 @@ export class ViewPipelines extends LitElement {
     async load() {
         this.loading = true;
         try {
-            this.pipelines = await api.get<Pipeline[]>('/v1/pipelines');
+            this.pipelines = await api.get<Pipeline[]>('/pipelines');
         } catch {
             this.pipelines = [];
         } finally {
@@ -229,7 +210,7 @@ export class ViewPipelines extends LitElement {
 
     async loadTransforms() {
         try {
-            this.transforms = await api.get<TransformInfo[]>('/v1/pipelines/transforms/catalog');
+            this.transforms = await api.get<TransformInfo[]>('/pipelines/transforms/catalog');
         } catch {
             this.transforms = [];
         }
@@ -240,7 +221,7 @@ export class ViewPipelines extends LitElement {
     async createPipeline() {
         if (!this.createName.trim()) return;
         try {
-            await api.post('/v1/pipelines', {
+            await api.post('/pipelines', {
                 name: this.createName,
                 description: this.createDescription,
                 schedule: this.createSchedule,
@@ -258,7 +239,7 @@ export class ViewPipelines extends LitElement {
     async deletePipeline(id: string) {
         if (!confirm('Delete this pipeline?')) return;
         try {
-            await api.del(`/v1/pipelines/${id}`);
+            await api.del(`/pipelines/${id}`);
             if (this.editorPipeline?.id === id) this.closeEditor();
             await this.load();
         } catch (e: unknown) {
@@ -274,14 +255,13 @@ export class ViewPipelines extends LitElement {
         this.selectedNode = null;
         this.connecting = null;
         this.dagValidation = null;
-        this.showRunHistory = false;
         this.canvasPanX = 0;
         this.canvasPanY = 0;
         this.canvasZoom = 1;
 
         // Load steps
         try {
-            const steps = await api.get<PipelineStep[]>(`/v1/pipelines/${pipeline.id}/steps`);
+            const steps = await api.get<PipelineStep[]>(`/pipelines/${pipeline.id}/steps`);
             this.dagNodes = steps.map((s, i) => ({
                 id: s.id,
                 step_type: s.step_type,
@@ -304,9 +284,6 @@ export class ViewPipelines extends LitElement {
             this.dagNodes = [];
             this.dagEdges = [];
         }
-
-        // Load runs
-        await this.loadRuns();
     }
 
     closeEditor() {
@@ -457,13 +434,13 @@ export class ViewPipelines extends LitElement {
         this.canvasZoom = Math.max(0.2, Math.min(3, this.canvasZoom * delta));
     }
 
-    /* ── Validation / Save / Run ───────────────────────────────────────── */
+    /* ── Validation / Save ─────────────────────────────────────────────── */
 
     async validateDag() {
         if (!this.editorPipeline) return;
         try {
             const result = await api.post<DAGValidationResult>(
-                `/v1/pipelines/${this.editorPipeline.id}/validate`,
+                `/pipelines/${this.editorPipeline.id}/validate`,
                 {
                     steps: this.dagNodes.map(n => ({
                         id: n.id,
@@ -485,9 +462,9 @@ export class ViewPipelines extends LitElement {
         this.saving = true;
         try {
             // Delete existing steps then recreate
-            const existing = await api.get<PipelineStep[]>(`/v1/pipelines/${this.editorPipeline.id}/steps`);
+            const existing = await api.get<PipelineStep[]>(`/pipelines/${this.editorPipeline.id}/steps`);
             for (const s of existing) {
-                await api.del(`/v1/pipelines/steps/${s.id}`);
+                await api.del(`/pipelines/steps/${s.id}`);
             }
 
             // Create steps
@@ -501,7 +478,7 @@ export class ViewPipelines extends LitElement {
                 }
 
                 const step = await api.post<PipelineStep>(
-                    `/v1/pipelines/${this.editorPipeline.id}/steps`,
+                    `/pipelines/${this.editorPipeline.id}/steps`,
                     {
                         step_type: n.step_type,
                         name: n.name,
@@ -526,28 +503,6 @@ export class ViewPipelines extends LitElement {
             console.error('Save failed:', e);
         } finally {
             this.saving = false;
-        }
-    }
-
-    async runPipeline(id: string) {
-        try {
-            await api.post(`/v1/pipelines/${id}/run`, {});
-            await this.loadRuns();
-            await this.load();
-        } catch (e: unknown) {
-            console.error('Failed to run pipeline:', e);
-        }
-    }
-
-    async loadRuns() {
-        if (!this.editorPipeline) return;
-        this.runsLoading = true;
-        try {
-            this.pipelineRuns = await api.get<PipelineRun[]>(`/v1/pipelines/${this.editorPipeline.id}/runs`);
-        } catch {
-            this.pipelineRuns = [];
-        } finally {
-            this.runsLoading = false;
         }
     }
 
@@ -588,7 +543,7 @@ export class ViewPipelines extends LitElement {
                 const text = await file.text();
                 const data = JSON.parse(text);
                 // Create pipeline then populate
-                const pipeline = await api.post<Pipeline>('/v1/pipelines/import', {
+                const pipeline = await api.post<Pipeline>('/pipelines/import', {
                     name: data.name || 'Imported Pipeline',
                     description: data.description || '',
                     schedule: data.schedule || '',
@@ -629,15 +584,6 @@ export class ViewPipelines extends LitElement {
 
     private nodeColor(type: string): string {
         return NODE_COLORS[type] || NODE_COLORS.custom;
-    }
-
-    private formatDuration(start: string | null, end: string | null): string {
-        if (!start) return '-';
-        const s = new Date(start).getTime();
-        const e = end ? new Date(end).getTime() : Date.now();
-        const secs = Math.round((e - s) / 1000);
-        if (secs < 60) return `${secs}s`;
-        return `${Math.floor(secs / 60)}m ${secs % 60}s`;
     }
 
     /* ── Render ────────────────────────────────────────────────────────── */
@@ -730,8 +676,6 @@ export class ViewPipelines extends LitElement {
                                 <div class="flex gap-2">
                                     <button class="text-xs text-blue-600 hover:underline"
                                         @click=${() => this.openEditor(p)}>Edit</button>
-                                    <button class="text-xs text-green-600 hover:underline"
-                                        @click=${() => this.runPipeline(p.id)}>Run</button>
                                     <button class="text-xs text-red-500 hover:underline"
                                         @click=${() => this.deletePipeline(p.id)}>Delete</button>
                                 </div>
@@ -761,12 +705,6 @@ export class ViewPipelines extends LitElement {
             <button class="px-3 py-1.5 text-xs font-semibold bg-gray-800 text-white rounded-lg hover:bg-gray-900 ${this.saving ? 'opacity-50' : ''}"
                 ?disabled=${this.saving}
                 @click=${() => this.saveDag()}>${this.saving ? 'Saving...' : 'Save'}</button>
-            <button class="px-3 py-1.5 text-xs font-semibold bg-brand text-white rounded-lg hover:bg-black"
-                @click=${() => this.runPipeline(pipeline.id)}>Run</button>
-            <button class="px-2 py-1.5 text-xs border rounded-lg ${this.showRunHistory ? 'bg-gray-100' : 'bg-white'} hover:bg-gray-50"
-                @click=${() => { this.showRunHistory = !this.showRunHistory; if (this.showRunHistory) this.loadRuns(); }}>
-                Runs (${this.pipelineRuns.length})
-            </button>
         </div>
 
         <div class="flex" style="height: calc(100vh - 52px)">
@@ -933,8 +871,8 @@ export class ViewPipelines extends LitElement {
                 </div>
             </div>
 
-            <!-- Right: Config Panel / Run History -->
-            ${this.showRunHistory ? this.renderRunHistory() : this.renderConfigPanel()}
+            <!-- Right: Config Panel -->
+            ${this.renderConfigPanel()}
         </div>`;
     }
 
@@ -1084,42 +1022,6 @@ export class ViewPipelines extends LitElement {
                         Delete
                     </button>
                 </div>
-            </div>
-        </div>`;
-    }
-
-    /* ── Run History Panel ────────────────────────────────────────────── */
-
-    renderRunHistory() {
-        return html`
-        <div class="w-80 bg-white border-l border-gray-200 overflow-y-auto flex-shrink-0">
-            <div class="sticky top-0 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
-                <h4 class="text-sm font-semibold">Run History</h4>
-                <button class="text-gray-500 hover:text-ink text-sm" @click=${() => { this.showRunHistory = false; }}>×</button>
-            </div>
-            <div class="p-3">
-                ${this.runsLoading ? html`
-                <div class="text-center text-gray-500 py-8 text-xs">Loading runs...</div>` :
-                this.pipelineRuns.length === 0 ? html`
-                <div class="text-center text-gray-500 py-8 text-xs">No runs yet</div>` : html`
-                <div class="space-y-2">
-                    ${this.pipelineRuns.map(run => html`
-                    <div class="p-3 rounded-lg border border-gray-100 hover:border-gray-200 bg-gray-50">
-                        <div class="flex items-center justify-between mb-1.5">
-                            <span class="font-mono text-xs text-gray-500">${run.id.slice(0, 8)}</span>
-                            ${this.statusBadge(run.status)}
-                        </div>
-                        <div class="grid grid-cols-2 gap-1 text-xs text-gray-500">
-                            <div>Trigger: ${run.trigger_type}</div>
-                            <div>By: ${run.triggered_by || '-'}</div>
-                            <div>Steps: ${run.steps_completed}/${run.steps_total}</div>
-                            <div>Duration: ${this.formatDuration(run.started_at, run.completed_at)}</div>
-                        </div>
-                        <div class="text-xs text-gray-500 mt-1.5">${run.started_at ? new Date(run.started_at).toLocaleString() : 'Not started'}</div>
-                        ${run.error_message ? html`
-                        <div class="text-xs text-red-500 mt-1.5 truncate">${run.error_message}</div>` : nothing}
-                    </div>`)}
-                </div>`}
             </div>
         </div>`;
     }

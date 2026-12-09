@@ -105,7 +105,7 @@ export class ViewDashboards extends LitElement {
     async load() {
         this.loading = true;
         try {
-            this.dashboards = await api.get<Dashboard[]>('/v1/dashboards');
+            this.dashboards = await api.get<Dashboard[]>('/dashboards');
         } catch {
             this.dashboards = [];
         } finally {
@@ -117,7 +117,7 @@ export class ViewDashboards extends LitElement {
         if (!this.createName.trim()) return;
         this.creating = true;
         try {
-            await api.post('/v1/dashboards', {
+            await api.post('/dashboards', {
                 name: this.createName,
                 description: this.createDescription,
             });
@@ -137,7 +137,7 @@ export class ViewDashboards extends LitElement {
         this.editMode = false;
         this.selectedDashboard = dashboard;
         try {
-            const detail = await api.get<Dashboard>(`/v1/dashboards/${dashboard.id}`);
+            const detail = await api.get<Dashboard>(`/dashboards/${dashboard.id}`);
             this.selectedDashboard = detail;
         } catch {
             // Use the list item data as fallback
@@ -149,7 +149,7 @@ export class ViewDashboards extends LitElement {
     async deleteDashboard(id: string) {
         if (!confirm('Delete this dashboard? This cannot be undone.')) return;
         try {
-            await api.del(`/v1/dashboards/${id}`);
+            await api.del(`/dashboards/${id}`);
             this.selectedDashboard = null;
             await this.load();
         } catch (e: unknown) {
@@ -295,7 +295,7 @@ export class ViewDashboards extends LitElement {
     private async saveWidgetLayout() {
         if (!this.selectedDashboard) return;
         try {
-            await api.put(`/v1/dashboards/${this.selectedDashboard.id}`, {
+            await api.put(`/dashboards/${this.selectedDashboard.id}`, {
                 widgets: this.selectedDashboard.widgets,
             });
         } catch (e) {
@@ -344,7 +344,7 @@ export class ViewDashboards extends LitElement {
         this.exporting = true;
         try {
             const result = await api.post<{ download_url: string }>(
-                `/v1/dashboards/${this.selectedDashboard.id}/export`,
+                `/dashboards/${this.selectedDashboard.id}/export`,
                 { format },
             );
             if (result.download_url) {
@@ -704,9 +704,9 @@ export class ViewDashboards extends LitElement {
                                             </button>
                                         </div>
                                     </div>
-                                    <!-- Widget Body Placeholder -->
+                                    <!-- Widget Body -->
                                     <div class="p-4 flex items-center justify-center" style="min-height: ${(w.position.h - 1) * CELL_HEIGHT}px;">
-                                        ${this.renderWidgetPlaceholder(w)}
+                                        ${this.renderWidgetBody(w)}
                                     </div>
                                 </div>`)}
                             </div>`}
@@ -719,51 +719,24 @@ export class ViewDashboards extends LitElement {
         `;
     }
 
-    // ── Widget Placeholders ──────────────────────────────────────────────
+    // ── Widget Bodies ─────────────────────────────────────────────────────
 
-    private renderWidgetPlaceholder(w: Widget) {
-        switch (w.type) {
-            case 'chart':
-                return html`
-                <div class="w-full flex items-end gap-1 px-4">
-                    ${[40, 65, 30, 80, 55, 70, 45, 90, 60, 75, 50, 85].map(h => html`
-                    <div class="flex-1 bg-brand/20 rounded-t" style="height: ${h}%"></div>`)}
-                </div>`;
-            case 'table':
-                return html`
-                <div class="w-full space-y-1.5">
-                    ${[1,2,3].map(() => html`
-                    <div class="flex gap-2">
-                        <div class="flex-1 h-3 bg-gray-200 rounded"></div>
-                        <div class="flex-1 h-3 bg-gray-100 rounded"></div>
-                        <div class="flex-1 h-3 bg-gray-200 rounded"></div>
-                    </div>`)}
-                </div>`;
-            case 'kpi':
-                return html`
-                <div class="text-center">
-                    <div class="text-3xl font-black text-gray-700">12,847</div>
-                    <div class="text-xs text-green-500 font-semibold mt-1">+12.4% vs last period</div>
-                </div>`;
-            case 'text':
-                return html`
-                <div class="w-full space-y-2">
-                    <div class="h-3 bg-gray-200 rounded w-3/4"></div>
-                    <div class="h-3 bg-gray-100 rounded w-full"></div>
-                    <div class="h-3 bg-gray-100 rounded w-5/6"></div>
-                </div>`;
-            case 'iframe':
-                return html`
-                <div class="w-full h-full flex items-center justify-center border border-dashed border-gray-300 rounded">
-                    <div class="text-center">
-                        <svg class="h-6 w-6 text-gray-500 mx-auto mb-1" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                        <span class="text-xs text-gray-500">${(w.config as Record<string, string>)?.url || 'Embed URL'}</span>
-                    </div>
-                </div>`;
-            default:
-                return html`<span class="text-xs text-gray-500">Widget</span>`;
-        }
+    /**
+     * Render the widget body honestly: the backend exposes only widget CRUD
+     * (no widget data endpoint), so there is never real data to show here.
+     * Widgets with a configured source say so; everything else shows an
+     * explicit empty state instead of fabricated placeholder content.
+     */
+    private renderWidgetBody(w: Widget) {
+        const config = (w.config || {}) as Record<string, string>;
+        const source = config.dataSource || config.endpoint || config.url || '';
+        return html`
+        <div class="text-center">
+            <svg class="h-6 w-6 text-gray-500 mx-auto mb-1" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
+            <div class="text-xs text-gray-500">No data yet</div>
+            ${source ? html`<div class="text-[10px] text-gray-500 mt-1">Source: ${source}</div>` : nothing}
+        </div>`;
     }
 
     // ── Widget Config Panel ──────────────────────────────────────────────
@@ -837,7 +810,7 @@ export class ViewDashboards extends LitElement {
                     <div>
                         <label class="block text-xs font-medium text-gray-500 mb-1">Metric Endpoint</label>
                         <input type="text" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg"
-                            placeholder="/v1/metrics/my-kpi"
+                            placeholder="/metrics/my-kpi"
                             .value=${(w.config as Record<string, string>)?.endpoint || ''}
                             @input=${(e: Event) => {
                                 try { this.widgetFormConfig = JSON.stringify({ ...JSON.parse(this.widgetFormConfig), endpoint: (e.target as HTMLInputElement).value }); } catch {}

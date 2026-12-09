@@ -131,7 +131,7 @@ export class ViewSql extends LitElement {
 
     async _deleteSavedQuery(id: string) {
         try {
-            await api.delete(`/sql/saved/${id}`);
+            await api.del(`/sql/saved/${id}`);
             if (this.activeSavedId === id) this.activeSavedId = null;
             await this._loadSavedQueries();
         } catch { /* empty */ }
@@ -140,12 +140,6 @@ export class ViewSql extends LitElement {
     private _loadSavedQuery(q: SavedQuery) {
         this.sql = q.query_text;
         this.activeSavedId = q.id;
-    }
-
-    private _shareQuery(q: SavedQuery) {
-        // Stub: POST /sql/saved/{id}/share
-        api.post(`/sql/saved/${q.id}/share`, { message: '' }).catch(() => {});
-        alert(`Sharing for "${q.name}" is not yet implemented.`);
     }
 
     render() {
@@ -246,8 +240,6 @@ export class ViewSql extends LitElement {
                                     <div style="display:flex;justify-content:space-between;align-items:center">
                                         <div style="font-size:12px;font-weight:600;color:var(--saas-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${q.name}</div>
                                         <div style="display:flex;gap:4px;flex-shrink:0">
-                                            <button title="Share" style="background:none;border:none;cursor:pointer;font-size:12px;padding:2px 4px"
-                                                @click=${(e: Event) => { e.stopPropagation(); this._shareQuery(q); }}>🔗</button>
                                             <button title="Delete" style="background:none;border:none;cursor:pointer;font-size:12px;padding:2px 4px"
                                                 @click=${(e: Event) => { e.stopPropagation(); this._deleteSavedQuery(q.id); }}>🗑</button>
                                         </div>

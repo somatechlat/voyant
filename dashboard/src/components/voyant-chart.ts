@@ -37,7 +37,8 @@ export class VoyantChart extends LitElement {
         this.container = this.renderRoot.querySelector('.chart-container') as HTMLElement;
         if (!this.container) return;
         const echarts = await loadEcharts();
-        this.chart = echarts.init(this.container, 'dark');
+        // Default (light) theme — the app is a light-themed design system
+        this.chart = echarts.init(this.container);
         this._bindClickHandler();
         this._ready = true;
         this._updateChart();
@@ -86,9 +87,9 @@ export class VoyantChart extends LitElement {
             grid: { left: 48, right: 24, top: 40, bottom: 40, containLabel: true },
             tooltip: {
                 trigger: this.type === 'pie' ? 'item' : 'axis',
-                backgroundColor: '#141414',
-                borderColor: '#262626',
-                textStyle: { color: '#FAFAFA', fontSize: 12 },
+                backgroundColor: '#FFFFFF',
+                borderColor: '#E5E7EB',
+                textStyle: { color: '#050505', fontSize: 12 },
             },
             legend: {
                 textStyle: { color: '#4B5563', fontSize: 11 },
@@ -100,8 +101,8 @@ export class VoyantChart extends LitElement {
         let typeConfig: Record<string, unknown> = {};
         if (this.type === 'line' || this.type === 'area') {
             typeConfig = {
-                xAxis: { type: 'category', data: this.data.labels as string[], axisLine: { lineStyle: { color: '#262626' } }, axisLabel: { color: '#4B5563' } },
-                yAxis: { type: 'value', splitLine: { lineStyle: { color: '#1A1A1A' } }, axisLabel: { color: '#4B5563' } },
+                xAxis: { type: 'category', data: this.data.labels as string[], axisLine: { lineStyle: { color: '#E5E7EB' } }, axisLabel: { color: '#4B5563' } },
+                yAxis: { type: 'value', splitLine: { lineStyle: { color: '#E5E7EB' } }, axisLabel: { color: '#4B5563' } },
                 series: (this.data.datasets as Array<Record<string, unknown>> || []).map(ds => ({
                     type: 'line',
                     name: ds.name,
@@ -114,8 +115,8 @@ export class VoyantChart extends LitElement {
             };
         } else if (this.type === 'bar') {
             typeConfig = {
-                xAxis: { type: 'category', data: this.data.labels as string[], axisLine: { lineStyle: { color: '#262626' } }, axisLabel: { color: '#4B5563' } },
-                yAxis: { type: 'value', splitLine: { lineStyle: { color: '#1A1A1A' } }, axisLabel: { color: '#4B5563' } },
+                xAxis: { type: 'category', data: this.data.labels as string[], axisLine: { lineStyle: { color: '#E5E7EB' } }, axisLabel: { color: '#4B5563' } },
+                yAxis: { type: 'value', splitLine: { lineStyle: { color: '#E5E7EB' } }, axisLabel: { color: '#4B5563' } },
                 series: (this.data.datasets as Array<Record<string, unknown>> || []).map(ds => ({
                     type: 'bar',
                     name: ds.name,
@@ -141,21 +142,21 @@ export class VoyantChart extends LitElement {
                 series: [{
                     type: 'gauge',
                     progress: { show: true, width: 12, itemStyle: { color: '#FF4D00' } },
-                    axisLine: { lineStyle: { width: 12, color: [[1, '#1A1A1A']] } },
+                    axisLine: { lineStyle: { width: 12, color: [[1, '#E5E7EB']] } },
                     axisTick: { show: false },
                     splitLine: { show: false },
                     axisLabel: { show: false },
                     pointer: { show: false },
                     anchor: { show: false },
                     title: { fontSize: 12, color: '#4B5563', offsetCenter: [0, '70%'] },
-                    detail: { fontSize: 28, fontWeight: 'bold', color: '#FAFAFA', offsetCenter: [0, '0%'] },
+                    detail: { fontSize: 28, fontWeight: 'bold', color: '#050505', offsetCenter: [0, '0%'] },
                     data: [{ value: (this.data.value as number) || 0, name: (this.data.name as string) || '' }],
                 }],
             };
         } else if (this.type === 'scatter') {
             typeConfig = {
-                xAxis: { type: 'value', splitLine: { lineStyle: { color: '#1A1A1A' } }, axisLabel: { color: '#4B5563' } },
-                yAxis: { type: 'value', splitLine: { lineStyle: { color: '#1A1A1A' } }, axisLabel: { color: '#4B5563' } },
+                xAxis: { type: 'value', splitLine: { lineStyle: { color: '#E5E7EB' } }, axisLabel: { color: '#4B5563' } },
+                yAxis: { type: 'value', splitLine: { lineStyle: { color: '#E5E7EB' } }, axisLabel: { color: '#4B5563' } },
                 series: (this.data.datasets as Array<Record<string, unknown>> || []).map(ds => ({
                     type: 'scatter',
                     name: ds.name,

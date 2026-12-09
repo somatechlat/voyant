@@ -115,9 +115,9 @@ export class ViewDashboard extends LitElement {
     render() {
         const services = this._serviceEntries();
         const healthyCount = services.filter(s => s.healthy).length;
-        const totalServices = services.length || 20;
-        const version = String(this.overview.version || '3.0.0');
-        const env = String(this.overview.env || 'local');
+        const totalServices = services.length;
+        const version = this.overview.version ? String(this.overview.version) : '';
+        const env = this.overview.env ? String(this.overview.env) : '';
         const filteredJobs = this._filteredJobs();
         const filterActive = this.activeFilter !== null;
 
@@ -126,7 +126,7 @@ export class ViewDashboard extends LitElement {
         <main class="ml-60 min-h-screen" style="background:var(--saas-bg-page)" role="main" aria-label="Dashboard overview">
             <div style="padding:32px">
                 <h1 style="font-size:28px;font-weight:900;font-family:Inter,system-ui,sans-serif;letter-spacing:-0.02em">Dashboard</h1>
-                <p style="font-size:13px;color:var(--saas-text-secondary);margin-top:4px">VOYANT ${version} — ${env} environment</p>
+                <p style="font-size:13px;color:var(--saas-text-secondary);margin-top:4px">VOYANT${version ? ` ${version}` : ''}${env ? ` — ${env} environment` : ''}</p>
 
                 <!-- Cross-filter banner -->
                 ${filterActive ? html`
@@ -140,11 +140,11 @@ export class ViewDashboard extends LitElement {
 
                 <!-- Metric Cards — from real API data -->
                 <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:24px" role="group" aria-label="Key metrics">
-                    <voyant-metric-card label="Services" value="${healthyCount}/${totalServices}" icon="🟢" color="#22C55E" trend="${healthyCount === totalServices ? 'All healthy' : 'Degraded'}" trendDirection="${healthyCount === totalServices ? 'up' : 'down'}"></voyant-metric-card>
+                    <voyant-metric-card label="Services" value="${totalServices > 0 ? `${healthyCount}/${totalServices}` : '—'}" icon="🟢" color="#22C55E" trend="${totalServices > 0 ? (healthyCount === totalServices ? 'All healthy' : 'Degraded') : ''}" trendDirection="${healthyCount === totalServices ? 'up' : 'down'}"></voyant-metric-card>
                     <voyant-metric-card label="Data Sources" value="${this.sources.length}" icon="🗄️" color="#3B82F6"></voyant-metric-card>
                     <voyant-metric-card label="Total Jobs" value="${filterActive ? filteredJobs.length : this.jobs.length}" icon="⚡" color="#FF4D00"></voyant-metric-card>
                     <voyant-metric-card label="Active Agents" value="${String(this.jobs.filter(j => j.status === 'running').length)}" icon="🤖" color="#8B5CF6" trend="Running now" trendDirection="up"></voyant-metric-card>
-                    <voyant-metric-card label="Templates" value="${String(this.templates?.length ?? 51)}" icon="📋" color="#06B6D4" trend="14 categories" trendDirection="up"></voyant-metric-card>
+                    <voyant-metric-card label="Templates" value="${String(this.templates?.length ?? 0)}" icon="📋" color="#06B6D4"></voyant-metric-card>
                 </div>
 
                 <!-- Charts — click events wired to cross-filter bus (FR-5.4.2.3) -->

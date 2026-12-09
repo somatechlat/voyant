@@ -62,7 +62,7 @@ const ICONS: Record<string, string> = {
 @customElement('saas-sidebar')
 export class SaaSSidebar extends LitElement {
     @property({ type: String }) currentPath = '/admin';
-    @property({ type: String }) version = '3.0.0';
+    @property({ type: String }) version = '4.0.0';
     @property({ type: String }) env = 'local';
 
     createRenderRoot() { return this; }
