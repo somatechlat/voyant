@@ -18,7 +18,7 @@ def auth():
 @auth.command()
 @click.option("--username", "-u", prompt="Username", help="Voyant username")
 @click.option("--password", "-p", prompt=True, hide_input=True, help="Password")
-@click.option("--keycloak-url", envvar="VOYANT_KEYCLOAK_URL", help="Keycloak server URL")
+@click.option("--keycloak-url", help="Keycloak server URL")
 @click.option("--realm", default="voyant", help="Keycloak realm name")
 @click.option("--client-id", default="voyant-cli", help="Keycloak client ID")
 def login(username: str, password: str, keycloak_url: str | None, realm: str, client_id: str):

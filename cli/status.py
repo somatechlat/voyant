@@ -40,30 +40,29 @@ def status(output: str, verbose: bool):
     }
 
     if verbose:
-        # Get job counts by status
-        try:
-            jobs_response = client.get("/jobs", params={"limit": 100})
-            if jobs_response.status_code == 200:
-                jobs = jobs_response.json()
-                if isinstance(jobs, list):
-                    status_counts: dict[str, int] = {}
-                    for job in jobs:
-                        s = job.get("status", "unknown")
-                        status_counts[s] = status_counts.get(s, 0) + 1
-                    info["jobs"] = status_counts
-                    info["total_jobs"] = len(jobs)
-        except Exception:
-            pass
+        # Get job counts by status. Failures surface loudly (RULES §14: a
+        # status report must never present a partial view as complete).
+        jobs_response = client.get("/jobs", params={"limit": 100})
+        jobs = handle_response(jobs_response, "json")
+        if not isinstance(jobs, list):
+            raise click.ClickException(
+                f"Unexpected /jobs payload shape: {type(jobs).__name__}"
+            )
+        status_counts: dict[str, int] = {}
+        for job in jobs:
+            s = job.get("status", "unknown")
+            status_counts[s] = status_counts.get(s, 0) + 1
+        info["jobs"] = status_counts
+        info["total_jobs"] = len(jobs)
 
         # Get ontology type count
-        try:
-            types_response = client.get("/ontology/types", params={"limit": 1})
-            if types_response.status_code == 200:
-                types_data = types_response.json()
-                if isinstance(types_data, list):
-                    info["object_types"] = len(types_data)
-        except Exception:
-            pass
+        types_response = client.get("/ontology/types", params={"limit": 1})
+        types_data = handle_response(types_response, "json")
+        if not isinstance(types_data, list):
+            raise click.ClickException(
+                f"Unexpected /ontology/types payload shape: {type(types_data).__name__}"
+            )
+        info["object_types"] = len(types_data)
 
     click.echo(format_output(info, output))
 

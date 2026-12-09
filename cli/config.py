@@ -1,4 +1,11 @@
-"""Configuration and credential management for the Voyant CLI."""
+"""Configuration and credential management for the Voyant CLI.
+
+Single source of truth for CLI state (RULES §13): non-secret configuration
+lives in ``~/.voyant/config.json`` and credentials in the gitignored
+``~/.voyant/credentials.json`` (0600). There are no environment-variable
+overrides: every value resolves from exactly one place, so a missing value is
+visible instead of silently coming from a second, ambient channel.
+"""
 
 from __future__ import annotations
 
@@ -7,13 +14,11 @@ import os
 from pathlib import Path
 
 DEFAULT_CONFIG_DIR = Path.home() / ".voyant"
-DEFAULT_CONFIG_FILE = DEFAULT_CONFIG_DIR / "config.json"
-DEFAULT_CREDENTIALS_FILE = DEFAULT_CONFIG_DIR / "credentials.json"
 
 
 def get_config_dir() -> Path:
     """Return the Voyant config directory, creating it if needed."""
-    config_dir = Path(os.environ.get("VOYANT_CONFIG_DIR", str(DEFAULT_CONFIG_DIR)))
+    config_dir = DEFAULT_CONFIG_DIR
     config_dir.mkdir(parents=True, exist_ok=True)
     return config_dir
 
@@ -57,26 +62,23 @@ def save_credentials(credentials: dict) -> None:
 
 
 def get_api_url() -> str:
-    """Get the Voyant API base URL from config or environment."""
+    """Get the Voyant API base URL from the CLI config file."""
     config = load_config()
-    return (
-        os.environ.get("VOYANT_API_URL")
-        or config.get("api_url")
-        or "http://localhost:8000/v1"
-    )
+    return config.get("api_url") or "http://localhost:8000/v1"
 
 
 def get_tenant_id() -> str:
-    """Get the current tenant ID from config or environment."""
+    """Get the current tenant ID from the CLI config file."""
     config = load_config()
-    return (
-        os.environ.get("VOYANT_TENANT_ID")
-        or config.get("tenant_id")
-        or "default"
-    )
+    return config.get("tenant_id") or "default"
 
 
 def get_auth_token() -> str | None:
-    """Get the stored auth token."""
+    """Get the auth token from the CLI credential store.
+
+    The credential store is the ONLY source for the token (RULES §13: one
+    source per topic — never an env-var duplicate). Returns ``None`` when not
+    logged in; callers that need authentication must fail loudly on ``None``.
+    """
     creds = load_credentials()
-    return creds.get("access_token") or os.environ.get("VOYANT_API_TOKEN")
+    return creds.get("access_token")

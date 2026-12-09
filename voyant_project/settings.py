@@ -221,6 +221,74 @@ MILVUS = {
 }
 
 
+# ---------------------------------------------------------------------------
+# AI / LLM connection — SINGLE SOURCE OF TRUTH for the AI/third-party domain.
+# Behaviour (provider, model, URL, sampling) is Python literals, never env vars.
+# Xiaomi MiMo Token Plan (SGP), OpenAI-compatible /chat/completions.
+# Per RULES §14 (fail-closed) + the config-consolidation decision, this is the
+# ONE point for AI/LLM behaviour AND third-party credentials. Credentials are
+# NEVER hardcoded or committed — they load fail-closed from the gitignored
+# secrets store (the same "special things" home as postgres_password) via the
+# ``*_FILE`` contract. There is no duplicate read anywhere else (config.py's
+# llm_*/serper_*/mcp_* fields and the ai_config Vault path were hard-removed).
+# Change model by editing LLM_MODEL below.
+# ---------------------------------------------------------------------------
+def _load_secret_file(name: str) -> str:
+    """Read a credential from the gitignored secrets store — the single secret point.
+
+    Resolution order (honours the ``*_FILE`` secrets contract used by
+    infra/standalone + scripts/host-secrets.sh):
+
+      1. ``VOYANT_<NAME>_FILE`` / ``<NAME>_FILE`` env var — a *pointer* to the
+         secret file (Docker ``/run/secrets/...`` or the host secrets dir). Only
+         the pointer is env; the secret value is the file's contents.
+      2. The repo's gitignored ``infra/standalone/secrets/<name>`` (host tools).
+
+    Returns "" when absent; resolve_api_key() is fail-closed and refuses to
+    proceed on an empty key. These values are never committed and are never a
+    behavioural setting — behaviour lives in the literals below.
+    """
+    for env_key in (f"VOYANT_{name.upper()}_FILE", f"{name.upper()}_FILE"):
+        p = os.environ.get(env_key)
+        if p and Path(p).is_file():
+            try:
+                return Path(p).read_text().strip()
+            except OSError:
+                return ""
+    _p = Path(__file__).resolve().parent.parent / "infra" / "standalone" / "secrets" / name
+    try:
+        return _p.read_text().strip()
+    except OSError:
+        return ""
+
+
+LLM_PROVIDER = "mimo"
+LLM_API_URL = "https://token-plan-sgp.xiaomimimo.com/v1"  # OpenAI-compatible
+# Model tiers (Xiaomi MiMo v2.6; v2.5 is retired). Smallest/cheapest first:
+#   mimo-v2.6-flash             100/200 credits   <- primary (smallest)
+#   mimo-v2.6-pro               300/600 credits   <- smarter fallback
+#   mimo-v2.6-pro-ultraspeed   3000/6000 credits  <- manual top-tier (10-30x)
+LLM_MODEL = "mimo-v2.6-flash"  # primary: smallest / baseline
+LLM_MODEL_FALLBACKS = ["mimo-v2.6-pro"]  # tried if the primary fails
+# Manual top-tier (switch LLM_MODEL to use, not auto-used due to cost):
+#   "mimo-v2.6-pro-ultraspeed"
+LLM_TEMPERATURE = 0.1
+LLM_MAX_TOKENS = 4096
+LLM_TIMEOUT_SECONDS = 30
+LLM_CACHE_ENABLED = True
+INTENT_ENGINE_ENABLED = True
+SERPER_SEARCH_URL = "https://google.serper.dev/search"
+# Credentials (special things) — loaded from the gitignored secrets store above,
+# never committed, never a behavioural env var. Fail-closed when empty.
+LLM_API_KEY = _load_secret_file("llm_mimo_api_key")  # Xiaomi MiMo Token Plan key
+SERPER_API_KEY = _load_secret_file("serper_api_key")  # Serper search key
+
+# The resolver lives in apps/core/lib/ai_config.py (RULES §13): it reads these
+# literals via resolve_ai_config() and the credential via resolve_api_key().
+# There is no SystemSetting/DB override layer — behaviour is DB-free by design
+# so a database outage can never mask whether the engine is enabled.
+
+
 # --- Internationalization ---
 # https://docs.djangoproject.com/en/stable/topics/i18n/
 LANGUAGE_CODE = "en-us"
