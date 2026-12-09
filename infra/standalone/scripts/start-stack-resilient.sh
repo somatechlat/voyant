@@ -23,8 +23,6 @@ services=(
   voyant_kafka
   voyant_minio
   voyant_keycloak
-  voyant_lago_api
-  voyant_lago_worker
   voyant_temporal
   voyant_temporal_ui
   voyant_trino
@@ -81,7 +79,7 @@ if (( SECONDS >= smoke_deadline )); then
 fi
 
 # Restart-count check for critical services
-for s in voyant_api voyant_worker voyant_lago_api voyant_lago_worker voyant_keycloak voyant_minio; do
+for s in voyant_api voyant_worker voyant_keycloak voyant_minio; do
   rc="$(docker inspect --format '{{.RestartCount}}' "$s")"
   if [[ "$rc" != "0" ]]; then
     echo "Service $s has restart count $rc" >&2

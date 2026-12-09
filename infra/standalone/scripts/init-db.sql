@@ -8,13 +8,11 @@
 -- Create databases
 CREATE DATABASE keycloak;
 CREATE DATABASE datahub;
-CREATE DATABASE lago;
 CREATE DATABASE temporal;
 
 -- Grant permissions to voyant user (already exists as POSTGRES_USER)
 GRANT ALL PRIVILEGES ON DATABASE keycloak TO voyant;
 GRANT ALL PRIVILEGES ON DATABASE datahub TO voyant;
-GRANT ALL PRIVILEGES ON DATABASE lago TO voyant;
 GRANT ALL PRIVILEGES ON DATABASE voyant TO voyant;
 
 -- Connect to voyant database and create schema
@@ -96,7 +94,6 @@ CREATE TABLE IF NOT EXISTS artifacts (
 CREATE TABLE IF NOT EXISTS billing_customers (
     customer_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL REFERENCES tenants(tenant_id) UNIQUE,
-    lago_customer_id VARCHAR(255) NOT NULL UNIQUE,
     stripe_customer_id VARCHAR(255),
     billing_email VARCHAR(255),
     status VARCHAR(50) DEFAULT 'active',
