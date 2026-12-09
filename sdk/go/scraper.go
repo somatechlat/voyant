@@ -6,7 +6,7 @@ import (
 )
 
 // ScraperService provides operations for the Scraper API:
-// scrape tasks, templates, workflows, proxies, and scheduling.
+// scrape jobs, workflows, proxies, and scheduling.
 type ScraperService struct {
 	client *VoyantClient
 }
@@ -172,43 +172,7 @@ func (s *ScraperService) Transcribe(ctx context.Context, mediaURL, language stri
 	return result, err
 }
 
-// ── Templates & Workflows ────────────────────────────────────────────────────
-
-// ListTasks returns scraper tasks (v2).
-func (s *ScraperService) ListTasks(ctx context.Context, limit *int) ([]map[string]interface{}, error) {
-	params := map[string]string{}
-	if limit != nil {
-		params["limit"] = fmt.Sprintf("%d", *limit)
-	}
-	var result []map[string]interface{}
-	err := s.client.get(ctx, "/v1/scraper/v2/tasks", params, &result)
-	return result, err
-}
-
-// CreateTask creates a new scraper task (v2).
-func (s *ScraperService) CreateTask(ctx context.Context, params map[string]interface{}) (map[string]interface{}, error) {
-	var result map[string]interface{}
-	err := s.client.post(ctx, "/v1/scraper/v2/tasks", params, &result)
-	return result, err
-}
-
-// ListTemplates returns scraper templates (v2).
-func (s *ScraperService) ListTemplates(ctx context.Context, limit *int) ([]map[string]interface{}, error) {
-	params := map[string]string{}
-	if limit != nil {
-		params["limit"] = fmt.Sprintf("%d", *limit)
-	}
-	var result []map[string]interface{}
-	err := s.client.get(ctx, "/v1/scraper/v2/templates", params, &result)
-	return result, err
-}
-
-// CreateTemplate creates a new scraper template (v2).
-func (s *ScraperService) CreateTemplate(ctx context.Context, params map[string]interface{}) (map[string]interface{}, error) {
-	var result map[string]interface{}
-	err := s.client.post(ctx, "/v1/scraper/v2/templates", params, &result)
-	return result, err
-}
+// ── Workflows ────────────────────────────────────────────────────────────────
 
 // ListWorkflows returns scraper workflows (v2).
 func (s *ScraperService) ListWorkflows(ctx context.Context, limit *int) ([]map[string]interface{}, error) {

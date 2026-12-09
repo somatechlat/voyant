@@ -5,7 +5,7 @@
 //	client := voyant.NewClient("http://localhost:8000", "your-api-key")
 //	types, err := client.Ontology.ListTypes(ctx, nil)
 //	models, err := client.ML.ListModels(ctx, nil)
-//	tasks, err := client.Scraper.ListTasks(ctx, nil)
+//	workflows, err := client.Scraper.ListWorkflows(ctx, nil)
 package voyant
 
 import (

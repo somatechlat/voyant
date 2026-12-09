@@ -16,12 +16,19 @@ def status(output: str, verbose: bool):
     """Show Voyant system status and health."""
     client = VoyantClient()
 
+    # /health and /version are served at the server root, outside the /v1 API.
+    root_client = VoyantClient(
+        base_url=client.base_url.removesuffix("/v1").rstrip("/"),
+        token=client.token,
+        tenant_id=client.tenant_id,
+    )
+
     # Get health
-    health_response = client.get("/../../health", timeout=5.0)
+    health_response = root_client.get("/health", timeout=5.0)
     health_ok = health_response.status_code == 200
 
     # Get version
-    version_response = client.get("/../../version", timeout=5.0)
+    version_response = root_client.get("/version", timeout=5.0)
     version_data = handle_response(version_response, output) if version_response.status_code == 200 else {}
 
     # Build status info
@@ -50,7 +57,7 @@ def status(output: str, verbose: bool):
 
         # Get ontology type count
         try:
-            types_response = client.get("/ontology/object-types", params={"limit": 1})
+            types_response = client.get("/ontology/types", params={"limit": 1})
             if types_response.status_code == 200:
                 types_data = types_response.json()
                 if isinstance(types_data, list):

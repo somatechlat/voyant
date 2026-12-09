@@ -6,7 +6,6 @@ import sys
 
 import click
 
-from cli.client import VoyantClient, handle_response
 from cli.config import load_config, save_config, save_credentials
 
 

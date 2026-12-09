@@ -3,7 +3,7 @@
  *
  * @example
  * ```ts
- * import { VoyantClient } from "@voyant/sdk";
+ * import { VoyantClient } from "./voyant-sdk";
  *
  * const client = new VoyantClient({
  *   baseUrl: "http://localhost:8000",
@@ -254,11 +254,11 @@ class SQLResource {
     return (await this.request({ method: "GET", path: `/v1/sql/tables/${table}/columns` })) as any[];
   }
 
-  async query(sql: string, opts?: { maxRows?: number }): Promise<any> {
+  async query(sql: string, opts?: { limit?: number }): Promise<any> {
     return await this.request({
       method: "POST",
       path: "/v1/sql/query",
-      body: { sql, max_rows: opts?.maxRows ?? 1000 },
+      body: { sql, limit: opts?.limit ?? 1000 },
     });
   }
 }
@@ -485,28 +485,6 @@ class ScraperResource {
       method: "POST",
       path: "/v1/scrape/transcribe",
       body: { media_url: opts.mediaUrl, language: opts.language ?? "es" },
-    });
-  }
-
-  async captchaStatus(): Promise<any> {
-    return await this.request({ method: "GET", path: "/v1/scrape/captcha/status" });
-  }
-
-  async captchaTest(opts: {
-    captchaType?: string;
-    siteKey: string;
-    pageUrl: string;
-    action?: string;
-  }): Promise<any> {
-    return await this.request({
-      method: "POST",
-      path: "/v1/scrape/captcha/test",
-      body: {
-        captcha_type: opts.captchaType ?? "recaptcha_v2",
-        site_key: opts.siteKey,
-        page_url: opts.pageUrl,
-        ...(opts.action && { action: opts.action }),
-      },
     });
   }
 

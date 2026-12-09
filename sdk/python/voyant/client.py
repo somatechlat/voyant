@@ -9,8 +9,7 @@ search, intent, llm, admin, ingestion, discovery.
 from __future__ import annotations
 
 import logging
-from typing import Any, Iterator
-from urllib.parse import urlencode, urljoin
+from typing import Any
 
 import httpx
 
@@ -243,9 +242,9 @@ class SQLResource(_Resource):
         """List columns for a table."""
         return self._client._get(f"/v1/sql/tables/{table}/columns")
 
-    def query(self, sql: str, *, max_rows: int = 1000) -> dict:
+    def query(self, sql: str, *, limit: int = 1000) -> dict:
         """Execute a SQL query."""
-        return self._client._post("/v1/sql/query", json={"sql": sql, "max_rows": max_rows})
+        return self._client._post("/v1/sql/query", json={"sql": sql, "limit": limit})
 
 
 # ===================================================================
@@ -495,28 +494,6 @@ class ScraperResource(_Resource):
         if download_patterns:
             body["download_patterns"] = download_patterns
         return self._client._post("/v1/scrape/deep_archive", json=body)
-
-    def captcha_status(self) -> dict:
-        """Check CAPTCHA solver configuration status."""
-        return self._client._get("/v1/scrape/captcha/status")
-
-    def captcha_test(
-        self,
-        *,
-        captcha_type: str = "recaptcha_v2",
-        site_key: str,
-        page_url: str,
-        action: str | None = None,
-    ) -> dict:
-        """Test the CAPTCHA solver."""
-        body: dict[str, Any] = {
-            "captcha_type": captcha_type,
-            "site_key": site_key,
-            "page_url": page_url,
-        }
-        if action:
-            body["action"] = action
-        return self._client._post("/v1/scrape/captcha/test", json=body)
 
     def health(self) -> dict:
         """Scraper health check."""
@@ -849,34 +826,6 @@ class AdminResource(_Resource):
 
     def sql_tables(self) -> list[dict]:
         return self._client._get("/v1/admin/sql/tables")
-
-
-# ===================================================================
-# Pagination Helper
-# ===================================================================
-
-
-def _paginate(
-    resource: _Resource,
-    path: str,
-    *,
-    params: dict | None = None,
-    page_size: int = 100,
-    max_pages: int = 100,
-) -> Iterator[dict]:
-    """Generic pagination helper. Yields items across pages."""
-    offset = 0
-    for _ in range(max_pages):
-        p = dict(params or {})
-        p["limit"] = page_size
-        p["offset"] = offset
-        items = resource._client._get(path, params=p)
-        if not items:
-            break
-        yield from items
-        if len(items) < page_size:
-            break
-        offset += page_size
 
 
 # ===================================================================

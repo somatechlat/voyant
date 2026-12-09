@@ -9,7 +9,7 @@ Usage:
     voyant jobs list               # List background jobs
     voyant jobs get <id>           # Get job details
     voyant ontology types list     # List object types
-    voyant ontology objects list <type>  # List objects by type
+    voyant ontology objects list <type_id>  # List objects by type
     voyant sql query <sql>         # Execute SQL query
     voyant scrape templates list   # List scrape templates
     voyant pipelines list          # List pipelines

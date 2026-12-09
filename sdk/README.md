@@ -1,22 +1,27 @@
-# Voyant SDK
+# Voyant SDKs
 
-Official client libraries for the [Voyant](https://github.com/your-org/voyant) Data Intelligence API.
+Handwritten client libraries for the Voyant REST API (`/v1/...` routes).
+They are not published to any package registry and have no packaging
+metadata: **copy the code into your project**. Coverage differs per
+language — see each section below.
 
-## Python SDK
+All three clients share the same conventions:
 
-### Installation
+- `baseUrl` is the server root (e.g. `http://localhost:8000`); methods
+  call `/v1/...` routes against it.
+- Authentication: bearer token sent as `Authorization: Bearer <token>`.
+- Multi-tenancy: optional `X-Tenant-ID` header.
+- Errors: `VoyantAPIError` (Python, TypeScript) / `APIError` (Go) carry
+  the HTTP status code and response detail.
 
-```bash
-pip install httpx  # only dependency
-```
+## Python — `sdk/python/voyant/`
 
-Copy `sdk/python/voyant/` into your project or install from the repo:
+Single module (`voyant/client.py`) plus `voyant/__init__.py`.
+Only dependency: [`httpx`](https://www.python-httpx.org/).
 
-```bash
-pip install -e sdk/python/
-```
-
-### Quick Start
+Install: copy `sdk/python/voyant/` into your project (or onto
+`PYTHONPATH`). There is no `pyproject.toml`/`setup.py` here, so
+`pip install -e sdk/python/` does **not** work.
 
 ```python
 from voyant import VoyantClient
@@ -27,135 +32,24 @@ client = VoyantClient(
     tenant_id="my-tenant",  # optional
 )
 
-# ── Sources ──────────────────────────────────────────
 sources = client.sources.list()
-source = client.sources.create(
-    name="production-db",
-    source_type="postgres",
-    connection_config={"host": "db.example.com", "port": 5432, "database": "analytics"},
-)
-discovered = client.sources.discover("postgresql://db.example.com/analytics")
-
-# ── Jobs ─────────────────────────────────────────────
-jobs = client.jobs.list(status="running")
-job = client.jobs.get("job-id-123")
-client.jobs.cancel("job-id-123")
-
-# Run data profiling
-result = client.jobs.profile(source_id="src-123", table="users")
-
-# Run full analysis
-analysis = client.jobs.analyze(
-    source_id="src-123",
-    tables=["users", "orders"],
-    kpis=[{"name": "revenue", "sql": "SELECT SUM(amount) FROM orders"}],
-)
-
-# ── SQL ──────────────────────────────────────────────
-tables = client.sql.tables()
-result = client.sql.query("SELECT * FROM users LIMIT 10")
-
-# ── Scraper ──────────────────────────────────────────
-# Fetch a page
-page = client.scraper.fetch(url="https://example.com", engine="playwright")
-
-# Extract data from HTML
-data = client.scraper.extract(
-    html="<html>...</html>",
-    selectors={"titles": "h1.title", "prices": "span.price"},
-)
-
-# Start a scrape job
-job = client.scraper.start_scrape(
-    urls=["https://example.com/page1", "https://example.com/page2"],
-    selectors={"heading": "h1", "content": "article"},
-)
-
-# OCR
-text = client.scraper.ocr(image_url="https://example.com/image.png")
-
-# PDF parsing
-pdf_data = client.scraper.parse_pdf(pdf_url="https://example.com/doc.pdf")
-
-# CAPTCHA solver status
-captcha = client.scraper.captcha_status()
-# Test CAPTCHA solver
-test_result = client.scraper.captcha_test(
-    captcha_type="recaptcha_v2",
-    site_key="6Le...",
-    page_url="https://example.com/login",
-)
-
-# Scraper health check
-health = client.scraper.health()
-
-# ── Ontology ─────────────────────────────────────────
+result = client.sql.query("SELECT * FROM users LIMIT 10", limit=10)
 types = client.ontology.list_types()
-new_type = client.ontology.create_type(name="Customer", description="A customer entity")
-
-objects = client.ontology.list_objects(type_id="type-123")
-new_obj = client.ontology.create_object(
-    object_type_id="type-123",
-    properties={"name": "Acme Corp", "industry": "Tech"},
-)
-
-# Create links between objects
-link = client.ontology.create_link(
-    link_type_id="lt-purchased",
-    source_object_id="obj-customer-1",
-    target_object_id="obj-product-42",
-)
-
-# Traverse graph
-graph = client.ontology.traverse("obj-customer-1", depth=3)
-
-# ── ML Platform ──────────────────────────────────────
-models = client.ml.list_models()
-model = client.ml.create_model(name="churn-predictor", description="Predicts customer churn")
-experiments = client.ml.list_experiments()
-agents = client.ml.list_agents()
-
-# ── Governance ───────────────────────────────────────
-results = client.governance.search("customer_data")
-lineage = client.governance.lineage("urn:li:dataset:snowflake.analytics.users")
-schema = client.governance.schema("urn:li:dataset:snowflake.analytics.users")
-usage = client.governance.quota_usage()
-
-# ── Auth ─────────────────────────────────────────────
-auth_resp = client.auth.login(username="admin", password="secret")
-me = client.auth.me()
-
-# ── Search ───────────────────────────────────────────
-indexed = client.search.index(text="Customer segmentation analysis", metadata={"type": "report"})
-results = client.search.query(query="segmentation", limit=5)
-
-# ── Capsules ─────────────────────────────────────────
-registry = client.capsules.registry()
-installed = client.capsules.installed()
-
-# ── Error Handling ───────────────────────────────────
-from voyant.client import VoyantAPIError
-
-try:
-    client.jobs.get("nonexistent")
-except VoyantAPIError as e:
-    print(f"Status: {e.status_code}, Detail: {e.detail}")
-
-# ── Context Manager ──────────────────────────────────
-with VoyantClient(base_url="http://localhost:8000", token="tok") as client:
-    sources = client.sources.list()
-# HTTP connection is automatically closed
+client.close()
 ```
 
----
+Coverage: 129 methods — `sources` (7), `jobs` (7), `artifacts` (2),
+`sql` (3), `ontology` (24), `scraper` (18), `ml` (17), `governance`
+(13), `auth` (5), `search` (4), `intent` (6), `capsules` (7),
+`discovery` (4), `admin` (10), plus client `close()`/`health()`.
 
-## TypeScript SDK
+## TypeScript — `sdk/typescript/src/index.ts`
 
-### Installation
+One self-contained module; uses the global `fetch` (Node 18+/browsers).
+There is no npm package.
 
-Copy `sdk/typescript/src/index.ts` into your project.
-
-### Quick Start
+Install: copy `sdk/typescript/src/index.ts` into your project source,
+e.g. as `src/voyant-sdk.ts`, and import it from there.
 
 ```typescript
 import { VoyantClient } from "./voyant-sdk";
@@ -166,107 +60,35 @@ const client = new VoyantClient({
   tenantId: "my-tenant", // optional
 });
 
-// ── Sources ──────────────────────────────────────────
 const sources = await client.sources.list();
-const source = await client.sources.create({
-  name: "production-db",
-  sourceType: "postgres",
-  connectionConfig: { host: "db.example.com", port: 5432, database: "analytics" },
-});
-
-// ── Jobs ─────────────────────────────────────────────
-const jobs = await client.jobs.list({ status: "running" });
-const job = await client.jobs.get("job-id-123");
-await client.jobs.cancel("job-id-123");
-
-// Data profiling
-const profile = await client.jobs.profile({ sourceId: "src-123", table: "users" });
-
-// Full analysis
-const analysis = await client.jobs.analyze({
-  sourceId: "src-123",
-  tables: ["users", "orders"],
-  kpis: [{ name: "revenue", sql: "SELECT SUM(amount) FROM orders" }],
-});
-
-// ── SQL ──────────────────────────────────────────────
-const tables = await client.sql.tables();
-const result = await client.sql.query("SELECT * FROM users LIMIT 10");
-
-// ── Scraper ──────────────────────────────────────────
-const page = await client.scraper.fetch({ url: "https://example.com", engine: "playwright" });
-const data = await client.scraper.extract({
-  html: "<html>...</html>",
-  selectors: { titles: "h1.title", prices: "span.price" },
-});
-const captchaStatus = await client.scraper.captchaStatus();
-const scraperHealth = await client.scraper.health();
-
-// ── Ontology ─────────────────────────────────────────
+const result = await client.sql.query("SELECT * FROM users LIMIT 10", { limit: 10 });
 const types = await client.ontology.listTypes();
-const newObj = await client.ontology.createObject({
-  objectTypeId: "type-123",
-  properties: { name: "Acme Corp", industry: "Tech" },
-});
-const links = await client.ontology.listLinks();
-
-// ── ML Platform ──────────────────────────────────────
-const models = await client.ml.listModels();
-const experiments = await client.ml.listExperiments();
-
-// ── Governance ───────────────────────────────────────
-const searchResults = await client.governance.search("customer_data");
-const lineage = await client.governance.lineage("urn:li:dataset:...");
-
-// ── Auth ─────────────────────────────────────────────
-const auth = await client.auth.login({ username: "admin", password: "secret" });
-const user = await client.auth.me();
-
-// ── Search ───────────────────────────────────────────
-await client.search.index({ text: "Customer segmentation analysis" });
-const results = await client.search.query({ query: "segmentation", limit: 5 });
-
-// ── Error Handling ───────────────────────────────────
-import { VoyantAPIError } from "./voyant-sdk";
-
-try {
-  await client.jobs.get("nonexistent");
-} catch (e) {
-  if (e instanceof VoyantAPIError) {
-    console.error(`Status: ${e.statusCode}, Detail:`, e.detail);
-  }
-}
 ```
 
----
+Coverage: 77 resource methods — `sources` (7), `jobs` (7), `sql` (3),
+`ontology` (17), `scraper` (10), `ml` (9), `governance` (6), `auth` (4),
+`search` (3), `capsules` (6), `admin` (5), plus `client.health()`.
+It is a subset of the Python client (no `artifacts`, `intent`, or
+`discovery` namespaces).
 
-## SDK Architecture
+## Go — `sdk/go/`
 
-Both SDKs follow the same pattern:
+A Go module (`github.com/voyant-data/voyant-go-sdk`, Go 1.22) with no
+external dependencies. Copy the package into your project or vendor it.
 
-| Feature | Description |
-|---------|-------------|
-| **Resource namespaces** | `.sources`, `.jobs`, `.scraper`, `.ontology`, `.ml`, `.governance`, `.auth`, `.search`, `.capsules`, `.admin` |
-| **Authentication** | Bearer token passed via `Authorization` header |
-| **Multi-tenancy** | Optional `X-Tenant-ID` header |
-| **Error handling** | Custom error class with status code + detail body |
-| **Pagination** | `limit`/`offset` params on list endpoints |
-| **Timeout** | Configurable per-client |
+```go
+client := voyant.NewClient("http://localhost:8000", "your-api-key")
+types, err := client.Ontology.ListTypes(ctx, nil)
+models, err := client.ML.ListModels(ctx, nil)
+workflows, err := client.Scraper.ListWorkflows(ctx, nil)
+```
 
-## API Reference
+Coverage: 56 service methods — `Ontology` (23), `ML` (17), `Scraper`
+(16), plus `client.Health()`. It is a subset of the Python client (no
+sources, jobs, sql, governance, auth, search, capsules, or admin).
 
-The full API surface is defined in `docs/api/openapi.json`. Key areas:
+## Java
 
-| Area | Prefix | Description |
-|------|--------|-------------|
-| Sources | `/v1/sources` | Data connectors (Postgres, S3, API, etc.) |
-| Jobs | `/v1/jobs` | Async data jobs (ingest, profile, quality, analyze) |
-| SQL | `/v1/sql` | Direct SQL query execution |
-| Scraper | `/v1/scrape` | Web scraping, OCR, PDF, transcription, CAPTCHA |
-| Ontology | `/v1/ontology` | Type system, objects, links, actions, functions |
-| ML | `/v1/ml` | Models, experiments, agents, endpoints |
-| Governance | `/v1/governance` | Lineage, schemas, quotas, policies |
-| Auth | `/v1/auth` | Login, logout, token refresh |
-| Search | `/v1/search` | Vector and full-text search |
-| Capsules | `/v1/capsules` | Intelligence Recipes lifecycle |
-| Admin | `/v1/admin` | Dashboard, settings, audit, tenants |
+Removed. The previous Java client did not compile (it referenced a
+nonexistent `ScraperService`) and has been deleted. A generated SDK is
+planned separately; nothing Java-related ships in this directory today.

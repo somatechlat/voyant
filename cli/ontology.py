@@ -25,7 +25,7 @@ def types_group():
 def list_types(limit: int, output: str):
     """List all object types."""
     client = VoyantClient()
-    response = client.get("/ontology/object-types", params={"limit": limit})
+    response = client.get("/ontology/types", params={"limit": limit})
     data = handle_response(response, output)
     click.echo(format_output(data, output))
 
@@ -36,7 +36,7 @@ def list_types(limit: int, output: str):
 def get_type(type_id: str, output: str):
     """Get details for a specific object type."""
     client = VoyantClient()
-    response = client.get(f"/ontology/object-types/{type_id}")
+    response = client.get(f"/ontology/types/{type_id}")
     data = handle_response(response, output)
     click.echo(format_output(data, output))
 
@@ -48,15 +48,15 @@ def objects_group():
 
 
 @objects_group.command("list")
-@click.argument("type_name")
+@click.argument("type_id")
 @click.option("--limit", "-l", default=50, help="Maximum number of objects to return")
 @click.option("--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format")
-def list_objects(type_name: str, limit: int, output: str):
+def list_objects(type_id: str, limit: int, output: str):
     """List objects of a specific type."""
     client = VoyantClient()
     response = client.get(
         "/ontology/objects",
-        params={"object_type": type_name, "limit": limit},
+        params={"object_type_id": type_id, "limit": limit},
     )
     data = handle_response(response, output)
     click.echo(format_output(data, output))

@@ -25,7 +25,7 @@ def templates_group():
 def list_templates(limit: int, output: str):
     """List available scrape templates."""
     client = VoyantClient()
-    response = client.get("/scraper/workflows", params={"limit": limit})
+    response = client.get("/scraper/templates", params={"limit": limit})
     data = handle_response(response, output)
     click.echo(format_output(data, output))
 
@@ -36,7 +36,7 @@ def list_templates(limit: int, output: str):
 def get_template(template_id: str, output: str):
     """Get details for a specific scrape template."""
     client = VoyantClient()
-    response = client.get(f"/scraper/workflows/{template_id}")
+    response = client.get(f"/scraper/templates/{template_id}")
     data = handle_response(response, output)
     click.echo(format_output(data, output))
 
