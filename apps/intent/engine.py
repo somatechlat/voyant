@@ -12,13 +12,14 @@ import json
 import logging
 import re
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import Any
 
 import httpx
 
 from apps.core.config import get_settings
+from apps.core.lib.ai_config import resolve_ai_config, try_resolve_api_key
 
 logger = logging.getLogger(__name__)
 
@@ -61,70 +62,124 @@ class AllProvidersFailed(Exception):
 
 @dataclass
 class LLMProviderConfig:
-    """Configuration for a single LLM provider in the failover chain."""
+    """Configuration for a single LLM provider in the failover chain.
+
+    Sampling parameters (``temperature``, ``max_tokens``) are stamped on from the
+    resolved AI config at chain-build time, so request handling never reads config
+    ad hoc (RULES §13). ``api_key`` is resolved from Vault at chain build — never
+    from an env var or a plaintext DB column.
+    """
 
     name: str
     api_url: str
     api_key: str
     model: str
+    temperature: float = 0.1
+    max_tokens: int = 4096
     timeout_seconds: int = 30
     priority: int = 0  # lower = tried first
 
 
-# Default failover order: Groq → OpenAI → Anthropic → MiMo
+# Cached failover chain. Rebuilt via reset_failover_chain() when config changes.
 FAILOVER_CHAIN: list[LLMProviderConfig] = []
 
 
-def _build_failover_chain() -> list[LLMProviderConfig]:
-    """Build the failover chain from settings and LLMProvider model."""
-    settings = get_settings()
-    chain: list[LLMProviderConfig] = []
+def _default_model(provider) -> str:
+    """A provider's default active model name, or ``"default"``."""
+    model_obj = provider.models.filter(  # type: ignore[attr-defined]
+        status="active", is_default=True
+    ).first()
+    return model_obj.name if model_obj else "default"
 
-    # Always add the primary configured provider first
-    if settings.llm_api_key:
-        chain.append(
-            LLMProviderConfig(
-                name=settings.llm_provider or "primary",
-                api_url=settings.llm_api_url,
-                api_key=settings.llm_api_key,
-                model=settings.llm_model,
-                timeout_seconds=settings.llm_timeout_seconds,
-                priority=0,
-            )
+
+def _build_failover_chain() -> list[LLMProviderConfig]:
+    """Build the failover chain from resolved AI config + the provider registry.
+
+    Authority model (RULES §13):
+
+      * Provider definitions (API URL, default model, per-provider timeout) come
+        from the ``LLMProvider`` registry — the runtime-switchable source of truth.
+      * Behavioral sampling params come from Django settings via
+        :func:`resolve_ai_config` and are stamped onto every entry.
+      * Credentials are resolved from Vault via :func:`try_resolve_api_key`.
+
+    The configured primary provider is tried first, then the remaining active
+    providers in the registry's declared order (no hardcoded slug list).
+
+    Fail-closed (RULES §14): a registry or secrets-store failure raises — it is
+    never swallowed into a silently-shorter chain. A provider that simply has no
+    credential registered yet is skipped (it cannot serve); that is an absent
+    candidate, not a masked failure.
+    """
+    from apps.llm_providers.models import LLMProvider
+
+    cfg = resolve_ai_config()
+    if not cfg.engine_enabled or cfg.provider == "none":
+        # Disabled is a legitimate state, not a fallback — an empty chain is correct.
+        return []
+
+    active = list(LLMProvider.objects.filter(status="active"))
+    registered = {p.slug: p for p in active}
+
+    def _entry(slug: str, api_url: str, model: str, timeout: int, priority: int):
+        api_key = try_resolve_api_key(slug)
+        if api_key is None:
+            # No credential registered yet, so this candidate cannot serve.
+            # Skipping it is fine; failing to *read* the store would have raised.
+            return None
+        return LLMProviderConfig(
+            name=slug,
+            api_url=api_url,
+            api_key=api_key,
+            model=model,
+            temperature=cfg.temperature,
+            max_tokens=cfg.max_tokens,
+            timeout_seconds=timeout,
+            priority=priority,
         )
 
-    # Try to load additional providers from the DB
-    try:
-        from apps.llm_providers.models import LLMProvider
+    chain: list[LLMProviderConfig] = []
+    seen: set[str] = set()
 
-        provider_order = ["groq", "openai", "anthropic", "mimo"]
-        for idx, slug in enumerate(provider_order, start=1):
-            # Skip if it's the same as the primary
-            if slug == (settings.llm_provider or "").lower():
+    # Primary first: use the registry definition when registered, else the
+    # config defaults (fresh deploy before the registry is populated).
+    primary = registered.get(cfg.provider)
+    entry = _entry(
+        cfg.provider,
+        primary.api_base_url if primary else cfg.api_url,
+        _default_model(primary) if primary else cfg.model,
+        primary.timeout_seconds if primary else cfg.timeout_seconds,
+        0,
+    )
+    if entry is not None:
+        chain.append(entry)
+        seen.add(cfg.provider)
+
+    # Model-level fallback: try the configured fallback models (e.g.
+    # mimo-v2.6-flash -> mimo-v2.6-pro) before moving to other providers. Each
+    # attempt is a distinct (provider, model) candidate in the failover chain and
+    # its failure is reported, not masked — sanctioned LLM resilience, not a
+    # banned fallback.
+    if entry is not None and primary is not None:
+        for fallback_model in cfg.fallback_models:
+            if fallback_model == entry.model:
                 continue
-            try:
-                provider = LLMProvider.objects.filter(
-                    slug=slug, status="active"
-                ).first()
-                if provider and provider.api_key:
-                    model_obj = provider.models.filter(  # type: ignore[attr-defined]
-                        status="active", is_default=True
-                    ).first()
-                    model_name = model_obj.name if model_obj else "default"
-                    chain.append(
-                        LLMProviderConfig(
-                            name=slug,
-                            api_url=provider.api_base_url,
-                            api_key=provider.api_key,
-                            model=model_name,
-                            timeout_seconds=provider.timeout_seconds,
-                            priority=idx,
-                        )
-                    )
-            except Exception:
-                pass  # DB may not be available in tests
-    except Exception:
-        pass  # ORM not available
+            chain.append(replace(entry, model=fallback_model, priority=len(chain)))
+
+    # Remaining active providers in the registry's declared order.
+    for provider in active:
+        if provider.slug in seen:
+            continue
+        entry = _entry(
+            provider.slug,
+            provider.api_base_url,
+            _default_model(provider),
+            provider.timeout_seconds,
+            len(chain),
+        )
+        if entry is not None:
+            chain.append(entry)
+            seen.add(provider.slug)
 
     return chain
 
@@ -535,8 +590,13 @@ class IntentEngine:
         # Pre-check: detect prompt injection in the raw intent
         self._check_prompt_injection(intent)
 
+        # Resolve AI/LLM config fresh (settings + SystemSetting overrides). Not
+        # cached on the instance: a runtime config change must take effect on the
+        # next request (this is what makes PUT /intent/config real).
+        cfg = resolve_ai_config()
+
         cache_key = f"{tenant_id}:{intent}"
-        if self._settings.llm_cache_enabled and cache_key in self._plan_cache:
+        if cfg.cache_enabled and cache_key in self._plan_cache:
             cached = self._plan_cache[cache_key]
             cached.cached = True
             return cached
@@ -546,10 +606,7 @@ class IntentEngine:
 
         schema = self.resolve_schema(tenant_id)
 
-        if (
-            self._settings.llm_provider == "none"
-            or not self._settings.intent_engine_enabled
-        ):
+        if cfg.provider == "none" or not cfg.engine_enabled:
             plan = self._unavailable_plan(
                 intent_type,
                 "LLM plan generation is disabled "
@@ -562,7 +619,7 @@ class IntentEngine:
         self._validate_plan_limits(plan)
         self._validate_plan_security(plan, tenant_id)
 
-        if self._settings.llm_cache_enabled:
+        if cfg.cache_enabled:
             self._plan_cache[cache_key] = plan
 
         return plan
@@ -651,8 +708,8 @@ Generate a JSON execution plan for this intent."""
                     {"role": "system", "content": INTENT_SYSTEM_PROMPT},
                     {"role": "user", "content": user_message},
                 ],
-                "temperature": self._settings.llm_temperature,
-                "max_tokens": self._settings.llm_max_tokens,
+                "temperature": provider.temperature,
+                "max_tokens": provider.max_tokens,
                 "response_format": {"type": "json_object"},
             },
             timeout=provider.timeout_seconds,

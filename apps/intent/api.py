@@ -167,17 +167,18 @@ def get_rate_limiter() -> RateLimiter:
 
 
 def _get_user_id(request) -> str:
-    """Extract user ID from request context."""
-    try:
-        from apps.core.middleware import current_user_var
+    """Extract the authenticated user ID from request context.
 
-        user = current_user_var.get()
-        if user and hasattr(user, "user_id"):
-            return user.user_id
-    except Exception:
-        pass
-    # Fallback: use session key or remote addr
-    return request.headers.get("X-User-ID", request.META.get("REMOTE_ADDR", ""))
+    Uses only the identity established by the auth middleware. On absence it
+    falls back to the client address — never a client-supplied header, which a
+    caller could spoof to evade per-user rate limits.
+    """
+    from apps.core.middleware import current_user_var
+
+    user = current_user_var.get()
+    if user and getattr(user, "user_id", None):
+        return user.user_id
+    return request.META.get("REMOTE_ADDR", "")
 
 
 def _check_rate_limits(request, tenant_id: str) -> None:
@@ -292,19 +293,24 @@ def execute_intent(request, payload: dict[str, Any]):
 
 @intent_router.get("/intent/config")
 def get_intent_config(request):
-    """Get current Intent Engine configuration."""
-    from apps.core.config import get_settings
+    """Get current Intent Engine configuration.
 
-    s = get_settings()
+    Values are the resolved truth (settings defaults + any SystemSetting runtime
+    override) via the single resolver — not raw env, which would misreport what
+    the engine is actually using.
+    """
+    from apps.core.lib.ai_config import resolve_ai_config
+
+    cfg = resolve_ai_config()
     return {
-        "provider": s.llm_provider,
-        "model": s.llm_model,
-        "api_url": s.llm_api_url,
-        "temperature": s.llm_temperature,
-        "max_tokens": s.llm_max_tokens,
-        "timeout_seconds": s.llm_timeout_seconds,
-        "cache_enabled": s.llm_cache_enabled,
-        "engine_enabled": s.intent_engine_enabled,
+        "provider": cfg.provider,
+        "model": cfg.model,
+        "api_url": cfg.api_url,
+        "temperature": cfg.temperature,
+        "max_tokens": cfg.max_tokens,
+        "timeout_seconds": cfg.timeout_seconds,
+        "cache_enabled": cfg.cache_enabled,
+        "engine_enabled": cfg.engine_enabled,
         "rate_limits": {
             "tenant_per_hour": RateLimiter.TENANT_RATE_LIMIT,
             "user_per_minute": RateLimiter.USER_RATE_LIMIT,
@@ -312,63 +318,16 @@ def get_intent_config(request):
     }
 
 
-@intent_router.put("/intent/config", auth=require_permission("write:settings"))
-def update_intent_config(request, payload: dict[str, Any]):
-    """Update Intent Engine configuration at runtime.
-
-    Changes are persisted to SystemSetting model and take effect
-    after the next request (no restart needed).
-    """
-    from apps.core.models import SystemSetting
-
-    allowed_keys = {
-        "llm_provider",
-        "llm_model",
-        "llm_api_url",
-        "llm_api_key",
-        "llm_temperature",
-        "llm_max_tokens",
-        "llm_timeout_seconds",
-        "llm_cache_enabled",
-        "intent_engine_enabled",
-    }
-
-    updated = []
-    for key, value in payload.items():
-        if key not in allowed_keys:
-            continue
-
-        setting, _ = SystemSetting.objects.get_or_create(
-            key=key,
-            defaults={
-                "value": str(value),
-                "value_type": _infer_type(value),
-                "description": f"Intent Engine config: {key}",
-                "is_secret": "key" in key.lower(),
-            },
-        )
-        setting.value = str(value)
-        setting.save(update_fields=["value", "updated_at"])
-        updated.append(key)
-
-    # Clear plan cache on config change
-    from apps.intent.engine import get_intent_engine
-
-    engine = get_intent_engine()
-    engine._plan_cache.clear()
-
-    return {"updated": updated, "status": "ok"}
-
-
 @intent_router.get("/intent/cache/stats")
 def get_cache_stats(request):
     """Get Intent Engine cache statistics."""
+    from apps.core.lib.ai_config import resolve_ai_config
     from apps.intent.engine import get_intent_engine
 
     engine = get_intent_engine()
     return {
         "cached_plans": len(engine._plan_cache),
-        "cache_enabled": engine._settings.llm_cache_enabled,
+        "cache_enabled": resolve_ai_config().cache_enabled,
     }
 
 
@@ -381,14 +340,3 @@ def clear_cache(request):
     count = len(engine._plan_cache)
     engine._plan_cache.clear()
     return {"cleared": count, "status": "ok"}
-
-
-def _infer_type(value: Any) -> str:
-    """Infer SystemSetting value type from Python type."""
-    if isinstance(value, bool):
-        return "boolean"
-    if isinstance(value, int):
-        return "integer"
-    if isinstance(value, float):
-        return "float"
-    return "string"
