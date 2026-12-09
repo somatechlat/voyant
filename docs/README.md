@@ -146,6 +146,29 @@ Each module has ONE authoritative doc containing ISO requirements + detailed des
 
 ---
 
+## 9a. VOYANT v5 BUILD SPECIFICATIONS (RFP SERIES — Active)
+
+Program spine: [2026-12-08-VOYANT-V5-OPEN-PALANTIR-MASTER-PLAN.md](plans/2026-12-08-VOYANT-V5-OPEN-PALANTIR-MASTER-PLAN.md) (VOYANT-V5-MASTER-PLAN-5.0.0). Naming: `docs/rfp/RFP-{NN}-{CODENAME}-V5.md`; Document IDs `VOYANT-RFP-{NN}-{CODENAME}-V5`.
+
+| Document ID | File | Module | Status |
+|-------------|------|--------|--------|
+| VOYANT-RFP-01-AUGUR-V5 | [RFP-01-AUGUR-V5.md](rfp/RFP-01-AUGUR-V5.md) | AUGUR — Ontology Semantic Kernel | Active |
+| VOYANT-RFP-02-NOMOS-V5 | [RFP-02-NOMOS-V5.md](rfp/RFP-02-NOMOS-V5.md) | NOMOS — Kinetic Layer, Governed Operations | Active |
+| VOYANT-RFP-03-CHRONOS-V5 | [RFP-03-CHRONOS-V5.md](rfp/RFP-03-CHRONOS-V5.md) | CHRONOS — Orchestration & Durable Execution | Active |
+| VOYANT-RFP-04-HERMES-V5 | [RFP-04-HERMES-V5.md](rfp/RFP-04-HERMES-V5.md) | HERMES — Integration Fabric | Active |
+| VOYANT-RFP-05-HEPHAESTUS-V5 | [RFP-05-HEPHAESTUS-V5.md](rfp/RFP-05-HEPHAESTUS-V5.md) | HEPHAESTUS — Pipeline & Build Forge | Active |
+| VOYANT-RFP-06-MNEMOSYNE-V5 | [RFP-06-MNEMOSYNE-V5.md](rfp/RFP-06-MNEMOSYNE-V5.md) | MNEMOSYNE — Data Foundation | Active |
+| VOYANT-RFP-07-FATES-V5 | [RFP-07-FATES-V5.md](rfp/RFP-07-FATES-V5.md) | FATES — Computed Lineage & Data Health | Active |
+| VOYANT-RFP-08-AEGIS-V5 | [RFP-08-AEGIS-V5.md](rfp/RFP-08-AEGIS-V5.md) | AEGIS — Security & Governance | Active |
+| VOYANT-RFP-09-PYTHIA-V5 | [RFP-09-PYTHIA-V5.md](rfp/RFP-09-PYTHIA-V5.md) | PYTHIA — Agent Platform | Active |
+| VOYANT-RFP-10-CRUCIBLE-V5 | [RFP-10-CRUCIBLE-V5.md](rfp/RFP-10-CRUCIBLE-V5.md) | CRUCIBLE — AI Evals & Assurance | Active |
+| VOYANT-RFP-13-PANTHEON-V5 | [RFP-13-PANTHEON-V5.md](rfp/RFP-13-PANTHEON-V5.md) | PANTHEON — Application Spectrum | Active |
+| VOYANT-RFP-14-PHAROS-V5 | [RFP-14-PHAROS-V5.md](rfp/RFP-14-PHAROS-V5.md) | PHAROS — Delivery & Fleet | Active |
+| VOYANT-RFP-15-ARGUS-V5 | [RFP-15-ARGUS-V5.md](rfp/RFP-15-ARGUS-V5.md) | ARGUS — Platform Observability & Ops | Active |
+| VOYANT-RFP-16-ARTEMIS-V5 | [RFP-16-ARTEMIS-V5.md](rfp/RFP-16-ARTEMIS-V5.md) | ARTEMIS — Edge & Sensor Mesh | Active |
+
+---
+
 ## 10. DOCUMENT CONTROL
 
 | Version | Date | Author | Changes |
