@@ -389,7 +389,12 @@ def _check_type(
     if check_fn:
         return check_fn(value)
 
-    return True  # Default to true if no specific check is defined.
+    # Fail-closed: every FieldType must have an explicit type check above. An
+    # unhandled type means we cannot validate it, so we must NOT claim the value
+    # is valid. Surface the gap loudly instead of defaulting to True.
+    raise ValueError(
+        f"No type check defined for FieldType {expected_type!r} — cannot validate value."
+    )
 
 
 # =============================================================================
