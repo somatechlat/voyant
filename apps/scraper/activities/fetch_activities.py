@@ -247,12 +247,11 @@ class FetchActivities:
             finally:
                 capturing_enabled = False
                 if capture_tasks:
-                    try:
-                        await asyncio.gather(
-                            *list(capture_tasks), return_exceptions=True
-                        )
-                    except Exception:
-                        pass
+                    # return_exceptions=True collects per-task errors as
+                    # results; awaiting here never raises them.
+                    await asyncio.gather(
+                        *list(capture_tasks), return_exceptions=True
+                    )
                 for obj in [page, context, browser]:
                     try:
                         if obj is not None:

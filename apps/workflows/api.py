@@ -9,6 +9,7 @@ from typing import Any
 from django.http import StreamingHttpResponse
 from ninja import Field, Router, Schema
 from ninja.errors import HttpError
+from temporalio.service import RPCError, RPCStatusCode
 
 from admin.common.messages import get_message
 from apps.analysis.lib.kpi_templates import (
@@ -380,10 +381,20 @@ def cancel_job(request, job_id: str):
                 handle = client.get_workflow_handle(f"{prefix}-{job_id}")
                 run_async(handle.cancel)
                 break
-            except Exception:
+            except RPCError as exc:
+                if exc.status != RPCStatusCode.NOT_FOUND:
+                    raise
+                # No workflow run under this prefix — probe the next one.
                 continue
     except Exception as exc:
-        logger.warning("Failed to cancel Temporal workflows for %s: %s", job_id, exc)
+        # Fail-closed (RULES §14): if Temporal cannot be reached we cannot
+        # confirm the cancellation, so the job must NOT be marked cancelled.
+        logger.error("Failed to cancel Temporal workflows for %s: %s", job_id, exc)
+        raise HttpError(
+            502,
+            f"Could not reach Temporal to cancel job {job_id}; "
+            "job status left unchanged.",
+        ) from exc
 
     job.status = "cancelled"
     job.save(update_fields=["status"])

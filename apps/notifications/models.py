@@ -102,7 +102,6 @@ class NotificationPreference(TenantModel, UUIDModel):
     class Channel(models.TextChoices):
         IN_APP = "in_app", "In-App"
         EMAIL = "email", "Email"
-        SLACK = "slack", "Slack"
 
     user_id = models.CharField(
         max_length=256,

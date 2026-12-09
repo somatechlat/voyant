@@ -7,6 +7,7 @@ XPath selectors.
 
 from __future__ import annotations
 
+import json
 import logging
 from datetime import UTC, datetime
 from typing import Any
@@ -52,11 +53,11 @@ def _extract_metadata(html: str) -> dict[str, Any]:
     schemas: list[dict[str, Any]] = []
     for script in schema_scripts:
         try:
-            import json
-
             schemas.append(json.loads(script))
-        except Exception:
-            continue
+        except json.JSONDecodeError as exc:
+            # Malformed JSON-LD is common in scraped HTML — skip the block
+            # and report it; the rest of the extraction continues.
+            logger.debug("Skipping malformed JSON-LD schema block: %s", exc)
     if schemas:
         metadata["schema_org"] = schemas
 

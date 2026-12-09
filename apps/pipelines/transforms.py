@@ -127,10 +127,12 @@ class FilterTransform(TransformBase):
         for row in input_data:
             try:
                 cell = row.get(field)
-                if op_func(cell, value):
-                    result.append(row)
+                matched = op_func(cell, value)
             except (TypeError, KeyError):
-                continue
+                # Missing field or incomparable types never match the filter.
+                matched = False
+            if matched:
+                result.append(row)
         return result
 
     def validate_config(self, config: dict[str, Any]) -> list[str]:

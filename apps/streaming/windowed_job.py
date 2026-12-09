@@ -19,17 +19,19 @@ Run inside the Voyant application container/environment:
         --aggregation avg \
         --group-by external_id
 
-Configuration (CLI flags override environment variables):
+Configuration is via CLI flags only (RULES §13: one source per topic — no
+scattered env-var config). Kafka brokers come from
+``get_settings().kafka_bootstrap_servers`` via ``create_producer``/``create_consumer``.
 
-    VOYANT_WINDOWED_SOURCE_TOPIC        source Kafka topic (required)
-    VOYANT_WINDOWED_SINK_TOPIC          sink Kafka topic (required)
-    VOYANT_WINDOWED_WINDOW_SIZE_SECONDS tumbling window size (default 60)
-    VOYANT_WINDOWED_AGGREGATION         count|sum|avg|min|max (default avg)
-    VOYANT_WINDOWED_FIELD               metric field (default: all metrics)
-    VOYANT_WINDOWED_GROUP_BY            comma-separated group fields
-    VOYANT_WINDOWED_ALLOWED_LATENESS    event-time slack seconds (default 0)
-    VOYANT_WINDOWED_START_POLICY        earliest|latest (default earliest)
-    KAFKA_BOOTSTRAP_SERVERS             broker list (standard setting)
+    --source-topic          source Kafka topic (required)
+    --sink-topic            sink Kafka topic (required)
+    --window-size-seconds   tumbling window size (default: 60)
+    --aggregation           count|sum|avg|min|max (default: avg)
+    --field                 metric field (default: all metrics)
+    --group-by              comma-separated group fields (default: external_id)
+    --allowed-lateness      event-time slack seconds (default: 0)
+    --start-policy          earliest|latest (default: earliest)
+    --group-id              Kafka consumer group (default: voyant-windowed-<job id>)
 
 Event-time semantics: a window closes once the highest observed event time
 passes ``window_end + allowed_lateness``. Samples for already-closed windows
@@ -42,7 +44,6 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import os
 import signal
 import sys
 import uuid
@@ -64,7 +65,7 @@ logger = logging.getLogger("voyant.streaming.windowed_job")
 
 POLL_BATCH = 500
 IDLE_POLL_SECONDS = 1.0
-JOB_ID = os.environ.get("VOYANT_WINDOWED_JOB_ID") or str(uuid.uuid4())
+JOB_ID = str(uuid.uuid4())
 
 
 class _Shutdown:
@@ -83,45 +84,51 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--source-topic",
-        default=os.environ.get("VOYANT_WINDOWED_SOURCE_TOPIC", ""),
+        required=True,
     )
     parser.add_argument(
         "--sink-topic",
-        default=os.environ.get("VOYANT_WINDOWED_SINK_TOPIC", ""),
+        required=True,
     )
     parser.add_argument(
         "--window-size-seconds",
         type=int,
-        default=int(os.environ.get("VOYANT_WINDOWED_WINDOW_SIZE_SECONDS", "60")),
+        default=60,
     )
     parser.add_argument(
         "--aggregation",
         choices=AGGREGATIONS,
-        default=os.environ.get("VOYANT_WINDOWED_AGGREGATION", "avg"),
+        default="avg",
     )
     parser.add_argument(
         "--field",
-        default=os.environ.get("VOYANT_WINDOWED_FIELD") or None,
+        default=None,
     )
     parser.add_argument(
         "--group-by",
-        default=os.environ.get("VOYANT_WINDOWED_GROUP_BY", "external_id"),
+        default="external_id",
         help="Comma-separated group fields (empty string = single global group).",
     )
     parser.add_argument(
         "--allowed-lateness",
         type=float,
-        default=float(os.environ.get("VOYANT_WINDOWED_ALLOWED_LATENESS", "0")),
+        default=0.0,
     )
     parser.add_argument(
         "--start-policy",
         choices=("earliest", "latest"),
-        default=os.environ.get("VOYANT_WINDOWED_START_POLICY", "earliest"),
+        default="earliest",
     )
     parser.add_argument(
         "--group-id",
-        default=os.environ.get("VOYANT_WINDOWED_GROUP_ID"),
+        default=None,
         help="Kafka consumer group (default: voyant-windowed-<job id>).",
+    )
+    parser.add_argument(
+        "--log-level",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"),
+        default="INFO",
+        help="Logging verbosity for this process.",
     )
     return parser
 
@@ -229,13 +236,11 @@ def run(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
     logging.basicConfig(
-        # LOG_LEVEL is deployment-supplied and may be any case ("info"/"INFO");
-        # logging requires the canonical upper-case name.
-        level=os.environ.get("LOG_LEVEL", "INFO").upper(),
+        level=args.log_level,
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
     )
-    args = build_parser().parse_args(argv)
     return run(args)
 
 

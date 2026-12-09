@@ -14,8 +14,6 @@ from typing import Any
 
 import httpx
 
-from apps.core.config import get_settings
-
 logger = logging.getLogger(__name__)
 
 
@@ -40,8 +38,13 @@ class TikaClient:
     """
 
     def __init__(self, base_url: str | None = None):
-        settings = get_settings()
-        self.base_url = base_url or getattr(settings, "tika_url", "")
+        if not base_url:
+            raise ValueError(
+                "TikaClient requires an explicit base_url — there is no Tika "
+                "URL field in apps.core.config yet (see audit report; add "
+                "Settings.tika_url to enable config-sourced construction)."
+            )
+        self.base_url = base_url
         self._client: httpx.Client | None = None
 
     def _get_client(self) -> httpx.Client:
@@ -120,6 +123,6 @@ class TikaClient:
             return False
 
 
-def get_tika_client() -> TikaClient:
-    """Factory function for the singleton Tika client."""
-    return TikaClient()
+def get_tika_client(base_url: str) -> TikaClient:
+    """Factory function for the Tika client (explicit URL — fail-closed)."""
+    return TikaClient(base_url)

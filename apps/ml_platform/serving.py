@@ -126,16 +126,18 @@ def _deserialize_model(content: bytes, fmt: str) -> Any:
 def _run_prediction(model: Any, input_data: Any, fmt: str) -> Any:
     """Run a prediction on a loaded model, handling format differences."""
     if fmt == "onnx":
+        # onnxruntime is an optional dependency — probe the import separately
+        # so ONNX inference errors below are never masked as "not installed".
         try:
             import onnxruntime as ort  # type: ignore[import-untyped]
-
-            if isinstance(model, ort.InferenceSession):
-                input_name = model.get_inputs()[0].name
-                outputs = model.run(None, {input_name: input_data})
-                result = outputs[0]
-                return result.tolist() if hasattr(result, "tolist") else result
         except ImportError:
-            pass
+            ort = None  # type: ignore[assignment]
+
+        if ort is not None and isinstance(model, ort.InferenceSession):
+            input_name = model.get_inputs()[0].name
+            outputs = model.run(None, {input_name: input_data})
+            result = outputs[0]
+            return result.tolist() if hasattr(result, "tolist") else result
 
     # sklearn-compatible models (pickle / joblib)
     if hasattr(model, "predict"):

@@ -27,8 +27,10 @@ try:
     _sock = socket.create_connection((_db_host, _db_port), timeout=1)
     _sock.close()
     DB_AVAILABLE = True
-except Exception:
-    pass
+except OSError:
+    # DB not reachable — DB-backed tests are skipped via the DB_AVAILABLE
+    # marker, so the degradation is visible in the test report.
+    DB_AVAILABLE = False
 
 
 def _make_unsaved_capsule(**kwargs) -> Capsule:

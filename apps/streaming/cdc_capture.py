@@ -14,22 +14,24 @@ module docstring of ``apps/streaming/cdc.py``.
 Run inside the Voyant application container/environment:
 
     python -m apps.streaming.cdc_capture \
-        --source "$DATABASE_URL" \
         --tables sensor_readings,sensor_status \
         --sink-topic voyant.sensor.cdc \
         --cursor-column updated_at
 
-Configuration (CLI flags override environment variables):
+Configuration is via CLI flags only (RULES §13: one source per topic — no
+scattered env-var config). The source DSN comes from the common configuration
+system (``apps.core.config.get_settings().database_url``) unless explicitly
+overridden with ``--source``; Kafka brokers come from
+``get_settings().kafka_bootstrap_servers`` via ``create_producer``.
 
-    VOYANT_CDC_SOURCE_CONNECTION_STRING   PostgreSQL DSN (required)
-    VOYANT_CDC_TABLES                     comma-separated tables (required)
-    VOYANT_CDC_SCHEMA                     schema name (default public)
-    VOYANT_CDC_SINK_TOPIC                 sink Kafka topic (required)
-    VOYANT_CDC_CURSOR_COLUMN              monotonic cursor column (required)
-    VOYANT_CDC_POLL_INTERVAL_SECONDS      poll cadence (default 5)
-    VOYANT_CDC_BATCH_SIZE                 max rows per table per poll (default 1000)
-    VOYANT_CDC_STATE_DIR                  cursor state dir (default ./cdc_state)
-    KAFKA_BOOTSTRAP_SERVERS               broker list (standard setting)
+    --source               PostgreSQL DSN (default: settings.database_url)
+    --tables               comma-separated tables (required)
+    --schema               schema name (default: public)
+    --sink-topic           sink Kafka topic (required)
+    --cursor-column        monotonic cursor column (required)
+    --poll-interval-seconds  poll cadence (default: 5)
+    --batch-size           max rows per table per poll (default: 1000)
+    --state-dir            cursor state dir (default: ./cdc_state)
 """
 
 from __future__ import annotations
@@ -37,13 +39,13 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import os
 import signal
 import sys
 import time
 from pathlib import Path
 from typing import Any
 
+from apps.core.config import get_settings
 from apps.streaming.cdc import (
     CDCError,
     connect_source,
@@ -77,38 +79,48 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--source",
-        default=os.environ.get("VOYANT_CDC_SOURCE_CONNECTION_STRING", ""),
+        default=None,
+        help=(
+            "PostgreSQL DSN to capture from. Defaults to the primary database "
+            "URL resolved by apps.core.config (single source for connection URLs)."
+        ),
     )
     parser.add_argument(
         "--tables",
-        default=os.environ.get("VOYANT_CDC_TABLES", ""),
+        required=True,
         help="Comma-separated table names.",
     )
     parser.add_argument(
         "--schema",
-        default=os.environ.get("VOYANT_CDC_SCHEMA", "public"),
+        default="public",
     )
     parser.add_argument(
         "--sink-topic",
-        default=os.environ.get("VOYANT_CDC_SINK_TOPIC", ""),
+        required=True,
     )
     parser.add_argument(
         "--cursor-column",
-        default=os.environ.get("VOYANT_CDC_CURSOR_COLUMN", ""),
+        required=True,
     )
     parser.add_argument(
         "--poll-interval-seconds",
         type=float,
-        default=float(os.environ.get("VOYANT_CDC_POLL_INTERVAL_SECONDS", "5")),
+        default=5.0,
     )
     parser.add_argument(
         "--batch-size",
         type=int,
-        default=int(os.environ.get("VOYANT_CDC_BATCH_SIZE", "1000")),
+        default=1000,
     )
     parser.add_argument(
         "--state-dir",
-        default=os.environ.get("VOYANT_CDC_STATE_DIR", "./cdc_state"),
+        default="./cdc_state",
+    )
+    parser.add_argument(
+        "--log-level",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"),
+        default="INFO",
+        help="Logging verbosity for this process.",
     )
     return parser
 
@@ -135,10 +147,14 @@ def save_cursors(state_dir: Path, cursors: dict[str, Any]) -> None:
 
 
 def run(args: argparse.Namespace) -> int:
+    # Connection URLs resolve from the common configuration system (RULES §13);
+    # --source is an explicit invocation-time override only.
+    source = args.source or get_settings().database_url
     tables = [t.strip() for t in args.tables.split(",") if t.strip()]
-    if not args.source or not tables or not args.sink_topic or not args.cursor_column:
+    if not source or not tables or not args.sink_topic or not args.cursor_column:
         logger.error(
-            "--source, --tables, --sink-topic and --cursor-column are required."
+            "A source database URL (settings.database_url or --source), --tables, "
+            "--sink-topic and --cursor-column are required."
         )
         return 2
 
@@ -150,7 +166,7 @@ def run(args: argparse.Namespace) -> int:
     cursors = load_cursors(state_dir)
 
     try:
-        conn = connect_source(args.source)
+        conn = connect_source(source)
         validate_tables(conn, args.schema, tables, cursor_column=args.cursor_column)
         producer = create_producer(client_id="voyant-cdc-capture")
     except (CDCError, StreamingIOError) as exc:
@@ -208,13 +224,12 @@ def run(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
     logging.basicConfig(
-        # LOG_LEVEL is deployment-supplied and may be any case ("info"/"INFO");
-        # logging requires the canonical upper-case name.
-        level=os.environ.get("LOG_LEVEL", "INFO").upper(),
+        level=args.log_level,
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
     )
-    return run(build_parser().parse_args(argv))
+    return run(args)
 
 
 if __name__ == "__main__":

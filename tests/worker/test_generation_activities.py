@@ -5,8 +5,6 @@ Tests the run_generators activity with real plugin registry.
 No mocking — uses real GeneratorPlugin implementations.
 """
 
-import os
-
 import pytest
 from temporalio.exceptions import ApplicationError
 
@@ -23,29 +21,6 @@ from apps.worker.activities.generation_activities import GenerationActivities
 def activities():
     """Real GenerationActivities instance."""
     return GenerationActivities()
-
-
-class TestFeatureEnabled:
-    """Tests for the _feature_enabled static method."""
-
-    def test_truthy_values(self):
-        """All truthy env values return True."""
-        for val in ("1", "true", "TRUE", "yes", "on", "ON"):
-            os.environ["VOYANT_FEATURE_GEN_FLAG"] = val
-            assert GenerationActivities._feature_enabled("gen_flag") is True
-        del os.environ["VOYANT_FEATURE_GEN_FLAG"]
-
-    def test_falsy_values(self):
-        """Non-truthy env values return False."""
-        for val in ("0", "false", "no", "off", ""):
-            os.environ["VOYANT_FEATURE_GEN_FLAG"] = val
-            assert GenerationActivities._feature_enabled("gen_flag") is False
-        del os.environ["VOYANT_FEATURE_GEN_FLAG"]
-
-    def test_missing_env(self):
-        """Missing env var returns False."""
-        os.environ.pop("VOYANT_FEATURE_MISSING_FLAG", None)
-        assert GenerationActivities._feature_enabled("missing_flag") is False
 
 
 class TestRunGenerators:
@@ -129,50 +104,6 @@ class TestRunGenerators:
             with pytest.raises(ApplicationError, match="Core generator failed"):
                 await activities.run_generators({})
         finally:
-            reset_registry()
-
-    @pytest.mark.asyncio
-    async def test_feature_flag_disabled_skips(self, activities):
-        """Generator with disabled feature flag is skipped."""
-        reset_registry()
-        os.environ.pop("VOYANT_FEATURE_GATED_GEN", None)
-
-        @register_plugin(
-            name="gated_gen",
-            category=PluginCategory.REPORT,
-            feature_flag="gated_gen",
-        )
-        class GatedGen(GeneratorPlugin):
-            def generate(self, context):
-                return {"should": "not_run"}
-
-        try:
-            result = await activities.run_generators({})
-            assert "gated_gen" not in result
-        finally:
-            reset_registry()
-
-    @pytest.mark.asyncio
-    async def test_feature_flag_enabled_runs(self, activities):
-        """Generator with enabled feature flag runs normally."""
-        reset_registry()
-        os.environ["VOYANT_FEATURE_ACTIVE_GEN"] = "true"
-
-        @register_plugin(
-            name="active_gen",
-            category=PluginCategory.REPORT,
-            feature_flag="active_gen",
-        )
-        class ActiveGen(GeneratorPlugin):
-            def generate(self, context):
-                return {"ran": True}
-
-        try:
-            result = await activities.run_generators({})
-            assert "active_gen" in result
-            assert result["active_gen"]["ran"] is True
-        finally:
-            os.environ.pop("VOYANT_FEATURE_ACTIVE_GEN", None)
             reset_registry()
 
     @pytest.mark.asyncio

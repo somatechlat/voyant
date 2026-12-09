@@ -335,22 +335,20 @@ class FlinkClient:
 
         Returns:
             True if cancellation was triggered successfully.
+
+        Raises:
+            FlinkClientError: If the request fails. A drain request is never
+                silently downgraded to a plain cancel (RULES §14).
         """
-        endpoint = f"/jobs/{job_id}"
-        if drain:
-            endpoint += "?mode=cancel"
-            # For drain, use savepoint trigger + stop
-            try:
-                self._patch(endpoint, timeout=30.0)
-                return True
-            except FlinkClientError:
-                pass
+        # Flink REST API: PATCH /jobs/:jobid?mode=cancel|drain|stop.
+        # mode=drain drains remaining input before cancelling (Flink 1.12+).
+        endpoint = f"/jobs/{job_id}?mode=drain" if drain else f"/jobs/{job_id}"
         try:
-            self._patch(f"/jobs/{job_id}", timeout=30.0)
-            logger.info("Cancelled Flink job %s", job_id)
+            self._patch(endpoint, timeout=30.0)
+            logger.info("Cancelled Flink job %s (drain=%s)", job_id, drain)
             return True
         except FlinkClientError as e:
-            logger.error("Failed to cancel job %s: %s", job_id, e)
+            logger.error("Failed to cancel job %s (drain=%s): %s", job_id, drain, e)
             raise
 
     def stop_with_savepoint(

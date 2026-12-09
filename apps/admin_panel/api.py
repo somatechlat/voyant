@@ -257,6 +257,8 @@ def get_job_detail(request, job_id: str):
 @admin_router.post("/jobs/{job_id}/cancel", response=JobActionResponse)
 def cancel_job(request, job_id: str):
     """Cancel a running job."""
+    from temporalio.service import RPCError, RPCStatusCode
+
     from apps.core.api_utils import run_async
     from apps.core.lib.temporal_client import get_temporal_client
     from apps.workflows.models import Job
@@ -292,10 +294,20 @@ def cancel_job(request, job_id: str):
                 handle = client.get_workflow_handle(f"{prefix}-{job_id}")
                 run_async(handle.cancel)
                 break
-            except Exception:
+            except RPCError as exc:
+                if exc.status != RPCStatusCode.NOT_FOUND:
+                    raise
+                # No workflow run under this prefix — probe the next one.
                 continue
     except Exception as exc:
-        logger.warning("Failed to cancel Temporal workflow for %s: %s", job_id, exc)
+        # Fail-closed (RULES §14): if Temporal cannot be reached we cannot
+        # confirm the cancellation, so the job must NOT be marked cancelled.
+        logger.error("Failed to cancel Temporal workflow for %s: %s", job_id, exc)
+        raise HttpError(
+            502,
+            f"Could not reach Temporal to cancel job {job_id}; "
+            "job status left unchanged.",
+        ) from exc
 
     job.status = "cancelled"
     job.save(update_fields=["status"])

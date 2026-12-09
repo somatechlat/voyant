@@ -250,7 +250,16 @@ def update_preferences(request, payload: PreferenceUpdateIn):
         raise HttpError(401, "Authentication required")
 
     results = []
+    valid_channels = NotificationPreference.Channel.values
     for pref in payload.preferences:
+        # Reject unknown channels loudly instead of silently storing a
+        # preference nothing will ever dispatch (RULES §14 fail-closed).
+        if pref.channel not in valid_channels:
+            raise HttpError(
+                422,
+                f"Unknown notification channel '{pref.channel}'. "
+                f"Valid channels: {', '.join(valid_channels)}",
+            )
         obj, _ = NotificationPreference.objects.update_or_create(
             tenant_id=tenant_id,
             user_id=user_id,

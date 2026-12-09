@@ -1,5 +1,6 @@
 """Tests for apps.scraper.parsing.tika_client — TikaClient and TikaResult."""
 
+import pytest
 
 from apps.scraper.parsing.tika_client import TikaClient, TikaResult, get_tika_client
 
@@ -38,11 +39,18 @@ class TestTikaResult:
 
 
 class TestTikaClientInit:
-    def test_init_default_url(self):
-        """Client should initialize with settings URL."""
-        client = TikaClient()
-        # base_url comes from settings or is empty
-        assert isinstance(client.base_url, str)
+    def test_init_requires_url(self):
+        """Construction fails closed without an explicit base_url.
+
+        There is no Tika URL field in apps.core.config yet, so the client
+        must not silently construct with an empty base_url.
+        """
+        with pytest.raises(ValueError, match="base_url"):
+            TikaClient()
+
+    def test_init_rejects_empty_url(self):
+        with pytest.raises(ValueError, match="base_url"):
+            TikaClient(base_url="")
 
     def test_init_custom_url(self):
         client = TikaClient(base_url="http://tika:9998")
@@ -91,5 +99,6 @@ class TestTikaClientIsAvailable:
 
 class TestGetTikaClient:
     def test_factory_returns_tika_client(self):
-        client = get_tika_client()
+        client = get_tika_client("http://tika:9998")
         assert isinstance(client, TikaClient)
+        assert client.base_url == "http://tika:9998"

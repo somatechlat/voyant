@@ -134,8 +134,9 @@ async def execute(request: OctopusRequest) -> OctopusResult:
         if is_remote and temp_path:
             try:
                 os.unlink(temp_path)
-            except Exception:
-                pass
+            except OSError as exc:
+                # Cleanup degradation must stay visible (RULES §14).
+                logger.warning("Failed to remove temp file %s: %s", temp_path, exc)
 
     transcription_text = _format_transcription(result, request.transcription_format)
     segments: list[dict[str, Any]] = []

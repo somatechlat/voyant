@@ -6,8 +6,6 @@ Uses real plugin registry and real data where possible. DuckDB-dependent tests
 use an in-memory database.
 """
 
-import os
-
 import duckdb
 import pytest
 from temporalio.exceptions import ApplicationError
@@ -37,37 +35,6 @@ def sample_duckdb(tmp_path):
     )
     conn.close()
     return db_path
-
-
-class TestFeatureEnabled:
-    """Tests for the _feature_enabled static method."""
-
-    def test_feature_enabled_true_values(self):
-        """All truthy env values should return True."""
-        for val in ("1", "true", "TRUE", "True", "yes", "YES", "on", "ON"):
-            os.environ["VOYANT_FEATURE_TEST_FLAG"] = val
-            assert AnalysisActivities._feature_enabled("test_flag") is True
-        del os.environ["VOYANT_FEATURE_TEST_FLAG"]
-
-    def test_feature_enabled_false_values(self):
-        """Non-truthy env values should return False."""
-        for val in ("0", "false", "no", "off", "", "maybe", "random"):
-            os.environ["VOYANT_FEATURE_TEST_FLAG"] = val
-            assert AnalysisActivities._feature_enabled("test_flag") is False
-        del os.environ["VOYANT_FEATURE_TEST_FLAG"]
-
-    def test_feature_enabled_missing_env(self):
-        """Missing env var should return False."""
-        os.environ.pop("VOYANT_FEATURE_NONEXISTENT", None)
-        assert AnalysisActivities._feature_enabled("nonexistent") is False
-
-    def test_feature_enabled_case_insensitive_flag_name(self):
-        """Flag name is uppercased to form the env key."""
-        os.environ["VOYANT_FEATURE_MY_FLAG"] = "true"
-        assert AnalysisActivities._feature_enabled("my_flag") is True
-        assert AnalysisActivities._feature_enabled("MY_FLAG") is True
-        assert AnalysisActivities._feature_enabled("My_Flag") is True
-        del os.environ["VOYANT_FEATURE_MY_FLAG"]
 
 
 class TestFetchSample:
@@ -238,48 +205,6 @@ class TestRunAnalyzers:
             with pytest.raises(ApplicationError, match="Core analyzer failed"):
                 activities.run_analyzers({"data": [{}]})
         finally:
-            reset_registry()
-
-    def test_run_analyzers_feature_flag_disabled(self, activities):
-        """Analyzer with disabled feature flag is skipped."""
-        reset_registry()
-        os.environ.pop("VOYANT_FEATURE_GATED_ANALYZER", None)
-
-        @register_plugin(
-            name="gated_analyzer",
-            category=PluginCategory.DATA_QUALITY,
-            feature_flag="gated_analyzer",
-        )
-        class GatedAnalyzer(AnalyzerPlugin):
-            def analyze(self, data, context):
-                return {"should": "not_run"}
-
-        try:
-            result = activities.run_analyzers({"data": [{}]})
-            assert "gated_analyzer" not in result
-        finally:
-            reset_registry()
-
-    def test_run_analyzers_feature_flag_enabled(self, activities):
-        """Analyzer with enabled feature flag runs normally."""
-        reset_registry()
-        os.environ["VOYANT_FEATURE_ENABLED_ANALYZER"] = "true"
-
-        @register_plugin(
-            name="enabled_analyzer",
-            category=PluginCategory.DATA_QUALITY,
-            feature_flag="enabled_analyzer",
-        )
-        class EnabledAnalyzer(AnalyzerPlugin):
-            def analyze(self, data, context):
-                return {"ran": True}
-
-        try:
-            result = activities.run_analyzers({"data": [{}]})
-            assert "enabled_analyzer" in result
-            assert result["enabled_analyzer"]["ran"] is True
-        finally:
-            os.environ.pop("VOYANT_FEATURE_ENABLED_ANALYZER", None)
             reset_registry()
 
     def test_run_analyzers_plugin_context_merge(self, activities):

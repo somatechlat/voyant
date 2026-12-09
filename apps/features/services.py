@@ -24,6 +24,19 @@ from apps.features.models import Feature, FeatureGroup, FeatureValue, FeatureVer
 logger = logging.getLogger(__name__)
 
 
+def _as_float(value: Any) -> float | None:
+    """Coerce a JSON value to float for numeric aggregation.
+
+    Returns None for non-numeric values, which are excluded from numeric
+    statistics by design — this is data classification of heterogeneous JSON,
+    not error masking.
+    """
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 class FeatureComputeService:
     """
     Compute feature values from source expressions.
@@ -211,8 +224,15 @@ class FeatureServeService:
             from django.core.cache import cache
 
             cache.set(cache_key, json.dumps(result, default=str), timeout=60)
-        except Exception:
-            pass
+        except Exception as exc:
+            # Degradation made explicit (RULES §14: never silent). The DB is
+            # the source of truth here, so serving continues; the lost cache
+            # write is reported instead of swallowed.
+            logger.warning(
+                "Feature cache write failed for %s; result served uncached: %s",
+                cache_key,
+                exc,
+            )
 
         return result
 
@@ -338,13 +358,9 @@ class FeatureStatsService:
         # FeatureValue.value is JSON, so we filter for numeric-ish values
         numeric_values: list[float] = []
         for fv in qs.iterator(chunk_size=2000):
-            v = fv.value
-            if v is None:
-                continue
-            try:
-                numeric_values.append(float(v))
-            except (TypeError, ValueError):
-                continue
+            num = _as_float(fv.value)
+            if num is not None:
+                numeric_values.append(num)
 
         if numeric_values:
             import statistics

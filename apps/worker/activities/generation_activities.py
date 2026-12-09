@@ -1,7 +1,6 @@
 """Temporal activities for artifact generation."""
 
 import logging
-import os
 from typing import Any
 
 from temporalio import activity
@@ -15,11 +14,6 @@ logger = logging.getLogger(__name__)
 class GenerationActivities:
     def __init__(self):
         pass
-
-    @staticmethod
-    def _feature_enabled(flag_name: str) -> bool:
-        env_key = f"VOYANT_FEATURE_{flag_name.upper()}"
-        return os.environ.get(env_key, "false").lower() in ("1", "true", "yes", "on")
 
     @activity.defn(name="run_generators")
     async def run_generators(self, params: dict[str, Any]) -> dict[str, Any]:
@@ -36,14 +30,6 @@ class GenerationActivities:
         activity.logger.info(f"Running {len(generator_infos)} generator plugin(s).")
 
         for info in generator_infos:
-            if info.feature_flag and not self._feature_enabled(info.feature_flag):
-                activity.logger.info(
-                    "Skipping generator '%s' because feature flag '%s' is disabled.",
-                    info.name,
-                    info.feature_flag,
-                )
-                continue
-
             try:
                 # Dynamically load and instantiate the generator plugin.
                 from apps.core.lib.plugin_registry import get_plugin

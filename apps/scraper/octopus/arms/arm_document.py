@@ -99,8 +99,9 @@ async def execute(request: OctopusRequest) -> OctopusResult:
         if is_remote:
             try:
                 Path(file_path).unlink(missing_ok=True)
-            except Exception:
-                pass
+            except OSError as exc:
+                # Cleanup degradation must stay visible (RULES §14).
+                logger.warning("Failed to remove temp file %s: %s", file_path, exc)
 
     duration_ms = int((datetime.now(UTC) - start).total_seconds() * 1000)
     return OctopusResult(

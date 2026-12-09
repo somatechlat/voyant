@@ -1,7 +1,6 @@
 """Temporal activities for data analysis."""
 
 import logging
-import os
 from typing import Any
 
 from temporalio import activity
@@ -16,11 +15,6 @@ logger = logging.getLogger(__name__)
 class AnalysisActivities:
     def __init__(self):
         self.settings = get_settings()
-
-    @staticmethod
-    def _feature_enabled(flag_name: str) -> bool:
-        env_key = f"VOYANT_FEATURE_{flag_name.upper()}"
-        return os.environ.get(env_key, "false").lower() in ("1", "true", "yes", "on")
 
     @activity.defn(name="fetch_sample")
     def fetch_sample(self, params: dict[str, Any]) -> list[dict[str, Any]]:
@@ -78,14 +72,6 @@ class AnalysisActivities:
         activity.logger.info(f"Attempting to run {len(infos)} analyzer plugin(s).")
 
         for info in infos:
-            if info.feature_flag and not self._feature_enabled(info.feature_flag):
-                activity.logger.info(
-                    "Skipping analyzer '%s' because feature flag '%s' is disabled.",
-                    info.name,
-                    info.feature_flag,
-                )
-                continue
-
             try:
                 # Dynamically load and instantiate the analyzer plugin.
                 analyzer_instance = get_plugin(info.name)

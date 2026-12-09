@@ -7,9 +7,11 @@ Voyant platform, verifies completeness, and generates a tamper-evident
 deletion certificate stored in MinIO.
 
 Domain activities:
-  - delete_ontology_objects   → removes ontology entities linked to user
+  - delete_ontology_objects   → removes ontology entities created by user
+  - delete_ml_runs            → removes artifacts linked to the user's jobs
+                                (MUST run before delete_scraper_jobs: the job
+                                row is the attribution link for artifacts)
   - delete_scraper_jobs       → removes scraper jobs/runs for user
-  - delete_ml_runs            → removes ML experiment runs and artifacts
   - anonymize_audit_logs      → redacts PII from audit log entries
   - verify_deletion           → confirms no residual user data remains
   - generate_deletion_cert    → produces JSON deletion certificate
@@ -87,16 +89,9 @@ class GDPRDeletionWorkflow:
         )
         deletion_report["domains"]["ontology"] = ontology_result
 
-        # ── Step 2: Delete scraper jobs ──────────────────────────────────
-        scraper_result = await workflow.execute_activity(
-            "delete_scraper_jobs",
-            {"tenant_id": tenant_id, "user_id": user_id},
-            start_to_close_timeout=timedelta(minutes=5),
-            retry_policy=retry_policy,
-        )
-        deletion_report["domains"]["scraper"] = scraper_result
-
-        # ── Step 3: Delete ML runs ──────────────────────────────────────
+        # ── Step 2: Delete ML artifacts ────────────────────────────────
+        # Runs before job deletion: the job row is the attribution link for
+        # artifacts, so deleting jobs first would orphan their artifacts.
         ml_result = await workflow.execute_activity(
             "delete_ml_runs",
             {"tenant_id": tenant_id, "user_id": user_id},
@@ -104,6 +99,15 @@ class GDPRDeletionWorkflow:
             retry_policy=retry_policy,
         )
         deletion_report["domains"]["ml"] = ml_result
+
+        # ── Step 3: Delete scraper jobs ─────────────────────────────────
+        scraper_result = await workflow.execute_activity(
+            "delete_scraper_jobs",
+            {"tenant_id": tenant_id, "user_id": user_id},
+            start_to_close_timeout=timedelta(minutes=5),
+            retry_policy=retry_policy,
+        )
+        deletion_report["domains"]["scraper"] = scraper_result
 
         # ── Step 4: Anonymize audit logs ────────────────────────────────
         audit_result = await workflow.execute_activity(

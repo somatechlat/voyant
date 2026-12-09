@@ -23,28 +23,50 @@ logger = logging.getLogger(__name__)
 class GDPRDeletionActivities:
     """Activities for GDPR Article 17 right-to-erasure."""
 
-    # ── Ontology objects ────────────────────────────────────────────────
+    # ── Ontology entities ──────────────────────────────────────────────
 
     @activity.defn(name="delete_ontology_objects")
     def delete_ontology_objects(self, params: dict[str, Any]) -> dict[str, Any]:
-        """Delete all ontology entities owned by / linked to the user."""
-        from apps.ontology.models import OntologyObject  # type: ignore[attr-defined]
+        """Delete ontology entities created by the user.
+
+        Covers the ontology models that carry user attribution
+        (``created_by``): ``ValueType`` and ``Function``. ``Object``/``Link``
+        rows have no user-attribution field (data-model gap — see report) and
+        cannot be erased per-user.
+        """
+        from apps.ontology.models import Function, ValueType
 
         tenant_id = params["tenant_id"]
         user_id = params["user_id"]
 
-        objs = OntologyObject.objects.filter(tenant_id=tenant_id, created_by=user_id)
-        count = objs.count()
-        objs.delete()
+        value_types = ValueType.objects.filter(
+            tenant_id=tenant_id, created_by=user_id
+        )
+        functions = Function.objects.filter(tenant_id=tenant_id, created_by=user_id)
+        vt_count = value_types.count()
+        fn_count = functions.count()
+        value_types.delete()
+        functions.delete()
 
-        logger.info("Deleted %d ontology objects for user=%s", count, user_id)
-        return {"domain": "ontology", "deleted_count": count}
+        count = vt_count + fn_count
+        logger.info("Deleted %d ontology entities for user=%s", count, user_id)
+        return {
+            "domain": "ontology",
+            "deleted_count": count,
+            "value_types": vt_count,
+            "functions": fn_count,
+        }
 
     # ── Scraper jobs ────────────────────────────────────────────────────
 
     @activity.defn(name="delete_scraper_jobs")
     def delete_scraper_jobs(self, params: dict[str, Any]) -> dict[str, Any]:
-        """Delete all scraper jobs initiated by the user."""
+        """Delete all scraper/workflow jobs initiated by the user.
+
+        Covers workflow ``Job`` rows attributable to the user via
+        ``parameters.user_id``. ``ScrapeJob`` rows carry no user attribution
+        (see report: data-model gap) and therefore cannot be erased per-user.
+        """
         from apps.workflows.models import Job
 
         tenant_id = params["tenant_id"]
@@ -56,63 +78,43 @@ class GDPRDeletionActivities:
         count = jobs.count()
         jobs.delete()
 
-        # Also clean up scraper-specific tables if present.
-        try:
-            from apps.scraper.models import ScrapeJob
-
-            scraper_jobs = ScrapeJob.objects.filter(
-                tenant_id=tenant_id,
-                created_by=user_id,
-            )
-            scraper_count = scraper_jobs.count()
-            scraper_jobs.delete()
-            count += scraper_count
-        except Exception:
-            pass
-
         logger.info("Deleted %d scraper/workflow jobs for user=%s", count, user_id)
         return {"domain": "scraper", "deleted_count": count}
 
-    # ── ML runs ─────────────────────────────────────────────────────────
+    # ── ML artifacts ───────────────────────────────────────────────────
 
     @activity.defn(name="delete_ml_runs")
     def delete_ml_runs(self, params: dict[str, Any]) -> dict[str, Any]:
-        """Delete ML experiment runs and associated artifacts."""
-        from apps.workflows.models import Artifact
+        """Delete artifacts attributable to the user.
+
+        Covers workflow ``Artifact`` rows whose ``job_id`` points at a job
+        initiated by the user (``Job.parameters.user_id``). MLflow-compatible
+        ``ml_platform.Run``/``RunArtifact`` rows carry no user-attribution
+        field (data-model gap — see report) and cannot be erased per-user.
+
+        Must run BEFORE ``delete_scraper_jobs``: the job row is the attribution
+        link for artifacts, so deleting jobs first orphans their artifacts.
+        """
+        from apps.workflows.models import Artifact, Job
 
         tenant_id = params["tenant_id"]
         user_id = params["user_id"]
 
-        # Remove artifacts whose metadata references this user
+        user_job_ids = [
+            str(jid)
+            for jid in Job.objects.filter(
+                tenant_id=tenant_id, parameters__user_id=user_id
+            ).values_list("id", flat=True)
+        ]
+
         artifacts = Artifact.objects.filter(
-            tenant_id=tenant_id,
-            metadata__user_id=user_id,
+            tenant_id=tenant_id, job_id__in=user_job_ids
         )
-        artifact_count = artifacts.count()
+        count = artifacts.count()
         artifacts.delete()
 
-        # Clean up ML-specific models if present.
-        ml_count = 0
-        try:
-            from apps.ml.models import ExperimentRun  # type: ignore[reportMissingImports]
-
-            runs = ExperimentRun.objects.filter(
-                tenant_id=tenant_id,
-                created_by=user_id,
-            )
-            ml_count = runs.count()
-            runs.delete()
-        except Exception:
-            pass
-
-        total = artifact_count + ml_count
-        logger.info("Deleted %d ML artifacts/runs for user=%s", total, user_id)
-        return {
-            "domain": "ml",
-            "deleted_count": total,
-            "artifacts": artifact_count,
-            "runs": ml_count,
-        }
+        logger.info("Deleted %d artifacts for user=%s", count, user_id)
+        return {"domain": "ml", "deleted_count": count, "artifacts": count}
 
     # ── Audit log anonymization ─────────────────────────────────────────
 
@@ -120,25 +122,23 @@ class GDPRDeletionActivities:
     def anonymize_audit_logs(self, params: dict[str, Any]) -> dict[str, Any]:
         """Anonymize PII in audit log entries rather than deleting them.
 
-        Audit logs are retained for compliance; PII fields are replaced
-        with a deterministic hash so aggregate analytics still work.
+        Audit logs are retained for compliance; the ``actor``, ``ip_address``
+        and ``user_agent`` fields are replaced with a deterministic hash so
+        aggregate analytics still work. The ``details`` JSON is retained
+        as-is (no PII contract on it — see report).
         """
+        from apps.core.models import AuditLog
+
         tenant_id = params["tenant_id"]
         user_id = params["user_id"]
         anon_hash = hashlib.sha256(f"gdpr-anon:{user_id}".encode()).hexdigest()[:16]
         anon_label = f"gdpr-anon-{anon_hash}"
 
-        count = 0
-        try:
-            from apps.audit.models import AuditLog  # type: ignore[reportMissingImports]
-
-            logs = AuditLog.objects.filter(tenant_id=tenant_id, user_id=user_id)
-            count = logs.count()
-            logs.update(
-                user_id=anon_label, ip_address="0.0.0.0", user_agent="gdpr-redacted"
-            )
-        except Exception as exc:
-            logger.warning("Audit log anonymization skipped: %s", exc)
+        logs = AuditLog.objects.filter(tenant_id=tenant_id, actor=user_id)
+        count = logs.count()
+        logs.update(
+            actor=anon_label, ip_address="0.0.0.0", user_agent="gdpr-redacted"
+        )
 
         logger.info("Anonymized %d audit log entries for user=%s", count, user_id)
         return {"domain": "audit", "anonymized_count": count}
@@ -147,59 +147,59 @@ class GDPRDeletionActivities:
 
     @activity.defn(name="verify_deletion")
     def verify_deletion(self, params: dict[str, Any]) -> dict[str, Any]:
-        """Verify no residual user data remains in any tracked table."""
+        """Verify no residual user data remains in the tracked tables.
+
+        Checks exactly the attributions the deletion activities rely on:
+        ontology ``created_by``, workflow ``Job.parameters.user_id`` and
+        audit ``actor``. Limitations are reported explicitly instead of
+        being presented as verified:
+
+        - MLflow ``ml_platform.Run``/``RunArtifact`` rows carry no user
+          attribution at all (data-model gap — see report).
+        - Artifact erasure is complete by construction inside
+          ``delete_ml_runs``; post-hoc residual detection is impossible
+          because its attribution link (the job row) is erased afterwards by
+          ``delete_scraper_jobs``.
+        """
+        from apps.core.models import AuditLog
+        from apps.ontology.models import Function, ValueType
+        from apps.workflows.models import Job
+
         tenant_id = params["tenant_id"]
         user_id = params["user_id"]
         residuals: list[str] = []
 
-        # Check ontology
-        try:
-            from apps.ontology.models import OntologyObject  # type: ignore[attr-defined]
-
-            if OntologyObject.objects.filter(
-                tenant_id=tenant_id, created_by=user_id
-            ).exists():
-                residuals.append("ontology_objects")
-        except Exception:
-            pass
-
-        # Check jobs
-        try:
-            from apps.workflows.models import Job
-
-            if Job.objects.filter(
-                tenant_id=tenant_id, parameters__user_id=user_id
-            ).exists():
-                residuals.append("jobs")
-        except Exception:
-            pass
-
-        # Check audit (should be anonymized, not deleted)
-        try:
-            from apps.audit.models import AuditLog  # type: ignore[reportMissingImports]
-
-            if AuditLog.objects.filter(tenant_id=tenant_id, user_id=user_id).exists():
-                residuals.append("audit_logs (not anonymized)")
-        except Exception:
-            pass
-
-        # Check artifacts
-        try:
-            from apps.workflows.models import Artifact
-
-            if Artifact.objects.filter(
-                tenant_id=tenant_id, metadata__user_id=user_id
-            ).exists():
-                residuals.append("artifacts")
-        except Exception:
-            pass
+        if ValueType.objects.filter(tenant_id=tenant_id, created_by=user_id).exists():
+            residuals.append("ontology_value_types")
+        if Function.objects.filter(tenant_id=tenant_id, created_by=user_id).exists():
+            residuals.append("ontology_functions")
+        if Job.objects.filter(tenant_id=tenant_id, parameters__user_id=user_id).exists():
+            residuals.append("jobs")
+        if AuditLog.objects.filter(tenant_id=tenant_id, actor=user_id).exists():
+            residuals.append("audit_logs (not anonymized)")
 
         complete = len(residuals) == 0
         return {
             "complete": complete,
             "residuals": residuals,
+            "unverified_domains": {
+                "ml_runs": (
+                    "ml_platform.Run/RunArtifact rows have no user-attribution "
+                    "field; per-user erasure is impossible until the data model "
+                    "gains one."
+                ),
+                "artifacts": (
+                    "Artifact erasure is complete by construction in "
+                    "delete_ml_runs; post-hoc residual detection is impossible "
+                    "because the attribution link (job row) is erased by "
+                    "delete_scraper_jobs."
+                ),
+            },
             "reason": (
-                "All user data removed" if complete else f"Residuals found: {residuals}"
+                "All verifiable user data removed or anonymized; "
+                "see unverified_domains"
+                if complete
+                else f"Residuals found: {residuals}"
             ),
         }
 
@@ -238,7 +238,16 @@ class GDPRDeletionActivities:
 
     @activity.defn(name="store_certificate")
     def store_certificate(self, params: dict[str, Any]) -> dict[str, Any]:
-        """Store the deletion certificate in MinIO via artifact_store."""
+        """Store the deletion certificate in MinIO via artifact_store.
+
+        Fail-closed (RULES §14): a deletion certificate that cannot be
+        persisted raises, so the workflow fails instead of returning a
+        certificate path that does not exist.
+        """
+        import io
+
+        from minio import Minio
+
         from apps.core.config import get_settings
 
         tenant_id = params["tenant_id"]
@@ -249,28 +258,20 @@ class GDPRDeletionActivities:
         settings = get_settings()
         storage_path = f"gdpr-certificates/{tenant_id}/{user_id}/{certificate_id}.json"
 
-        try:
-            from minio import Minio
-
-            client = Minio(
-                settings.minio_endpoint,
-                access_key=settings.minio_access_key,
-                secret_key=settings.minio_secret_key,
-                secure=settings.minio_secure,
-            )
-            data = json.dumps(certificate, indent=2, default=str).encode()
-            import io
-
-            client.put_object(
-                settings.minio_bucket_name,
-                storage_path,
-                io.BytesIO(data),
-                length=len(data),
-                content_type="application/json",
-            )
-            logger.info("Stored GDPR certificate at %s", storage_path)
-        except Exception as exc:
-            logger.error("Failed to store GDPR certificate: %s", exc)
-            storage_path = f"local://{storage_path}"
+        client = Minio(
+            settings.minio_endpoint,
+            access_key=settings.minio_access_key,
+            secret_key=settings.minio_secret_key,
+            secure=settings.minio_secure,
+        )
+        data = json.dumps(certificate, indent=2, default=str).encode()
+        client.put_object(
+            settings.minio_bucket_name,
+            storage_path,
+            io.BytesIO(data),
+            length=len(data),
+            content_type="application/json",
+        )
+        logger.info("Stored GDPR certificate at %s", storage_path)
 
         return {"storage_path": storage_path, "certificate_id": certificate_id}

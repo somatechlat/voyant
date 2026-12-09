@@ -11,6 +11,7 @@ import logging
 from datetime import UTC, datetime
 from typing import Any
 
+from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import async_playwright
 
 from apps.core.config import get_settings
@@ -95,11 +96,19 @@ async def execute(request: OctopusRequest) -> OctopusResult:
                             await route.abort()
                         else:
                             await route.continue_()
-                    except Exception:
+                    except PlaywrightError as exc:
+                        # Expected interception races (route already handled /
+                        # page navigated). Reported, and the request is
+                        # released so the page is not left hanging.
+                        logger.debug("Route handling race for %s: %s", req.url, exc)
                         try:
                             await route.continue_()
-                        except Exception:
-                            pass
+                        except PlaywrightError as cont_exc:
+                            logger.debug(
+                                "Route fallback continue failed for %s: %s",
+                                req.url,
+                                cont_exc,
+                            )
 
                 await page.route("**/*", _route_handler)
 

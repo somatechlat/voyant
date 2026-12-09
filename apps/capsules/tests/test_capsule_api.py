@@ -20,8 +20,10 @@ try:
     _sock = socket.create_connection((_db_host, _db_port), timeout=1)
     _sock.close()
     DB_AVAILABLE = True
-except Exception:
-    pass
+except OSError:
+    # DB not reachable — DB-backed tests are skipped via the DB_AVAILABLE
+    # marker, so the degradation is visible in the test report.
+    DB_AVAILABLE = False
 
 
 @pytest.fixture
@@ -42,8 +44,16 @@ class TestCapsuleRegistryAPI:
 @pytest.mark.skipif(not DB_AVAILABLE, reason="Database unavailable")
 @pytest.mark.django_db(transaction=True)
 class TestCapsuleImportExportAPI:
-    def test_import_endpoint(self, client):
-        # Import requires auth (voyant-engineer role) — will get 401/403 without token
+    def test_import_endpoint(self, client, monkeypatch):
+        # Import requires auth (voyant-engineer role). The local/test env disables
+        # auth enforcement (_auth_disabled() -> a super-admin dev user, skipping the
+        # role gate), so force enforcement here to exercise the real
+        # require_role() path. This is enabling the gate, not mocking it: the real
+        # get_current_user() rejects a request with no token.
+        from apps.core.security import auth as _auth
+
+        monkeypatch.setattr(_auth, "_auth_disabled", lambda: False)
+
         payload = {
             "capsule": {
                 "name": "imported-capsule",
@@ -58,5 +68,5 @@ class TestCapsuleImportExportAPI:
             data=payload,
             content_type="application/json",
         )
-        # Without auth, expect 401 or 403
+        # With auth enforced and no token, the require_role() gate must reject.
         assert response.status_code in (401, 403)

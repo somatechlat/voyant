@@ -149,23 +149,25 @@ def resolve_hostname(hostname: str) -> str | None:
         hostname (str): The hostname to resolve.
 
     Returns:
-        Optional[str]: The resolved IP address as a string, or None if resolution fails.
+        Optional[str]: The resolved IP address as a string, or None if
+        resolution fails. Security callers must treat None as
+        "unverifiable" and fail closed — never as "safe".
     """
     try:
         # Attempt to get the first IPv4 address.
         result = socket.getaddrinfo(hostname, None, socket.AF_INET, socket.SOCK_STREAM)
         if result:
             return str(result[0][4][0])
-    except socket.gaierror:
-        pass  # Hostname not found or other DNS error.
+    except socket.gaierror as exc:
+        logger.debug("No IPv4 record for %r: %s", hostname, exc)
 
     try:
         # If no IPv4 found, attempt to get the first IPv6 address.
         result = socket.getaddrinfo(hostname, None, socket.AF_INET6, socket.SOCK_STREAM)
         if result:
             return str(result[0][4][0])
-    except socket.gaierror:
-        pass  # Hostname not found or other DNS error.
+    except socket.gaierror as exc:
+        logger.debug("No IPv6 record for %r: %s", hostname, exc)
 
     return None
 
@@ -231,7 +233,16 @@ def validate_url_ssrf(url: str, resolve_dns: bool = True) -> tuple[bool, str]:
         # If it's not a direct IP, try to resolve it to an IP.
         if resolve_dns:
             resolved_ip = resolve_hostname(hostname)
-            if resolved_ip and is_ip_blocked(resolved_ip):
+            if resolved_ip is None:
+                # Fail-closed (RULES §14): an unverifiable security check must
+                # deny, not pass. An unresolvable hostname can still resolve
+                # at fetch time (DNS rebinding) to a blocked address.
+                return (
+                    False,
+                    f"DNS resolution failed for '{hostname}'; cannot verify "
+                    "the target address (fail-closed).",
+                )
+            if is_ip_blocked(resolved_ip):
                 settings = get_settings()
                 if not settings.scraper_allow_local_hosts:
                     return (
@@ -265,13 +276,20 @@ def validate_url_ssrf(url: str, resolve_dns: bool = True) -> tuple[bool, str]:
             decimal_ip = int(hostname)
             # Convert decimal integer back to IP string for blocking check.
             ip_str = str(ipaddress.ip_address(decimal_ip))
-            if is_ip_blocked(ip_str):
-                return (
-                    False,
-                    f"Decimal IP bypass attempt blocked: '{hostname}' resolves to '{ip_str}'.",
-                )
         except (ValueError, OverflowError):
-            pass  # Not a valid decimal IP representation.
+            # A numeric hostname that does not decode to any IP address is
+            # neither a routable IP nor a valid DNS name — deny instead of
+            # declaring it safe (RULES §14 fail-closed).
+            return (
+                False,
+                f"Numeric hostname '{hostname}' does not decode to a valid "
+                "IP address; blocked (fail-closed).",
+            )
+        if is_ip_blocked(ip_str):
+            return (
+                False,
+                f"Decimal IP bypass attempt blocked: '{hostname}' resolves to '{ip_str}'.",
+            )
 
     return True, "URL is safe for request."
 

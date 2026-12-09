@@ -1,7 +1,7 @@
 """Notifications — Business logic services.
 
 Provides NotificationService for creating, reading, and dispatching
-notifications across multiple channels (in-app, email, Slack).
+notifications across multiple channels (in-app, email).
 """
 
 from __future__ import annotations
@@ -41,9 +41,9 @@ class NotificationService:
         """
         Create a notification and dispatch it through enabled channels.
 
-        In-app storage is always performed. Email and Slack channels are
-        dispatched only when the user has an enabled preference for the
-        given event type on that channel (stubs for now).
+        In-app storage is always performed. The email channel is dispatched
+        only when the user has an enabled preference for the given event type
+        on that channel.
 
         Args:
             tenant_id: Tenant scope.
@@ -71,7 +71,7 @@ class NotificationService:
             resource_id=resource_id,
         )
 
-        # Dispatch to non-in-app channels (stubs)
+        # Dispatch to non-in-app channels
         NotificationService._dispatch_channels(
             tenant_id=tenant_id,
             user_id=user_id,
@@ -158,16 +158,6 @@ class NotificationService:
         if email_pref:
             NotificationService._send_email(user_id, title, message)
 
-        slack_pref = NotificationPreference.objects.filter(
-            tenant_id=tenant_id,
-            user_id=user_id,
-            event_type=notification_type,
-            channel="slack",
-            enabled=True,
-        ).first()
-        if slack_pref:
-            NotificationService._send_slack(user_id, title, message)
-
     @staticmethod
     def _send_email(user_id: str, title: str, message: str) -> None:
         """Send notification email via Django's email backend."""
@@ -191,35 +181,13 @@ class NotificationService:
             send_mail(
                 subject=f"[Voyant] {title}",
                 message=message,
-                from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "noreply@voyant.io"),
+                from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[recipient],
                 fail_silently=False,
             )
             logger.info("Email sent to %s: %s", recipient, title)
         except Exception as exc:
             logger.error("Email dispatch failed for user %s: %s", user_id, exc)
-
-    @staticmethod
-    def _send_slack(user_id: str, title: str, message: str) -> None:
-        """Send notification to Slack via incoming webhook."""
-        import httpx
-        from django.conf import settings
-
-        webhook_url = getattr(settings, "VOYANT_SLACK_WEBHOOK_URL", "")
-        if not webhook_url:
-            logger.debug("No Slack webhook configured; skipping Slack dispatch")
-            return
-
-        payload = {
-            "text": f"*{title}*\n{message}",
-            "unfurl_links": False,
-        }
-        try:
-            resp = httpx.post(webhook_url, json=payload, timeout=10.0)
-            resp.raise_for_status()
-            logger.info("Slack notification sent for user %s: %s", user_id, title)
-        except Exception as exc:
-            logger.error("Slack dispatch failed for user %s: %s", user_id, exc)
 
     @staticmethod
     def _publish_ws(tenant_id: str, user_id: str, notification: Any) -> None:
