@@ -83,12 +83,13 @@ class SourceScorer:
                 # Try to locate the year group (the 4-digit number).
                 year_str = next((g for g in groups if len(str(g)) == 4), None)
                 if year_str:
-                    try:
+                    # Regex groups can carry non-digit 4-char text; only
+                    # digit groups are year candidates (int() cannot fail on
+                    # an isdigit() string).
+                    if year_str.isdigit():
                         y = int(year_str)
                         if 1990 <= y <= datetime.now(UTC).year + 1:
                             years.append(y)
-                    except ValueError:
-                        continue
         return years
 
     def freshness_score(self, text: str, fetched_at: str | None = None) -> float:

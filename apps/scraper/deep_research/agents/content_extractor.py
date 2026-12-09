@@ -7,6 +7,7 @@ priority-based fallback chain. All extraction is deterministic.
 
 from __future__ import annotations
 
+import importlib.util
 import logging
 from typing import Any
 
@@ -24,8 +25,11 @@ try:
 
     trafilatura = _trafilatura_mod
     _TRAFILATURA_AVAILABLE = True
-except ImportError:
-    pass
+except ImportError as exc:
+    # Optional extraction library — absent at install time; the extractor
+    # chain skips it via the *_AVAILABLE flags (capability detection, not
+    # runtime engine switching). Reported, never silent.
+    logger.debug("trafilatura not installed; extractor chain will skip it: %s", exc)
 
 Document: Any = None  # type: ignore[no-redef]
 try:
@@ -33,8 +37,8 @@ try:
 
     Document = _Document_cls
     _READABILITY_AVAILABLE = True
-except ImportError:
-    pass
+except ImportError as exc:
+    logger.debug("readability not installed; extractor chain will skip it: %s", exc)
 
 newspaper: Any = None  # type: ignore[no-redef]
 try:
@@ -42,15 +46,10 @@ try:
 
     newspaper = _newspaper_mod
     _NEWSPAPER_AVAILABLE = True
-except ImportError:
-    pass
+except ImportError as exc:
+    logger.debug("newspaper3k not installed; extractor chain will skip it: %s", exc)
 
-try:
-    import importlib.util
-
-    _CRAWL4AI_AVAILABLE = importlib.util.find_spec("crawl4ai") is not None
-except ImportError:
-    pass
+_CRAWL4AI_AVAILABLE = importlib.util.find_spec("crawl4ai") is not None
 
 
 class ContentExtractor:

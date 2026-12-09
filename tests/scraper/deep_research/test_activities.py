@@ -1,12 +1,20 @@
 """Tests for apps.scraper.deep_research.activities — MinHash dedup and activity logic.
 
-Note: We replicate the pure utility functions here because importing from
-activities.py triggers a chain import through __init__.py that hits a
-pre-existing IndentationError in report_generator.py.
+The MinHash utility functions are replicated here for dependency-free tests;
+the search_all_engines activity is tested against the real class with real
+client stacks over real sockets (see TestSearchAllEngines).
 """
 
 import hashlib
+import json
+import logging
 import re
+
+import pytest
+
+from apps.scraper.deep_research.activities import DeepResearchActivities
+
+UNREACHABLE = "http://127.0.0.1:19999"
 
 _NUM_HASHES = 64
 _SHINGLE_SIZE = 5
@@ -182,3 +190,141 @@ class TestDeduplicationLogic:
         sim = _jaccard_from_signatures(sig_a, sig_b)
         # Bug: similarity is always 1.0
         assert sim == 1.0
+
+
+# ---------------------------------------------------------------------------
+# search_all_engines — fail-closed multi-source contract
+# ---------------------------------------------------------------------------
+
+
+class TestSearchAllEngines:
+    """dr_search_all_engines multi-source resilience contract.
+
+    Real integration: the real SearXNG and Serper client stacks run over real
+    sockets (an unreachable port or a real local HTTP server); only endpoint
+    URLs and credentials are redirected to test values.
+    """
+
+    @staticmethod
+    def _configure(monkeypatch, searxng_url, serper_key="", serper_url=""):
+        from django.conf import settings as django_settings
+
+        from apps.core.config import get_settings
+
+        monkeypatch.setattr(get_settings(), "searxng_url", searxng_url)
+        monkeypatch.setattr(django_settings, "SERPER_API_KEY", serper_key)
+        monkeypatch.setattr(django_settings, "SERPER_SEARCH_URL", serper_url)
+
+    @pytest.mark.asyncio
+    async def test_no_sources_configured_raises(self, monkeypatch):
+        """No source configured at all is a failure, not an empty search."""
+        self._configure(monkeypatch, searxng_url="", serper_key="")
+        with pytest.raises(RuntimeError, match="no search sources configured"):
+            await DeepResearchActivities().search_all_engines({"query": "q"})
+
+    @pytest.mark.asyncio
+    async def test_all_sources_failed_raises(self, monkeypatch):
+        """Fail-closed: a search that ran nowhere must raise, never return []."""
+        self._configure(
+            monkeypatch,
+            searxng_url=UNREACHABLE,
+            serper_key="test-key",
+            serper_url=UNREACHABLE,
+        )
+        with pytest.raises(RuntimeError, match="all search sources failed") as exc:
+            await DeepResearchActivities().search_all_engines({"query": "q"})
+        assert "searxng" in str(exc.value)
+        assert "serper" in str(exc.value)
+
+    @pytest.mark.asyncio
+    async def test_partial_failure_returns_results_and_logs_degraded(
+        self, monkeypatch, http_server, caplog
+    ):
+        """One source failing must be reported; the surviving source's results
+        are returned and the degraded outcome is logged."""
+        sx_body = json.dumps(
+            {"results": [{"url": "https://a.com", "title": "A", "content": "c"}]}
+        ).encode()
+        with http_server(200, sx_body) as (sx_url, _):
+            self._configure(
+                monkeypatch,
+                searxng_url=sx_url,
+                serper_key="test-key",
+                serper_url=UNREACHABLE,
+            )
+            with caplog.at_level(logging.WARNING):
+                out = await DeepResearchActivities().search_all_engines(
+                    {"query": "q", "max_results": 5}
+                )
+        assert [d["url"] for d in out] == ["https://a.com"]
+        assert "DEGRADED" in caplog.text
+        assert "searxng=ok" in caplog.text
+        assert "serper=failed" in caplog.text
+
+    @pytest.mark.asyncio
+    async def test_unavailable_source_is_recorded(
+        self, monkeypatch, http_server, caplog
+    ):
+        """An unconfigured source is recorded as unavailable, and the search is
+        reported as degraded."""
+        sx_body = json.dumps(
+            {"results": [{"url": "https://a.com", "title": "A"}]}
+        ).encode()
+        with http_server(200, sx_body) as (sx_url, _):
+            self._configure(monkeypatch, searxng_url=sx_url, serper_key="")
+            with caplog.at_level(logging.WARNING):
+                out = await DeepResearchActivities().search_all_engines({"query": "q"})
+        assert [d["url"] for d in out] == ["https://a.com"]
+        assert "serper=unavailable" in caplog.text
+        assert "DEGRADED" in caplog.text
+
+    @pytest.mark.asyncio
+    async def test_genuine_zero_results_returns_empty_without_raise(
+        self, monkeypatch, http_server
+    ):
+        """All sources succeeding with zero hits is a real empty search, not a
+        failure — it must NOT raise."""
+        with http_server(200, b'{"results": []}') as (sx_url, _), http_server(
+            200, b'{"organic": []}'
+        ) as (sp_url, _):
+            self._configure(
+                monkeypatch,
+                searxng_url=sx_url,
+                serper_key="test-key",
+                serper_url=sp_url,
+            )
+            out = await DeepResearchActivities().search_all_engines({"query": "q"})
+        assert out == []
+
+    @pytest.mark.asyncio
+    async def test_merges_and_deduplicates_across_sources(
+        self, monkeypatch, http_server
+    ):
+        sx_body = json.dumps(
+            {
+                "results": [
+                    {"url": "https://a.com", "title": "A"},
+                    {"url": "https://shared.com", "title": "Shared"},
+                ]
+            }
+        ).encode()
+        sp_body = json.dumps(
+            {
+                "organic": [
+                    {"link": "https://shared.com", "title": "Shared"},
+                    {"link": "https://b.com", "title": "B"},
+                ]
+            }
+        ).encode()
+        with http_server(200, sx_body) as (sx_url, _), http_server(
+            200, sp_body
+        ) as (sp_url, _):
+            self._configure(
+                monkeypatch,
+                searxng_url=sx_url,
+                serper_key="test-key",
+                serper_url=sp_url,
+            )
+            out = await DeepResearchActivities().search_all_engines({"query": "q"})
+        urls = [d["url"] for d in out]
+        assert urls == ["https://a.com", "https://shared.com", "https://b.com"]

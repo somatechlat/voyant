@@ -3,7 +3,7 @@ DeepResearchWorkflowV2 — Temporal workflow for autonomous multi-source researc
 
 Orchestrates a deterministic pipeline:
   1. Query expansion (breadth parallel)
-  2. Multi-engine search (SearXNG + Brave + Google CSE)
+  2. Multi-engine search (SearXNG + Serper)
   3. Parallel content fetch (Octopus ARM-2/3)
   4. Content extraction (trafilatura / readability / newspaper / crawl4ai)
   5. Source scoring (domain credibility DB + freshness)

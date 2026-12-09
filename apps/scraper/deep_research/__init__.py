@@ -9,7 +9,7 @@ Modules:
     workflow         — Temporal workflow orchestrating the full pipeline.
     activities       — Temporal activities for research steps.
     agents           — Deterministic research agents (query, score, extract, etc.).
-    sources          — Search engine clients (SearXNG, Brave, Google CSE).
+    sources          — Search engine clients (SearXNG, Serper).
     credibility      — Domain credibility database and scoring.
 """
 

@@ -7,15 +7,16 @@ more agents. Activities are invoked by DeepResearchWorkflowV2.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import logging
 import re
 from datetime import UTC, datetime
 from typing import Any
 
+from django.conf import settings as django_settings
 from temporalio import activity
 
-from apps.core.config import get_settings
 from apps.scraper.deep_research.agents.content_extractor import ContentExtractor
 from apps.scraper.deep_research.agents.cross_validator import CrossValidator
 from apps.scraper.deep_research.agents.query_generator import QueryGenerator
@@ -26,9 +27,8 @@ from apps.scraper.deep_research.credibility.domain_db import get_domain_credibil
 from apps.scraper.deep_research.schemas import (
     SearchResultItem,
 )
-from apps.scraper.deep_research.sources.brave_search import BraveSearchClient
-from apps.scraper.deep_research.sources.google_cse import GoogleCSEClient
 from apps.scraper.deep_research.sources.searxng_client import SearXNGClient
+from apps.scraper.deep_research.sources.serper_search import SerperSearchClient
 
 logger = logging.getLogger(__name__)
 
@@ -99,64 +99,109 @@ class DeepResearchActivities:
     @activity.defn(name="dr_search_all_engines")
     async def search_all_engines(self, params: dict[str, Any]) -> list[dict[str, Any]]:
         """
-        Search across SearXNG, Brave, and Google CSE in parallel.
+        Search all configured sources (SearXNG + Serper) in parallel and merge.
+
+        Multi-source resilience — sanctioned provider diversity, not a masked
+        failure. Every source reports its own outcome:
+          - "ok(n new / m raw)" — the source ran and returned results
+            (0 results is a genuine, successful outcome),
+          - "failed(...)" — the source raised; the message carries the reason,
+          - "unavailable(...)" — the source is not configured.
+
+        Fail-closed contract:
+          - No source configured at all -> raise RuntimeError.
+          - Every configured source failed -> raise RuntimeError (a search that
+            ran nowhere is a failure, never an empty result list).
+          - At least one source succeeded -> merged results are returned and
+            every non-ok outcome is logged at WARNING, so a degraded
+            multi-source search is distinguishable from a complete one.
+
+        Credentials come only from voyant_project/settings.py (the single point
+        of secrets). SERPER_API_KEY is the Serper (google.serper.dev) key — it
+        is NOT a Brave key: the former BraveSearchClient(SERPER_API_KEY) wiring
+        mixed up two different services, and the source is now honestly Serper.
 
         Args:
             params:
                 - query (str): The sub-query.
-                - max_results (int): Per engine.
+                - max_results (int): Per source.
                 - tenant_id (str): Tenant identifier.
 
         Returns:
-            List of serialized SearchResultItem dicts.
+            List of serialized SearchResultItem dicts, deduplicated by URL.
+
+        Raises:
+            RuntimeError: If no search source is configured, or every
+                configured source failed.
         """
         query = str(params.get("query", ""))
         max_results = int(params.get("max_results", 5))
         tenant_id = str(params.get("tenant_id", "default"))
-        settings = get_settings()
+
+        sx = SearXNGClient()
+        serper_key = django_settings.SERPER_API_KEY
+        searxng_configured = bool(sx.base_url)
+        serper_configured = bool(serper_key)
+
+        status: dict[str, str] = {}
+        if not searxng_configured:
+            status["searxng"] = "unavailable(searxng_url is empty)"
+        if not serper_configured:
+            status["serper"] = "unavailable(SERPER_API_KEY is empty)"
+        if not searxng_configured and not serper_configured:
+            raise RuntimeError(
+                "no search sources configured — need searxng_url and/or "
+                "SERPER_API_KEY"
+            )
+
+        async def _run(
+            name: str, client: Any
+        ) -> tuple[str, list[SearchResultItem] | Exception]:
+            try:
+                return name, await client.search(query, max_results, tenant_id)
+            except Exception as exc:
+                return name, exc
+
+        tasks = []
+        if searxng_configured:
+            tasks.append(_run("searxng", sx))
+        if serper_configured:
+            tasks.append(_run("serper", SerperSearchClient()))
+        gathered = await asyncio.gather(*tasks)
 
         results: list[SearchResultItem] = []
         seen_urls: set[str] = set()
-
-        # SearXNG (sovereign, zero-cost)
-        try:
-            sx = SearXNGClient()
-            sx_results = await sx.search(query, max_results, tenant_id)
-            for r in sx_results:
+        succeeded: list[str] = []
+        for name, outcome in gathered:
+            if isinstance(outcome, BaseException):
+                status[name] = f"failed({outcome})"
+                continue
+            succeeded.append(name)
+            added = 0
+            for r in outcome:
                 if r.url and r.url not in seen_urls:
                     seen_urls.add(r.url)
                     results.append(r)
-        except Exception as exc:
-            logger.warning(f"[dr_search_all_engines] SearXNG failed: {exc}")
+                    added += 1
+            status[name] = f"ok({added} new / {len(outcome)} raw)"
 
-        # Brave Search
-        try:
-            brave = BraveSearchClient(api_key=settings.serper_api_key or None)
-            brave_results = await brave.search(query, max_results, tenant_id)
-            for r in brave_results:
-                if r.url and r.url not in seen_urls:
-                    seen_urls.add(r.url)
-                    results.append(r)
-            await brave.close()
-        except Exception as exc:
-            logger.warning(f"[dr_search_all_engines] Brave failed: {exc}")
+        summary = ", ".join(f"{name}={state}" for name, state in sorted(status.items()))
 
-        # Google CSE
-        try:
-            # Re-use serper key or expect separate env vars.
-            g_cx = getattr(settings, "google_cse_cx", "")
-            g_key = getattr(settings, "google_cse_api_key", "")
-            g = GoogleCSEClient(api_key=g_key or None, cx=g_cx or None)
-            g_results = await g.search(query, max_results, tenant_id)
-            for r in g_results:
-                if r.url and r.url not in seen_urls:
-                    seen_urls.add(r.url)
-                    results.append(r)
-            await g.close()
-        except Exception as exc:
-            logger.warning(f"[dr_search_all_engines] Google CSE failed: {exc}")
+        if not succeeded:
+            raise RuntimeError(
+                f"all search sources failed for query '{query}': {summary}"
+            )
 
-        logger.info(f"[dr_search_all_engines] query='{query}' total={len(results)}")
+        degraded = [name for name, state in status.items() if not state.startswith("ok")]
+        if degraded:
+            logger.warning(
+                f"[dr_search_all_engines] DEGRADED multi-source search for "
+                f"query='{query}' — degraded sources: {degraded}; outcomes: {summary}"
+            )
+        logger.info(
+            f"[dr_search_all_engines] query='{query}' total={len(results)} "
+            f"outcomes: {summary}"
+        )
         return [r.model_dump(mode="json") for r in results]
 
     @activity.defn(name="dr_fetch_octopus")

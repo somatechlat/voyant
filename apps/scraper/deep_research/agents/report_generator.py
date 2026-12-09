@@ -150,7 +150,7 @@ class ReportGenerator:
                 "## Methodology",
                 "",
                 "1. **Query Expansion** — deterministic keyword-driven sub-query generation.",
-                "2. **Multi-Source Search** — SearXNG, Brave Search, Google CSE.",
+                "2. **Multi-Source Search** — SearXNG + Serper.",
                 "3. **Content Fetch** — Octopus ARM-2 (dynamic) and ARM-3 (evasion).",
                 "4. **Extraction** — trafilatura / readability-lxml / newspaper3k / crawl4ai.",
                 "5. **Source Scoring** — static domain credibility DB + freshness heuristics.",
