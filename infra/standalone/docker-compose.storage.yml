@@ -1,0 +1,180 @@
+# =============================================================================
+# VOYANT STANDALONE — STORAGE services
+# Stateful data stores (PostgreSQL, Redis, Kafka, MinIO).
+# =============================================================================
+# Included by ../docker-compose.yml. Anchors are defined here because YAML
+# anchors do not cross Compose include: boundaries.
+
+x-common: &common
+  restart: always
+  logging:
+    driver: json-file
+    options:
+      max-size: "100m"
+      max-file: "10"
+
+x-healthcheck: &healthcheck
+  interval: 30s
+  timeout: 20s
+  retries: 5
+  start_period: 90s
+
+
+services:
+
+  # ===========================================================================
+  # DATA INFRASTRUCTURE
+  # ===========================================================================
+  voyant_postgres:
+    <<: *common
+    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    container_name: voyant_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+    ports:
+      - "45432:5432"
+    volumes:
+      - voyant_postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      <<: *healthcheck
+      test: [ "CMD-SHELL", "pg_isready -U voyant" ]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          memory: 128M
+    networks:
+      voyant_cluster:
+        aliases:
+          - voyant-postgres
+
+
+  voyant_redis:
+    <<: *common
+    image: redis:7-alpine@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99
+    container_name: voyant_redis
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        REDIS_PASS=$$(cat /run/secrets/redis_password)
+        exec redis-server --requirepass "$$REDIS_PASS" --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    secrets:
+      - redis_password
+    ports:
+      - "45379:6379"
+    volumes:
+      - voyant_redis_data:/data
+    healthcheck:
+      <<: *healthcheck
+      test: [ "CMD-SHELL", "redis-cli -a $(cat /run/secrets/redis_password) ping" ]
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+      - voyant_cluster
+
+
+  voyant_kafka:
+    <<: *common
+    image: apache/kafka:3.7.0@sha256:41c20d65b0a2180b9deca056d47540771752e69fe9225d5748dd65a25a9675d7
+    container_name: voyant_kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: controller,broker
+      KAFKA_LISTENERS: CONTROLLER://:9093,INTERNAL://:29092,EXTERNAL://:9092
+      KAFKA_ADVERTISED_LISTENERS: ${KAFKA_ADVERTISED_LISTENERS}
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@voyant_kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      CLUSTER_ID: ${KAFKA_CLUSTER_ID}
+      KAFKA_HEAP_OPTS: -Xmx512m -Xms256m
+    ports:
+      - "45092:9092"
+    volumes:
+      - voyant_kafka_data:/var/lib/kafka/data
+    deploy:
+      resources:
+        limits:
+          cpus: '0.75'
+          memory: 768M
+        reservations:
+          memory: 256M
+    networks:
+      - voyant_cluster
+
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list >/dev/null 2>&1 || exit 1"]
+
+  voyant_minio:
+    <<: *common
+    image: minio/minio:RELEASE.2025-07-23T15-54-02Z@sha256:d249d1fb6966de4d8ad26c04754b545205ff15a62e4fd19ebd0f26fa5baacbc0
+    container_name: voyant_minio
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        export MINIO_ROOT_USER=$$(cat /run/secrets/minio_root_user)
+        export MINIO_ROOT_PASSWORD=$$(cat /run/secrets/minio_root_password)
+        exec minio server /data --console-address ":9001"
+    secrets:
+      - minio_root_user
+      - minio_root_password
+    ports:
+      - "45900:9000"
+      - "45901:9001"
+    volumes:
+      - voyant_minio_data:/data
+    healthcheck:
+      <<: *healthcheck
+      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 384M
+        reservations:
+          memory: 64M
+    networks:
+      voyant_cluster:
+        aliases:
+          - minio
+
+
+  voyant_minio_init:
+    image: minio/mc:RELEASE.2025-07-21T05-28-08Z@sha256:fb8f773eac8ef9d6da0486d5dec2f42f219358bcb8de579d1623d518c9ebd4cc
+    container_name: voyant_minio_init
+    depends_on:
+      voyant_minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      sleep 5;
+      USER=$(cat /run/secrets/minio_root_user);
+      PASS=$(cat /run/secrets/minio_root_password);
+      mc alias set minio http://minio:9000 $USER $PASS;
+      mc mb minio/artifacts --ignore-existing;
+      mc mb minio/warehouse --ignore-existing;
+      mc mb minio/staging --ignore-existing;
+      exit 0;
+      "
+    environment:
+      MINIO_INTERNAL_URL: ${MINIO_INTERNAL_URL:-http://minio:9000}
+    secrets:
+      - minio_root_user
+      - minio_root_password
+    networks:
+      - voyant_cluster

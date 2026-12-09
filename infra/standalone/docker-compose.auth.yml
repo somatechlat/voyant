@@ -1,0 +1,129 @@
+# =============================================================================
+# VOYANT STANDALONE — AUTH services
+# Identity & secrets (Vault, SpiceDB, Keycloak).
+# =============================================================================
+# Included by ../docker-compose.yml. Anchors are defined here because YAML
+# anchors do not cross Compose include: boundaries.
+
+x-common: &common
+  restart: always
+  logging:
+    driver: json-file
+    options:
+      max-size: "100m"
+      max-file: "10"
+
+x-healthcheck: &healthcheck
+  interval: 30s
+  timeout: 20s
+  retries: 5
+  start_period: 90s
+
+
+services:
+
+  # ===========================================================================
+  # SECURITY (Vault & Keycloak)
+  # ===========================================================================
+  voyant_vault:
+    <<: *common
+    image: hashicorp/vault:1.15@sha256:0450896c43b13879b19442b204ce29dd19b5a10fce43d5cf38af17da20f56f4d
+    container_name: voyant_vault
+    cap_add:
+      - IPC_LOCK
+    ports:
+      - "45820:8200"
+    environment:
+      # Dev-mode only: Vault -dev flag requires a root token ID.
+      # This is NOT a production secret — dev Vault has no real unsealing.
+      # Production Vault uses auto-unseal + AppRole/Kubernetes auth.
+      VAULT_DEV_ROOT_TOKEN_ID: "voyant-root-token"
+      VAULT_DEV_LISTEN_ADDRESS: "0.0.0.0:8200"
+    volumes:
+      - voyant_vault_data:/vault/file
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
+        reservations:
+          memory: 64M
+    networks:
+      - voyant_cluster
+
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-q", "-O-", "http://127.0.0.1:8200/v1/sys/health"]
+
+  voyant_spicedb:
+    <<: *common
+    build:
+      context: ../..
+      dockerfile: infra/standalone/Dockerfile.spicedb
+    container_name: voyant_spicedb
+    command: ["--datastore-engine", "memory"]
+    ports:
+      - "50051:50051"
+      - "50052:50052"
+      - "8443:8443"
+    secrets:
+      - spicedb_grpc_preshared_key
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 192M
+        reservations:
+          memory: 48M
+    networks:
+      - voyant_cluster
+
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 50051 || exit 1"]
+
+  voyant_keycloak:
+    <<: *common
+    image: quay.io/keycloak/keycloak:23.0@sha256:14e99d6f5dd0516a5bdc82537b732cb85469ecdb15ad7fe5f11ff67521544db8
+    container_name: voyant_keycloak
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        export KC_DB_PASSWORD=$$(cat /run/secrets/postgres_password)
+        export KEYCLOAK_ADMIN_PASSWORD=$$(cat /run/secrets/keycloak_admin_password)
+        # Production mode. HTTP is explicitly enabled: this standalone
+        # cluster terminates TLS at the ingress (voyant.soma.lat) and on
+        # localhost for tests. HTTPS key material is provisioned at deploy.
+        exec /opt/keycloak/bin/kc.sh start --import-realm --health-enabled=true --http-enabled=true
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://voyant_postgres:5432/keycloak
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_HEALTH_ENABLED: "true"
+      # Standalone cluster serves both localhost:45180 (host) and
+      # voyant_keycloak:8080 (in-cluster): derive frontend URLs per request.
+      KC_HOSTNAME_STRICT: "false"
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-voyant-admin}
+    secrets:
+      - postgres_password
+      - keycloak_admin_password
+    ports:
+      - "45180:8080"
+      - "45190:9000"
+    volumes:
+      - ./config/keycloak/realm-voyant.json:/opt/keycloak/data/import/realm-voyant.json:ro
+    depends_on:
+      voyant_postgres:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: [ "CMD-SHELL", "bash -c ':</dev/tcp/127.0.0.1/8080'" ]
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          memory: 256M
+    networks:
+      - voyant_cluster

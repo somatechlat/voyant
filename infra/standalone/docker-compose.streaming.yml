@@ -1,0 +1,293 @@
+# =============================================================================
+# VOYANT STANDALONE — STREAMING services
+# Stream processing (Flink, MQTT, windowed aggregation, CDC).
+# =============================================================================
+# Included by ../docker-compose.yml. Anchors are defined here because YAML
+# anchors do not cross Compose include: boundaries.
+
+x-common: &common
+  restart: always
+  logging:
+    driver: json-file
+    options:
+      max-size: "100m"
+      max-file: "10"
+
+x-healthcheck: &healthcheck
+  interval: 30s
+  timeout: 20s
+  retries: 5
+  start_period: 90s
+
+
+services:
+
+  # ===========================================================================
+  # STREAMING (Apache Flink)
+  # ===========================================================================
+  voyant_flink_jobmanager:
+    <<: *common
+    image: flink:1.18.1-java17@sha256:44af270538aa97418be63d0f42b2f4400d12c5e41e58813f8b4b85d52fe27f5d
+    container_name: voyant_flink_jobmanager
+    command: jobmanager
+    ports:
+      - "45082:8081"
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: voyant_flink_jobmanager
+        jobmanager.rpc.bind-address: 0.0.0.0
+        rest.address: 0.0.0.0
+        rest.bind-address: 0.0.0.0
+        env.java.opts: -Xms256m -Xmx384m
+    volumes:
+      - voyant_flink_data:/opt/flink/volume
+    networks:
+      - voyant_cluster
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:8081/overview 2>/dev/null | grep -q flink-version || exit 1"]
+      interval: 15s
+      timeout: 20s
+      retries: 15
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          memory: 128M
+
+
+  voyant_flink_taskmanager:
+    <<: *common
+    image: flink:1.18.1-java17@sha256:44af270538aa97418be63d0f42b2f4400d12c5e41e58813f8b4b85d52fe27f5d
+    container_name: voyant_flink_taskmanager
+    command: taskmanager
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: voyant_flink_jobmanager
+        taskmanager.numberOfTaskSlots: 2
+        env.java.opts: -Xms256m -Xmx384m
+    volumes:
+      - voyant_flink_data:/opt/flink/volume
+    depends_on:
+      voyant_flink_jobmanager:
+        condition: service_healthy
+    networks:
+      - voyant_cluster
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          memory: 128M
+
+  # ===========================================================================
+  # SENSOR TRANSPORT (MQTT broker + HTTP ingest bridge)
+  # ===========================================================================
+  # Devices publish to: voyant/sensors/<external_id>/telemetry
+  # Payload: {"ts": <epoch_s|iso8601>, "values": {<metric>: <number>}, "quality": "ok"}
+  # Contract + forwarding semantics: docker/mqtt_bridge/README.md
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "jps | grep -q TaskManagerRunner || exit 1"]
+
+  voyant_mqtt:
+    <<: *common
+    image: eclipse-mosquitto:2.0@sha256:6a332cc7a8dbe011cbc076180cbb76b37c6f0f55809682ea08e7980ef0112ad9
+    container_name: voyant_mqtt
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        mosquitto_passwd -c -b /mosquitto/config/password_file "$${MQTT_USERNAME:-voyant-device}" "$$(cat /run/secrets/mqtt_password)"
+        chown mosquitto:mosquitto /mosquitto/config/password_file && chmod 640 /mosquitto/config/password_file
+        exec mosquitto -c /mosquitto/config/mosquitto.conf
+    environment:
+      MQTT_USERNAME: ${MQTT_USERNAME:-voyant-device}
+    secrets:
+      - mqtt_password
+    ports:
+      - "45183:1883"
+    volumes:
+      - ../../docker/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - voyant_mqtt_data:/mosquitto/data
+    healthcheck:
+      <<: *healthcheck
+      test: [ "CMD-SHELL", "mosquitto_sub -h 127.0.0.1 -p 1883 -u \"$${MQTT_USERNAME:-voyant-device}\" -P \"$$(cat /run/secrets/mqtt_password)\" -t '$$SYS/broker/version' -C 1 -W 10" ]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          memory: 64M
+    networks:
+      - voyant_cluster
+
+
+  voyant_mqtt_bridge:
+    <<: *common
+    build:
+      context: ../..
+      dockerfile: docker/mqtt_bridge/Dockerfile
+    container_name: voyant_mqtt_bridge
+    environment:
+      VOYANT_MQTT_HOST: voyant_mqtt
+      VOYANT_MQTT_PORT: "1883"
+      VOYANT_MQTT_USERNAME: ${MQTT_USERNAME:-voyant-device}
+      VOYANT_MQTT_PASSWORD_FILE: /run/secrets/mqtt_password
+      VOYANT_INGEST_BASE_URL: ${VOYANT_INGEST_BASE_URL:-http://voyant-api:8000}
+      VOYANT_DEVICE_TOKENS_FILE: /run/secrets/mqtt_bridge_device_tokens
+      VOYANT_BRIDGE_KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      VOYANT_BRIDGE_KAFKA_TOPIC: ${VOYANT_SENSOR_READINGS_TOPIC:-voyant.sensor.readings}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    secrets:
+      - mqtt_password
+      - mqtt_bridge_device_tokens
+    depends_on:
+      voyant_mqtt:
+        condition: service_healthy
+      voyant_api:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: [ "CMD", "python", "/app/bridge.py", "--healthcheck" ]
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          memory: 64M
+    networks:
+      - voyant_cluster
+
+
+  # ===========================================================================
+  # STREAMING JOBS (Python; opt-in via: docker compose --profile streaming-jobs up -d)
+  # ===========================================================================
+  # Continuous windowed aggregation / CDC capture. The repository ships no
+  # Flink job artifact, so these run the Python engines from apps/streaming/
+  # (see apps/streaming/windowed_job.py and apps/streaming/cdc_capture.py).
+  voyant_windowed_aggregation:
+    <<: *common
+    build:
+      context: ../..
+      dockerfile: infra/standalone/Dockerfile
+      args:
+        VOYANT_WITH_TRANSCRIBE: ${VOYANT_WITH_TRANSCRIBE}
+        VOYANT_TORCH_DEVICE: ${VOYANT_TORCH_DEVICE}
+        PYTORCH_INDEX_URL_CPU: ${PYTORCH_INDEX_URL_CPU}
+        PYTORCH_INDEX_URL_CUDA: ${PYTORCH_INDEX_URL_CUDA}
+    container_name: voyant_windowed_aggregation
+    profiles: ["streaming-jobs"]
+    command: [ "python", "-m", "apps.streaming.windowed_job" ]
+    env_file:
+      - ./.env
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      VOYANT_WINDOWED_SOURCE_TOPIC: ${VOYANT_WINDOWED_SOURCE_TOPIC:-voyant.sensor.readings}
+      VOYANT_WINDOWED_SINK_TOPIC: ${VOYANT_WINDOWED_SINK_TOPIC:-voyant.sensor.aggregates}
+      VOYANT_WINDOWED_WINDOW_SIZE_SECONDS: ${VOYANT_WINDOWED_WINDOW_SIZE_SECONDS:-60}
+      VOYANT_WINDOWED_AGGREGATION: ${VOYANT_WINDOWED_AGGREGATION:-avg}
+      VOYANT_WINDOWED_FIELD: ${VOYANT_WINDOWED_FIELD:-}
+      VOYANT_WINDOWED_GROUP_BY: ${VOYANT_WINDOWED_GROUP_BY:-external_id}
+      VOYANT_WINDOWED_ALLOWED_LATENESS: ${VOYANT_WINDOWED_ALLOWED_LATENESS:-0}
+      VOYANT_WINDOWED_START_POLICY: ${VOYANT_WINDOWED_START_POLICY:-earliest}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # Shared Settings (apps/core/config.py) require these outside env=local.
+      # Values come from Docker secrets via the *_FILE convention, the same
+      # wiring as voyant_api / voyant_worker.
+      DATABASE_URL_FILE: /run/secrets/database_url
+      REDIS_URL_FILE: /run/secrets/redis_url
+      MINIO_ACCESS_KEY_FILE: /run/secrets/minio_access_key
+      MINIO_SECRET_KEY_FILE: /run/secrets/minio_secret_key
+      KEYCLOAK_CLIENT_SECRET_FILE: /run/secrets/keycloak_client_secret
+    secrets:
+      - database_url
+      - redis_url
+      - minio_access_key
+      - minio_secret_key
+      - keycloak_client_secret
+    depends_on:
+      voyant_kafka:
+        condition: service_started
+    volumes:
+      - ../../apps:/app/apps
+      - voyant_logs:/app/logs
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          memory: 64M
+    networks:
+      - voyant_cluster
+
+
+  voyant_cdc_capture:
+    <<: *common
+    build:
+      context: ../..
+      dockerfile: infra/standalone/Dockerfile
+      args:
+        VOYANT_WITH_TRANSCRIBE: ${VOYANT_WITH_TRANSCRIBE}
+        VOYANT_TORCH_DEVICE: ${VOYANT_TORCH_DEVICE}
+        PYTORCH_INDEX_URL_CPU: ${PYTORCH_INDEX_URL_CPU}
+        PYTORCH_INDEX_URL_CUDA: ${PYTORCH_INDEX_URL_CUDA}
+    container_name: voyant_cdc_capture
+    profiles: ["streaming-jobs"]
+    command: [ "python", "-m", "apps.streaming.cdc_capture" ]
+    env_file:
+      - ./.env
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      # Source DSN: an explicitly set VOYANT_CDC_SOURCE_CONNECTION_STRING (e.g.
+      # in .env for an external source) takes precedence; otherwise the app
+      # database DSN from the database_url Docker secret is captured, matching
+      # the module docstring of apps/streaming/cdc_capture.py ("--source
+      # \"$DATABASE_URL\""). Do NOT also set the plain variable empty here:
+      # that would mask the _FILE resolution in apps/core/config.py.
+      VOYANT_CDC_SOURCE_CONNECTION_STRING_FILE: /run/secrets/database_url
+      VOYANT_CDC_TABLES: ${VOYANT_CDC_TABLES:-}
+      VOYANT_CDC_SCHEMA: ${VOYANT_CDC_SCHEMA:-public}
+      VOYANT_CDC_SINK_TOPIC: ${VOYANT_CDC_SINK_TOPIC:-voyant.sensor.cdc}
+      VOYANT_CDC_CURSOR_COLUMN: ${VOYANT_CDC_CURSOR_COLUMN:-}
+      VOYANT_CDC_POLL_INTERVAL_SECONDS: ${VOYANT_CDC_POLL_INTERVAL_SECONDS:-5}
+      VOYANT_CDC_STATE_DIR: ${VOYANT_CDC_STATE_DIR:-/app/artifacts/cdc_state}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # Shared Settings (apps/core/config.py) require these outside env=local.
+      # Values come from Docker secrets via the *_FILE convention, the same
+      # wiring as voyant_api / voyant_worker.
+      DATABASE_URL_FILE: /run/secrets/database_url
+      REDIS_URL_FILE: /run/secrets/redis_url
+      MINIO_ACCESS_KEY_FILE: /run/secrets/minio_access_key
+      MINIO_SECRET_KEY_FILE: /run/secrets/minio_secret_key
+      KEYCLOAK_CLIENT_SECRET_FILE: /run/secrets/keycloak_client_secret
+    secrets:
+      - database_url
+      - redis_url
+      - minio_access_key
+      - minio_secret_key
+      - keycloak_client_secret
+    depends_on:
+      voyant_kafka:
+        condition: service_started
+    volumes:
+      - ../../apps:/app/apps
+      - voyant_artifacts:/app/artifacts
+      - voyant_logs:/app/logs
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          memory: 64M
+    networks:
+      - voyant_cluster

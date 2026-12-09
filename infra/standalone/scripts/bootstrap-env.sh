@@ -93,7 +93,6 @@ write_secret "keycloak_admin_password" "$KEYCLOAK_ADMIN_PASSWORD"
 write_secret "spicedb_grpc_preshared_key" "$SPICEDB_GRPC_PRESHARED_KEY"
 write_secret "datahub_secret" "$DATAHUB_SECRET"
 write_secret "vault_token" "$VAULT_TOKEN"
-write_secret "mcp_api_token" ""
 write_secret "mqtt_password" "$MQTT_PASSWORD"
 
 # Device bearer tokens for the MQTT -> HTTP ingest bridge ({external_id: token}).

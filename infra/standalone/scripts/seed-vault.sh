@@ -64,7 +64,6 @@ seed_secret "keycloak_admin_password"
 seed_secret "spicedb_grpc_preshared_key"
 seed_secret "vault_token"
 seed_secret "datahub_secret"
-seed_secret "mcp_api_token"
 
 echo ""
 echo "=== Vault seeding complete ==="

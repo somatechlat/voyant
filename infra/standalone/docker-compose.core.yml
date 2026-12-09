@@ -1,0 +1,226 @@
+# =============================================================================
+# VOYANT STANDALONE — CORE services
+# Voyant application layer (API, worker, dashboard).
+# =============================================================================
+# Included by ../docker-compose.yml. Anchors are defined here because YAML
+# anchors do not cross Compose include: boundaries.
+
+x-common: &common
+  restart: always
+  logging:
+    driver: json-file
+    options:
+      max-size: "100m"
+      max-file: "10"
+
+x-healthcheck: &healthcheck
+  interval: 30s
+  timeout: 20s
+  retries: 5
+  start_period: 90s
+
+
+services:
+  # ===========================================================================
+  # CORE: Voyant API
+  # ===========================================================================
+  voyant_api:
+    <<: *common
+    build:
+      context: ../..
+      dockerfile: infra/standalone/Dockerfile
+      args:
+        VOYANT_TORCH_DEVICE: ${VOYANT_TORCH_DEVICE}
+        PYTORCH_INDEX_URL_CPU: ${PYTORCH_INDEX_URL_CPU}
+        PYTORCH_INDEX_URL_CUDA: ${PYTORCH_INDEX_URL_CUDA}
+    container_name: voyant_api
+    ports:
+      - "45000:8000"
+    depends_on:
+      voyant_postgres:
+        condition: service_healthy
+      voyant_redis:
+        condition: service_healthy
+      voyant_kafka:
+        condition: service_started
+      voyant_vault:
+        condition: service_started
+    env_file:
+      - ./.env
+    environment:
+      VOYANT_ENV: ${VOYANT_ENV}
+      VOYANT_DEBUG: ${VOYANT_DEBUG}
+      VOYANT_SECRETS_BACKEND: ${VOYANT_SECRETS_BACKEND}
+      VOYANT_DEPLOYMENT_MODE: ${VOYANT_DEPLOYMENT_MODE}
+      VOYANT_ALLOWED_HOSTS: ${VOYANT_ALLOWED_HOSTS}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT}
+      VOYANT_SECRETS_VAULT_URL: "http://voyant_vault:8200"
+      VOYANT_SECRETS_VAULT_TOKEN_FILE: /run/secrets/vault_token
+      VOYANT_SECRET_KEY_FILE: /run/secrets/secret_key
+      DATABASE_URL_FILE: /run/secrets/database_url
+      REDIS_URL_FILE: /run/secrets/redis_url
+      MINIO_ACCESS_KEY_FILE: /run/secrets/minio_access_key
+      MINIO_SECRET_KEY_FILE: /run/secrets/minio_secret_key
+      KEYCLOAK_CLIENT_SECRET_FILE: /run/secrets/keycloak_client_secret
+      VOYANT_SPICEDB_GRPC_PRESHARED_KEY_FILE: /run/secrets/spicedb_grpc_preshared_key
+      DATAHUB_GMS_URL: ${DATAHUB_GMS_URL}
+      VOYANT_TRINO_HOST: voyant_trino
+      VOYANT_TRINO_PORT: 8080
+      VOYANT_TRINO_USER: voyant
+      VOYANT_TRINO_CATALOG: iceberg
+      KEYCLOAK_URL: ${KEYCLOAK_URL}
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID}
+      TEMPORAL_HOST: ${TEMPORAL_HOST}
+      TEMPORAL_TASK_QUEUE: ${TEMPORAL_TASK_QUEUE}
+      VOYANT_ENABLE_QUALITY: ${VOYANT_ENABLE_QUALITY}
+      VOYANT_ENABLE_BILLING: ${VOYANT_ENABLE_BILLING}
+      VOYANT_ENABLE_DATAHUB: ${VOYANT_ENABLE_DATAHUB}
+    secrets:
+      - secret_key
+      - database_url
+      - redis_url
+      - minio_access_key
+      - minio_secret_key
+      - keycloak_client_secret
+      - vault_token
+      - spicedb_grpc_preshared_key
+    volumes:
+      - ../../apps:/app/apps
+      - ../../admin:/app/admin
+      - ../../voyant_project:/app/voyant_project
+      - ../../manage.py:/app/manage.py
+      - ../../scripts:/app/scripts
+      - ../../tests:/app/tests
+      - ../../conftest.py:/app/conftest.py
+      - voyant_artifacts:/app/artifacts
+      - voyant_data:/app/data
+      - voyant_logs:/app/logs
+    healthcheck:
+      <<: *healthcheck
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/healthz" ]
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 768M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    networks:
+      voyant_cluster:
+        # Alias with a hyphen (valid RFC hostname). Django's split_domain_port
+        # rejects hostnames containing "_" (like the service name voyant_api)
+        # with 400 Invalid HTTP_HOST before ALLOWED_HOSTS is even consulted, so
+        # cross-container callers must address this service as voyant-api.
+        aliases:
+          - voyant-api
+
+
+  voyant_worker:
+    <<: *common
+    build:
+      context: ../..
+      dockerfile: infra/standalone/Dockerfile
+      args:
+        VOYANT_WITH_TRANSCRIBE: ${VOYANT_WITH_TRANSCRIBE}
+        VOYANT_TORCH_DEVICE: ${VOYANT_TORCH_DEVICE}
+        PYTORCH_INDEX_URL_CPU: ${PYTORCH_INDEX_URL_CPU}
+        PYTORCH_INDEX_URL_CUDA: ${PYTORCH_INDEX_URL_CUDA}
+    container_name: voyant_worker
+    command: [ "python", "-m", "apps.worker.worker_main" ]
+    ports:
+      - "45090:9090"
+    env_file:
+      - ./.env
+    environment:
+      DJANGO_SETTINGS_MODULE: voyant_project.settings
+      VOYANT_SECRETS_VAULT_URL: "http://voyant_vault:8200"
+      VOYANT_SECRETS_VAULT_TOKEN_FILE: /run/secrets/vault_token
+      VOYANT_SECRET_KEY_FILE: /run/secrets/secret_key
+      DATABASE_URL_FILE: /run/secrets/database_url
+      REDIS_URL_FILE: /run/secrets/redis_url
+      MINIO_ACCESS_KEY_FILE: /run/secrets/minio_access_key
+      MINIO_SECRET_KEY_FILE: /run/secrets/minio_secret_key
+      KEYCLOAK_CLIENT_SECRET_FILE: /run/secrets/keycloak_client_secret
+      VOYANT_SPICEDB_GRPC_PRESHARED_KEY_FILE: /run/secrets/spicedb_grpc_preshared_key
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      TEMPORAL_HOST: ${TEMPORAL_HOST}
+      TEMPORAL_TASK_QUEUE: ${TEMPORAL_TASK_QUEUE}
+      KEYCLOAK_URL: ${KEYCLOAK_URL}
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID}
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT}
+      DATAHUB_GMS_URL: ${DATAHUB_GMS_URL}
+      VOYANT_TRINO_HOST: voyant_trino
+      VOYANT_TRINO_PORT: 8080
+      VOYANT_TRINO_USER: voyant
+      VOYANT_TRINO_CATALOG: iceberg
+    secrets:
+      - secret_key
+      - database_url
+      - redis_url
+      - minio_access_key
+      - minio_secret_key
+      - keycloak_client_secret
+      - vault_token
+      - spicedb_grpc_preshared_key
+    depends_on:
+      voyant_redis:
+        condition: service_healthy
+      voyant_postgres:
+        condition: service_healthy
+      voyant_temporal:
+        condition: service_started
+    volumes:
+      - ../../apps:/app/apps
+      - ../../admin:/app/admin
+      - ../../voyant_project:/app/voyant_project
+      - ../../manage.py:/app/manage.py
+      - ../../scripts:/app/scripts
+      - ../../tests:/app/tests
+      - voyant_artifacts:/app/artifacts
+      - voyant_data:/app/data
+      - voyant_logs:/app/logs
+    healthcheck:
+      <<: *healthcheck
+      test: [ "CMD", "curl", "-f", "http://localhost:9090/metrics" ]
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+    networks:
+      - voyant_cluster
+
+
+  # ===========================================================================
+  # UI: Voyant Dashboard (Lit/Vite SPA served by nginx, proxies /v1 + /ws + /mcp)
+  # ===========================================================================
+  voyant_dashboard:
+    <<: *common
+    build:
+      context: ../../dashboard
+      dockerfile: Dockerfile
+    container_name: voyant_dashboard
+    ports:
+      - "45001:80"
+    depends_on:
+      voyant_api:
+        condition: service_started
+    healthcheck:
+      <<: *healthcheck
+      test: [ "CMD", "curl", "-sf", "http://localhost/" ]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+        reservations:
+          memory: 32M
+    networks:
+      - voyant_cluster

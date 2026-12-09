@@ -1,0 +1,153 @@
+# =============================================================================
+# VOYANT STANDALONE — EDGE services
+# Vector/edge services (etcd, Milvus, FlareSolverr, Browserless).
+# =============================================================================
+# Included by ../docker-compose.yml. Anchors are defined here because YAML
+# anchors do not cross Compose include: boundaries.
+
+x-common: &common
+  restart: always
+  logging:
+    driver: json-file
+    options:
+      max-size: "100m"
+      max-file: "10"
+
+x-healthcheck: &healthcheck
+  interval: 30s
+  timeout: 20s
+  retries: 5
+  start_period: 90s
+
+
+services:
+
+  # ===========================================================================
+  # VECTOR DATABASE (Milvus 2.4+)
+  # ===========================================================================
+  voyant_etcd:
+    <<: *common
+    container_name: voyant_etcd
+    image: quay.io/coreos/etcd:v3.5.14@sha256:42106a001d1be7fd22e48830071ceae0fe760ff2c5df8c76c0e3b586d8a1f0fc
+    environment:
+      - ETCD_AUTO_COMPACTION_MODE=revision
+      - ETCD_AUTO_COMPACTION_RETENTION=1000
+      - ETCD_QUOTA_BACKEND_BYTES=4294967296
+      - ETCD_SNAPSHOT_COUNT=50000
+    volumes:
+      - voyant_etcd_data:/etcd
+    command: >
+      etcd -advertise-client-urls http://127.0.0.1:2379
+      -listen-client-urls http://0.0.0.0:2379
+      --data-dir /etcd
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "etcdctl", "endpoint", "health"]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          memory: 64M
+    networks:
+      - voyant_cluster
+
+
+  voyant_milvus:
+    <<: *common
+    container_name: voyant_milvus
+    image: milvusdb/milvus:v2.4.17@sha256:27de2175c84dc1180a1c4c338e677eb1156d4501091f01682b4380ea690eae5b
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        export MINIO_ACCESS_KEY_ID=$$(cat /run/secrets/minio_access_key)
+        export MINIO_SECRET_ACCESS_KEY=$$(cat /run/secrets/minio_secret_key)
+        exec milvus run standalone
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      ETCD_ENDPOINTS: voyant_etcd:2379
+      MINIO_ADDRESS: minio
+    secrets:
+      - minio_access_key
+      - minio_secret_key
+    volumes:
+      - voyant_milvus_data:/var/lib/milvus
+    ports:
+      - "19530:19530"
+      - "9091:9091"
+    depends_on:
+      voyant_etcd:
+        condition: service_healthy
+      voyant_minio:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          memory: 256M
+    networks:
+      - voyant_cluster
+
+
+  # ===========================================================================
+  # ANTI-BOT BYPASS (FlareSolverr)
+  # ===========================================================================
+  voyant_flaresolverr:
+    <<: *common
+    container_name: voyant_flaresolverr
+    image: ghcr.io/flaresolverr/flaresolverr:v3.5.2@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767
+    environment:
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - CAPTCHA_SOLVER=${CAPTCHA_SOLVER:-none}
+    ports:
+      - "45191:8191"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          memory: 64M
+    networks:
+      - voyant_cluster
+
+  # ===========================================================================
+  # MANAGED BROWSER POOL (Browserless)
+  # ===========================================================================
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request;urllib.request.urlopen('http://localhost:8191/', timeout=5)\""]
+
+  voyant_browserless:
+    <<: *common
+    container_name: voyant_browserless
+    image: ghcr.io/browserless/chromium@sha256:9262585a695c77c81f499b0436963a6038c7706730d120c50647f7f786fc51eb
+    environment:
+      - MAX_CONCURRENT_SESSIONS=10
+      - CONNECTION_TIMEOUT=60000
+      - PREBOOT_CHROME=true
+    ports:
+      - "45300:3000"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          memory: 128M
+    networks:
+      - voyant_cluster
+
+# =============================================================================
+# NETWORK: voyant_cluster
+# =============================================================================
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "node -e \"require('http').get('http://localhost:3000/pressure',r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))\""]

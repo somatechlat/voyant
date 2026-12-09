@@ -1,0 +1,122 @@
+# =============================================================================
+# VOYANT STANDALONE — SEARCH services
+# Discovery + orchestration (SearXNG, Temporal).
+# =============================================================================
+# Included by ../docker-compose.yml. Anchors are defined here because YAML
+# anchors do not cross Compose include: boundaries.
+
+x-common: &common
+  restart: always
+  logging:
+    driver: json-file
+    options:
+      max-size: "100m"
+      max-file: "10"
+
+x-healthcheck: &healthcheck
+  interval: 30s
+  timeout: 20s
+  retries: 5
+  start_period: 90s
+
+
+services:
+
+  voyant_searxng:
+    <<: *common
+    image: searxng/searxng:2026.12.6-410179429@sha256:649ac027b32c7175cd21f7dfb52d2aac208a4366d8fdb5df9861320b8c377581
+    container_name: voyant_searxng
+    ports:
+      - "45088:8080"
+    volumes:
+      - ./config/searxng:/etc/searxng:rw
+    secrets:
+      - searxng_secret
+    environment:
+      - SEARXNG_BASE_URL=http://localhost:8080/
+    entrypoint: ["/bin/sh", "-c", "export SEARXNG_SECRET=$(cat /run/secrets/searxng_secret) && exec /usr/local/searxng/entrypoint.sh"]
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
+        reservations:
+          memory: 64M
+    networks:
+      - voyant_cluster
+
+  # ===========================================================================
+  # TEMPORAL (Workflow Orchestration)
+  # ===========================================================================
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request;urllib.request.urlopen('http://localhost:8080/healthz', timeout=5)\""]
+
+  voyant_temporal:
+    <<: *common
+    image: temporalio/auto-setup:1.24.2@sha256:10e8c557ace5fa4aa99217637e7b9969316e89b929a3bfb117853a5417eef25c
+    container_name: voyant_temporal
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        export POSTGRES_PWD=$$(cat /run/secrets/postgres_password)
+        exec /etc/temporal/entrypoint.sh autosetup
+    environment:
+      DB: postgres12
+      DB_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_SEEDS: ${POSTGRES_HOST}
+    secrets:
+      - postgres_password
+    ports:
+      - "45233:7233"
+    depends_on:
+      voyant_postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 384M
+        reservations:
+          memory: 128M
+    networks:
+      - voyant_cluster
+
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "tctl --address voyant_temporal:7233 cluster health >/dev/null 2>&1 || exit 1"]
+
+  voyant_temporal_ui:
+    <<: *common
+    image: temporalio/ui:2.60.0@sha256:8b80702129a0bb3966eac8a5e8b91e7a08fc39e1eb47817ad77d4a70a2049078
+    container_name: voyant_temporal_ui
+    environment:
+      - TEMPORAL_ADDRESS=voyant_temporal:7233
+      - TEMPORAL_CORS_ORIGINS=${TEMPORAL_CORS_ORIGINS}
+    ports:
+      - "45089:8080"
+    depends_on:
+      - voyant_temporal
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+        reservations:
+          memory: 32M
+    networks:
+      - voyant_cluster
+
+  # ===========================================================================
+  # ANALYTICS (Trino)
+  # ===========================================================================
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "wget -q -O /dev/null -T 5 http://localhost:8080/ || exit 1"]

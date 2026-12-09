@@ -1,0 +1,280 @@
+# =============================================================================
+# VOYANT STANDALONE — DATAHUB services
+# Analytics/query plane (Trino, Elasticsearch, DataHub).
+# =============================================================================
+# Included by ../docker-compose.yml. Anchors are defined here because YAML
+# anchors do not cross Compose include: boundaries.
+
+x-common: &common
+  restart: always
+  logging:
+    driver: json-file
+    options:
+      max-size: "100m"
+      max-file: "10"
+
+x-healthcheck: &healthcheck
+  interval: 30s
+  timeout: 20s
+  retries: 5
+  start_period: 90s
+
+
+services:
+  voyant_trino:
+    <<: *common
+    image: trinodb/trino:434@sha256:5d0df331a684e4ba73ad9afc68074e8c6c34c096230ed1bb111035a4364c936b
+    container_name: voyant_trino
+    ports:
+      - "45080:8080"
+    volumes:
+      - ./config/trino:/etc/trino:ro
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 768M
+        reservations:
+          memory: 256M
+    networks:
+      - voyant_cluster
+
+  # ===========================================================================
+  # GOVERNANCE (DataHub)
+  # ===========================================================================
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/v1/info >/dev/null || exit 1"]
+
+  voyant_elasticsearch:
+    <<: *common
+    image: elasticsearch:7.17.16@sha256:fa2d4b8b61463150d12533712cd7e656423ec9d1fb1ea81dc6bade7816ad528d
+    container_name: voyant_elasticsearch
+    environment:
+      discovery.type: single-node
+      ES_JAVA_OPTS: -Xms256m -Xmx256m
+      xpack.security.enabled: "false"
+    ports:
+      - "45200:9200"
+    volumes:
+      - voyant_elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          memory: 512M
+    networks:
+      - voyant_cluster
+
+
+  # One-shot: applies DataHub's official v0.12.1 PostgreSQL schema
+  # (docker/postgres-setup/init.sql) to the "datahub" database.
+  # See scripts/datahub-postgres-init.sql for provenance.
+  voyant_datahub_postgres_init:
+    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    container_name: voyant_datahub_postgres_init
+    profiles: [ "datahub" ]
+    depends_on:
+      voyant_postgres:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        export PGPASSWORD=$$(cat /run/secrets/postgres_password)
+        exec psql -h voyant_postgres -U "${POSTGRES_USER}" -d datahub -v ON_ERROR_STOP=1 -f /datahub-postgres-init.sql
+    secrets:
+      - postgres_password
+    volumes:
+      - ./scripts/datahub-postgres-init.sql:/datahub-postgres-init.sql:ro
+    networks:
+      - voyant_cluster
+
+
+  # One-shot: DataHub v0.12.1 elasticsearch-setup (upstream
+  # docker-compose.quickstart.yml runs it before datahub-upgrade). Its
+  # /create-indices.sh manages exactly the usage-analytics resources the
+  # SystemUpdate index build does NOT create: the datahub_usage_event data
+  # stream + ILM policy + index template. Without it GMS's AnalyticsService
+  # logs "no such index [datahub_usage_event]" on every scheduled run.
+  # Env names verified against the pinned image's Cmd and /create-indices.sh.
+  voyant_datahub_elasticsearch_setup:
+    image: linkedin/datahub-elasticsearch-setup:v0.12.1@sha256:432c1a0f0aa2d155bc614999ef747beb39bf9de28248c113b8423b3f60b2998d
+    container_name: voyant_datahub_elasticsearch_setup
+    profiles: [ "datahub" ]
+    depends_on:
+      voyant_elasticsearch:
+        condition: service_healthy
+    environment:
+      ELASTICSEARCH_HOST: voyant_elasticsearch
+      ELASTICSEARCH_PORT: "9200"
+      ELASTICSEARCH_USE_SSL: "false"
+      ELASTICSEARCH_PROTOCOL: http
+      USE_AWS_ELASTICSEARCH: "false"
+    labels:
+      datahub_setup_job: "true"
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+      - voyant_cluster
+
+
+  # One-shot: DataHub v0.12.1 SystemUpdate (upstream docker-compose.quickstart.yml
+  # runs "datahub-upgrade" with -u SystemUpdate before GMS). It builds the
+  # Elasticsearch indices and publishes completion to DataHubUpgradeHistory_v1;
+  # GMS bootstrap step WaitForSystemUpdateStep blocks until that event arrives.
+  voyant_datahub_upgrade:
+    image: acryldata/datahub-upgrade:v0.12.1@sha256:59f670542527ce48e5d4f815dd48bf316b62793af010c60843b4c71e775f6b96
+    container_name: voyant_datahub_upgrade
+    profiles: [ "datahub" ]
+    depends_on:
+      voyant_datahub_elasticsearch_setup:
+        condition: service_completed_successfully
+      voyant_datahub_postgres_init:
+        condition: service_completed_successfully
+      voyant_postgres:
+        condition: service_healthy
+      voyant_elasticsearch:
+        condition: service_healthy
+      voyant_kafka:
+        condition: service_started
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        export EBEAN_DATASOURCE_PASSWORD=$$(cat /run/secrets/postgres_password)
+        exec java -Xms256m -Xmx512m -jar /datahub/datahub-upgrade/bin/datahub-upgrade.jar -u SystemUpdate
+    environment:
+      EBEAN_DATASOURCE_URL: jdbc:postgresql://voyant_postgres:5432/datahub
+      EBEAN_DATASOURCE_DRIVER: org.postgresql.Driver
+      EBEAN_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      ELASTICSEARCH_HOST: voyant_elasticsearch
+      ELASTICSEARCH_PORT: "9200"
+      ELASTICSEARCH_BUILD_INDICES_CLONE_INDICES: "false"
+      ENTITY_REGISTRY_CONFIG_PATH: /datahub/datahub-gms/resources/entity-registry.yml
+      GRAPH_SERVICE_IMPL: elasticsearch
+      KAFKA_BOOTSTRAP_SERVER: voyant_kafka:29092
+      # No Confluent Schema Registry in this stack; DataHub's built-in
+      # Kafka-topic-backed registry (application.yml:
+      # kafka.schemaRegistry.type <- SCHEMA_REGISTRY_TYPE, enum INTERNAL|KAFKA|AWS_GLUE).
+      SCHEMA_REGISTRY_TYPE: INTERNAL
+    secrets:
+      - postgres_password
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    networks:
+      - voyant_cluster
+
+
+  voyant_datahub_gms:
+    <<: *common
+    image: linkedin/datahub-gms:v0.12.1@sha256:ea83bbe6caa5b0682534e87528507701524eea54ce99063e9ae81362686363a1
+    container_name: voyant_datahub_gms
+    profiles: [ "datahub" ]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        export EBEAN_DATASOURCE_PASSWORD=$$(cat /run/secrets/postgres_password)
+        exec /datahub/datahub-gms/scripts/start.sh
+    environment:
+      DATAHUB_GMS_PORT: "8080"
+      # Ebean metadata store -> PostgreSQL ("datahub" DB, schema created by
+      # voyant_datahub_postgres_init). Names verified against the image:
+      # application.yml maps ebean.url/username/password/driver <- EBEAN_* env
+      # vars; scripts/start.sh uses EBEAN_DATASOURCE_HOST for its tcp wait.
+      EBEAN_DATASOURCE_HOST: voyant_postgres:5432
+      EBEAN_DATASOURCE_URL: jdbc:postgresql://voyant_postgres:5432/datahub
+      EBEAN_DATASOURCE_DRIVER: org.postgresql.Driver
+      EBEAN_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      KAFKA_BOOTSTRAP_SERVER: voyant_kafka:29092
+      # No Confluent Schema Registry in this stack; use DataHub's built-in
+      # Kafka-topic-backed registry (image's application.yml:
+      # kafka.schemaRegistry.type <- SCHEMA_REGISTRY_TYPE, enum INTERNAL|KAFKA|AWS_GLUE).
+      # INTERNAL mode keeps Confluent-format serdes pointed at
+      # kafka.schemaRegistry.url <- KAFKA_SCHEMAREGISTRY_URL, and GMS itself
+      # serves that Confluent-compatible API via the schemaRegistryServlet
+      # (web.xml: /schema-registry/*) + SchemaRegistryController (@RequestMapping
+      # "/api", gated on kafka.schemaRegistry.type=INTERNAL). Verified routes in
+      # the running image: GET  /schema-registry/api/            -> 200 (gate probe)
+      #                     POST /schema-registry/api/subjects/<t>-value/versions
+      #                                                          -> {"id": N}
+      # The bootstrap gate (OnBootApplicationListener) polls this exact URL and
+      # exits unless it returns 200/301/302/401/403.
+      SCHEMA_REGISTRY_TYPE: INTERNAL
+      KAFKA_SCHEMAREGISTRY_URL: http://localhost:8080/schema-registry/api/
+      ELASTICSEARCH_HOST: voyant_elasticsearch
+      ELASTICSEARCH_PORT: "9200"
+      ENTITY_REGISTRY_CONFIG_PATH: /datahub/datahub-gms/resources/entity-registry.yml
+      # Distinct consumer group for the upgrade-history listener (upstream
+      # quickstart does the same) so GMS does not compete with datahub-upgrade
+      # for DataHubUpgradeHistory_v1 partitions.
+      DATAHUB_UPGRADE_HISTORY_KAFKA_CONSUMER_GROUP_ID: generic-duhe-consumer-job-client-gms
+      SKIP_NEO4J_CHECK: "true"
+      JAVA_OPTS: -Xms256m -Xmx512m
+    secrets:
+      - postgres_password
+    ports:
+      - "45081:8080"
+    depends_on:
+      voyant_datahub_upgrade:
+        condition: service_completed_successfully
+      voyant_datahub_postgres_init:
+        condition: service_completed_successfully
+      voyant_postgres:
+        condition: service_healthy
+      voyant_kafka:
+        condition: service_started
+      voyant_elasticsearch:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    networks:
+      voyant_cluster:
+        aliases:
+          - voyant-datahub-gms
+
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health >/dev/null || exit 1"]
+
+  voyant_datahub_frontend:
+    <<: *common
+    image: linkedin/datahub-frontend-react:v0.12.1@sha256:409f972fb699f1d1e01cbc45d4b4e401233c052f44a4f98f2f513bc058b14a4d
+    container_name: voyant_datahub_frontend
+    profiles: [ "datahub" ]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        export DATAHUB_SECRET=$$(cat /run/secrets/datahub_secret)
+        exec /start.sh
+    environment:
+      DATAHUB_GMS_HOST: voyant-datahub-gms
+      DATAHUB_GMS_PORT: "8080"
+      KAFKA_BOOTSTRAP_SERVER: voyant_kafka:29092
+    secrets:
+      - datahub_secret
+    ports:
+      - "45002:9002"
+    depends_on:
+      - voyant_datahub_gms
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    networks:
+      - voyant_cluster
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 9002"]
