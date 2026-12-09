@@ -2,8 +2,8 @@
 
 from apps.governance.lib.contract_validator import (
     DataContractValidator,
-    DataQualityRuleValidator,  # type: ignore[attr-defined]
-    JSONSchemaValidator,  # type: ignore[attr-defined]
+    QualityRuleValidator,
+    SchemaValidator,
     ValidationResult,
 )
 
@@ -43,11 +43,11 @@ class TestValidationResult:
         assert result.failed_rows == 0
 
 
-class TestJSONSchemaValidator:
-    """Test JSONSchemaValidator (stub implementation)."""
+class TestSchemaValidator:
+    """Test SchemaValidator."""
 
     def setup_method(self):
-        self.validator = JSONSchemaValidator()
+        self.validator = SchemaValidator()
 
     def test_validate_schema_returns_valid(self):
         data = {"name": "test", "value": 42}
@@ -74,11 +74,11 @@ class TestJSONSchemaValidator:
         assert result.valid is True
 
 
-class TestDataQualityRuleValidator:
-    """Test DataQualityRuleValidator (stub implementation)."""
+class TestQualityRuleValidator:
+    """Test QualityRuleValidator."""
 
     def setup_method(self):
-        self.validator = DataQualityRuleValidator()
+        self.validator = QualityRuleValidator()
 
     def test_validate_quality_rules_returns_valid(self):
         data = [{"col1": "a"}, {"col1": "b"}]
@@ -150,8 +150,8 @@ class TestDataContractValidator:
         assert result.checked_rows == 10
 
     def test_validator_initialization_with_custom_validators(self):
-        custom_schema = JSONSchemaValidator()
-        custom_quality = DataQualityRuleValidator()
+        custom_schema = SchemaValidator()
+        custom_quality = QualityRuleValidator()
         validator = DataContractValidator(
             schema_validator=custom_schema,
             quality_validator=custom_quality,
@@ -161,5 +161,5 @@ class TestDataContractValidator:
 
     def test_validator_default_initialization(self):
         validator = DataContractValidator()
-        assert isinstance(validator.schema_validator, JSONSchemaValidator)
-        assert isinstance(validator.quality_validator, DataQualityRuleValidator)
+        assert isinstance(validator.schema_validator, SchemaValidator)
+        assert isinstance(validator.quality_validator, QualityRuleValidator)

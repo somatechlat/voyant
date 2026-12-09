@@ -229,11 +229,11 @@ class TestDruidDatasourceParsing:
 
 class TestFactoryFunctions:
     def test_get_druid_client(self):
-        client = get_druid_client()
+        client = get_druid_client("http://druid:8082")
         assert isinstance(client, DruidClient)
         assert client.engine == "druid"
 
     def test_get_pinot_client(self):
-        client = get_pinot_client()
+        client = get_pinot_client("http://pinot:9000")
         assert isinstance(client, DruidClient)
         assert client.engine == "pinot"

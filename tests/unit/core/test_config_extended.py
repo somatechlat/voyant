@@ -375,7 +375,9 @@ class TestSettingsClassVars:
         assert "minio_access_key" in Settings.SECRET_KEYS
         assert "minio_secret_key" in Settings.SECRET_KEYS
         assert "keycloak_client_secret" in Settings.SECRET_KEYS
-        assert "serper_api_key" in Settings.SECRET_KEYS
+        # Third-party AI/search keys (Serper, LLM) live in voyant_project/settings.py
+        # — the single point for that domain — not in the config.py secrets backend.
+        assert "serper_api_key" not in Settings.SECRET_KEYS
         assert "spicedb_grpc_preshared_key" in Settings.SECRET_KEYS
         assert "motherduck_token" in Settings.SECRET_KEYS
 

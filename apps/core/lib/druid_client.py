@@ -13,8 +13,6 @@ from typing import Any
 
 import httpx
 
-from apps.core.config import get_settings
-
 logger = logging.getLogger(__name__)
 
 
@@ -49,9 +47,15 @@ class DruidClient:
     Also compatible with Apache Pinot's SQL endpoint.
     """
 
-    def __init__(self, base_url: str | None = None, engine: str = "druid"):
-        settings = get_settings()
-        self.base_url = base_url or getattr(settings, "druid_url", "")
+    def __init__(self, base_url: str, engine: str = "druid"):
+        if not base_url:
+            raise ValueError(
+                "DruidClient requires an explicit base_url — there is no "
+                "Druid/Pinot URL field in apps.core.config yet (see audit "
+                "report; add Settings.druid_url to enable config-sourced "
+                "construction)."
+            )
+        self.base_url = base_url
         self.engine = engine
         self._client: httpx.Client | None = None
 
@@ -148,11 +152,11 @@ class DruidClient:
             return False
 
 
-def get_druid_client() -> DruidClient:
-    """Factory function for the singleton Druid client."""
-    return DruidClient()
+def get_druid_client(base_url: str) -> DruidClient:
+    """Factory function for the Druid client (explicit URL — fail-closed)."""
+    return DruidClient(base_url)
 
 
-def get_pinot_client() -> DruidClient:
-    """Factory function for the singleton Pinot client."""
-    return DruidClient(engine="pinot")
+def get_pinot_client(base_url: str) -> DruidClient:
+    """Factory function for the Pinot client (explicit URL — fail-closed)."""
+    return DruidClient(base_url, engine="pinot")

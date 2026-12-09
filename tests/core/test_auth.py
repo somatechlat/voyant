@@ -4,10 +4,14 @@ from ninja.errors import HttpError
 from apps.core.security.auth import KeycloakAuth
 
 
-@pytest.mark.django_db
 class TestKeycloakAuthIntegration:
     """
     Integration tests for KeycloakAuth using a real Keycloak instance.
+
+    KeycloakAuth performs only HTTP (JWKS fetch) and JWT crypto — it never
+    touches the database. These tests therefore require NO DB access and must
+    NOT carry a ``django_db`` marker (an incorrect marker here forces a spurious
+    DB connection and errors at setup).
     """
 
     def test_keycloak_jwks_fetch(self):

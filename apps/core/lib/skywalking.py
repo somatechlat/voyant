@@ -10,9 +10,8 @@ from __future__ import annotations
 
 import logging
 import os
+import socket
 from typing import Any
-
-from apps.core.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -20,21 +19,29 @@ _tracer_provider = None
 _tracer = None
 
 
-def init_tracing() -> None:
+def init_tracing(endpoint: str | None = None) -> None:
     """
     Initialize OpenTelemetry tracing with SkyWalking OTLP exporter.
 
     Sets up the TracerProvider with OTLP gRPC exporter pointing to the
     SkyWalking OAP server's OTLP receiver. Adds resource attributes for
     service identification.
+
+    Args:
+        endpoint: SkyWalking OAP OTLP receiver URL (e.g.
+            ``http://skywalking-oap:11800``). There is currently no settings
+            source for this (see audit report — ``apps.core.config`` needs a
+            ``skywalking_otlp_endpoint`` field), so callers must pass it
+            explicitly. When omitted, tracing stays disabled and the
+            degradation is logged loudly — never silently.
     """
     global _tracer_provider, _tracer
 
-    settings = get_settings()
-    otlp_endpoint = getattr(settings, "skywalking_otlp_endpoint", "")
-
-    if not otlp_endpoint:
-        logger.info("SkyWalking OTLP endpoint not configured, tracing disabled")
+    if not endpoint:
+        logger.warning(
+            "SkyWalking OTLP endpoint not provided; distributed tracing is "
+            "DISABLED (explicit degradation, not a silent default)"
+        )
         return
 
     try:
@@ -50,18 +57,19 @@ def init_tracing() -> None:
             {
                 "service.name": "voyant",
                 "service.version": "3.0.0",
-                "service.instance.id": os.environ.get("HOSTNAME", "local"),
+                "service.instance.id": os.environ.get("HOSTNAME")
+                or socket.gethostname(),
             }
         )
 
         _tracer_provider = TracerProvider(resource=resource)
-        exporter = OTLPSpanExporter(endpoint=otlp_endpoint, insecure=True)
+        exporter = OTLPSpanExporter(endpoint=endpoint, insecure=True)
         _tracer_provider.add_span_processor(BatchSpanProcessor(exporter))
 
         trace.set_tracer_provider(_tracer_provider)
         _tracer = trace.get_tracer("voyant", "3.0.0")
 
-        logger.info("SkyWalking tracing initialized: %s", otlp_endpoint)
+        logger.info("SkyWalking tracing initialized: %s", endpoint)
     except ImportError:
         logger.warning("OpenTelemetry packages not installed, tracing disabled")
     except Exception as exc:

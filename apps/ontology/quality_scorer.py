@@ -52,6 +52,20 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
+
+def _as_float(value: Any) -> float | None:
+    """Coerce a cell value to float for range checks.
+
+    Returns None for non-numeric values, which are classified as out-of-range
+    by design (see the accuracy dimension) — data classification, not error
+    masking.
+    """
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 # ---------------------------------------------------------------------------
 # Weights — §4.4 CATALOG Data Quality Scoring
 # ---------------------------------------------------------------------------
@@ -341,11 +355,9 @@ class DataQualityScorer:
             if col_name in (value_ranges or {}):
                 lo, hi = value_ranges[col_name]  # type: ignore[index]
                 for v in non_null_values:
-                    try:
-                        fval = float(v)
-                        if fval < lo or fval > hi:
-                            out_of_range += 1
-                    except (ValueError, TypeError):
+                    fval = _as_float(v)
+                    if fval is None or fval < lo or fval > hi:
+                        # Non-numeric values count as out-of-range.
                         out_of_range += 1
             accuracy = ((len(non_null_values) - out_of_range) / len(non_null_values) * 100) if non_null_values else 100.0
 
@@ -526,12 +538,11 @@ class DataQualityScorer:
                 if val is None or str(val).strip() == "":
                     continue
                 total += 1
-                try:
-                    fval = float(val)
-                    if lo <= fval <= hi:
-                        in_range += 1
-                except (ValueError, TypeError):
-                    pass  # Non-numeric = out of range
+                fval = _as_float(val)
+                # Non-numeric values count as out-of-range (documented in
+                # _as_float); total already includes them.
+                if fval is not None and lo <= fval <= hi:
+                    in_range += 1
 
         if total == 0:
             return 100.0

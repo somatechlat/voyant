@@ -41,10 +41,9 @@ from apps.workspaces.api import workspaces_router
 # Use a unique namespace during testing to avoid NinjaAPI registry collisions
 urls_namespace = "v1"
 if "pytest" in sys.modules:
-    try:
-        NinjaAPI._registry.clear()  # type: ignore[attr-defined]
-    except Exception:
-        pass
+    # NinjaAPI._registry always exists on the supported django-ninja
+    # (ninja/main.py); no guard needed.
+    NinjaAPI._registry.clear()  # type: ignore[attr-defined]
     urls_namespace = f"v1_{uuid.uuid4().hex}"
 
 api = NinjaAPI(

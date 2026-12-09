@@ -51,7 +51,6 @@ class PluginMetadata:
     version: str
     description: str
     is_core: bool
-    feature_flag: str | None = None
     order: int = 100
 
 
@@ -100,7 +99,6 @@ class PluginRegistry:
         version: str = "1.0.0",
         description: str = "",
         is_core: bool = False,
-        feature_flag: str | None = None,
         order: int = 100,
     ):
         if name in self._plugins:
@@ -113,7 +111,6 @@ class PluginRegistry:
             version=version,
             description=description,
             is_core=is_core,
-            feature_flag=feature_flag,
             order=order,
         )
         # Clear any previously cached instance if re-registering
@@ -161,7 +158,6 @@ def register_plugin(
     version: str = "1.0.0",
     description: str = "",
     is_core: bool = False,
-    feature_flag: str | None = None,
     order: int = 100,
 ):
     """
@@ -185,7 +181,6 @@ def register_plugin(
             version=version,
             description=description,
             is_core=is_core,
-            feature_flag=feature_flag,
             order=order,
         )
         return cls_obj

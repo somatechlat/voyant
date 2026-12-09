@@ -110,7 +110,7 @@ class TestPluginRegistry:
         registry.register(
             SampleGenerator, "test", PluginCategory.REPORT,
             version="2.0.0", description="desc", is_core=True,
-            feature_flag="FF_TEST", order=50,
+            order=50,
         )
         meta = registry.get_all_metadata()
         assert len(meta) == 1
@@ -120,7 +120,6 @@ class TestPluginRegistry:
         assert m.version == "2.0.0"
         assert m.description == "desc"
         assert m.is_core is True
-        assert m.feature_flag == "FF_TEST"
         assert m.order == 50
 
     def test_clear(self):
@@ -176,7 +175,6 @@ class TestRegisterPluginDecorator:
             version="3.0.0",
             description="Full params",
             is_core=True,
-            feature_flag="FF_FULL",
             order=1,
         )
         class FullPlugin(VoyantPlugin):
@@ -279,4 +277,3 @@ class TestPluginMetadata:
         )
         assert meta.name == "test"
         assert meta.order == 100
-        assert meta.feature_flag is None

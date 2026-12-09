@@ -13,8 +13,6 @@ from typing import Any
 
 import httpx
 
-from apps.core.config import get_settings
-
 logger = logging.getLogger(__name__)
 
 
@@ -59,9 +57,25 @@ class SupersetClient:
     Voyant analytical results into Superset BI dashboards.
     """
 
-    def __init__(self, base_url: str | None = None):
-        settings = get_settings()
-        self.base_url = base_url or getattr(settings, "superset_url", "")
+    def __init__(self, base_url: str, username: str, password: str):
+        if not base_url:
+            raise ValueError(
+                "SupersetClient requires an explicit base_url — there is no "
+                "Superset URL field in apps.core.config yet (see audit report; "
+                "add Settings.superset_url to enable config-sourced "
+                "construction)."
+            )
+        if not username or not password:
+            # Fail-closed: never authenticate with an empty credential
+            # (RULES §14 — an empty-string secret is not "no auth").
+            raise ValueError(
+                "SupersetClient requires non-empty username and password — "
+                "there are no Superset credential fields in apps.core.config "
+                "yet (see audit report; add them backed by the secrets store)."
+            )
+        self.base_url = base_url
+        self.username = username
+        self.password = password
         self._token: str | None = None
         self._client: httpx.Client | None = None
 
@@ -76,12 +90,11 @@ class SupersetClient:
     def _get_token(self) -> str:
         if self._token:
             return self._token
-        settings = get_settings()
         resp = self._get_client().post(
             "/api/v1/security/login",
             json={
-                "username": getattr(settings, "superset_admin_user", "admin"),
-                "password": getattr(settings, "superset_admin_password", ""),
+                "username": self.username,
+                "password": self.password,
                 "provider": "db",
             },
         )
@@ -161,6 +174,6 @@ class SupersetClient:
             return False
 
 
-def get_superset_client() -> SupersetClient:
-    """Factory function for the singleton Superset client."""
-    return SupersetClient()
+def get_superset_client(base_url: str, username: str, password: str) -> SupersetClient:
+    """Factory for the Superset client (explicit URL + credentials)."""
+    return SupersetClient(base_url, username, password)

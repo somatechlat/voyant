@@ -21,6 +21,18 @@ __all__ = [
 logger = logging.getLogger(__name__)
 
 
+def _as_float(value: Any) -> float | None:
+    """Coerce a cell value to float for range rules.
+
+    Returns None for non-numeric values, which cannot violate a numeric
+    range rule — data classification, not error masking.
+    """
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 @dataclass
 class ValidationResult:
     """Result of a data contract validation."""
@@ -161,12 +173,9 @@ class QualityRuleValidator:
                 min_val = rule.get("min")
                 max_val = rule.get("max")
                 for row in data:
-                    val = row.get(column)
-                    if val is None:
-                        continue
-                    try:
-                        num = float(val)
-                    except (ValueError, TypeError):
+                    num = _as_float(row.get(column))
+                    if num is None:
+                        # Non-numeric values cannot violate a numeric range.
                         continue
                     if min_val is not None and num < min_val:
                         errors.append(

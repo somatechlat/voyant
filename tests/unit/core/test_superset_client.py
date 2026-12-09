@@ -5,6 +5,7 @@ SupersetDashboard dataclasses, SupersetClient construction, and response parsing
 Real dataclass construction and parsing. No mocks.
 """
 
+import pytest
 
 from apps.core.lib.superset_client import (
     SupersetChart,
@@ -106,33 +107,54 @@ class TestSupersetDashboard:
 
 class TestSupersetClientInit:
     def test_custom_url(self):
-        client = SupersetClient(base_url="http://superset:8088")
+        client = SupersetClient(
+            base_url="http://superset:8088", username="admin", password="s3cret"
+        )
         assert client.base_url == "http://superset:8088"
 
+    def test_missing_credentials_rejected(self):
+        """Fail-closed: empty credentials must never authenticate."""
+        with pytest.raises(ValueError, match="password"):
+            SupersetClient(base_url="http://test:8088", username="admin", password="")
+
+    def test_missing_base_url_rejected(self):
+        with pytest.raises(ValueError, match="base_url"):
+            SupersetClient(base_url="", username="admin", password="s3cret")
+
     def test_token_initially_none(self):
-        client = SupersetClient(base_url="http://test:8088")
+        client = SupersetClient(
+            base_url="http://test:8088", username="admin", password="s3cret"
+        )
         assert client._token is None
 
     def test_client_initially_none(self):
-        client = SupersetClient(base_url="http://test:8088")
+        client = SupersetClient(
+            base_url="http://test:8088", username="admin", password="s3cret"
+        )
         assert client._client is None
 
 
 class TestSupersetClientGetClient:
     def test_creates_httpx_client(self):
-        client = SupersetClient(base_url="http://test:8088")
+        client = SupersetClient(
+            base_url="http://test:8088", username="admin", password="s3cret"
+        )
         http = client._get_client()
         assert http is not None
         assert client._client is http
 
     def test_reuses_existing_client(self):
-        client = SupersetClient(base_url="http://test:8088")
+        client = SupersetClient(
+            base_url="http://test:8088", username="admin", password="s3cret"
+        )
         http1 = client._get_client()
         http2 = client._get_client()
         assert http1 is http2
 
     def test_recreates_closed_client(self):
-        client = SupersetClient(base_url="http://test:8088")
+        client = SupersetClient(
+            base_url="http://test:8088", username="admin", password="s3cret"
+        )
         http1 = client._get_client()
         http1.close()
         http2 = client._get_client()
@@ -243,5 +265,5 @@ class TestResponseParsing:
 
 class TestGetSupersetClient:
     def test_returns_superset_client(self):
-        client = get_superset_client()
+        client = get_superset_client("http://superset:8088", "admin", "s3cret")
         assert isinstance(client, SupersetClient)

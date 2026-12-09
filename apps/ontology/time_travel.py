@@ -18,7 +18,6 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from apps.core.lib.iceberg import IcebergClient, IcebergSnapshot, get_iceberg_client
 from apps.core.lib.trino import TrinoClient, get_trino_client
 from apps.ontology.models import ObjectType
 
@@ -106,11 +105,9 @@ class TimeTravelService:
         self,
         tenant_id: str,
         trino: TrinoClient | None = None,
-        iceberg: IcebergClient | None = None,
     ) -> None:
         self.tenant_id = tenant_id
         self._trino = trino or get_trino_client()
-        self._iceberg = iceberg or get_iceberg_client()
 
     # ── Internal helpers ─────────────────────────────────────────────────
 
@@ -144,16 +141,6 @@ class TimeTravelService:
         schema = parts[0] if len(parts) > 1 else self._trino.schema
         table = parts[-1]
         return dataset, schema, table
-
-    def _snapshot_to_version_info(self, snap: IcebergSnapshot) -> VersionInfo:
-        ts = datetime.utcfromtimestamp(snap.timestamp_ms / 1000.0)
-        return VersionInfo(
-            snapshot_id=snap.snapshot_id,
-            timestamp_ms=snap.timestamp_ms,
-            timestamp_iso=ts.isoformat() + "Z",
-            operation=snap.operation,
-            summary=snap.summary,
-        )
 
     # ── Public API ───────────────────────────────────────────────────────
 
@@ -328,7 +315,9 @@ class TimeTravelService:
     ) -> list[VersionInfo]:
         """List all Iceberg snapshot versions for a dataset.
 
-        Uses the Iceberg REST catalog to retrieve snapshot metadata.
+        Snapshot metadata is read from Trino's ``$snapshots`` metadata table
+        (the deployed query engine). Failures propagate — an unavailable
+        engine is reported as an error, not as "no versions".
 
         Args:
             dataset_id: ObjectType UUID or direct table name.
@@ -337,28 +326,14 @@ class TimeTravelService:
             List of :class:`VersionInfo` entries, most recent first.
         """
         _, schema, table = self._resolve_dataset(dataset_id)
-
-        try:
-            snapshots = self._iceberg.get_snapshots(schema, table)
-        except Exception as exc:
-            logger.warning(
-                "list_versions: Iceberg REST catalog unavailable (%s), "
-                "falling back to Trino metadata query",
-                exc,
-            )
-            return self._list_versions_via_trino(schema, table)
-
-        versions = [self._snapshot_to_version_info(s) for s in snapshots]
-        # Most recent first
-        versions.sort(key=lambda v: v.timestamp_ms, reverse=True)
-        return versions
+        return self._list_versions_via_trino(schema, table)
 
     def _list_versions_via_trino(
         self,
         schema: str,
         table: str,
     ) -> list[VersionInfo]:
-        """Fallback: list versions via Trino's ``$snapshots`` metadata table."""
+        """List versions via Trino's ``$snapshots`` metadata table."""
         safe_schema = _validate_identifier(schema)
         safe_table = _validate_identifier(table)
 
@@ -368,11 +343,7 @@ class TimeTravelService:
             f"ORDER BY committed_at DESC"
         )
 
-        try:
-            result = self._trino.execute(sql, limit=200)
-        except Exception as exc:
-            logger.error("list_versions_via_trino failed: %s", exc)
-            return []
+        result = self._trino.execute(sql, limit=200)
 
         versions: list[VersionInfo] = []
         col_map = {c.lower(): i for i, c in enumerate(result.columns)}
@@ -397,8 +368,16 @@ class TimeTravelService:
                 try:
                     dt = datetime.fromisoformat(committed_at.replace("Z", "+00:00"))
                     ts_ms = int(dt.timestamp() * 1000)
-                except (ValueError, OSError):
-                    pass
+                except (ValueError, OSError) as exc:
+                    # Corrupt CDC timestamp — the version entry is still
+                    # listed (with an empty timestamp) but the corruption is
+                    # reported loudly instead of silently swallowed.
+                    logger.warning(
+                        "Unparseable committed_at %r in time-travel version "
+                        "summary: %s",
+                        committed_at,
+                        exc,
+                    )
             elif isinstance(committed_at, (int, float)):
                 ts_ms = int(committed_at)
 

@@ -614,11 +614,30 @@ def _detect_ts_runtime() -> str | None:
                 timeout=10,
             )
             return "npx tsx"
-        except (subprocess.TimeoutExpired, FileNotFoundError):
-            pass
+        except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+            # npx/tsx is not usable here — fall through to the next runner
+            # candidate. This is startup capability detection across
+            # candidate runners, not engine switching on a runtime outage.
+            logger.debug("npx tsx probe failed: %s", exc)
     if shutil.which("ts-node"):
         return "ts-node"
     return None
+
+
+_UNPARSED = object()
+
+
+def _try_parse_json(text: str) -> Any:
+    """Try to parse text as JSON, returning ``_UNPARSED`` when it is not valid.
+
+    Candidate scanning over untrusted function output: a non-JSON candidate
+    is classified here (not swallowed as an error) — the caller raises when no
+    candidate parses.
+    """
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return _UNPARSED
 
 
 def _parse_output(stdout: str, stderr: str) -> Any:
@@ -635,21 +654,18 @@ def _parse_output(stdout: str, stderr: str) -> Any:
     if not stdout:
         raise _ExecutionError("Function produced no output", logs=stderr)
 
-    try:
-        return json.loads(stdout)
-    except json.JSONDecodeError:
-        pass
+    parsed = _try_parse_json(stdout)
+    if parsed is not _UNPARSED:
+        return parsed
 
     # Fallback: try last line (debug prints + JSON on last line)
-    lines = stdout.splitlines()
-    for line in reversed(lines):
+    for line in reversed(stdout.splitlines()):
         line = line.strip()
         if not line:
             continue
-        try:
-            return json.loads(line)
-        except json.JSONDecodeError:
-            continue
+        parsed = _try_parse_json(line)
+        if parsed is not _UNPARSED:
+            return parsed
 
     raise _ExecutionError(
         f"Function output is not valid JSON: {stdout[:500]}",
