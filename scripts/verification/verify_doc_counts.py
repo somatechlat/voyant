@@ -57,9 +57,10 @@ SKIP_PARTS = {"__pycache__", "migrations", ".venv", "node_modules"}
 # activities, test functions, OpenAPI paths) ARE hard gates.
 SNAPSHOT_KEYS = {"python_loc", "typescript_loc"}
 
-# \w* (not \w+) so bare `@router.get(...)` is also captured.
-ROUTE_RE = re.compile(r"@(\w*router)\.(get|post|put|delete|patch)\(")
-MCP_TOOL_RE = re.compile(r"@mcp_app\.tool\b")
+# \w* (not \w+) so bare `@router.get(...)` is also captured. Anchored to the
+# line start so mentions inside docstrings are not counted as declarations.
+ROUTE_RE = re.compile(r"^\s*@(\w*router)\.(get|post|put|delete|patch)\(", re.MULTILINE)
+MCP_TOOL_RE = re.compile(r"^\s*@mcp_app\.tool\b", re.MULTILINE)
 APP_RE = re.compile(r'"(apps\.\w+)"')
 TEST_FN_RE = re.compile(r"^\s*(async\s+)?def test_", re.MULTILINE)
 WORKFLOW_DEFN_RE = re.compile(r"^\s*@workflow\.defn", re.MULTILINE)

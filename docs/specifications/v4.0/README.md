@@ -24,7 +24,7 @@ functional-requirements accounting lives in v4.1:
   SDKs (no Java SDK), Click CLI (26 leaf commands in 7 subcommand groups +
   root; reproduce: `grep -rhoE '@[a-z_]+\.command\(' cli/ | wc -l`).
 - Tests are **not** all passing: the full run of 2026-12-15 against the Docker
-  stack measured 3,001 collected — 2,974 passed, 4 failed, 23 skipped (the 4
+  stack measured 3,308 collected — 3,281 passed, 4 failed, 23 skipped (the 4
   failures are load tests that require a live API server; all database
   traffic runs over `sslmode=verify-full` against the internal CA and Kafka
   runs mTLS; 46% coverage measured on the 2026-12-09 run with
