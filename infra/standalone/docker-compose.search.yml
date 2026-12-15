@@ -72,8 +72,20 @@ services:
       DB_PORT: "5432"
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_SEEDS: ${POSTGRES_HOST}
+      # Temporal <-> PostgreSQL is TLS with full server verification. The
+      # POSTGRES_TLS_* variables configure the auto-setup schema tool; the
+      # SQL_* variables configure the server datastore (config_template.yaml).
+      POSTGRES_TLS_ENABLED: "true"
+      POSTGRES_TLS_CA_FILE: /run/secrets/internal_ca
+      POSTGRES_TLS_DISABLE_HOST_VERIFICATION: "false"
+      POSTGRES_TLS_SERVER_NAME: ${POSTGRES_HOST}
+      SQL_TLS_ENABLED: "true"
+      SQL_CA: /run/secrets/internal_ca
+      SQL_HOST_VERIFICATION: "true"
+      SQL_HOST_NAME: ${POSTGRES_HOST}
     secrets:
       - postgres_password
+      - internal_ca
     ports:
       - "45233:7233"
     depends_on:

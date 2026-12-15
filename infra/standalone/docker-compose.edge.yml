@@ -29,17 +29,49 @@ services:
     <<: *common
     container_name: voyant_etcd
     image: quay.io/coreos/etcd:v3.5.14@sha256:42106a001d1be7fd22e48830071ceae0fe760ff2c5df8c76c0e3b586d8a1f0fc
+    # Client and peer transport is TLS with REQUIRED client certificates
+    # (mutual TLS): Milvus connects with its own CA-signed client
+    # certificate. Cert/key/CA come from the secrets store; nothing is
+    # inline here. etcdctl verification is configured through the standard
+    # ETCDCTL_* variables below. The member name stays the implicit "default"
+    # and the data dir is unchanged so the existing volume keeps booting.
     environment:
       - ETCD_AUTO_COMPACTION_MODE=revision
       - ETCD_AUTO_COMPACTION_RETENTION=1000
       - ETCD_QUOTA_BACKEND_BYTES=4294967296
       - ETCD_SNAPSHOT_COUNT=50000
+      - ETCDCTL_API=3
+      - ETCDCTL_ENDPOINTS=https://voyant_etcd:2379
+      # The healthcheck is a TLS CLIENT: it presents the dedicated client
+      # certificate (the server certificate is serverAuth-only and correctly
+      # rejected as a client identity — "incompatible key usage").
+      - ETCDCTL_CACERT=/run/secrets/internal_ca
+      - ETCDCTL_CERT=/run/secrets/etcd_client_cert
+      - ETCDCTL_KEY=/run/secrets/etcd_client_key
     volumes:
       - voyant_etcd_data:/etcd
     command: >
-      etcd -advertise-client-urls http://127.0.0.1:2379
-      -listen-client-urls http://0.0.0.0:2379
+      etcd -advertise-client-urls https://voyant_etcd:2379
+      -listen-client-urls https://0.0.0.0:2379
       --data-dir /etcd
+      --listen-peer-urls https://0.0.0.0:2380
+      --initial-advertise-peer-urls https://voyant_etcd:2380
+      --initial-cluster default=https://voyant_etcd:2380
+      --initial-cluster-state new
+      --cert-file /run/secrets/etcd_server_cert
+      --key-file /run/secrets/etcd_server_key
+      --trusted-ca-file /run/secrets/internal_ca
+      --client-cert-auth=true
+      --peer-cert-file /run/secrets/etcd_server_cert
+      --peer-key-file /run/secrets/etcd_server_key
+      --peer-trusted-ca-file /run/secrets/internal_ca
+      --peer-client-cert-auth=true
+    secrets:
+      - etcd_server_cert
+      - etcd_server_key
+      - etcd_client_cert
+      - etcd_client_key
+      - internal_ca
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "etcdctl", "endpoint", "health"]
@@ -67,13 +99,26 @@ services:
     security_opt:
       - seccomp:unconfined
     environment:
+      # etcd is mutual-TLS: etcd.ssl.* in config/milvus/milvus.yaml (mounted
+      # as user.yaml below) supplies the client certificate; the endpoint is
+      # bare host:port as in Milvus's own SSL examples (the channel security
+      # comes from the TLS config, not the endpoint string).
       ETCD_ENDPOINTS: voyant_etcd:2379
       MINIO_ADDRESS: minio
     secrets:
       - minio_access_key
       - minio_secret_key
+      - etcd_client_cert
+      - etcd_client_key
+      - milvus_server_cert
+      - milvus_server_key
+      - internal_ca
     volumes:
       - voyant_milvus_data:/var/lib/milvus
+      # Loaded as user.yaml on top of the image's base config (the binary
+      # reads both): enables TLS on every Milvus hop — etcd mTLS, MinIO TLS,
+      # and gRPC server TLS (common.security.tlsMode=1).
+      - ./config/milvus/milvus.yaml:/milvus/configs/user.yaml:ro
     ports:
       - "19530:19530"
       - "9091:9091"

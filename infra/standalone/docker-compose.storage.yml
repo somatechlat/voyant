@@ -29,17 +29,39 @@ services:
     <<: *common
     image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
     container_name: voyant_postgres
+    entrypoint: ["/bin/sh", "-c"]
+    # Server TLS is mandatory for TCP clients: pg_hba.conf (selected with
+    # hba_file so it applies to existing data volumes) accepts "hostssl" only
+    # and rejects plaintext connections. PostgreSQL refuses private keys that
+    # are readable by group/other while the Docker secret is mounted
+    # root-owned, so the key/cert are copied to a postgres-owned path at
+    # container start (provisioning step, material still comes from secrets).
+    command:
+      - |
+        cp /run/secrets/postgres_server_key /var/run/postgresql/server.key
+        cp /run/secrets/postgres_server_cert /var/run/postgresql/server.crt
+        chown postgres:postgres /var/run/postgresql/server.key /var/run/postgresql/server.crt
+        chmod 600 /var/run/postgresql/server.key
+        chmod 644 /var/run/postgresql/server.crt
+        exec docker-entrypoint.sh postgres \
+          -c ssl=on \
+          -c ssl_cert_file=/var/run/postgresql/server.crt \
+          -c ssl_key_file=/var/run/postgresql/server.key \
+          -c hba_file=/etc/postgres/pg_hba.conf
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
     secrets:
       - postgres_password
+      - postgres_server_cert
+      - postgres_server_key
     ports:
       - "45432:5432"
     volumes:
       - voyant_postgres_data:/var/lib/postgresql/data
       - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./config/postgres/pg_hba.conf:/etc/postgres/pg_hba.conf:ro
     healthcheck:
       <<: *healthcheck
       test: [ "CMD-SHELL", "pg_isready -U voyant" ]
@@ -61,19 +83,32 @@ services:
     image: redis:7-alpine@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99
     container_name: voyant_redis
     entrypoint: ["/bin/sh", "-c"]
+    # TLS-only listener: the plaintext port is disabled (--port 0) so no
+    # client can fall back to cleartext. Server cert/key and the internal CA
+    # come from the secrets store. Client certificates are not required
+    # (server-authenticated TLS); clients verify with the CA and the
+    # rediss:// URL secret (see scripts/bootstrap-env.sh).
     command:
       - |
         REDIS_PASS=$$(cat /run/secrets/redis_password)
-        exec redis-server --requirepass "$$REDIS_PASS" --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+        exec redis-server --requirepass "$$REDIS_PASS" --port 0 --tls-port 6379 \
+          --tls-cert-file /run/secrets/redis_server_cert \
+          --tls-key-file /run/secrets/redis_server_key \
+          --tls-ca-cert-file /run/secrets/internal_ca \
+          --tls-auth-clients no \
+          --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
     secrets:
       - redis_password
+      - redis_server_cert
+      - redis_server_key
+      - internal_ca
     ports:
       - "45379:6379"
     volumes:
       - voyant_redis_data:/data
     healthcheck:
       <<: *healthcheck
-      test: [ "CMD-SHELL", "redis-cli -a $(cat /run/secrets/redis_password) ping" ]
+      test: [ "CMD-SHELL", "redis-cli --tls --cacert /run/secrets/internal_ca -a $(cat /run/secrets/redis_password) ping" ]
     deploy:
       resources:
         limits:
@@ -86,22 +121,60 @@ services:
     <<: *common
     image: apache/kafka:3.7.0@sha256:41c20d65b0a2180b9deca056d47540771752e69fe9225d5748dd65a25a9675d7
     container_name: voyant_kafka
+    entrypoint: ["/bin/sh", "-c"]
+    # Every listener (KRaft quorum CONTROLLER + INTERNAL + EXTERNAL) is SSL
+    # with REQUIRED client certificates (mTLS): brokers present their own
+    # CA-signed certificate to the quorum, and data clients must present a
+    # client keystore. Keystore/truststore and passwords come from the
+    # secrets store; passwords are read with the *_FILE pattern and exported
+    # so the image's KAFKA_* -> property mapping writes them into
+    # server.properties (nothing secret is inline here).
+    command:
+      - |
+        export KAFKA_SSL_KEYSTORE_PASSWORD=$$(cat /run/secrets/kafka_keystore_password)
+        export KAFKA_SSL_KEY_PASSWORD=$$(cat /run/secrets/kafka_keystore_password)
+        export KAFKA_SSL_TRUSTSTORE_PASSWORD=$$(cat /run/secrets/internal_truststore_password)
+        exec /__cacert_entrypoint.sh /etc/kafka/docker/run
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: controller,broker
       KAFKA_LISTENERS: CONTROLLER://:9093,INTERNAL://:29092,EXTERNAL://:9092
+      # All TLS endpoints use the DNS-valid alias "voyant-kafka" (the
+      # underscored "voyant_kafka" is rejected by JVM TLS stacks: JSSE
+      # fails certificate hostname verification with "Illegal given domain
+      # name ... Contains non-LDH ASCII characters" and JSSE servers drop
+      # the ClientHello with alert illegal_parameter when the SNI contains
+      # an underscore). The broker's certificate covers both spellings.
       KAFKA_ADVERTISED_LISTENERS: ${KAFKA_ADVERTISED_LISTENERS}
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@voyant_kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:SSL,INTERNAL:SSL,EXTERNAL:SSL
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@voyant-kafka:9093
       KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_SSL_KEYSTORE_LOCATION: /run/secrets/kafka_keystore
+      KAFKA_SSL_KEYSTORE_TYPE: PKCS12
+      KAFKA_SSL_TRUSTSTORE_LOCATION: /run/secrets/internal_truststore
+      KAFKA_SSL_TRUSTSTORE_TYPE: PKCS12
+      KAFKA_SSL_CLIENT_AUTH: required
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      # Persist broker data on the named volume. Without this the image's
+      # default log.dirs=/tmp/kafka-logs silently ignores the
+      # voyant_kafka_data mount and every container recreate wipes all
+      # topics (observed: a published DataHubUpgradeHistory_v1 event was
+      # lost across a recreate, stalling GMS's system-update gate).
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
       KAFKA_LOG_RETENTION_HOURS: 168
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       CLUSTER_ID: ${KAFKA_CLUSTER_ID}
       KAFKA_HEAP_OPTS: -Xmx512m -Xms256m
+    secrets:
+      - kafka_keystore
+      - kafka_keystore_password
+      - internal_truststore
+      - internal_truststore_password
+      - kafka_admin_keystore
+      - kafka_admin_client_properties
     ports:
       - "45092:9092"
     volumes:
@@ -113,26 +186,45 @@ services:
           memory: 768M
         reservations:
           memory: 256M
+    # DNS-valid alias (RFC 2396: no underscores) — the name all TLS clients
+    # must use for this broker (certificate covers it).
     networks:
-      - voyant_cluster
+      voyant_cluster:
+        aliases:
+          - voyant-kafka
 
     healthcheck:
       <<: *healthcheck
-      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list >/dev/null 2>&1 || exit 1"]
+      # The probe boots a JVM CLI + mTLS handshake inside the memory-capped
+      # broker; on a loaded host that legitimately exceeds the shared 20s
+      # budget (observed: 5 consecutive probe timeouts while the broker was
+      # serving fine). Keep the real admin-client probe, give it JVM-realistic
+      # headroom.
+      timeout: 60s
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server voyant-kafka:29092 --command-config /run/secrets/kafka_admin_client_properties --list >/dev/null 2>&1 || exit 1"]
 
   voyant_minio:
     <<: *common
     image: minio/minio:RELEASE.2025-07-23T15-54-02Z@sha256:d249d1fb6966de4d8ad26c04754b545205ff15a62e4fd19ebd0f26fa5baacbc0
     container_name: voyant_minio
     entrypoint: ["/bin/sh", "-c"]
+    # S3 API and console are served over TLS from the certs dir (MinIO
+    # convention: public.crt + private.key). Key material is mounted from
+    # the secrets store; the CA is mounted so the healthcheck can verify the
+    # server certificate.
     command:
       - |
         export MINIO_ROOT_USER=$$(cat /run/secrets/minio_root_user)
         export MINIO_ROOT_PASSWORD=$$(cat /run/secrets/minio_root_password)
-        exec minio server /data --console-address ":9001"
+        exec minio server /data --console-address ":9001" --certs-dir /run/secrets/minio_certs
     secrets:
       - minio_root_user
       - minio_root_password
+      - internal_ca
+      - source: minio_public_crt
+        target: /run/secrets/minio_certs/public.crt
+      - source: minio_private_key
+        target: /run/secrets/minio_certs/private.key
     ports:
       - "45900:9000"
       - "45901:9001"
@@ -140,7 +232,7 @@ services:
       - voyant_minio_data:/data
     healthcheck:
       <<: *healthcheck
-      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
+      test: [ "CMD", "curl", "--cacert", "/run/secrets/internal_ca", "-f", "https://localhost:9000/minio/health/live" ]
     deploy:
       resources:
         limits:
@@ -160,21 +252,26 @@ services:
     depends_on:
       voyant_minio:
         condition: service_healthy
+    # The mc client trusts CAs from ~/.mc/certs/CAs/ (this image has no
+    # system CA bundle): the internal CA is mounted exactly there so the
+    # https alias verifies the MinIO server certificate. Credentials are
+    # read inline from the secrets store ($$(..) is shell substitution, not
+    # compose interpolation) and there is no trailing exit 0: a failed
+    # bucket setup must surface as a failed job, not pass silently.
     entrypoint: >
       /bin/sh -c "
       sleep 5;
-      USER=$(cat /run/secrets/minio_root_user);
-      PASS=$(cat /run/secrets/minio_root_password);
-      mc alias set minio http://minio:9000 $USER $PASS;
+      mc alias set minio $${MINIO_INTERNAL_URL} $$(cat /run/secrets/minio_root_user) $$(cat /run/secrets/minio_root_password);
       mc mb minio/artifacts --ignore-existing;
       mc mb minio/warehouse --ignore-existing;
-      mc mb minio/staging --ignore-existing;
-      exit 0;
+      mc mb minio/staging --ignore-existing
       "
     environment:
-      MINIO_INTERNAL_URL: ${MINIO_INTERNAL_URL:-http://minio:9000}
+      MINIO_INTERNAL_URL: ${MINIO_INTERNAL_URL:-https://minio:9000}
     secrets:
       - minio_root_user
       - minio_root_password
+      - source: internal_ca
+        target: /root/.mc/certs/CAs/ca.pem
     networks:
       - voyant_cluster

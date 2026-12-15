@@ -1,13 +1,48 @@
-# Milvus standalone config override
+# Milvus standalone config override (mounted at /milvus/configs/user.yaml,
+# which the Milvus binary loads on top of the image's base milvus.yaml).
+#
+# TRANSPORT POLICY: every Milvus hop is TLS.
+#   - etcd: mutual TLS (client certificate required by the etcd server)
+#   - MinIO: TLS with verification against the internal CA
+#   - gRPC (19530): server TLS (common.security.tlsMode=1); application
+#     clients must connect with TLS (pymilvus secure=True + CA), see the
+#     migration notes in docs for the app-layer change list.
+# All key material is mounted from the secrets store at /run/secrets;
+# nothing is inline here.
 etcd:
   endpoints:
     - voyant_etcd:2379
+  ssl:
+    enabled: true
+    tlsCert: /run/secrets/etcd_client_cert
+    tlsKey: /run/secrets/etcd_client_key
+    tlsCACert: /run/secrets/internal_ca
 minio:
   address: minio
   port: 9000
-  useSSL: false
+  useSSL: true
+  ssl:
+    tlsCACert: /run/secrets/internal_ca
   bucketName: a-bucket
   useIAM: false
   cloudProvider: aws
   useVirtualHost: false
   requestTimeoutMs: 10000
+common:
+  security:
+    tlsMode: 1
+# The HTTP gateway shares port 19530 with the external gRPC listener, and
+# Milvus 2.4 refuses that combination when TLS is on ("proxy server(http) and
+# external grpc server share the same port, tls mode must be 0" — fatal
+# panic, see internal/distributed/proxy/listener_manager.go). Rather than
+# serving the REST API in plaintext on its own port, it is disabled: the
+# application clients use the pymilvus gRPC API (TLS), and the healthcheck
+# uses the metrics port 9091. If the REST API is ever needed, give it a
+# dedicated port (proxy.http.port) and terminate TLS on it separately.
+proxy:
+  http:
+    enabled: false
+tls:
+  serverPemPath: /run/secrets/milvus_server_cert
+  serverKeyPath: /run/secrets/milvus_server_key
+  caPemPath: /run/secrets/internal_ca

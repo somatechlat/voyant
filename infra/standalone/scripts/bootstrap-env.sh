@@ -39,6 +39,10 @@ ensure_env_var() {
 }
 touch "$ENV_FILE"
 ensure_env_var "COMPOSE_PROFILES" "datahub,streaming-jobs"
+# MinIO's S3 API is TLS-only in this stack (certs mounted from secrets/tls):
+# normalize the internal URL so jobs and smoke checks never fall back to
+# plaintext. External endpoints are unchanged (MINIO_ENDPOINT is host:port).
+ensure_env_var "MINIO_INTERNAL_URL" "https://minio:9000"
 
 rand_hex() {
   openssl rand -hex 24
@@ -60,6 +64,18 @@ write_secret() {
   else
     echo "Exists:    $name"
   fi
+}
+
+# Derived secrets are refreshed on every run: their content is computed from
+# the write-once password secrets, and they carry transport parameters
+# (sslmode / CA paths) that must stay in sync with the generated PKI.
+write_derived_secret() {
+  local name="$1"
+  local value="$2"
+  local file="$SECRETS_DIR/$name"
+  printf '%s' "$value" > "$file"
+  chmod 600 "$file"
+  echo "Refresh:   $name"
 }
 
 # --- Generate secrets ---
@@ -99,9 +115,35 @@ write_secret "mqtt_password" "$MQTT_PASSWORD"
 # Starts empty (fail closed); provision device tokens here before sensors publish.
 write_secret "mqtt_bridge_device_tokens" "{}"
 
-# --- Write composite connection URLs ---
-write_secret "database_url" "postgresql://voyant:${POSTGRES_PASSWORD}@voyant_postgres:5432/voyant"
-write_secret "redis_url" "redis://:${REDIS_PASSWORD}@voyant_redis:6379/0"
+# --- Write composite connection URLs (derived; refreshed every run) ---
+# Values are re-read from the persisted write-once secrets so regenerated
+# URLs always match them, even across bootstrap runs. Both URLs carry the
+# transport policy: TLS is mandatory and the server certificate is verified
+# against the internal CA mounted at /run/secrets/internal_ca.
+POSTGRES_PASSWORD="$(cat "$SECRETS_DIR/postgres_password")"
+REDIS_PASSWORD="$(cat "$SECRETS_DIR/redis_password")"
+write_derived_secret "database_url" "postgresql://voyant:${POSTGRES_PASSWORD}@voyant_postgres:5432/voyant?sslmode=verify-full&sslrootcert=/run/secrets/internal_ca"
+write_derived_secret "redis_url" "rediss://:${REDIS_PASSWORD}@voyant_redis:6379/0?ssl_ca_certs=/run/secrets/internal_ca&ssl_cert_reqs=required"
+
+# Elasticsearch bootstrap password for the "elastic" user on the TLS-enabled
+# node (consumed when the .security index is first created).
+write_secret "elasticsearch_password" "$(rand_b64_urlsafe)"
+
+# --- Internal TLS PKI (CA, server certs, client keystores) ---
+"$SCRIPT_DIR/gen-internal-tls.sh"
+
+# --- Trino catalog (derived) ---
+# Trino 434 has no secret providers: the connection password must be in the
+# catalog properties file itself. The tracked template in
+# config/trino/catalog/postgresql.properties carries no password; the
+# runtime file with the password is materialized here and mounted over the
+# template at /etc/trino/catalog/postgresql.properties.
+{
+  cat "$STANDALONE_DIR/config/trino/catalog/postgresql.properties"
+  printf 'connection-password=%s\n' "$POSTGRES_PASSWORD"
+} > "$SECRETS_DIR/trino-postgresql.properties"
+chmod 600 "$SECRETS_DIR/trino-postgresql.properties"
+echo "Refresh:   trino-postgresql.properties"
 
 echo ""
 echo "Secrets generated in $SECRETS_DIR"
@@ -109,4 +151,4 @@ echo "NO secrets written to .env files."
 echo ""
 echo "Next steps:"
 echo "  docker compose up -d"
-echo "  docker compose exec voyant_vault /scripts/seed-vault.sh  # seed Vault with secrets"
+echo "  docker compose exec voyant_vault sh /vault/scripts/seed-vault.sh  # seed Vault with secrets"

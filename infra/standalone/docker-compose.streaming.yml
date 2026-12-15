@@ -35,15 +35,37 @@ services:
     environment:
       - |
         FLINK_PROPERTIES=
-        jobmanager.rpc.address: voyant_flink_jobmanager
+        # NOTE: the RPC address MUST be DNS-valid per RFC 2396 (no
+        # underscores, no digit-leading labels): Pekko's actorSelection
+        # parses it with java.net.URI, which silently returns host=null for
+        # "voyant_flink_jobmanager" and every RPC gateway resolve then fails
+        # forever with "ActorNotFound: ActorSelection[Anchor(deadLetters),
+        # Path(/)]" (FLINK-39788, same stack). The hyphenated network alias
+        # below is what this resolves to.
+        jobmanager.rpc.address: voyant-flink-jobmanager
         jobmanager.rpc.bind-address: 0.0.0.0
         rest.address: 0.0.0.0
         rest.bind-address: 0.0.0.0
-        env.java.opts: -Xms256m -Xmx384m
+        # The image defaults request a 1600m process while this container is
+        # capped at 512M (deploy.resources below), which used to pin the JVM
+        # at the cgroup limit. The explicit sizing below fits the 512M limit;
+        # an idle jobmanager needs no more. Every component is pinned so the
+        # derived heap stays positive and inside the limit (partial overrides
+        # make Flink derive a zero total and refuse to start).
+        jobmanager.memory.process.size: 448m
+        jobmanager.memory.jvm-metaspace.size: 96m
+        jobmanager.memory.jvm-overhead.min: 64m
+        jobmanager.memory.jvm-overhead.max: 128m
+        jobmanager.memory.framework.heap.size: 64m
+        jobmanager.memory.framework.off-heap.size: 64m
+        jobmanager.memory.off-heap.size: 64m
     volumes:
       - voyant_flink_data:/opt/flink/volume
+    # DNS-valid alias (RFC 2396: no underscores) — the name Pekko RPC uses.
     networks:
-      - voyant_cluster
+      voyant_cluster:
+        aliases:
+          - voyant-flink-jobmanager
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O- http://localhost:8081/overview 2>/dev/null | grep -q flink-version || exit 1"]
       interval: 15s
@@ -67,9 +89,23 @@ services:
     environment:
       - |
         FLINK_PROPERTIES=
-        jobmanager.rpc.address: voyant_flink_jobmanager
+        jobmanager.rpc.address: voyant-flink-jobmanager
         taskmanager.numberOfTaskSlots: 2
-        env.java.opts: -Xms256m -Xmx384m
+        # Same mismatch as the jobmanager: the image default asks for a 1728m
+        # process inside a 512M container limit. Every memory component is
+        # pinned to fit the limit — see the jobmanager block for details.
+        # Managed memory must be pinned too: left at the default 0.4 fraction
+        # it derives 115.2m and the component sum overflows Total Flink
+        # Memory (observed: IllegalConfigurationException crash loop).
+        taskmanager.memory.process.size: 448m
+        taskmanager.memory.jvm-metaspace.size: 96m
+        taskmanager.memory.jvm-overhead.min: 64m
+        taskmanager.memory.jvm-overhead.max: 64m
+        taskmanager.memory.framework.heap.size: 64m
+        taskmanager.memory.framework.off-heap.size: 64m
+        taskmanager.memory.managed.size: 0m
+        taskmanager.memory.network.min: 64m
+        taskmanager.memory.network.max: 64m
     volumes:
       - voyant_flink_data:/opt/flink/volume
     depends_on:
@@ -93,7 +129,11 @@ services:
   # Contract + forwarding semantics: docker/mqtt_bridge/README.md
     healthcheck:
       <<: *healthcheck
-      test: ["CMD-SHELL", "jps | grep -q TaskManagerRunner || exit 1"]
+      # jps does not exist in this JRE-based image (pre-existing check could
+      # never pass). Real health = this task executor is registered with the
+      # jobmanager: query the JM REST taskmanagers list (the only "id" fields
+      # in that response are registered task executors).
+      test: ["CMD-SHELL", "curl -sf http://voyant-flink-jobmanager:8081/taskmanagers | grep -q .id."]
 
   voyant_mqtt:
     <<: *common
@@ -147,6 +187,11 @@ services:
     secrets:
       - mqtt_password
       - mqtt_bridge_device_tokens
+      # Mounted for the Kafka client's CA trust once docker/mqtt_bridge/
+      # bridge.py adds its SSL config (app-layer change; see migration notes).
+      - internal_ca
+      - app_kafka_client_cert
+      - app_kafka_client_key
     depends_on:
       voyant_mqtt:
         condition: service_healthy
@@ -213,6 +258,9 @@ services:
       - minio_access_key
       - minio_secret_key
       - keycloak_client_secret
+      - internal_ca
+      - app_kafka_client_cert
+      - app_kafka_client_key
     depends_on:
       voyant_kafka:
         condition: service_started
@@ -275,6 +323,9 @@ services:
       - minio_access_key
       - minio_secret_key
       - keycloak_client_secret
+      - internal_ca
+      - app_kafka_client_cert
+      - app_kafka_client_key
     depends_on:
       voyant_kafka:
         condition: service_started

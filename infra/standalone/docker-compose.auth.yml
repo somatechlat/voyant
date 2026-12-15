@@ -41,6 +41,25 @@ services:
       VAULT_DEV_LISTEN_ADDRESS: "0.0.0.0:8200"
     volumes:
       - voyant_vault_data:/vault/file
+      # The tracked KV-seeding script runs inside this container and reads
+      # the secret values from the /run/secrets mounts below (previously the
+      # script existed but was never mounted, so seeding could not run).
+      - ./scripts/seed-vault.sh:/vault/scripts/seed-vault.sh:ro
+    secrets:
+      - secret_key
+      - database_url
+      - redis_url
+      - postgres_password
+      - redis_password
+      - minio_access_key
+      - minio_secret_key
+      - minio_root_user
+      - minio_root_password
+      - keycloak_client_secret
+      - keycloak_admin_password
+      - spicedb_grpc_preshared_key
+      - vault_token
+      - datahub_secret
     deploy:
       resources:
         limits:
@@ -61,13 +80,32 @@ services:
       context: ../..
       dockerfile: infra/standalone/Dockerfile.spicedb
     container_name: voyant_spicedb
-    command: ["--datastore-engine", "memory"]
+    # The gRPC API (50051) and HTTP gateway (50052) serve TLS with the
+    # internal-CA-signed certificate (key material mounted from the secrets
+    # store; nothing is inline). Schema dispatch is in-process: the dispatch
+    # gRPC server (--dispatch-cluster-enabled) is off on this single node,
+    # so no dispatch hop exists to secure. Application clients (the spicedb
+    # channel in apps/core) must switch to a TLS channel trusting the
+    # internal CA — see the app migration notes.
+    command:
+      - --datastore-engine
+      - memory
+      - --grpc-tls-cert-path
+      - /run/secrets/spicedb_server_cert
+      - --grpc-tls-key-path
+      - /run/secrets/spicedb_server_key
+      - --http-tls-cert-path
+      - /run/secrets/spicedb_server_cert
+      - --http-tls-key-path
+      - /run/secrets/spicedb_server_key
     ports:
       - "50051:50051"
       - "50052:50052"
       - "8443:8443"
     secrets:
       - spicedb_grpc_preshared_key
+      - spicedb_server_cert
+      - spicedb_server_key
     deploy:
       resources:
         limits:
@@ -97,7 +135,9 @@ services:
         exec /opt/keycloak/bin/kc.sh start --import-realm --health-enabled=true --http-enabled=true
     environment:
       KC_DB: postgres
-      KC_DB_URL: jdbc:postgresql://voyant_postgres:5432/keycloak
+      # JDBC over TLS with full server verification (pgjdbc sslmode). The CA
+      # is mounted below; pg_hba rejects plaintext connections.
+      KC_DB_URL: jdbc:postgresql://voyant_postgres:5432/keycloak?sslmode=verify-full&sslrootcert=/run/secrets/internal_ca
       KC_DB_USERNAME: ${POSTGRES_USER}
       KC_HEALTH_ENABLED: "true"
       # Standalone cluster serves both localhost:45180 (host) and
@@ -107,6 +147,7 @@ services:
     secrets:
       - postgres_password
       - keycloak_admin_password
+      - internal_ca
     ports:
       - "45180:8080"
       - "45190:9000"

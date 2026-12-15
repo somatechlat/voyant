@@ -53,6 +53,13 @@ services:
       VOYANT_SECRETS_BACKEND: ${VOYANT_SECRETS_BACKEND}
       VOYANT_DEPLOYMENT_MODE: ${VOYANT_DEPLOYMENT_MODE}
       VOYANT_ALLOWED_HOSTS: ${VOYANT_ALLOWED_HOSTS}
+      # Postgres transport: encryption is on and the server certificate is
+      # verified against the internal CA (mounted below). Note for the app
+      # migration: voyant_project/settings.py::_parse_database_url hard-codes
+      # sslmode=require (encrypt-only) even when database_ssl_root_cert is
+      # set — full verify-full needs that one-line change in settings.py.
+      VOYANT_SECURITY_DATABASE_SSL_REQUIRE: "true"
+      VOYANT_SECURITY_DATABASE_SSL_ROOT_CERT: /run/secrets/internal_ca
       KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
       MINIO_ENDPOINT: ${MINIO_ENDPOINT}
       VOYANT_SECRETS_VAULT_URL: "http://voyant_vault:8200"
@@ -86,6 +93,9 @@ services:
       - keycloak_client_secret
       - vault_token
       - spicedb_grpc_preshared_key
+      - internal_ca
+      - app_kafka_client_cert
+      - app_kafka_client_key
     volumes:
       - ../../apps:/app/apps
       - ../../admin:/app/admin
@@ -136,6 +146,13 @@ services:
       - ./.env
     environment:
       DJANGO_SETTINGS_MODULE: voyant_project.settings
+      # Postgres transport: encryption is on and the server certificate is
+      # verified against the internal CA (mounted below). Note for the app
+      # migration: voyant_project/settings.py::_parse_database_url hard-codes
+      # sslmode=require (encrypt-only) even when database_ssl_root_cert is
+      # set — full verify-full needs that one-line change in settings.py.
+      VOYANT_SECURITY_DATABASE_SSL_REQUIRE: "true"
+      VOYANT_SECURITY_DATABASE_SSL_ROOT_CERT: /run/secrets/internal_ca
       VOYANT_SECRETS_VAULT_URL: "http://voyant_vault:8200"
       VOYANT_SECRETS_VAULT_TOKEN_FILE: /run/secrets/vault_token
       VOYANT_SECRET_KEY_FILE: /run/secrets/secret_key
@@ -166,6 +183,9 @@ services:
       - keycloak_client_secret
       - vault_token
       - spicedb_grpc_preshared_key
+      - internal_ca
+      - app_kafka_client_cert
+      - app_kafka_client_key
     depends_on:
       voyant_redis:
         condition: service_healthy
