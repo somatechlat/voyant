@@ -59,6 +59,23 @@ if _HostSide:
         os.environ["VOYANT_SECURITY_DATABASE_SSL_ROOT_CERT"] = str(_ca_cert)
         os.environ["VOYANT_SPICEDB_TLS"] = "true"
         os.environ["VOYANT_SPICEDB_CA_CERT"] = str(_ca_cert)
+        # Kafka runs every listener as mTLS, MinIO and Milvus serve TLS-only:
+        # point the clients at the internal CA + client certificate exactly as
+        # the compose stack does (fail-closed — see apps/core/lib/transport.py).
+        os.environ["KAFKA_SECURITY_PROTOCOL"] = "SSL"
+        os.environ["KAFKA_SSL_CA_CERT"] = str(_ca_cert)
+        os.environ["KAFKA_SSL_CLIENT_CERT"] = str(
+            _secrets_dir / "tls" / "app-kafka" / "client.crt"
+        )
+        os.environ["KAFKA_SSL_CLIENT_KEY"] = str(
+            _secrets_dir / "tls" / "app-kafka" / "client.key"
+        )
+        os.environ["MINIO_SECURE"] = "true"
+        os.environ["MINIO_CA_CERT"] = str(_ca_cert)
+        os.environ["MINIO_ENDPOINT"] = "localhost:45900"
+        os.environ["MILVUS_URI"] = "https://localhost:19530"
+        os.environ["MILVUS_CA_CERT"] = str(_ca_cert)
+        os.environ["MILVUS_SERVER_NAME"] = "localhost"
     os.environ["VOYANT_KEYCLOAK_URL"] = "http://localhost:45180"
     os.environ["VOYANT_TEMPORAL_HOST"] = "localhost:45233"
     os.environ["TEMPORAL_HOST"] = "localhost:45233"

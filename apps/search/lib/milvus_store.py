@@ -94,13 +94,20 @@ class _MilvusConnection:
         from apps.core.config import get_settings
 
         s = get_settings()
-        uri = self._uri or (s.milvus_uri or f"http://{s.milvus_host}:{s.milvus_port}")
-        return {
+        # https:// = gRPC TLS (the deployed stack runs tlsMode=1). An explicit
+        # http:// MILVUS_URI is the plaintext opt-out; the default is TLS.
+        uri = self._uri or (s.milvus_uri or f"https://{s.milvus_host}:{s.milvus_port}")
+        cfg: dict[str, Any] = {
             "uri": uri,
             "token": s.milvus_token or None,
             "db_name": s.milvus_db_name or "default",
             "auto_create": s.milvus_auto_create,
         }
+        if uri.startswith("https://"):
+            from apps.core.lib.transport import milvus_tls_kwargs
+
+            cfg["tls"] = milvus_tls_kwargs(uri)
+        return cfg
 
     def client(self) -> MilvusClient:
         """Return a live MilvusClient, reconnecting if necessary."""
@@ -124,6 +131,7 @@ class _MilvusConnection:
                 uri=cfg["uri"],
                 token=cfg["token"],
                 db_name=cfg["db_name"],
+                **(cfg.get("tls") or {}),
             )
             # Heartbeat
             _ = self._client.list_collections()

@@ -238,6 +238,30 @@ class Settings(BaseSettings):
         alias="KAFKA_BOOTSTRAP_SERVERS",
         description="Comma-separated list of Kafka brokers.",
     )
+    kafka_security_protocol: str = Field(
+        default="SSL",
+        alias="KAFKA_SECURITY_PROTOCOL",
+        description=(
+            "Kafka client security protocol. The deployed stack runs every "
+            "listener as SSL with REQUIRED client certificates (mTLS); "
+            "PLAINTEXT is an explicit opt-out for local brokers only."
+        ),
+    )
+    kafka_ssl_ca_cert: str = Field(
+        default="",
+        alias="KAFKA_SSL_CA_CERT",
+        description="PEM bundle of the internal CA that issued the Kafka broker certs.",
+    )
+    kafka_ssl_client_cert: str = Field(
+        default="",
+        alias="KAFKA_SSL_CLIENT_CERT",
+        description="Client certificate (PEM) for Kafka mTLS.",
+    )
+    kafka_ssl_client_key: str = Field(
+        default="",
+        alias="KAFKA_SSL_CLIENT_KEY",
+        description="Client private key (PEM) for Kafka mTLS. SECRET.",
+    )
     temporal_host: str = Field(
         default="",
         alias="TEMPORAL_HOST",
@@ -289,7 +313,17 @@ class Settings(BaseSettings):
         description="MinIO bucket name for artifact storage.",
     )
     minio_secure: bool = Field(
-        default=False, description="Use HTTPS for MinIO connection."
+        default=False,
+        alias="MINIO_SECURE",
+        description=(
+            "Use HTTPS for MinIO (the deployed stack serves S3 over TLS). "
+            "false is an explicit plaintext opt-out."
+        ),
+    )
+    minio_ca_cert: str = Field(
+        default="",
+        alias="MINIO_CA_CERT",
+        description="PEM bundle of the internal CA that issued the MinIO server cert.",
     )
     trino_host: str = Field(
         default="", description="Hostname for the Trino SQL query engine."
@@ -318,8 +352,22 @@ class Settings(BaseSettings):
         default="",
         alias="MILVUS_URI",
         description=(
-            "Full connection URI for Milvus (e.g. http://localhost:19530). "
-            "If provided, overrides host/port."
+            "Full connection URI for Milvus (e.g. https://voyant-milvus:19530). "
+            "The scheme decides the transport: https:// = gRPC TLS (the deployed "
+            "stack runs tlsMode=1). If provided, overrides host/port."
+        ),
+    )
+    milvus_ca_cert: str = Field(
+        default="",
+        alias="MILVUS_CA_CERT",
+        description="PEM bundle of the internal CA that issued the Milvus server cert.",
+    )
+    milvus_server_name: str = Field(
+        default="",
+        alias="MILVUS_SERVER_NAME",
+        description=(
+            "Hostname checked against the Milvus certificate SAN. Falls back "
+            "to the MILVUS_URI host when unset."
         ),
     )
     milvus_db_name: str = Field(

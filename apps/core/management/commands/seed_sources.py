@@ -72,7 +72,8 @@ PRESET_SOURCES = [
         "name": "VOYANT Kafka",
         "source_type": "kafka",
         "connection_config": {
-            "bootstrap_servers": "voyant_kafka:9092",
+            # Internal SSL listener (mTLS) — see the broker's KAFKA_LISTENERS.
+            "bootstrap_servers": "voyant-kafka:29092",
             "topics": [
                 "voyant.jobs",
                 "voyant.quality.alerts",

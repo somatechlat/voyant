@@ -92,7 +92,7 @@ Every count below is reproducible by `python3 scripts/verification/verify_doc_co
 | Temporal activities | 63 | `@activity.defn` in `apps/` (all 63 registered in default worker mode) |
 | Dashboard views (Lit) | 26 (`view-*.ts`, each one `@customElement`) | `dashboard/src/views/` |
 | SDKs | 3 (`sdk/python`, `sdk/typescript`, `sdk/go`) | `sdk/` |
-| Test functions (`def test_`, incl. async) | 3,283 in `tests/` + `apps/`; collected by pytest (`testpaths = ["tests"]`, live count: CI) | `verify_doc_counts.py`; `python3 -m pytest --collect-only -q` |
+| Test functions (`def test_`, incl. async) | 3,297 in `tests/` + `apps/`; collected by pytest (`testpaths = ["tests"]`, live count: CI) | `verify_doc_counts.py`; `python3 -m pytest --collect-only -q` |
 | Helm charts | 2 (`infra/standalone/helm/voyant-udb`, `udb-api`) | `infra/standalone/helm/` |
 | Deployment stacks | Docker Compose (integrated + standalone), k8s manifests, Tiltfile | `infra/` |
 

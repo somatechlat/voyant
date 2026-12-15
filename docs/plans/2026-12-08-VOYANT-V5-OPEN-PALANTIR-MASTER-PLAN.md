@@ -42,7 +42,7 @@ Palantir Foundry is the most effective decision platform ever built — and it i
 
 ### 1.3 The Honest Math
 
-- Voyant today (measured 2026-12-15 via `scripts/verification/verify_doc_counts.py`): 141,624 LOC Python (excl. migrations), 30 app packages (27 registered as Django apps), 80 MCP tools, 476 REST endpoints (Ninja route decorators), Temporal (18 workflows / 63 activities), real ontology engine with ODL v1 + action executor + undo + approvals + sandboxed function runner + time travel + branching, computed lineage + AEGIS enforcement + AIP evals (first slices), 3,283 test functions (collected by pytest, live count: CI).
+- Voyant today (measured 2026-12-15 via `scripts/verification/verify_doc_counts.py`): 141,624 LOC Python (excl. migrations), 30 app packages (27 registered as Django apps), 80 MCP tools, 476 REST endpoints (Ninja route decorators), Temporal (18 workflows / 63 activities), real ontology engine with ODL v1 + action executor + undo + approvals + sandboxed function runner + time travel + branching, computed lineage + AEGIS enforcement + AIP evals (first slices), 3,297 test functions (collected by pytest, live count: CI).
 - The gap to "v5" is not mostly new code — it is **four missing subsystems** (dataset versioning/co-branching, computed lineage, markings propagation, evals/HITL) plus **hardening what exists** (SQL-path security, pipeline execution, generated SDKs, air-gap delivery).
 - Total plan: **≈400 engineer-weeks (≈7.8 engineer-years)** across M0–M6 (§5.11). With 5 FTE: **~19–21 months to M6 start**. With 3 FTE: ~30 months, or descope per §5.12.
 - We are not competing with Palantir's 20-year, $10.8B-TCV, 954-customer head start on its home turf. We are competing for the **80% of organizations that will never buy Foundry** — and for whom no existing OSS slice-stack delivers the governed-write ontology + agent grounding combination. Prior "open-source Palantir" attempts (Helix Foundry, OpenFoundry, Scrydon) were narrow slices; none fused the seven capabilities (§4.3). That fusion is the plan.
@@ -776,7 +776,7 @@ Each item is decided by a spike + ADR before it blocks its phase. Nothing here i
 
 ## 8. Appendix — Codebase Verdicts (reuse / extend / rewrite / delete)
 
-Baseline: measured 2026-12-15 (`scripts/verification/verify_doc_counts.py`; supersedes the 2026-12-09 baseline): 141,624 LOC Python (excl. migrations), 30 app packages (27 Django apps), 80 MCP tools, 476 REST endpoints (route decorators), 3,283 test functions / collected (suite status: CI), 28-service compose + Helm. Verdicts are binding for M0–M2 unless an ADR supersedes.
+Baseline: measured 2026-12-15 (`scripts/verification/verify_doc_counts.py`; supersedes the 2026-12-09 baseline): 141,624 LOC Python (excl. migrations), 30 app packages (27 Django apps), 80 MCP tools, 476 REST endpoints (route decorators), 3,297 test functions / collected (suite status: CI), 28-service compose + Helm. Verdicts are binding for M0–M2 unless an ADR supersedes.
 
 ### 8.1 Django apps
 

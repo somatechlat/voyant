@@ -294,13 +294,15 @@ class ModelServingEngine:
                 logger.error("minio package not installed — cannot fetch %s", uri)
                 return None
 
-            from django.conf import settings as django_settings
+            from apps.core.config import get_settings
+            from apps.core.lib.transport import minio_client_kwargs
 
+            app_settings = get_settings()
             client = Minio(
-                getattr(django_settings, "MINIO_ENDPOINT", "localhost:9000"),
-                access_key=getattr(django_settings, "MINIO_ACCESS_KEY", "minioadmin"),
-                secret_key=getattr(django_settings, "MINIO_SECRET_KEY", "minioadmin"),
-                secure=getattr(django_settings, "MINIO_SECURE", False),
+                app_settings.minio_endpoint,
+                access_key=app_settings.minio_access_key,
+                secret_key=app_settings.minio_secret_key,
+                **minio_client_kwargs(),
             )
 
             response = client.get_object(bucket, key)

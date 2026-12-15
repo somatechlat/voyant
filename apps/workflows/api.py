@@ -56,11 +56,13 @@ def get_minio_client():
         try:
             from minio import Minio
 
+            from apps.core.lib.transport import minio_client_kwargs
+
             _minio_client = Minio(
                 settings.minio_endpoint,
                 access_key=settings.minio_access_key,
                 secret_key=settings.minio_secret_key,
-                secure=settings.minio_secure,
+                **minio_client_kwargs(),
             )
         except ImportError:
             logger.warning("MinIO package not installed")

@@ -20,6 +20,7 @@ from collections.abc import Callable, Iterable
 from typing import Any
 
 from apps.core.config import get_settings
+from apps.core.lib.transport import kafka_security_config
 
 logger = logging.getLogger(__name__)
 
@@ -80,6 +81,8 @@ def create_consumer(
             "auto.offset.reset": auto_offset_reset,
             "enable.auto.commit": enable_auto_commit,
             "client.id": f"voyant-{resolved_group}",
+            # Transport security (mTLS against the internal CA; fail-closed).
+            **kafka_security_config(),
         }
     )
     consumer.subscribe([topic])
@@ -111,6 +114,8 @@ def create_producer(
             "acks": "all",
             "retries": 3,
             "enable.idempotence": True,
+            # Transport security (mTLS against the internal CA; fail-closed).
+            **kafka_security_config(),
         }
     )
 

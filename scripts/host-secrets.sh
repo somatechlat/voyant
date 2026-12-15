@@ -80,5 +80,17 @@ export VOYANT_SECURITY_DATABASE_SSL_REQUIRE="true"
 export VOYANT_SECURITY_DATABASE_SSL_ROOT_CERT="$_ca_cert"
 export VOYANT_SPICEDB_TLS="true"
 export VOYANT_SPICEDB_CA_CERT="$_ca_cert"
+# Kafka mTLS + MinIO/Milvus TLS — same material and endpoints as the compose
+# stack (published host ports), verified against the internal CA.
+export KAFKA_SECURITY_PROTOCOL="SSL"
+export KAFKA_SSL_CA_CERT="$_ca_cert"
+export KAFKA_SSL_CLIENT_CERT="$SECRETS_DIR/tls/app-kafka/client.crt"
+export KAFKA_SSL_CLIENT_KEY="$SECRETS_DIR/tls/app-kafka/client.key"
+export MINIO_SECURE="true"
+export MINIO_CA_CERT="$_ca_cert"
+export MINIO_ENDPOINT="localhost:45900"
+export MILVUS_URI="https://localhost:19530"
+export MILVUS_CA_CERT="$_ca_cert"
+export MILVUS_SERVER_NAME="localhost"
 
 exec "$@"

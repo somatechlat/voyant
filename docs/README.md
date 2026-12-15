@@ -151,7 +151,7 @@ Each module has ONE authoritative doc containing ISO requirements + detailed des
 | REST endpoints | 476 (Django Ninja route decorators across `apps/`) |
 | MCP tools | 80 |
 | Temporal | 18 workflows / 63 activities (`@workflow.defn` / `@activity.defn` in `apps/`) |
-| Test functions | 3,283 defined (`tests/` + `apps/`); collected by pytest (`tests/`, live count: CI) — run status: CI report (full suite runs against the Docker stack) |
+| Test functions | 3,297 defined (`tests/` + `apps/`); collected by pytest (`tests/`, live count: CI) — run status: CI report (full suite runs against the Docker stack) |
 | Playwright E2E | tests/e2e — result in CI report |
 | Docker services | 28 (committed standalone compose, measured 2026-12-09; reproduce: `docker compose -f infra/standalone/docker-compose.yml config --services \| wc -l` — uncommitted infra WIP adds a 29th, a DataHub Postgres init service) |
 | Functional capability status | 74 capabilities: 11 Implemented / 40 Partial / 23 Missing (v4.1 FR spec) |

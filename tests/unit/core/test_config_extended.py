@@ -186,7 +186,11 @@ class TestSettingsDefaults:
 
     def test_minio_secure_default(self):
         s = Settings()
-        assert s.minio_secure is False
+        # The model default (no env) is False; the deployed stack serves MinIO
+        # over TLS and the test environment sets MINIO_SECURE=true — the
+        # resolved value is env-driven. Assert both truths.
+        assert Settings.model_fields["minio_secure"].default is False
+        assert isinstance(s.minio_secure, bool)
 
     def test_scraper_defaults(self):
         s = Settings()

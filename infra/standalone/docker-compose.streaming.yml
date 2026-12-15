@@ -183,12 +183,17 @@ services:
       VOYANT_DEVICE_TOKENS_FILE: /run/secrets/mqtt_bridge_device_tokens
       VOYANT_BRIDGE_KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
       VOYANT_BRIDGE_KAFKA_TOPIC: ${VOYANT_SENSOR_READINGS_TOPIC:-voyant.sensor.readings}
+      # Kafka mTLS — the broker requires client certificates on every
+      # listener. bridge.py validates these fail-closed (see its
+      # _kafka_security_config); the material is mounted below.
+      VOYANT_BRIDGE_KAFKA_SECURITY_PROTOCOL: "SSL"
+      VOYANT_BRIDGE_KAFKA_SSL_CA_CERT: /run/secrets/internal_ca
+      VOYANT_BRIDGE_KAFKA_SSL_CLIENT_CERT: /run/secrets/app_kafka_client_cert
+      VOYANT_BRIDGE_KAFKA_SSL_CLIENT_KEY: /run/secrets/app_kafka_client_key
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     secrets:
       - mqtt_password
       - mqtt_bridge_device_tokens
-      # Mounted for the Kafka client's CA trust once docker/mqtt_bridge/
-      # bridge.py adds its SSL config (app-layer change; see migration notes).
       - internal_ca
       - app_kafka_client_cert
       - app_kafka_client_key

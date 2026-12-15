@@ -258,11 +258,13 @@ class GDPRDeletionActivities:
         settings = get_settings()
         storage_path = f"gdpr-certificates/{tenant_id}/{user_id}/{certificate_id}.json"
 
+        from apps.core.lib.transport import minio_client_kwargs
+
         client = Minio(
             settings.minio_endpoint,
             access_key=settings.minio_access_key,
             secret_key=settings.minio_secret_key,
-            secure=settings.minio_secure,
+            **minio_client_kwargs(),
         )
         data = json.dumps(certificate, indent=2, default=str).encode()
         client.put_object(

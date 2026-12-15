@@ -43,6 +43,21 @@ ensure_env_var "COMPOSE_PROFILES" "datahub,streaming-jobs"
 # normalize the internal URL so jobs and smoke checks never fall back to
 # plaintext. External endpoints are unchanged (MINIO_ENDPOINT is host:port).
 ensure_env_var "MINIO_INTERNAL_URL" "https://minio:9000"
+# Client transport security (app-layer mTLS/TLS against the internal CA) —
+# resolved by apps/core/lib/transport.py. Normalized on every run so no stale
+# value can downgrade a client to plaintext or to public-root verification.
+# Kafka runs every listener as SSL with REQUIRED client certificates.
+ensure_env_var "KAFKA_SECURITY_PROTOCOL" "SSL"
+ensure_env_var "KAFKA_SSL_CA_CERT" "/run/secrets/internal_ca"
+ensure_env_var "KAFKA_SSL_CLIENT_CERT" "/run/secrets/app_kafka_client_cert"
+ensure_env_var "KAFKA_SSL_CLIENT_KEY" "/run/secrets/app_kafka_client_key"
+# MinIO S3 API: TLS with server-certificate verification against the CA.
+ensure_env_var "MINIO_SECURE" "true"
+ensure_env_var "MINIO_CA_CERT" "/run/secrets/internal_ca"
+# Milvus gRPC 19530 runs tlsMode=1 (server TLS).
+ensure_env_var "MILVUS_URI" "https://voyant_milvus:19530"
+ensure_env_var "MILVUS_CA_CERT" "/run/secrets/internal_ca"
+ensure_env_var "MILVUS_SERVER_NAME" "voyant_milvus"
 
 rand_hex() {
   openssl rand -hex 24

@@ -49,11 +49,15 @@ def kafka_consumer_fixture():
     bootstrap = os.environ.get("KAFKA_BOOTSTRAP_SERVERS", "localhost:45092")
 
     try:
+        from apps.core.lib.transport import kafka_security_config
+
         c = Consumer(
             {
                 "bootstrap.servers": bootstrap,
                 "group.id": group_id,
                 "auto.offset.reset": "earliest",
+                # Same transport security as production (mTLS / internal CA).
+                **kafka_security_config(),
             }
         )
         # Force a broker metadata round-trip so unavailable brokers skip early.
@@ -99,6 +103,15 @@ def test_emit_and_consume_event(clean_registry, kafka_consumer_fixture):
     )
 
     # This calls producer.produce() -> network call
+    # Wait (bounded) for the consumer group to receive its partition assignment
+    # before producing: on a cold broker/topic the rebalance can take seconds,
+    # and a produce that lands before assignment plus a short window is a
+    # source of flakiness. If the topic does not exist yet, the assignment
+    # only arrives after the first produce — hence the bounded wait.
+    assign_deadline = time.time() + 15
+    while time.time() < assign_deadline and not kafka_consumer_fixture.assignment():
+        kafka_consumer_fixture.poll(0.5)
+
     success = producer.emit("jobs", event)
     assert success is True, "Failed to emit event to Kafka"
 
@@ -108,7 +121,7 @@ def test_emit_and_consume_event(clean_registry, kafka_consumer_fixture):
     # Poll for a few seconds
     found = False
     start = time.time()
-    while time.time() - start < 10:
+    while time.time() - start < 30:
         msg = kafka_consumer_fixture.poll(1.0)
         if msg is None:
             continue
@@ -127,7 +140,7 @@ def test_emit_and_consume_event(clean_registry, kafka_consumer_fixture):
                 assert data["payload"]["job_id"] == unique_id
             break
 
-    assert found, "Did not receive event from Kafka topic 'voyant.jobs' within 10s"
+    assert found, "Did not receive event from Kafka topic 'voyant.jobs' within 30s"
 
 
 def test_emit_invalid_event_schema_check(clean_registry):

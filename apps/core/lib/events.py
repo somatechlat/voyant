@@ -77,11 +77,15 @@ class KafkaProducer:
             try:
                 from confluent_kafka import Producer
 
+                from apps.core.lib.transport import kafka_security_config
+
                 config = {
                     "bootstrap.servers": self.bootstrap_servers,
                     "client.id": "voyant-api",
                     "acks": "all",  # Wait for all in-sync replicas to acknowledge.
                     "retries": 3,  # Retry failed produce requests.
+                    # Transport security (mTLS against the internal CA).
+                    **kafka_security_config(),
                 }
                 self._producer = Producer(config)
                 logger.info(f"Kafka producer connected to {self.bootstrap_servers}")

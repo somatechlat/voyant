@@ -4,10 +4,10 @@
   "mcp_tools": 80,
   "ontology_models": 14,
   "openapi_paths": 170,
-  "python_loc": 141624,
+  "python_loc": 142220,
   "rest_endpoints": 476,
   "temporal_activities": 63,
   "temporal_workflows": 18,
-  "test_functions": 3283,
+  "test_functions": 3297,
   "typescript_loc": 16356
 }

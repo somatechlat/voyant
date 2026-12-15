@@ -171,6 +171,13 @@ class BridgeConfig:
     health_max_age_seconds: float = 30.0
     kafka_bootstrap_servers: str = ""
     kafka_topic: str = "voyant.sensor.readings"
+    # Kafka transport security. The deployed broker runs every listener as
+    # SSL with REQUIRED client certificates (mTLS) — see
+    # apps/core/lib/transport.py for the same fail-closed contract.
+    kafka_security_protocol: str = "SSL"
+    kafka_ssl_ca_cert: str = ""
+    kafka_ssl_client_cert: str = ""
+    kafka_ssl_client_key: str = ""
 
     @classmethod
     def from_env(cls) -> BridgeConfig:
@@ -254,6 +261,19 @@ class BridgeConfig:
             kafka_topic=os.environ.get(
                 "VOYANT_BRIDGE_KAFKA_TOPIC", "voyant.sensor.readings"
             ),
+            kafka_security_protocol=os.environ.get(
+                "VOYANT_BRIDGE_KAFKA_SECURITY_PROTOCOL", "SSL"
+            ).strip()
+            or "SSL",
+            kafka_ssl_ca_cert=os.environ.get(
+                "VOYANT_BRIDGE_KAFKA_SSL_CA_CERT", ""
+            ).strip(),
+            kafka_ssl_client_cert=os.environ.get(
+                "VOYANT_BRIDGE_KAFKA_SSL_CLIENT_CERT", ""
+            ).strip(),
+            kafka_ssl_client_key=os.environ.get(
+                "VOYANT_BRIDGE_KAFKA_SSL_CLIENT_KEY", ""
+            ).strip(),
         )
 
     def resolve_token(self, external_id: str) -> str | None:
@@ -387,6 +407,33 @@ class KafkaMirror:
         self._producer: Any | None = None
         self.mirrored = 0
 
+    def _kafka_security_config(self) -> dict[str, str]:
+        """librdkafka security settings — fail-closed (mTLS against the CA).
+
+        PLAINTEXT is an explicit opt-out; a configured certificate that is
+        missing or unreadable raises instead of silently downgrading.
+        """
+        protocol = self.config.kafka_security_protocol.strip().upper()
+        if protocol == "PLAINTEXT":
+            return {"security.protocol": "PLAINTEXT"}
+        if protocol != "SSL":
+            raise RuntimeError(
+                f"Unsupported VOYANT_BRIDGE_KAFKA_SECURITY_PROTOCOL {protocol!r}"
+            )
+        cfg: dict[str, str] = {"security.protocol": "SSL"}
+        for key, path in (
+            ("ssl.ca.location", self.config.kafka_ssl_ca_cert),
+            ("ssl.certificate.location", self.config.kafka_ssl_client_cert),
+            ("ssl.key.location", self.config.kafka_ssl_client_key),
+        ):
+            if not path or not os.path.isfile(path) or os.path.getsize(path) == 0:
+                raise RuntimeError(
+                    f"Kafka mTLS material missing or unreadable: {path!r}"
+                )
+            cfg[key] = path
+        cfg["ssl.endpoint.identification.algorithm"] = "https"
+        return cfg
+
     def _get_producer(self) -> Any | None:
         if self._producer is None and self.config.kafka_bootstrap_servers:
             try:
@@ -403,6 +450,7 @@ class KafkaMirror:
                     "bootstrap.servers": self.config.kafka_bootstrap_servers,
                     "client.id": "voyant-mqtt-bridge",
                     "acks": "all",
+                    **self._kafka_security_config(),
                 }
             )
         return self._producer
