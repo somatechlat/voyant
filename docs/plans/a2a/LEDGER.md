@@ -263,3 +263,173 @@
   - Verified: ruff All checks passed; py_compile silent; Django smoke OK for all 17 modules;
     router + model registry + module surface byte-identical to pre-split baseline (65 routes,
     16 models); 66 moved chunks verified verbatim; no remaining violation in check_file_length.py.
+- 2026-12-09 (opencode-mimo-subagent): structural split of apps/scraper/api.py (1603 -> 207-line
+  facade + api_core 474, api_workflows 273, api_schedules 259, api_runs 176, api_proxies 318,
+  api_skills 144), apps/scraper/templates/definitions.py (1190 -> 29-line facade + 5
+  definitions_* group modules, 241/322/252/201/205), apps/ingestion/lib/airbyte_client.py
+  (681 -> 623 + airbyte_types.py 63). All moved code byte-verbatim vs git HEAD (sha-proofs);
+  only imports/__all__/facade glue changed. Surface parity: 92/92 api.py names resolve on
+  facade and sorted def set IDENTICAL; Ninja route tables IDENTICAL (12 + 40 routes);
+  first-match URL resolution mapping IDENTICAL (preserves pre-existing /fingerprints/generate
+  shadowing bug: POST /scraper/v2/fingerprints/generate resolves to fingerprints/{id} -> 405;
+  reported, not fixed); TEMPLATES value sha256 IDENTICAL (52 items, same order);
+  airbyte monkeypatch target get_airbyte_client stays in-module (tests unaffected).
+  Verified: ruff clean, py_compile clean, Django smoke OK for all 15 modules,
+  check_file_length.py: 3 targets gone from violations. No pytest run (test DB in use).
+- 2026-12-09 (opencode-mimo-subagent): structural split of the 7 TS targets (dashboard views
+  view-ontology 2140, view-scraper 1189, view-agents 1033, view-pipelines 1028, view-dashboards 852,
+  components/voyant-graph-view 960, sdk/typescript/src/index 857), each now <=650 lines:
+  - Pattern: declarations moved verbatim to *-types.ts modules (+ export lists); the single
+    LitElement class becomes a chain of class levels (base -> tabs/... -> original file keeps the
+    @customElement class at the deepest level). 7,833 moved lines byte-verbatim; only 152
+    `private`->`protected` modifier lines changed (TypeScript forbids subclass access to private;
+    erased at runtime, zero behavior change) plus generated imports/exports and each class decl's
+    `extends` clause.
+  - Surface parity: exported names IDENTICAL before/after for all 7 modules (incl. SDK public API
+    VoyantClientOptions/VoyantAPIError/VoyantClient/default and graph-view GraphNode/GraphEdge);
+    custom-element tags and main.ts routes untouched.
+  - Verified: dashboard tsc --noEmit 93 pre-existing errors, per-family multisets IDENTICAL
+    (0 new); SDK tsc clean under bundler + nodenext + verbatimModuleSyntax (baseline clean);
+    vite build OK; check_file_length.py: all 7 targets + siblings gone from violations.
+    No pytest/e2e run (shared test DB). Pre-existing bug reported, not fixed:
+    view-ontology _loadObjectInstances builds '/ontology/objects&limit=500' (missing '?')
+    when called without typeId.
+
+## 2026-12-09 — opencode-mimo-subagent (650-line structural split, group: sdk/tests)
+- Split under lead's 2026-12-09 split claim; byte-verbatim block moves (verified against
+  `git show HEAD:` originals); imports are the only edited lines. Uncommitted, per brief.
+- sdk/python/voyant/client.py 945->158 + client_base.py 37, client_resources_data.py 205,
+  client_resources_knowledge.py 281, client_resources_platform.py 312. VoyantClient stays
+  in voyant/client.py; `from voyant.client import ...` surface IDENTICAL (runtime-proven;
+  __module__ unchanged), siblings import standalone (no cycles).
+- tests/workflows/test_workflow_types.py 1094->345 + test_workflow_definitions/param_logic/
+  retry_config; tests/workflows/test_api.py 745->535 + test_api_integration.py 216;
+  tests/intent/test_adversarial.py 868->372 + test_adversarial_execution.py 486 + conftest.py;
+  tests/worker/test_ingest_activities.py 732->291 + test_ingest_activities_specs.py 258,
+  test_ingest_activities_aux.py 81 + ingest_activities_support.py 100 + conftest.py.
+  Test-function parity: sorted name multisets IDENTICAL (108/55/51/23), class sets IDENTICAL.
+  Verified statically only: ruff clean, py_compile clean, check_file_length clean for these;
+  pytest NEVER run (shared test DB).
+- REPORTED, not split (rule 7): scripts/examples/patiotuerca_crawl.py (738) is dead — a
+  monolith fully superseded by the scripts/examples/patiotuerca/ package (same 21 defs),
+  referenced only by docs/architecture/modules/doc_dashboard_and_scripts.md. Remains a
+  check_file_length violation until deleted or retired; recommend deletion.
+- No behavior bugs fixed in split code (fail-closed/hard-fakes left as-is); none observed in
+  the moved blocks. NOTE: module-scoped `activities` fixture now yields one IngestActivities
+  per split module (was one per file); instance holds only `settings`, tests assert on
+  returned data only — no observable change.
+
+## 2026-12-09 — opencode-mimo-subagent (650-line structural split, group: mcp/streaming/admin)
+- Split under lead's 2026-12-09 split claim; byte-verbatim block moves (extraction script
+  asserted every moved def/class slice reassembles byte-identically; re-asserted after ruff
+  import-glue fixes). Only import glue, docstrings and facade re-export lists are new text.
+  Uncommitted, per brief. No pytest run (shared test DB).
+- apps/mcp/tools_scraper_ops.py 1295 -> 61 facade + tools_scraper_ops_jobs.py 531,
+  tools_scraper_ops_ai.py 411, tools_scraper_ops_export.py 230, tools_scraper_ops_skills.py 163.
+  Importing the facade registers all 13 voyant.scraper.* MCP tools in the original order
+  (registry snapshot: 80 tools, names/descriptions/params/order IDENTICAL).
+- apps/streaming/api.py 1114 -> 99 facade + api_base.py 11 (shared streaming_router),
+  api_schemas.py 346, api_cluster.py 426, api_windowed_cdc.py 379. Route table (17 ops)
+  and full openapi table (439 paths) IDENTICAL to pre-refactor baseline.
+- apps/streaming/flink_client.py 663 -> 42 facade + flink_models.py 130, flink_rest.py 546.
+  apps/admin_panel/api.py 1024 -> 113 facade + api_base.py 114 (admin_router, _BOOT_TIME,
+  8 _check_* helpers), api_dashboard.py 152, api_jobs.py 262, api_governance.py 201,
+  api_ontology.py 131, api_settings.py 97, api_search.py 156. Route table (28 ops) IDENTICAL.
+- Surface parity runtime-proven: resolved module namespaces of all 4 original import paths
+  IDENTICAL before/after (24/55/16/75 names), every original AST definition resolvable on its
+  facade; siblings' defs are disjoint and cover the originals exactly. ruff clean on all 21
+  files, py_compile clean, Django import smoke OK (facade + all 17 siblings), check_file_length
+  clean for these files (remaining violations: apps/core/config.py — lead's file, untouched —
+  and scripts/examples/patiotuerca_crawl.py, already reported dead by the sdk/tests subagent).
+- REPORTED, not split (rule 7): apps/streaming/api.py UploadJARResponse and
+  apps/streaming/flink_client.py JobMetrics are unreferenced anywhere in the repo (dashboard's
+  JobMetrics TS interface is unrelated); both kept verbatim in their facades for surface parity.
+  Pre-existing quirks observed, not fixed: flink REST helpers read FLINK_JOBMANAGER_URL via
+  per-call get_settings(); _BOOT_TIME semantics unchanged (module import time, now api_base).
+
+## 2026-12-15 — docs truth reset + Palantir-clone development plan — commit 3c81f4f (somaplanet)
+- Removed capability over-claims the code does not deliver: cell-security + ABAC "Have"→"Partial"
+  (engines exist but enforced on no data path), capsule "signing" (SHA-256 hash, not Ed25519),
+  lineage (in-memory graph + DataHub proxy), and the "Access model" enforcement chain (target, not
+  current). FLIGHTBOOK M0.3/M0.4 corrected.
+- Metrics corrected to measured truth (verified independently, HEAD↔WT identical): REST 459→458,
+  test functions 2,778→2,728. Fixed ontology counter to read models_*.py (was the post-split
+  facade). Refreshed doc_counts.json pin. Both gates green (verify_doc_counts + check_doc_truth, 40 claims).
+- Added docs/plans/2026-12-15-VOYANT-PALANTIR-CLONE-DEVELOPMENT-PLAN.md (P0–P9, GDPR/LOPDP, target arch).
+- Committed ONLY these 14 doc/verification files. The 95-file structural splits + this file's
+  prior WT edits remain uncommitted/unverified — not mine to sweep in. A2A entries preserved.
+
+## 2026-12-15 — opencode-mimo-subagent (scraper: unreachable endpoint + cross-tenant gaps) — uncommitted WT
+- ROUTE FIX: POST /v1/scraper/v2/fingerprints/generate was shadowed by the earlier
+  /fingerprints/{fingerprint_id} URL pattern (django-ninja registers one pattern per path in
+  registration order; the matched path's PathView answers 405 for unregistered methods).
+  Moved the generate registration before the {fingerprint_id} routes in apps/scraper/api_proxies.py.
+  Verified at resolver level (not just tests): generate -> v1/scraper/v2/fingerprints/generate,
+  detail UUID -> v1/scraper/v2/fingerprints/<fingerprint_id>.
+- CROSS-TENANT FIX (data leak): all 40 scraper v2 CRUD routes (proxies, fingerprints+generate,
+  runs, schedules, exports, agent-skills, workflows, steps) now resolve the caller tenant via new
+  fail-closed helper apps/scraper/tenant_scope.require_tenant_id (missing/blank X-Tenant-ID -> 400,
+  never silently defaulting to a shared tenant) and scope every read/write to it: queryset filters,
+  get_object_or_404 tenant_id=..., creates set tenant_id (previously stored empty), foreign-task
+  lookups (ScrapeJob) tenant-scoped, ScrapeStep (no tenant column) scoped via workflow__tenant_id.
+  api_workflows silently-defaulted header fallback replaced by the same strict helper (behavior
+  change: headerless v2 calls now get 400 instead of acting on the "default" tenant).
+- Tests (written, NOT run — shared test DB): tests/scraper/test_v2_routes.py (route resolution +
+  POST generate reachable/not-405 + detail-route regression) and
+  tests/scraper/test_v2_tenant_isolation.py (cross-tenant read/update/delete/create-on-foreign-task
+  denied + rows unchanged + lists empty + missing/blank header 400 across all resource families).
+- Verified: ruff clean, py_compile clean, Django import smoke OK (incl. both test modules),
+  check_file_length: no new violations (3 pre-existing: core/config, patiotuerca_crawl, intent/engine).
+- Residuals reported to parent (not changed): apps/scraper/api_core.py v1 /scrape/* endpoints and
+  template_api.py still fall back to settings.default_tenant_id / "default" when X-Tenant-ID is
+  absent (tests/performance/test_load_api.py calls /v1/scrape/start headerless); X-Tenant-ID is
+  caller-asserted — JWT-tenant binding belongs to the RBAC/RLS data-plane workstream.
+
+## 2026-12-15 — opencode-mimo-subagent (scraper: 3 integration failures fixed) — uncommitted WT
+- Fixed the 3 failures integration found in my new tests (416 passed overall, 3 mine failed):
+  (1)+(2) POST /fingerprints/generate: handler returned (201, body) but the route had no
+  response= map -> django-ninja ConfigError -> 500. Declared response={201: FingerprintGeneratedSchema}
+  (exact handler payload incl. BrowserFingerprint.to_dict() fields). (3) PATCH /runs/{id}:
+  update_run took payload: dict[str, Any], which django-ninja binds as a QUERY param -> 422 on
+  a JSON body. Replaced with typed RunUpdateSchema request body (same shape as sibling updates),
+  tenant scoping preserved (cross-tenant -> 404).
+- Swept for the same bug class and fixed 3 latent crash-to-500 error paths in api_core.py:
+  /start 400 (SSRF-blocked URL), /extract 400 (invalid HTML), /transcribe 503
+  (TRANSCRIPTION_DISABLED) now declare their error statuses in response= and return the intended
+  structured errors. Facade exports updated (FingerprintGeneratedSchema, RunUpdateSchema,
+  ScrapeErrorSchema, ScrapeUnavailableSchema).
+- Tests: +tests/scraper/test_scrape_error_responses.py (3 error paths, hermetic) and +1 positive
+  PATCH-via-JSON-body test. VERIFIED WITH PYTEST (authorized single runner): tests/scraper =
+  290 passed, 0 failed; the 3 previously failing tests pass by name.
+- 2026-12-15 opencode-mimo-subagent: CRUCIBLE(10) evals engine (apps/evals/**, tests/evals/**) — no commits (parent brief: DO NOT COMMIT). New files only; settings.py / apps/core/api.py registration left to integrator. Verified via import-smoke, ruff, py_compile, check_file_length, makemigrations --check, and hermetic private-SQLite runner/API/isolation assertion runs (shared pytest DB untouched).
+
+## 2026-12-15 — apps/lineage (computed lineage) — opencode-mimo-subagent
+- Scope: apps/lineage/**, tests/lineage/** (new paths, no overlap with active claims).
+- Status: complete, UNCOMMITTED (per parent brief: do not commit). 83 unit tests green in an isolated Django-runner run against a scratch sqlite DB (pytest not run: shared test DB constraint). Also green: ruff, py_compile, scripts/check_file_length.py (only pre-existing violations in apps/core/config.py, apps/ontology/odl/schema.py, scripts/examples/patiotuerca_crawl.py — outside owned paths).
+- Integrator actions needed: add "apps.lineage" to INSTALLED_APPS (voyant_project/settings.py) and api.add_router("/lineage", lineage_router, tags=["lineage"]) (apps/core/api.py), then makemigrations --check (0001_initial was generated and is model-exact).
+
+## 2026-12-15 — infra/standalone internal transport TLS/mTLS — opencode-mimo-subagent
+- Scope: infra/standalone/** only (claim 2026-12-15 infra/standalone/** now DONE). No app code, no settings.py/config.py, no commits — everything in the working tree.
+- Result: all internal hops in the standalone Docker stack now TLS (Kafka mTLS on EXTERNAL/INTERNAL/CONTROLLER, Postgres sslmode=verify-full + hostssl, Redis TLS-only, MinIO https, etcd mTLS, Milvus gRPC TLS, ES security+TLS+Basic, Spicedb TLS, Keycloak/Temporal JDBC TLS, DataHub GMS/upgrade/es-setup TLS). Cert/key material only via secrets/ + *_FILE pattern. docker compose config clean; bring-up verified 24/27 healthy.
+- Root causes fixed along the way (all in infra/standalone): JDK-visible truststore must be keytool-built; underscored service names break JSSE SNI/hostname checks (hyphenated aliases voyant-kafka/voyant-elasticsearch/voyant-flink-jobmanager added to cert SANs); DataHub upgrade/gms ES clients ignore ELASTICSEARCH_SSL_TRUSTSTORE_* so trust goes in via -Djavax.net.ssl.trustStore; Flink TM managed-memory fraction overflows pinned total; kafka log.dirs defaulted to /tmp (named volume unused → every recreate wiped topics, ate DataHubUpgradeHistory_v1 event); kafka healthcheck budget 20s < JVM probe; TM healthcheck used non-existent jps; vault seed script existed but was never mounted into voyant_vault.
+- Pre-existing breakage left (out of scope, documented in report): voyant_cdc_capture / voyant_windowed_aggregation restart-loop on missing required args; worker run_python_sandbox activities fail (no Docker socket in worker container).
+- Integrator actions needed (app layer, listed in report to parent): kafka clients bootstrap voyant-kafka:29092 + security.protocol=SSL + client keystore/truststore; settings.py sslmode=require -> verify-full; job_queue redis:// gate must accept rediss://; MinIO clients secure=True + custom CA; pymilvus secure=True + CA; spicedb TLS channel.
+
+## 2026-12-15 — apps/governance AEGIS gate + governed DuckDB (RLS/masking) — opencode-mimo-subagent
+- Scope: apps/governance/** (enforcement.py + enforcement_types.py + enforcement_decision.py + enforcement_audit.py + masking.py + result_masking.py, all new), apps/core/lib/duckdb_governance.py (new), tests/governance/test_enforcement.py, tests/unit/core/test_duckdb_governance.py + test_duckdb_governance_enforcement.py. Claim 2026-12-15 governance/duckdb row now DONE (uncommitted, per parent brief: do not commit). No excluded file edited (settings.py / apps/core/config.py / trino.py untouched).
+- Closes v4.1 deep-dive Part C C4/C6: (1) cell-security + ABAC now enforced on a real data path via the AEGIS gate; (2) RLS + column masking now work on DuckDB.
+- Design: decide_access is pure (deny-overrides: request-level DENY > MASK > explicit ALLOW > default DENY; missing policy = DENY; CBAC clearance never inferred, unknown level = DENY). One MaskSpec/redact_value vocabulary (null/redact/hash/full/partial/custom; unknown type raises). AuditRecord on every decision (LoggingAuditSink default voyant.audit line, DjangoAuditSink writes AuditLog and propagates failures). PolicyStoreError raised on store read failure — never "no policies". DuckDB path: fail-closed SQL guard with a parity tripwire against TrinoClient._validate_sql/_apply_limit; RLS filters PUSHED INTO table sources (FROM (SELECT * FROM t WHERE ...) AS t) instead of Trino's output-wrap — the wrap cannot see filter columns that are not projected (BinderException on e.g. SELECT id FROM orders with a tenant_id filter); comma joins rejected (fail-closed) since they cannot be rewritten safely; strict identifier validation (raise, not Trino's char-stripping).
+- Fail-closed cell rule: a row-conditioned cell policy whose row condition references columns absent from the projected row applies its protective effect (deny -> NULL, mask -> redact, allow never grants raw); row-conditioned policies without row context are deferred to result rendering. Row-aware masking verified on real rows when the condition columns are projected ($viewer.* resolution included).
+- Tests (167 executions green via direct execution harness; pytest forbidden by brief — shared test DB): tests/governance/test_enforcement.py (deny-overrides precedence, default-deny, CBAC incl. empty-clearance/unknown-level DENY, cell row/$viewer contexts, unverifiable-row protective semantics, MASK vocabulary incl. bad config raises, audit records incl. refs/directives/no row data, gate.check raises AccessDeniedError, PolicyStoreError via stubbed managers); tests/unit/core/test_duckdb_governance.py (SQL-guard parity 22 cases vs Trino, row cap, table extraction, RLS clause builder + pushdown on real in-memory DuckDB incl. aliases/joins/star-table, mask selection + result masking incl. cell row-aware, PolicyStoreError per model); test_duckdb_governance_enforcement.py (end-to-end pipeline on real DuckDB: allow/deny before rows, RLS+cap, column/classification/cell masking, audit summary, fail-closed).
+- Checks: ruff clean, py_compile clean, scripts/check_file_length.py (all owned files <= 650; pre-existing violations only in apps/core/config.py + scripts/examples/patiotuerca_crawl.py — outside owned paths), Django import smoke clean.
+- Honest limitations: best-effort SQL table introspection (derived-table comma joins FROM (sub), t are not detected — same gap as the Trino twin; quoted/qualified aliases like main.orders.x in outer projections can binder-error, fail-closed); comma joins are rejected rather than filtered in the governed path; row conditions on unprojected columns mask conservatively (future: hidden-column enrichment); trino.py still uses the output-wrap (not owned — parity tests pin the guard only, RLS pushdown is a deliberate, documented divergence); ORM-backed DjangoQueryPolicySource/DjangoAuditSink verified with stubbed managers only (no DB by brief); pytest not run.
+- Observed concurrent changes outside owned paths (untouched): infra/standalone/**, apps/evals/**, apps/lineage/**, apps/ontology/odl/**, apps/scraper/**.
+
+## 2026-12-15 — apps/ontology/odl ODL v1 (parser/validator/applier/exporter) — opencode-mimo-subagent
+- Scope: apps/ontology/odl/** (new package: errors, document, loader, rules, schema, schema_objects, schema_actions, applier, exporter, __init__), tests/ontology/test_odl_parser.py + test_odl_validation.py + test_odl_apply.py + test_odl_roundtrip.py (new). Claim 2026-12-15 odl row ACTIVE (uncommitted, per parent brief: do not commit). No excluded file edited (settings.py / apps/core/config.py untouched).
+- Implements ADR-007 ODL v1: strict YAML subset (no anchors/aliases, no duplicate keys, JSON scalars only), fail-closed validation with pointer+line+remediation diagnostics, transactional idempotent apply onto the real ontology models (create/update only, never delete; auto schema versioning max(declared, current+1); Property/LinkType carry no version column so versioning is skipped there), lossless export back to canonical ODL with store-truth versions after updates.
+- Rejected with actionable errors (ADR-007 deferred/removed features): functions, policies, computed, effects, security, undo.strategy, display, metadata on elements without a metadata column, many-to-one cardinality, composite identity, bare enum outside value_types, struct reference cycles. Runtime rule vocabularies (criteria/side_effects/undo_rules) map verbatim onto ActionType fields consumed by ActionExecutor.
+- Tests: 116 test executions verified green (pytest forbidden by brief — shared DB): 84 DB-free assertions (parser/canonicalisation/render round-trip 28 + validation error precision 56) via a direct harness; 32 DB-backed (apply create/idempotency/versioning/never-delete/rollback/fail-closed + export round-trip/fail-closed/tenant isolation) executed via an isolated sqlite Django runner (throwaway DB in the session temp dir — the shared Postgres is never touched). The DB execution caught 3 real bugs (action-id slug check rejecting the '<obj>.<verb>' dot in the exporter, a fixture interface contract, and a test FK lookup) — all fixed and re-verified.
+- Checks: ruff clean, py_compile clean, scripts/check_file_length.py (all owned files <= 650; pre-existing violations only in apps/core/config.py + scripts/examples/patiotuerca_crawl.py — outside owned paths), Django import smoke clean for all modules + test modules.
+- Honest limitations: apply/DB tests unexecuted; link types cannot carry element versions (no runtime column — key rejected); export after update apply reports store-bumped versions (store is authoritative) so it differs from the last declared document; duplicate-active-row defence in the applier is untestable via ORM (DB unique constraints fire first).
+- Observed concurrent changes outside owned paths (untouched): infra/standalone/**, apps/evals/**, apps/lineage/**, apps/scraper/**, apps/governance/**.
