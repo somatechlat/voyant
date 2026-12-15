@@ -6,6 +6,7 @@ from ninja import Schema
 from apps.core.security.auth import require_permission
 
 from .api_core import scraper_v2_router
+from .tenant_scope import require_tenant_id
 
 # ---------------------------------------------------------------------------
 # ScrapeSchedule Schemas & Endpoints
@@ -43,9 +44,13 @@ class ScheduleResponseSchema(Schema):
 def create_schedule(request, payload: ScheduleCreateSchema):
     from .models import ScrapeJob, ScrapeSchedule
 
-    task = get_object_or_404(ScrapeJob, job_id=payload.task_id)
+    tenant_id = require_tenant_id(request)
+    task = get_object_or_404(
+        ScrapeJob, job_id=payload.task_id, tenant_id=tenant_id
+    )
     schedule = ScrapeSchedule.objects.create(
         task=task,
+        tenant_id=tenant_id,
         cron_expr=payload.cron_expr,
         timezone=payload.timezone,
         enabled=payload.enabled,
@@ -65,7 +70,8 @@ def create_schedule(request, payload: ScheduleCreateSchema):
 def list_schedules(request, enabled: bool | None = None, limit: int = 100):
     from .models import ScrapeSchedule
 
-    qs = ScrapeSchedule.objects.all()
+    tenant_id = require_tenant_id(request)
+    qs = ScrapeSchedule.objects.filter(tenant_id=tenant_id)
     if enabled is not None:
         qs = qs.filter(enabled=enabled)
     return [
@@ -86,7 +92,10 @@ def list_schedules(request, enabled: bool | None = None, limit: int = 100):
 def get_schedule(request, schedule_id: str):
     from .models import ScrapeSchedule
 
-    schedule = get_object_or_404(ScrapeSchedule, id=schedule_id)
+    tenant_id = require_tenant_id(request)
+    schedule = get_object_or_404(
+        ScrapeSchedule, id=schedule_id, tenant_id=tenant_id
+    )
     return {
         "id": str(schedule.id),
         "task_id": str(schedule.task_id),  # type: ignore[attr-defined]
@@ -106,7 +115,10 @@ def get_schedule(request, schedule_id: str):
 def update_schedule(request, schedule_id: str, payload: ScheduleUpdateSchema):
     from .models import ScrapeSchedule
 
-    schedule = get_object_or_404(ScrapeSchedule, id=schedule_id)
+    tenant_id = require_tenant_id(request)
+    schedule = get_object_or_404(
+        ScrapeSchedule, id=schedule_id, tenant_id=tenant_id
+    )
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(schedule, field, value)
     schedule.save()
@@ -128,7 +140,10 @@ def update_schedule(request, schedule_id: str, payload: ScheduleUpdateSchema):
 def delete_schedule(request, schedule_id: str):
     from .models import ScrapeSchedule
 
-    schedule = get_object_or_404(ScrapeSchedule, id=schedule_id)
+    tenant_id = require_tenant_id(request)
+    schedule = get_object_or_404(
+        ScrapeSchedule, id=schedule_id, tenant_id=tenant_id
+    )
     schedule.delete()
     return {"deleted": True, "id": schedule_id}
 
@@ -169,9 +184,13 @@ class ExportResponseSchema(Schema):
 def create_export(request, payload: ExportCreateSchema):
     from .models import ScrapeExport, ScrapeJob
 
-    task = get_object_or_404(ScrapeJob, job_id=payload.task_id)
+    tenant_id = require_tenant_id(request)
+    task = get_object_or_404(
+        ScrapeJob, job_id=payload.task_id, tenant_id=tenant_id
+    )
     export = ScrapeExport.objects.create(
         task=task,
+        tenant_id=tenant_id,
         format=payload.format,
         destination=payload.destination,
         auto_export=payload.auto_export,
@@ -191,7 +210,8 @@ def create_export(request, payload: ExportCreateSchema):
 def list_exports(request, task_id: str | None = None, limit: int = 100):
     from .models import ScrapeExport
 
-    qs = ScrapeExport.objects.all()
+    tenant_id = require_tenant_id(request)
+    qs = ScrapeExport.objects.filter(tenant_id=tenant_id)
     if task_id:
         qs = qs.filter(task_id=task_id)
     return [
@@ -212,7 +232,8 @@ def list_exports(request, task_id: str | None = None, limit: int = 100):
 def get_export(request, export_id: str):
     from .models import ScrapeExport
 
-    export = get_object_or_404(ScrapeExport, id=export_id)
+    tenant_id = require_tenant_id(request)
+    export = get_object_or_404(ScrapeExport, id=export_id, tenant_id=tenant_id)
     return {
         "id": str(export.id),
         "task_id": str(export.task_id),  # type: ignore[attr-defined]
@@ -232,7 +253,8 @@ def get_export(request, export_id: str):
 def update_export(request, export_id: str, payload: ExportUpdateSchema):
     from .models import ScrapeExport
 
-    export = get_object_or_404(ScrapeExport, id=export_id)
+    tenant_id = require_tenant_id(request)
+    export = get_object_or_404(ScrapeExport, id=export_id, tenant_id=tenant_id)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(export, field, value)
     export.save()
@@ -254,6 +276,7 @@ def update_export(request, export_id: str, payload: ExportUpdateSchema):
 def delete_export(request, export_id: str):
     from .models import ScrapeExport
 
-    export = get_object_or_404(ScrapeExport, id=export_id)
+    tenant_id = require_tenant_id(request)
+    export = get_object_or_404(ScrapeExport, id=export_id, tenant_id=tenant_id)
     export.delete()
     return {"deleted": True, "id": export_id}

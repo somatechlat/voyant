@@ -8,6 +8,7 @@ from ninja import Schema
 from apps.core.security.auth import require_permission
 
 from .api_core import scraper_v2_router
+from .tenant_scope import require_tenant_id
 
 # ---------------------------------------------------------------------------
 # AgentSkill Schemas & Endpoints
@@ -49,7 +50,9 @@ class AgentSkillResponseSchema(Schema):
 def create_agent_skill(request, payload: AgentSkillCreateSchema):
     from .models import AgentSkill
 
+    tenant_id = require_tenant_id(request)
     skill = AgentSkill.objects.create(
+        tenant_id=tenant_id,
         name=payload.name,
         description=payload.description,
         steps=payload.steps,
@@ -72,7 +75,8 @@ def create_agent_skill(request, payload: AgentSkillCreateSchema):
 def list_agent_skills(request, limit: int = 100):
     from .models import AgentSkill
 
-    qs = AgentSkill.objects.all()[:limit]
+    tenant_id = require_tenant_id(request)
+    qs = AgentSkill.objects.filter(tenant_id=tenant_id)[:limit]
     return [
         {
             "id": str(s.id),
@@ -95,7 +99,8 @@ def list_agent_skills(request, limit: int = 100):
 def get_agent_skill(request, skill_id: str):
     from .models import AgentSkill
 
-    skill = get_object_or_404(AgentSkill, id=skill_id)
+    tenant_id = require_tenant_id(request)
+    skill = get_object_or_404(AgentSkill, id=skill_id, tenant_id=tenant_id)
     return {
         "id": str(skill.id),
         "name": skill.name,
@@ -116,7 +121,8 @@ def get_agent_skill(request, skill_id: str):
 def update_agent_skill(request, skill_id: str, payload: AgentSkillUpdateSchema):
     from .models import AgentSkill
 
-    skill = get_object_or_404(AgentSkill, id=skill_id)
+    tenant_id = require_tenant_id(request)
+    skill = get_object_or_404(AgentSkill, id=skill_id, tenant_id=tenant_id)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(skill, field, value)
     skill.save()
@@ -139,6 +145,7 @@ def update_agent_skill(request, skill_id: str, payload: AgentSkillUpdateSchema):
 def delete_agent_skill(request, skill_id: str):
     from .models import AgentSkill
 
-    skill = get_object_or_404(AgentSkill, id=skill_id)
+    tenant_id = require_tenant_id(request)
+    skill = get_object_or_404(AgentSkill, id=skill_id, tenant_id=tenant_id)
     skill.delete()
     return {"deleted": True, "id": skill_id}

@@ -6,6 +6,7 @@ from ninja import Schema
 from apps.core.security.auth import require_permission
 
 from .api_core import scraper_v2_router
+from .tenant_scope import require_tenant_id
 
 # ---------------------------------------------------------------------------
 # ScrapeProxy Schemas & Endpoints
@@ -47,7 +48,9 @@ class ProxyResponseSchema(Schema):
 def create_proxy(request, payload: ProxyCreateSchema):
     from .models import ScrapeProxy
 
+    tenant_id = require_tenant_id(request)
     proxy = ScrapeProxy.objects.create(
+        tenant_id=tenant_id,
         proxy_type=payload.proxy_type,
         provider=payload.provider,
         endpoints=payload.endpoints,
@@ -76,7 +79,8 @@ def list_proxies(
 ):
     from .models import ScrapeProxy
 
-    qs = ScrapeProxy.objects.all()
+    tenant_id = require_tenant_id(request)
+    qs = ScrapeProxy.objects.filter(tenant_id=tenant_id)
     if proxy_type:
         qs = qs.filter(proxy_type=proxy_type)
     if provider:
@@ -102,7 +106,8 @@ def list_proxies(
 def get_proxy(request, proxy_id: str):
     from .models import ScrapeProxy
 
-    proxy = get_object_or_404(ScrapeProxy, id=proxy_id)
+    tenant_id = require_tenant_id(request)
+    proxy = get_object_or_404(ScrapeProxy, id=proxy_id, tenant_id=tenant_id)
     return {
         "id": str(proxy.id),
         "proxy_type": proxy.proxy_type,
@@ -123,7 +128,8 @@ def get_proxy(request, proxy_id: str):
 def update_proxy(request, proxy_id: str, payload: ProxyUpdateSchema):
     from .models import ScrapeProxy
 
-    proxy = get_object_or_404(ScrapeProxy, id=proxy_id)
+    tenant_id = require_tenant_id(request)
+    proxy = get_object_or_404(ScrapeProxy, id=proxy_id, tenant_id=tenant_id)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(proxy, field, value)
     proxy.save()
@@ -146,7 +152,8 @@ def update_proxy(request, proxy_id: str, payload: ProxyUpdateSchema):
 def delete_proxy(request, proxy_id: str):
     from .models import ScrapeProxy
 
-    proxy = get_object_or_404(ScrapeProxy, id=proxy_id)
+    tenant_id = require_tenant_id(request)
+    proxy = get_object_or_404(ScrapeProxy, id=proxy_id, tenant_id=tenant_id)
     proxy.delete()
     return {"deleted": True, "id": proxy_id}
 
@@ -183,6 +190,26 @@ class FingerprintResponseSchema(Schema):
     updated_at: str
 
 
+class FingerprintGeneratedSchema(FingerprintResponseSchema):
+    """Response of ``POST /fingerprints/generate``.
+
+    The stored fingerprint fields plus the complete
+    ``BrowserFingerprint.to_dict()`` randomizer output — every key the
+    handler returns is declared here so the response schema and the
+    returned payload match exactly.
+    """
+
+    platform: str
+    languages: list[str]
+    hardware_concurrency: int
+    device_memory: int
+    color_depth: int
+    pixel_depth: int
+    device_pixel_ratio: float
+    canvas_noise_seed: float
+    audio_noise_seed: float
+
+
 @scraper_v2_router.post(
     "/fingerprints",
     response={201: FingerprintResponseSchema},
@@ -191,7 +218,9 @@ class FingerprintResponseSchema(Schema):
 def create_fingerprint(request, payload: FingerprintCreateSchema):
     from .models import ScrapeFingerprint
 
+    tenant_id = require_tenant_id(request)
     fp = ScrapeFingerprint.objects.create(
+        tenant_id=tenant_id,
         user_agent=payload.user_agent,
         viewport_width=payload.viewport_width,
         viewport_height=payload.viewport_height,
@@ -214,7 +243,8 @@ def create_fingerprint(request, payload: FingerprintCreateSchema):
 def list_fingerprints(request, limit: int = 100):
     from .models import ScrapeFingerprint
 
-    qs = ScrapeFingerprint.objects.all()[:limit]
+    tenant_id = require_tenant_id(request)
+    qs = ScrapeFingerprint.objects.filter(tenant_id=tenant_id)[:limit]
     return [
         {
             "id": str(fp.id),
@@ -230,6 +260,53 @@ def list_fingerprints(request, limit: int = 100):
     ]
 
 
+# NOTE (route order): django-ninja registers one URL pattern per path in
+# registration order, and the first matching pattern handles the request.
+# ``/fingerprints/generate`` MUST therefore be registered before
+# ``/fingerprints/{fingerprint_id}``, otherwise ``generate`` is captured as a
+# fingerprint id and the request is answered with 405 Method Not Allowed.
+# The 201 response schema must be declared explicitly: django-ninja raises
+# ConfigError (-> 500) when a handler returns a status that is not in its
+# response map.
+@scraper_v2_router.post(
+    "/fingerprints/generate",
+    response={201: FingerprintGeneratedSchema},
+    auth=require_permission("write:jobs"),
+)
+def generate_fingerprint_endpoint(request):
+    """Generate a random browser fingerprint and persist it.
+
+    Returns the full fingerprint data (user-agent, viewport, WebGL,
+    canvas/audio noise seeds, etc.) using the BrowserFingerprint
+    randomizer.  The fingerprint is also saved to the database, scoped to
+    the caller's tenant.
+    """
+    from .services.fingerprint import BrowserFingerprint
+
+    tenant_id = require_tenant_id(request)
+    fp_obj = BrowserFingerprint.random()
+    data = fp_obj.to_dict()
+
+    # Persist to database
+    from .models import ScrapeFingerprint
+
+    db_fp = ScrapeFingerprint.objects.create(
+        tenant_id=tenant_id,
+        user_agent=data["user_agent"],
+        viewport_width=data["viewport_width"],
+        viewport_height=data["viewport_height"],
+        webgl_vendor=data["webgl_vendor"],
+        webgl_renderer=data["webgl_renderer"],
+    )
+
+    return 201, {
+        "id": str(db_fp.id),
+        **data,
+        "created_at": db_fp.created_at.isoformat(),
+        "updated_at": db_fp.updated_at.isoformat(),
+    }
+
+
 @scraper_v2_router.get(
     "/fingerprints/{fingerprint_id}",
     response=FingerprintResponseSchema,
@@ -237,7 +314,10 @@ def list_fingerprints(request, limit: int = 100):
 def get_fingerprint(request, fingerprint_id: str):
     from .models import ScrapeFingerprint
 
-    fp = get_object_or_404(ScrapeFingerprint, id=fingerprint_id)
+    tenant_id = require_tenant_id(request)
+    fp = get_object_or_404(
+        ScrapeFingerprint, id=fingerprint_id, tenant_id=tenant_id
+    )
     return {
         "id": str(fp.id),
         "user_agent": fp.user_agent,
@@ -258,7 +338,10 @@ def get_fingerprint(request, fingerprint_id: str):
 def update_fingerprint(request, fingerprint_id: str, payload: FingerprintUpdateSchema):
     from .models import ScrapeFingerprint
 
-    fp = get_object_or_404(ScrapeFingerprint, id=fingerprint_id)
+    tenant_id = require_tenant_id(request)
+    fp = get_object_or_404(
+        ScrapeFingerprint, id=fingerprint_id, tenant_id=tenant_id
+    )
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(fp, field, value)
     fp.save()
@@ -281,38 +364,9 @@ def update_fingerprint(request, fingerprint_id: str, payload: FingerprintUpdateS
 def delete_fingerprint(request, fingerprint_id: str):
     from .models import ScrapeFingerprint
 
-    fp = get_object_or_404(ScrapeFingerprint, id=fingerprint_id)
+    tenant_id = require_tenant_id(request)
+    fp = get_object_or_404(
+        ScrapeFingerprint, id=fingerprint_id, tenant_id=tenant_id
+    )
     fp.delete()
     return {"deleted": True, "id": fingerprint_id}
-
-
-@scraper_v2_router.post("/fingerprints/generate", auth=require_permission("write:jobs"))
-def generate_fingerprint_endpoint(request):
-    """Generate a random browser fingerprint and optionally persist it.
-
-    Returns the full fingerprint data (user-agent, viewport, WebGL,
-    canvas/audio noise seeds, etc.) using the BrowserFingerprint
-    randomizer.  The fingerprint is also saved to the database.
-    """
-    from .services.fingerprint import BrowserFingerprint
-
-    fp_obj = BrowserFingerprint.random()
-    data = fp_obj.to_dict()
-
-    # Persist to database
-    from .models import ScrapeFingerprint
-
-    db_fp = ScrapeFingerprint.objects.create(
-        user_agent=data["user_agent"],
-        viewport_width=data["viewport_width"],
-        viewport_height=data["viewport_height"],
-        webgl_vendor=data["webgl_vendor"],
-        webgl_renderer=data["webgl_renderer"],
-    )
-
-    return 201, {
-        "id": str(db_fp.id),
-        **data,
-        "created_at": db_fp.created_at.isoformat(),
-        "updated_at": db_fp.updated_at.isoformat(),
-    }

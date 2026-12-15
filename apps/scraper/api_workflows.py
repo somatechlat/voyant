@@ -7,7 +7,8 @@ from ninja import Schema
 
 from apps.core.security.auth import require_permission
 
-from .api_core import scraper_v2_router, settings
+from .api_core import scraper_v2_router
+from .tenant_scope import require_tenant_id
 
 # ---------------------------------------------------------------------------
 # ScrapeWorkflow Schemas & Endpoints
@@ -50,7 +51,7 @@ class WorkflowResponseSchema(Schema):
 def create_workflow(request, payload: WorkflowCreateSchema):
     from .models import ScrapeWorkflow
 
-    tenant_id = request.headers.get("X-Tenant-ID", settings.default_tenant_id)
+    tenant_id = require_tenant_id(request)
     wf = ScrapeWorkflow.objects.create(
         name=payload.name,
         description=payload.description,
@@ -76,7 +77,7 @@ def create_workflow(request, payload: WorkflowCreateSchema):
 def list_workflows(request, limit: int = 100):
     from .models import ScrapeWorkflow
 
-    tenant_id = request.headers.get("X-Tenant-ID", settings.default_tenant_id)
+    tenant_id = require_tenant_id(request)
     qs = ScrapeWorkflow.objects.filter(tenant_id=tenant_id)[:limit]
     return [
         {
@@ -98,7 +99,7 @@ def list_workflows(request, limit: int = 100):
 def get_workflow(request, workflow_id: str):
     from .models import ScrapeWorkflow
 
-    tenant_id = request.headers.get("X-Tenant-ID", settings.default_tenant_id)
+    tenant_id = require_tenant_id(request)
     wf = get_object_or_404(ScrapeWorkflow, id=workflow_id, tenant_id=tenant_id)
     return {
         "id": str(wf.id),
@@ -121,7 +122,7 @@ def get_workflow(request, workflow_id: str):
 def update_workflow(request, workflow_id: str, payload: WorkflowUpdateSchema):
     from .models import ScrapeWorkflow
 
-    tenant_id = request.headers.get("X-Tenant-ID", settings.default_tenant_id)
+    tenant_id = require_tenant_id(request)
     wf = get_object_or_404(ScrapeWorkflow, id=workflow_id, tenant_id=tenant_id)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(wf, field, value)
@@ -146,7 +147,7 @@ def update_workflow(request, workflow_id: str, payload: WorkflowUpdateSchema):
 def delete_workflow(request, workflow_id: str):
     from .models import ScrapeWorkflow
 
-    tenant_id = request.headers.get("X-Tenant-ID", settings.default_tenant_id)
+    tenant_id = require_tenant_id(request)
     wf = get_object_or_404(ScrapeWorkflow, id=workflow_id, tenant_id=tenant_id)
     wf.delete()
     return {"deleted": True, "id": workflow_id}
@@ -195,7 +196,10 @@ class StepResponseSchema(Schema):
 def create_step(request, payload: StepCreateSchema):
     from .models import ScrapeStep, ScrapeWorkflow
 
-    wf = get_object_or_404(ScrapeWorkflow, id=payload.workflow_id)
+    tenant_id = require_tenant_id(request)
+    wf = get_object_or_404(
+        ScrapeWorkflow, id=payload.workflow_id, tenant_id=tenant_id
+    )
     step = ScrapeStep.objects.create(
         workflow=wf,
         order=payload.order,
@@ -221,7 +225,10 @@ def create_step(request, payload: StepCreateSchema):
 def list_steps(request, workflow_id: str):
     from .models import ScrapeStep
 
-    qs = ScrapeStep.objects.filter(workflow_id=workflow_id)
+    tenant_id = require_tenant_id(request)
+    qs = ScrapeStep.objects.filter(
+        workflow_id=workflow_id, workflow__tenant_id=tenant_id
+    )
     return [
         {
             "id": str(s.id),
@@ -245,7 +252,10 @@ def list_steps(request, workflow_id: str):
 def update_step(request, step_id: str, payload: StepUpdateSchema):
     from .models import ScrapeStep
 
-    step = get_object_or_404(ScrapeStep, id=step_id)
+    tenant_id = require_tenant_id(request)
+    step = get_object_or_404(
+        ScrapeStep, id=step_id, workflow__tenant_id=tenant_id
+    )
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(step, field, value)
     step.save()
@@ -268,6 +278,9 @@ def update_step(request, step_id: str, payload: StepUpdateSchema):
 def delete_step(request, step_id: str):
     from .models import ScrapeStep
 
-    step = get_object_or_404(ScrapeStep, id=step_id)
+    tenant_id = require_tenant_id(request)
+    step = get_object_or_404(
+        ScrapeStep, id=step_id, workflow__tenant_id=tenant_id
+    )
     step.delete()
     return {"deleted": True, "id": step_id}

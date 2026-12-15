@@ -124,6 +124,18 @@ class ScrapeResultSchema(Schema):
     artifacts: list[ScrapeArtifactSchema]
 
 
+class ScrapeErrorSchema(Schema):
+    """Error response body for scrape execution endpoints."""
+
+    error: str
+
+
+class ScrapeUnavailableSchema(Schema):
+    """Response body when a scrape capability is disabled."""
+
+    error_code: str
+
+
 # ============================================================================
 # Helper Functions (Lazy Imports)
 # ============================================================================
@@ -175,7 +187,9 @@ def _start_scrape_workflow(
 
 
 @scrape_router.post(
-    "/start", response={202: ScrapeJobSchema}, auth=require_permission("write:jobs")
+    "/start",
+    response={202: ScrapeJobSchema, 400: ScrapeErrorSchema},
+    auth=require_permission("write:jobs"),
 )
 def start_scrape(request, payload: ScrapeStartSchema):
     """
@@ -244,7 +258,11 @@ def start_scrape(request, payload: ScrapeStartSchema):
     }
 
 
-@scrape_router.post("/extract", auth=require_permission("write:jobs"))
+@scrape_router.post(
+    "/extract",
+    response={200: dict[str, Any], 400: ScrapeErrorSchema},
+    auth=require_permission("write:jobs"),
+)
 def extract_data(request, payload: ScrapeExtractSchema):
     """
     Extract data from HTML using agent-provided selectors.
@@ -341,7 +359,11 @@ def parse_pdf(request, payload: ScrapePdfSchema):
     )
 
 
-@scrape_router.post("/transcribe", auth=require_permission("write:jobs"))
+@scrape_router.post(
+    "/transcribe",
+    response={200: dict[str, Any], 503: ScrapeUnavailableSchema},
+    auth=require_permission("write:jobs"),
+)
 def transcribe_media(request, payload: ScrapeTranscribeSchema):
     from .activities import ScrapeActivities
 

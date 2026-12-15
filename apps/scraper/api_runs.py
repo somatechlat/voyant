@@ -1,6 +1,6 @@
 """ScrapeRun endpoints for the v4.0 scraper API."""
 
-from typing import Any
+from datetime import datetime
 
 from django.shortcuts import get_object_or_404
 from ninja import Schema
@@ -8,6 +8,7 @@ from ninja import Schema
 from apps.core.security.auth import require_permission
 
 from .api_core import scraper_v2_router
+from .tenant_scope import require_tenant_id
 
 # ---------------------------------------------------------------------------
 # ScrapeRun Schemas & Endpoints
@@ -17,6 +18,22 @@ from .api_core import scraper_v2_router
 class RunCreateSchema(Schema):
     task_id: str
     trace_id: str = ""
+
+
+class RunUpdateSchema(Schema):
+    """PATCH body for a ScrapeRun.
+
+    A Pydantic schema (not a bare ``dict``): django-ninja treats a bare
+    ``dict[str, Any]`` parameter as a *query* parameter, so the update body
+    must be declared as a schema to arrive as a request body.
+    """
+
+    status: str | None = None
+    rows_extracted: int | None = None
+    duration_ms: int | None = None
+    trace_id: str | None = None
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
 
 
 class RunResponseSchema(Schema):
@@ -40,9 +57,13 @@ class RunResponseSchema(Schema):
 def create_run(request, payload: RunCreateSchema):
     from .models import ScrapeJob, ScrapeRun
 
-    task = get_object_or_404(ScrapeJob, job_id=payload.task_id)
+    tenant_id = require_tenant_id(request)
+    task = get_object_or_404(
+        ScrapeJob, job_id=payload.task_id, tenant_id=tenant_id
+    )
     run = ScrapeRun.objects.create(
         task=task,
+        tenant_id=tenant_id,
         trace_id=payload.trace_id,
     )
     return 201, {
@@ -68,7 +89,8 @@ def list_runs(
 ):
     from .models import ScrapeRun
 
-    qs = ScrapeRun.objects.all()
+    tenant_id = require_tenant_id(request)
+    qs = ScrapeRun.objects.filter(tenant_id=tenant_id)
     if task_id:
         qs = qs.filter(task_id=task_id)
     if status:
@@ -94,7 +116,8 @@ def list_runs(
 def get_run(request, run_id: str):
     from .models import ScrapeRun
 
-    run = get_object_or_404(ScrapeRun, id=run_id)
+    tenant_id = require_tenant_id(request)
+    run = get_object_or_404(ScrapeRun, id=run_id, tenant_id=tenant_id)
     return {
         "id": str(run.id),
         "task_id": str(run.task_id),  # type: ignore[attr-defined]
@@ -114,28 +137,20 @@ def get_run(request, run_id: str):
     response=RunResponseSchema,
     auth=require_permission("write:jobs"),
 )
-def update_run(request, run_id: str, payload: dict[str, Any]):
+def update_run(request, run_id: str, payload: RunUpdateSchema):
     from django.utils import timezone as tz
 
     from .models import ScrapeRun
 
-    run = get_object_or_404(ScrapeRun, id=run_id)
-    allowed_fields = {
-        "status",
-        "rows_extracted",
-        "duration_ms",
-        "trace_id",
-        "started_at",
-        "completed_at",
-    }
-    for field, value in payload.items():
-        if field in allowed_fields:
-            setattr(run, field, value)
+    tenant_id = require_tenant_id(request)
+    run = get_object_or_404(ScrapeRun, id=run_id, tenant_id=tenant_id)
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(run, field, value)
     # Auto-set timestamps based on status transitions
-    if payload.get("status") == ScrapeRun.Status.RUNNING and not run.started_at:
+    if payload.status == ScrapeRun.Status.RUNNING and not run.started_at:
         run.started_at = tz.now()
     if (
-        payload.get("status")
+        payload.status
         in (
             ScrapeRun.Status.SUCCEEDED,
             ScrapeRun.Status.FAILED,
@@ -171,6 +186,7 @@ def update_run(request, run_id: str, payload: dict[str, Any]):
 def delete_run(request, run_id: str):
     from .models import ScrapeRun
 
-    run = get_object_or_404(ScrapeRun, id=run_id)
+    tenant_id = require_tenant_id(request)
+    run = get_object_or_404(ScrapeRun, id=run_id, tenant_id=tenant_id)
     run.delete()
     return {"deleted": True, "id": run_id}
