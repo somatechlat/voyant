@@ -142,7 +142,7 @@ scripts/
     ├── example_compras_publicas.py  # Public procurement scraping example
     ├── example_mcp_deep_archive.py  # MCP deep archive example
     ├── example_search_ai.py         # AI search example
-    └── patiotuerca_crawl.py         # PatioTuercа crawling example
+    └── patiotuerca/                 # PatioTuercа crawling example (package)
 ```
 
 ### Development Scripts (`scripts/dev/`)
@@ -193,7 +193,7 @@ documentation honesty:
 | `example_compras_publicas.py` | Scraping example for public procurement data |
 | `example_mcp_deep_archive.py` | MCP tool usage for deep archival scraping |
 | `example_search_ai.py` | AI-powered search example |
-| `patiotuerca_crawl.py` | Web crawling example for PatioTuercа site |
+| `patiotuerca/` | Web crawling example for PatioTuercа site (crawl + extractors + transformers + loaders) |
 
 ---
 
