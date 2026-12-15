@@ -231,6 +231,7 @@ class TestDefaultDeny:
         decision = decide_access(make_request(viewer=viewer), bundle)
         assert decision.effect is Effect.DENY
 
+    @pytest.mark.django_db
     def test_load_policy_bundle_raises_on_store_failure(self, monkeypatch):
         from apps.governance.abac import ABACPolicy
 
@@ -243,6 +244,7 @@ class TestDefaultDeny:
             load_policy_bundle("t1")
         assert isinstance(excinfo.value.__cause__, OSError)
 
+    @pytest.mark.django_db
     def test_gate_surfaces_policy_store_failure(self, monkeypatch):
         from apps.governance.abac import ABACPolicy
 

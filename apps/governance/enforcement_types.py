@@ -241,22 +241,30 @@ def load_policy_bundle(tenant_id: str) -> PolicyBundle:
     Raises :class:`PolicyStoreError` if the store cannot be read — a policy
     store that cannot be read must never masquerade as "no policies", which
     would silently allow access.
+
+    The reads run inside a savepoint: a failing store query must roll back
+    only itself, never poison the caller's transaction. The denial it causes
+    is AUDITED, and that audit write has to succeed while the policy store is
+    down.
     """
     try:
+        from django.db import transaction
+
         from apps.governance.abac import ABACPolicy
         from apps.governance.cell_security import CellSecurityPolicy
         from apps.governance.models import DataClassification
 
-        abac = tuple(
-            ABACPolicy.objects.filter(tenant_id=tenant_id, status=ABACPolicy.STATUS_ACTIVE)
-            .order_by("priority")
-        )
-        cell = tuple(
-            CellSecurityPolicy.objects.filter(
-                tenant_id=tenant_id, status=CellSecurityPolicy.STATUS_ACTIVE
-            ).order_by("priority", "-created_at")
-        )
-        classifications = tuple(DataClassification.objects.filter(tenant_id=tenant_id))
+        with transaction.atomic():
+            abac = tuple(
+                ABACPolicy.objects.filter(tenant_id=tenant_id, status=ABACPolicy.STATUS_ACTIVE)
+                .order_by("priority")
+            )
+            cell = tuple(
+                CellSecurityPolicy.objects.filter(
+                    tenant_id=tenant_id, status=CellSecurityPolicy.STATUS_ACTIVE
+                ).order_by("priority", "-created_at")
+            )
+            classifications = tuple(DataClassification.objects.filter(tenant_id=tenant_id))
     except Exception as exc:
         raise PolicyStoreError(
             f"governance policy store unavailable for tenant {tenant_id!r}"
