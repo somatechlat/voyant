@@ -188,15 +188,15 @@ The Agent & Intent Engine module is Voyant's natural-language-to-execution pipel
 | FR-AG-001 | System shall classify natural language into 7 intent types: query, pipeline, scraper, analyze, ontology, governance, search | P0 | `engine.py:146-472` |
 | FR-AG-002 | System shall resolve tenant ontology schema for LLM context (object types, properties, link types) | P0 | `engine.py:474-517` |
 | FR-AG-003 | System shall generate structured JSON execution plans via LLM with intent_type, confidence, steps, and assumptions | P0 | `engine.py:519-560` |
-| FR-AG-004 | System shall provide keyword-based fallback plan when LLM is unavailable | P0 | `engine.py:677-752` |
+| FR-AG-004 | System shall return an explicit `status="unavailable"` plan (never a fabricated plan) when the LLM chain cannot serve | P0 | `engine.py::_unavailable_plan` |
 | FR-AG-005 | System shall cache generated plans keyed by `tenant_id:intent` when caching is enabled | P1 | `engine.py:535-558` |
 
 ### 4.2 LLM Failover
 
 | FR-ID | Requirement | Priority | Ref |
 |---|---|---|---|
-| FR-AG-010 | System shall try LLM providers in failover order: primary → Groq → OpenAI → Anthropic → MiMo | P0 | `engine.py:78-143` |
-| FR-AG-011 | System shall fall back to keyword-based plan when all providers fail | P0 | `engine.py:613-619` |
+| FR-AG-010 | System shall try LLM candidates in failover order: primary model (`settings.LLM_MODEL`) → settings-declared fallback models → registry-supplied cross-provider candidates | P0 | `engine_providers.py::_build_failover_chain` |
+| FR-AG-011 | When all failover candidates fail, system shall return an explicit `status="unavailable"` plan carrying the reason | P0 | `engine.py::_unavailable_plan` |
 | FR-AG-012 | System shall load additional providers from the LLMProvider database model | P1 | `engine.py:97-128` |
 | FR-AG-013 | System shall request JSON object response format from LLM | P1 | `engine.py:645` |
 
@@ -401,7 +401,7 @@ QUERY, PIPELINE, SCRAPER, ANALYZE, ONTOLOGY, GOVERNANCE, SEARCH, UNKNOWN
 │  │  Response:       │  JSON object: {intent_type, confidence,          │
 │  │                  │                steps[], assumptions[]}            │
 │  └────────┬─────────┘                                                   │
-│           │ fail → fallback keyword-based plan (engine.py:677-752)      │
+│           │ fail → next candidate → status="unavailable" plan        │
 │           ▼                                                              │
 │  ┌──────────────────┐                                                   │
 │  │ 5. Plan          │                                                   │
@@ -846,7 +846,7 @@ The schema resolver loads the tenant's **full ontology context** from PostgreSQL
 }
 ```
 
-**Failure mode:** If schema resolution fails (database down, missing tables), it returns an empty schema `{object_types: [], link_types: []}`. The engine continues with degraded context — the LLM will still generate a plan, but it won't know about tenant-specific types.
+**Failure mode:** Fail-closed: a database error while loading the tenant ontology PROPAGATES to the caller — it is never swallowed into a silently-empty schema (that would make the LLM plan blind to the real ontology while claiming success). A tenant that genuinely has no ontology types is a legitimate empty result `{object_types: [], link_types: []}`, not an error.
 
 ### 1.4 Stage 3 — Plan Generator (LLM Call)
 
@@ -887,20 +887,20 @@ response = httpx.post(
 |----------|-------|-----------|
 | `temperature` | 0.1 | Near-deterministic output. Same input → same plan. |
 | `response_format` | `json_object` | Forces LLM to return valid JSON. Eliminates parsing errors. |
-| `timeout` | 30s | Hard ceiling. If LLM is slow, fall back to keyword-based plan. |
+| `timeout` | 30s | Hard ceiling per candidate. On timeout the failover chain tries the next candidate. |
 | `max_tokens` | 4096 | Enough for complex multi-step plans. |
 
-**LLM provider model:** The engine uses the OpenAI-compatible `/chat/completions` endpoint. By default it targets Groq, but the `LLMProvider` model allows admins to configure any OpenAI-compatible provider:
-- Groq (default — fast inference)
+**LLM provider model:** The engine uses the OpenAI-compatible `/chat/completions` endpoint. The default provider is **MiMo** (`settings.LLM_PROVIDER = "mimo"`); the `LLMProvider` registry can describe any OpenAI-compatible provider:
+- Groq (fast inference)
 - OpenAI
 - Anthropic (via adapter)
 - MiMo (Xiaomi)
 - Ollama (local)
 - Any OpenAI-compatible endpoint
 
-The `ActiveLLMConfig` model (`llm_providers/models.py:129`) stores which provider+model is active for the "intent" purpose. Changing providers is a single PUT request to `/api/v1/llm/active/intent`.
+The `ActiveLLMConfig` model (`llm_providers/models.py`) records the provider+model selected via `PUT /api/v1/llm/active/intent`. Authority note: the intent engine's PRIMARY model is always `settings.LLM_MODEL` — registry entries and `is_default` flags supply only infrastructure (API URL, timeout) and fallback candidates, never the primary model.
 
-**Tool catalog injection:** The `TOOL_CATALOG` string (engine.py:57-138) contains every MCP tool the LLM can reference. This is a **whitelist** — the LLM can only generate plans using tools in this catalog. If the LLM hallucinates a tool name, the executor will return `{"status": "skipped", "reason": "Unknown tool: ..."}`.
+**Tool catalog injection:** The `TOOL_CATALOG` string (engine.py:57-138) contains every MCP tool the LLM can reference. This is a **whitelist** — the LLM can only generate plans using tools in this catalog. If the LLM hallucinates a tool name, plan validation rejects the plan (`PlanValidationError`, fail-closed) before anything executes.
 
 ### 1.5 Stage 4 — Plan Validator
 
@@ -923,11 +923,12 @@ class IntentPlan:
 
 | Check | Failure Behavior |
 |-------|-----------------|
-| JSON parse failure | Returns plan with confidence=0.3, empty steps |
-| Invalid `intent_type` value | Falls back to the classified intent type |
-| Missing `confidence` field | Defaults to 0.5 |
-| Missing `steps` field | Defaults to empty list |
-| Invalid `intent_type` enum | `ValueError` caught, falls back |
+| JSON parse failure | Raises (fail-closed) → failover chain; all-fail → explicit `status="unavailable"` plan |
+| Missing `intent_type` field | Uses the keyword-classified intent type |
+| Invalid `intent_type` enum value | Raises `ValueError` (fail-closed) |
+| Missing / non-numeric / out-of-range `confidence` | Raises `ValueError` — never a fabricated default |
+| Missing or non-list `steps` | Raises `ValueError` |
+| `assumptions` present but not a list | Raises `ValueError` |
 
 **Fail-closed design:** If the LLM returns garbage, the validator doesn't throw — it returns a low-confidence plan with empty steps and an assumption noting the failure. The caller can then decide whether to proceed or fall back.
 
@@ -1054,26 +1055,18 @@ The Intent Engine embodies the principle **"Deny by default. Explicit allow only
 
 | Failure Mode | Behavior |
 |-------------|----------|
-| LLM timeout (30s) | Falls back to keyword-based plan (`_generate_fallback`) |
-| LLM returns invalid JSON | `_parse_plan` returns low-confidence empty plan |
-| LLM returns unknown tool name | Executor returns `{"status": "skipped"}` |
-| Schema resolution fails | Continues with empty schema (degraded, not failed) |
-| LLM provider misconfigured | `llm_provider == "none"` → skip LLM, use fallback |
-| Engine disabled | `intent_engine_enabled == false` → use fallback |
+| LLM timeout (30s) | Failover to the next (provider, model) candidate; all-fail → explicit `status="unavailable"` plan |
+| LLM returns invalid JSON | `parse_plan_response` raises (fail-closed) → failover; all-fail → explicit `status="unavailable"` plan |
+| LLM returns unknown tool name | Plan validation raises `PlanValidationError` — the plan is rejected before execution |
+| Schema resolution fails | `resolve_schema` raises (fail-closed) — a DB error is never masked as an empty schema |
+| LLM provider misconfigured | `llm_provider == "none"` → explicit `status="unavailable"` plan (no fabricated plan) |
+| Engine disabled | `intent_engine_enabled == false` → explicit `status="unavailable"` plan |
 | Step execution fails | Other steps continue; error recorded per step |
+| Plan wall-clock timeout | Remaining steps reported as skipped (timed out) |
 
-**Fallback plans (`_generate_fallback`):** When the LLM is unavailable, the engine generates a simple single-step plan based on the classified intent type:
+**Unavailable plan (`_unavailable_plan`):** When the LLM chain cannot serve (disabled, misconfigured, or every candidate failed), the engine returns an explicit `IntentPlan(status="unavailable", confidence=0.0, steps=[], error=<reason>)`. There is **no keyword-based fallback plan** — a plan is never fabricated from the intent text. Callers distinguish "no plan could be generated" from a real plan by `status`.
 
-| Intent Type | Fallback Plan |
-|-------------|--------------|
-| `QUERY` | `voyant.sql` — SELECT from first ontology type |
-| `SEARCH` | `voyant.vector.search` — semantic search |
-| `ANALYZE` | `voyant.analyze` — general profiling |
-| `ONTOLOGY` | `voyant.ontology.types.list` — list types |
-| `GOVERNANCE` | `voyant.quotas.usage` — check quotas |
-| `SCRAPER` | `voyant.scraper.template.run` — needs template_id |
-
-All fallback plans have `confidence=0.3` to signal degraded quality.
+(The former per-intent keyword fallback table was removed with the fail-closed work: there is no synthesized fallback plan at any confidence.)
 
 ### 1.10 Cost & Rate Limits
 
@@ -2326,7 +2319,7 @@ Neither Palantir nor Databricks has any web scraping capability. Voyant includes
 
 Palantir has "AIP Assist" for basic natural language. Databricks has "Genie" for BI queries. Both are limited in scope.
 
-Voyant's Intent Engine translates **any natural language** into **any tool call** across 67+ MCP tools. It handles query, pipeline, scraper, analyze, ontology, governance, and search intents. It's tenant-aware (loads ontology schema), has a fail-closed design, and falls back to keyword-based classification when LLM is unavailable.
+Voyant's Intent Engine translates **any natural language** into **any tool call** across 67+ MCP tools. It handles query, pipeline, scraper, analyze, ontology, governance, and search intents. It's tenant-aware (loads ontology schema), has a fail-closed design (no usable LLM → explicit `status="unavailable"` plan, never a fabricated one), and classifies intents by keyword (no LLM needed for classification).
 
 **Impact:** Agents don't need to know the exact tool names or parameters. They express intent in natural language, and the Intent Engine translates it into a precise execution plan.
 

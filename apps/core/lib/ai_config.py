@@ -8,9 +8,12 @@ Config-authority model (locks the env / Vault / RBAC split):
     the single, **DB-free** source of truth for behavior: it resolves with no side
     effects (RULES §14), so whether the engine is enabled/disabled is decided
     deterministically and cannot be masked by a database or backend outage.
-  * *Provider definitions* (API URL, default model, per-provider timeout) and
-    runtime provider switching live in the ``LLMProvider`` registry (database) —
-    see ADR option A. The registry is read only when a plan is actually generated.
+  * *Provider infrastructure* (API URL, per-provider timeout) and fallback
+    candidates live in the ``LLMProvider`` registry (database) — see ADR option
+    A. The registry NEVER supplies the primary model: that is always
+    ``settings.LLM_MODEL`` (registry ``is_default`` flags are honored only for
+    cross-provider fallback candidates). The registry is read when the failover
+    chain is built (on plan generation).
   * *Credentials* (third-party API keys) are "special things" that live in the
     gitignored secrets store and surface to the engine as ``settings.LLM_API_KEY``
     — never an env var the operator sets, never a plaintext DB column, never
