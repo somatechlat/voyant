@@ -148,10 +148,10 @@ Each module has ONE authoritative doc containing ISO requirements + detailed des
 | Python LOC | 122,775 (all `*.py` excl. migrations; measured 2026-12-09) |
 | TypeScript LOC | 16,109 (dashboard/src; measured 2026-12-09) |
 | Django apps | 25 (in INSTALLED_APPS; 28 packages under `apps/`) |
-| REST endpoints | 459 (Django Ninja route decorators across `apps/`) |
+| REST endpoints | 458 (Django Ninja route decorators across `apps/`) |
 | MCP tools | 80 |
 | Temporal | 18 workflows / 63 activities (`@workflow.defn` / `@activity.defn` in `apps/`) |
-| Test functions | 2,778 defined (`tests/` + `apps/`); 2,358 collected by pytest (`tests/`) — run status: CI report (full suite runs against the Docker stack) |
+| Test functions | 2,728 defined (`tests/` + `apps/`); 2,358 collected by pytest (`tests/`) — run status: CI report (full suite runs against the Docker stack) |
 | Playwright E2E | tests/e2e — result in CI report |
 | Docker services | 28 (committed standalone compose, measured 2026-12-09; reproduce: `docker compose -f infra/standalone/docker-compose.yml config --services \| wc -l` — uncommitted infra WIP adds a 29th, a DataHub Postgres init service) |
 | Functional capability status | 74 capabilities: 11 Implemented / 40 Partial / 23 Missing (v4.1 FR spec) |

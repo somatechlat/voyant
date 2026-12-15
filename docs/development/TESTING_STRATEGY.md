@@ -43,7 +43,7 @@ VOYANT_SECURITY_ENABLED=false
 ### 2.1 Current Status (Verified)
 
 - **Test counts** (files / functions) are volatile: measured 2026-12-09 at
-  2,778 test functions defined (`tests/` + `apps/`) and 2,358 collected by
+  2,728 test functions defined (`tests/` + `apps/`) and 2,358 collected by
   pytest (`tests/` only) — reproduce with
   `python3 scripts/verification/verify_doc_counts.py` and
   `python3 -m pytest --collect-only -q`; cite the CI test report for the

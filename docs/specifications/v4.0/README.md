@@ -18,7 +18,7 @@ functional-requirements accounting lives in v4.1:
   reproduce the tally with `grep -cE '^\*\*Status: (Implemented|Partial|Missing) · Priority'`
   against that file's 74 `#### VOY-F-` parent sections).
 - Verified system facts (2026-12-09, reproducible via
-  `python3 scripts/verification/verify_doc_counts.py`): 459 REST route
+  `python3 scripts/verification/verify_doc_counts.py`): 458 REST route
   declarations, 80 MCP tools,
   14 ontology data models (+2 enums), 26 dashboard views, Python/TypeScript/Go
   SDKs (no Java SDK), Click CLI (26 leaf commands in 7 subcommand groups +

@@ -48,8 +48,8 @@ Any agent resuming this project, in order:
 | `windowed_aggregation` fail-closed on missing topic | **RESOLVED** | topic now exists |
 | **M0.1** full test suite green on real Postgres | **IN PROGRESS** | 20 failures to fix → 2355/2355 |
 | **M0.2** doc metric reconciliation (truth debt) | **RUNNING** | Docs/Truth Agent |
-| **M0.3** RLS+masking into SQL paths (Trino+DuckDB) | NOT STARTED | |
-| **M0.4** `default_permission_check` real everywhere | NOT STARTED | stub at `action_executor.py:127` |
+| **M0.3** RLS+masking into SQL paths (Trino+DuckDB) | **PARTIAL** | Trino path wired + unit-tested (`core/lib/trino.py` `execute_with_governance`); **DuckDB governed path absent** |
+| **M0.4** `default_permission_check` real everywhere | **DONE** | now delegates to `user.has_permission`, fails closed (`ontology/action_handlers.py`); old `action_executor.py:127` stub note is stale |
 | **M0.5** coverage lift kernel apps | NOT STARTED | |
 | **M0.6** 4 kernel ADRs (lineage/marking/ODL/versioning) | **RUNNING** | ADR Agent |
 | **M1** ODL + computed lineage + markings | NOT STARTED | four-subsystem core |

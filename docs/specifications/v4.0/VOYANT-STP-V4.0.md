@@ -14,7 +14,7 @@
 
 | Metric | Value |
 |--------|-------|
-| Test counts (files/functions) | Volatile — measured 2026-12-09: 2,778 test functions defined (`tests/` + `apps/`), 2,358 collected by pytest (`tests/`); cite the CI test report for the current run |
+| Test counts (files/functions) | Volatile — measured 2026-12-09: 2,728 test functions defined (`tests/` + `apps/`), 2,358 collected by pytest (`tests/`); cite the CI test report for the current run |
 | Passing status | Not "all green": the full run of 2026-12-09 against the Docker stack measured 2,358 collected — 2,278 passed, 25 failed, 48 skipped, 9 errors, mostly infra-dependent |
 | Coverage | Measured 46% on the 2026-12-09 full-stack run (`pytest --cov=apps`) — below the CI gate (`--cov-fail-under=50`) |
 

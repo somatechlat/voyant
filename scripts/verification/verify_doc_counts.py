@@ -159,11 +159,19 @@ def count_test_functions() -> int:
 
 
 def count_ontology_models() -> int:
-    """Count model classes in apps/ontology/models.py (excl. TextChoices enums)."""
-    text = (ROOT / "apps" / "ontology" / "models.py").read_text(encoding="utf-8")
-    return sum(
-        1 for bases in MODEL_CLASS_RE.findall(text) if "TextChoices" not in bases
-    )
+    """Count model classes in apps/ontology/models*.py (excl. TextChoices enums).
+
+    The ontology models live in models_{core,schema,catalog}.py; models.py is a
+    re-exporting facade after the 650-line split. Count across the whole
+    models*.py family so the metric tracks the code wherever it lives.
+    """
+    total = 0
+    for path in sorted((ROOT / "apps" / "ontology").glob("models*.py")):
+        text = path.read_text(encoding="utf-8")
+        total += sum(
+            1 for bases in MODEL_CLASS_RE.findall(text) if "TextChoices" not in bases
+        )
+    return total
 
 
 def count_openapi_paths() -> int | None:

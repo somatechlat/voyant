@@ -42,7 +42,7 @@ Palantir Foundry is the most effective decision platform ever built — and it i
 
 ### 1.3 The Honest Math
 
-- Voyant today (measured 2026-12-09 via `scripts/verification/verify_doc_counts.py`): 122,775 LOC Python (excl. migrations), 28 app packages (25 registered as Django apps), 80 MCP tools, 459 REST endpoints (Ninja route decorators), Temporal (18 workflows / 63 activities), real ontology engine with action executor + undo + approvals + sandboxed function runner + time travel + branching, 2,778 test functions (2,358 collected by pytest; suite status: see CI).
+- Voyant today (measured 2026-12-09 via `scripts/verification/verify_doc_counts.py`): 122,775 LOC Python (excl. migrations), 28 app packages (25 registered as Django apps), 80 MCP tools, 458 REST endpoints (Ninja route decorators), Temporal (18 workflows / 63 activities), real ontology engine with action executor + undo + approvals + sandboxed function runner + time travel + branching, 2,728 test functions (2,358 collected by pytest; suite status: see CI).
 - The gap to "v5" is not mostly new code — it is **four missing subsystems** (dataset versioning/co-branching, computed lineage, markings propagation, evals/HITL) plus **hardening what exists** (SQL-path security, pipeline execution, generated SDKs, air-gap delivery).
 - Total plan: **≈400 engineer-weeks (≈7.8 engineer-years)** across M0–M6 (§5.11). With 5 FTE: **~19–21 months to M6 start**. With 3 FTE: ~30 months, or descope per §5.12.
 - We are not competing with Palantir's 20-year, $10.8B-TCV, 954-customer head start on its home turf. We are competing for the **80% of organizations that will never buy Foundry** — and for whom no existing OSS slice-stack delivers the governed-write ontology + agent grounding combination. Prior "open-source Palantir" attempts (Helix Foundry, OpenFoundry, Scrydon) were narrow slices; none fused the seven capabilities (§4.3). That fusion is the plan.
@@ -776,7 +776,7 @@ Each item is decided by a spike + ADR before it blocks its phase. Nothing here i
 
 ## 8. Appendix — Codebase Verdicts (reuse / extend / rewrite / delete)
 
-Baseline: measured 2026-12-09 (`scripts/verification/verify_doc_counts.py`; supersedes the 2026-12-08 audit figures): 122,775 LOC Python (excl. migrations), 28 app packages (25 Django apps), 80 MCP tools, 459 REST endpoints (route decorators), 2,778 test functions / 2,358 collected (suite status: CI), 28-service compose + Helm. Verdicts are binding for M0–M2 unless an ADR supersedes.
+Baseline: measured 2026-12-09 (`scripts/verification/verify_doc_counts.py`; supersedes the 2026-12-08 audit figures): 122,775 LOC Python (excl. migrations), 28 app packages (25 Django apps), 80 MCP tools, 458 REST endpoints (route decorators), 2,728 test functions / 2,358 collected (suite status: CI), 28-service compose + Helm. Verdicts are binding for M0–M2 unless an ADR supersedes.
 
 ### 8.1 Django apps
 
