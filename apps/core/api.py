@@ -18,6 +18,7 @@ from apps.features.api import features_router
 from apps.governance.api import governance_router
 from apps.ingestion.api import ingestion_router
 from apps.intent.api import intent_router
+from apps.lineage.api import lineage_router
 from apps.llm_providers.api import llm_router
 from apps.ml_platform.api import ml_router
 from apps.ml_platform.mlflow_api import mlflow_router
@@ -77,6 +78,7 @@ api.add_router("/ml", ml_router, tags=["ml"])
 api.add_router("/intent", intent_router, tags=["intent"])
 api.add_router("/llm", llm_router, tags=["llm-providers"])
 api.add_router("/evals", evals_router, tags=["evals"])
+api.add_router("/lineage", lineage_router, tags=["lineage"])
 api.add_router("/auth", auth_router, tags=["auth"])
 api.add_router("/pipelines", pipelines_router, tags=["pipelines"])
 api.add_router("/dashboards", dashboards_router, tags=["dashboards"])
