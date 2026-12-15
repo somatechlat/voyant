@@ -27,6 +27,7 @@ class SpiceDBClient:
         self.endpoint = settings.spicedb_endpoint
         self.token = settings.spicedb_grpc_preshared_key
         self._tls_enabled = settings.spicedb_tls
+        self._ca_cert_path = settings.spicedb_ca_cert
         if not self.token:
             logger.warning("VOYANT_SPICEDB_GRPC_PRESHARED_KEY is not set")
         self._channel = None
@@ -42,11 +43,41 @@ class SpiceDBClient:
                 from grpc import ssl_channel_credentials
 
                 self._channel = grpc.secure_channel(
-                    self.endpoint, ssl_channel_credentials()
+                    self.endpoint,
+                    ssl_channel_credentials(
+                        root_certificates=self._load_ca_bundle()
+                    ),
                 )
             else:
                 self._channel = grpc.insecure_channel(self.endpoint)
         return self._channel
+
+    def _load_ca_bundle(self) -> bytes:
+        """Return the PEM bundle used to verify the SpiceDB server certificate.
+
+        Fail-closed contract: when ``spicedb_tls`` is on, ``VOYANT_SPICEDB_CA_CERT``
+        is REQUIRED and the file must be readable. There is no fallback to the
+        public root store — an internal CA must be verified against its own
+        bundle, never against whatever the host happens to trust.
+        """
+        if not self._ca_cert_path:
+            raise RuntimeError(
+                "VOYANT_SPICEDB_TLS is enabled but VOYANT_SPICEDB_CA_CERT is not "
+                "set. Point it at the PEM bundle of the CA that issued the "
+                "SpiceDB server certificate (e.g. /run/secrets/internal_ca)."
+            )
+        try:
+            with open(self._ca_cert_path, "rb") as f:
+                bundle = f.read()
+        except OSError as exc:
+            raise RuntimeError(
+                f"Cannot read SpiceDB CA bundle at {self._ca_cert_path!r}: {exc}"
+            ) from exc
+        if not bundle.strip():
+            raise RuntimeError(
+                f"SpiceDB CA bundle at {self._ca_cert_path!r} is empty"
+            )
+        return bundle
 
     @property
     def permissions_service(self):

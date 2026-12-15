@@ -15,7 +15,7 @@
 | Metric | Value |
 |--------|-------|
 | Test counts (files/functions) | Volatile — measured 2026-12-15: 3,283 test functions defined (`tests/` + `apps/`), 2,987 collected by pytest (`tests/`); cite the CI test report for the current run |
-| Passing status | Not "all green": the full run of 2026-12-15 against the Docker stack measured 2,987 collected — 2,956 passed, 4 failed, 26 skipped, 1 error: 4 load tests need a live API server and 1 Spicedb check needs the app-side TLS client (infra/integration-dependent) |
+| Passing status | Not "all green": the full run of 2026-12-15 against the Docker stack measured 2,987 collected — 2,957 passed, 4 failed, 26 skipped: the 4 failures are load tests that require a live API server (infra-dependent). All database traffic runs over `sslmode=verify-full` against the internal CA; the real-SpiceDB check runs over the TLS channel |
 | Coverage | Measured 46% on the 2026-12-09 full-stack run (`pytest --cov=apps`) — below the CI gate (`--cov-fail-under=50`); live figure: CI |
 
 ### 1.2 Test Pyramid

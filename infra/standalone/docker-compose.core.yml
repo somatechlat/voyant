@@ -54,10 +54,9 @@ services:
       VOYANT_DEPLOYMENT_MODE: ${VOYANT_DEPLOYMENT_MODE}
       VOYANT_ALLOWED_HOSTS: ${VOYANT_ALLOWED_HOSTS}
       # Postgres transport: encryption is on and the server certificate is
-      # verified against the internal CA (mounted below). Note for the app
-      # migration: voyant_project/settings.py::_parse_database_url hard-codes
-      # sslmode=require (encrypt-only) even when database_ssl_root_cert is
-      # set — full verify-full needs that one-line change in settings.py.
+      # verified against the internal CA (mounted below). Resolved by
+      # voyant_project/settings.py::_parse_database_url into Django OPTIONS
+      # (sslmode=verify-full + sslrootcert) — this comment reflects the code.
       VOYANT_SECURITY_DATABASE_SSL_REQUIRE: "true"
       VOYANT_SECURITY_DATABASE_SSL_ROOT_CERT: /run/secrets/internal_ca
       KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
@@ -147,10 +146,9 @@ services:
     environment:
       DJANGO_SETTINGS_MODULE: voyant_project.settings
       # Postgres transport: encryption is on and the server certificate is
-      # verified against the internal CA (mounted below). Note for the app
-      # migration: voyant_project/settings.py::_parse_database_url hard-codes
-      # sslmode=require (encrypt-only) even when database_ssl_root_cert is
-      # set — full verify-full needs that one-line change in settings.py.
+      # verified against the internal CA (mounted below). Resolved by
+      # voyant_project/settings.py::_parse_database_url into Django OPTIONS
+      # (sslmode=verify-full + sslrootcert) — this comment reflects the code.
       VOYANT_SECURITY_DATABASE_SSL_REQUIRE: "true"
       VOYANT_SECURITY_DATABASE_SSL_ROOT_CERT: /run/secrets/internal_ca
       VOYANT_SECRETS_VAULT_URL: "http://voyant_vault:8200"

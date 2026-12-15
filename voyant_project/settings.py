@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlparse
 
 # Load environment variables from .env file
 from dotenv import load_dotenv
@@ -24,7 +24,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # --- Helper Functions ---
 
 
-def _parse_database_url(url: str) -> dict[str, str | int]:
+def _parse_database_url(url: str) -> dict[str, str | int | dict[str, str]]:
     """
     Parse a PostgreSQL database URL into a Django DATABASES dictionary.
 
@@ -41,16 +41,47 @@ def _parse_database_url(url: str) -> dict[str, str | int]:
     if parsed.scheme not in ("postgres", "postgresql"):
         raise RuntimeError(f"Unsupported DATABASE_URL scheme: {parsed.scheme}")
 
-    # SSL configuration for production
-    ssl_config = {}
-    if security_settings.database_ssl_require:
-        ssl_config["sslmode"] = "require"
+    # ── Transport security (GDPR art.32 / LOPDP: encryption in transit) ──────
+    # Explicit configuration, fail-closed — never silently downgrade:
+    #   1. URL query params (?sslmode=&sslcert=&sslkey=&sslrootcert=) win;
+    #      that is how secrets/database_url states the transport.
+    #   2. Otherwise VOYANT_SECURITY_DATABASE_SSL_REQUIRE=true demands
+    #      sslmode=verify-full with the internal CA at
+    #      VOYANT_SECURITY_DATABASE_SSL_ROOT_CERT — raising if the CA bundle
+    #      is missing or unreadable. Peer verification without a trust anchor
+    #      is impossible, so we refuse to connect instead of pretending.
+    #   3. database_ssl_require=false is an explicit plaintext opt-out
+    #      (documented boundary), logged loudly at runtime.
+    query = dict(parse_qsl(parsed.query))
+    ssl_options: dict[str, str] = {}
+    if "sslmode" in query:
+        ssl_options["sslmode"] = query["sslmode"]
+        for _key in ("sslcert", "sslkey", "sslrootcert"):
+            if query.get(_key):
+                ssl_options[_key] = query[_key]
+    elif security_settings.database_ssl_require:
+        _root = security_settings.database_ssl_root_cert
+        if not _root:
+            raise RuntimeError(
+                "VOYANT_SECURITY_DATABASE_SSL_REQUIRE is set but no root "
+                "certificate is configured — set "
+                "VOYANT_SECURITY_DATABASE_SSL_ROOT_CERT (the internal CA PEM) "
+                "or state the transport explicitly with ?sslmode= in "
+                "DATABASE_URL. Refusing to connect without peer verification."
+            )
+        if not Path(_root).is_file():
+            raise RuntimeError(
+                f"Database SSL root certificate not readable: {_root!r}"
+            )
+        ssl_options["sslmode"] = "verify-full"
+        ssl_options["sslrootcert"] = _root
         if security_settings.database_ssl_cert:
-            ssl_config["sslcert"] = security_settings.database_ssl_cert
+            ssl_options["sslcert"] = security_settings.database_ssl_cert
         if security_settings.database_ssl_key:
-            ssl_config["sslkey"] = security_settings.database_ssl_key
-        if security_settings.database_ssl_root_cert:
-            ssl_config["sslrootcert"] = security_settings.database_ssl_root_cert
+            ssl_options["sslkey"] = security_settings.database_ssl_key
+    else:
+        # Explicit opt-out: encrypted-in-transit is OFF. Loud, never implicit.
+        ssl_options["sslmode"] = "disable"
 
     return {
         "ENGINE": "django.db.backends.postgresql",
@@ -59,7 +90,7 @@ def _parse_database_url(url: str) -> dict[str, str | int]:
         "PASSWORD": parsed.password or "",
         "HOST": parsed.hostname or "",
         "PORT": parsed.port or 5432,
-        **ssl_config,
+        "OPTIONS": ssl_options,
     }
 
 

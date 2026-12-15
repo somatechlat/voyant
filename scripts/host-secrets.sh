@@ -50,9 +50,13 @@ done
 
 # The stored URLs use Docker-internal hostnames. On the host, the same real
 # credentials are reachable via the published ports (45432/45379). Translate
-# after resolution by exporting the resolved values with host endpoints.
+# after resolution by exporting the resolved values with host endpoints —
+# including the CA path in ?sslrootcert= so host-side connections verify the
+# Postgres server certificate against the internal CA exactly as in-container
+# (server cert is SAN'd for localhost too). No transport downgrade on the host.
 _db_url="$(cat "$DATABASE_URL_FILE")"
 _db_url="${_db_url//voyant_postgres:5432/localhost:45432}"
+_db_url="${_db_url//\/run\/secrets\/internal_ca/$SECRETS_DIR/tls/ca/ca.crt}"
 export DATABASE_URL="$_db_url"
 export VOYANT_DATABASE_URL="$_db_url"
 
@@ -60,5 +64,21 @@ _redis_url="$(cat "$REDIS_URL_FILE")"
 _redis_url="${_redis_url//voyant_redis:6379/localhost:45379}"
 export REDIS_URL="$_redis_url"
 export VOYANT_REDIS_URL="$_redis_url"
+
+# Verified-transport config — same trust anchor as in-container (GDPR/LOPDP).
+# pytest-env's DATABASE_URL (pyproject.toml) carries no transport params and is
+# active when voyant_project.settings is first imported, so the explicit
+# security env is what resolves the connection to sslmode=verify-full against
+# the internal CA. SpiceDB gRPC is TLS-only in the stack; wire the client too.
+_ca_cert="$SECRETS_DIR/tls/ca/ca.crt"
+if [ ! -f "$_ca_cert" ]; then
+  echo "FATAL: internal CA bundle missing: $_ca_cert" >&2
+  echo "Run infra/standalone/gen-internal-tls.sh to generate TLS material." >&2
+  exit 1
+fi
+export VOYANT_SECURITY_DATABASE_SSL_REQUIRE="true"
+export VOYANT_SECURITY_DATABASE_SSL_ROOT_CERT="$_ca_cert"
+export VOYANT_SPICEDB_TLS="true"
+export VOYANT_SPICEDB_CA_CERT="$_ca_cert"
 
 exec "$@"

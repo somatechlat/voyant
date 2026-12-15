@@ -8,7 +8,7 @@ requirements.
 
 from __future__ import annotations
 
-from pydantic import Field, ValidationInfo, field_validator
+from pydantic import Field, ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from apps.core.config import get_settings
@@ -243,17 +243,21 @@ class SecuritySettings(BaseSettings):
                 raise ValueError("Vault URL required when using vault backend")
         return v
 
-    @field_validator("database_ssl_require")
-    @classmethod
-    def validate_database_ssl(cls, v, info: ValidationInfo):
-        """Validate database SSL configuration."""
-        if v and not info.data.get("database_ssl_cert"):
-            import warnings
+    @model_validator(mode="after")
+    def validate_database_ssl(self) -> SecuritySettings:
+        """Cross-field SSL invariants — fail-closed, no silent half-configs.
 
-            warnings.warn(
-                "Database SSL required but certificate not configured", UserWarning
+        (Peer-verification enforcement lives in
+        ``voyant_project.settings._parse_database_url``: ``database_ssl_require``
+        without a root certificate raises there, where the resolved transport
+        is known. A warning here would be a masked failure.)
+        """
+        if bool(self.database_ssl_cert) != bool(self.database_ssl_key):
+            raise ValueError(
+                "database_ssl_cert and database_ssl_key must be configured "
+                "together — client-certificate auth needs both"
             )
-        return v
+        return self
 
     def get_security_headers(self) -> dict:
         """

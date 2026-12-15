@@ -49,6 +49,16 @@ if _HostSide:
     os.environ["DATABASE_URL"] = _pg_url
     _redis_password = _read_secret("redis_password", "")
     os.environ["VOYANT_REDIS_URL"] = f"redis://:{_redis_password}@localhost:45379/0"
+    # Transport security — same verified TLS as production (GDPR/LOPDP). The
+    # generated internal CA is the trust anchor for Postgres and SpiceDB.
+    # Fail-closed: without the CA material, settings import raises with an
+    # explicit error instead of silently downgrading the transport.
+    _ca_cert = _secrets_dir / "tls" / "ca" / "ca.crt"
+    if _ca_cert.is_file():
+        os.environ["VOYANT_SECURITY_DATABASE_SSL_REQUIRE"] = "true"
+        os.environ["VOYANT_SECURITY_DATABASE_SSL_ROOT_CERT"] = str(_ca_cert)
+        os.environ["VOYANT_SPICEDB_TLS"] = "true"
+        os.environ["VOYANT_SPICEDB_CA_CERT"] = str(_ca_cert)
     os.environ["VOYANT_KEYCLOAK_URL"] = "http://localhost:45180"
     os.environ["VOYANT_TEMPORAL_HOST"] = "localhost:45233"
     os.environ["TEMPORAL_HOST"] = "localhost:45233"
@@ -152,6 +162,17 @@ def _database_config(test_name: str | None = None) -> dict:
     else:
         _host, _port = "voyant_postgres", "5432"
         _password, _name, _user = _pg_password, "voyant", "voyant"
+    # Verified TLS to the real Postgres — identical to production transport
+    # (server cert is SAN'd for voyant_postgres/localhost; the internal CA is
+    # the trust anchor). Fail-closed: missing CA material is an explicit
+    # error, never a silent downgrade to an unverified connection.
+    _root_cert = str(_secrets_dir / "tls" / "ca" / "ca.crt") if _HostSide else "/run/secrets/internal_ca"
+    if not Path(_root_cert).is_file():
+        raise RuntimeError(
+            f"Database CA bundle missing at {_root_cert!r} — generate the "
+            "internal TLS material (infra/standalone/gen-internal-tls.sh) or "
+            "run inside the compose stack. Refusing unverified connections."
+        )
     return {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": _name,
@@ -159,6 +180,10 @@ def _database_config(test_name: str | None = None) -> dict:
         "PASSWORD": _password,
         "HOST": _host,
         "PORT": _port,
+        "OPTIONS": {
+            "sslmode": "verify-full",
+            "sslrootcert": _root_cert,
+        },
         "TEST": {"NAME": test_name or "test_voyant"},
     }
 

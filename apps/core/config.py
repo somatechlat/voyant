@@ -403,6 +403,15 @@ class Settings(BaseSettings):
         alias="VOYANT_SPICEDB_TLS",
         description="Enable TLS for SpiceDB gRPC connection. Set True in production.",
     )
+    spicedb_ca_cert: str = Field(
+        default="",
+        alias="VOYANT_SPICEDB_CA_CERT",
+        description=(
+            "Path to the PEM bundle of the CA that issued the SpiceDB server "
+            "certificate. REQUIRED when spicedb_tls is true: the client never "
+            "falls back to the public root store (fail-closed)."
+        ),
+    )
     spicedb_grpc_preshared_key: str = Field(
         default="",
         alias="VOYANT_SPICEDB_GRPC_PRESHARED_KEY",

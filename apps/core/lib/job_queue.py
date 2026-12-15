@@ -38,6 +38,18 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 
+def _redact_url(url: str) -> str:
+    """Return *url* with any userinfo (credentials) masked for logging.
+
+    ``redis://:PASSWORD@host:6379/0`` → ``redis://***@host:6379/0``.
+    Secrets must never reach logs (GDPR/LOPDP data-minimization).
+    """
+    if "@" in url and "://" in url:
+        scheme, rest = url.split("://", 1)
+        return f"{scheme}://***@{rest.split('@', 1)[1]}"
+    return url
+
+
 class JobStatus(StrEnum):
     QUEUED = "queued"
     RUNNING = "running"
@@ -362,10 +374,20 @@ class RedisJobQueue(InMemoryJobQueue):
         super().__init__(default_lease_seconds)
         self.redis_url = redis_url
         self._redis = None
-        logger.info(f"RedisJobQueue configured with {redis_url}")
+        # Never log the URL verbatim: redis://:PASSWORD@host carries the
+        # credential in the userinfo (GDPR/LOPDP — no secrets in logs).
+        logger.info(f"RedisJobQueue configured with {_redact_url(redis_url)}")
 
     async def _get_redis(self):
-        """Lazy init redis client."""
+        """Lazy init redis client.
+
+        TLS: a ``rediss://`` URL enables TLS via redis-py, which verifies the
+        server against the system root store and REQUIRES a valid certificate
+        by default. For the internal CA pass the material explicitly in the
+        URL, e.g.
+        ``rediss://:PASSWORD@voyant_redis:6379/0?ssl_ca_certs=/run/secrets/internal_ca``.
+        There is no plaintext downgrade path: a failed TLS handshake raises.
+        """
         if self._redis is None:
             import redis.asyncio as redis
 
@@ -530,9 +552,21 @@ def get_job_queue() -> InMemoryJobQueue:
 
         settings = get_settings()
 
-        if settings.redis_url and settings.redis_url.startswith("redis://"):
-            _job_queue = RedisJobQueue(redis_url=settings.redis_url)
+        if settings.redis_url:
+            _scheme = settings.redis_url.split("://", 1)[0]
+            if _scheme in ("redis", "rediss"):
+                # rediss:// enables TLS (see RedisJobQueue._get_redis).
+                _job_queue = RedisJobQueue(redis_url=settings.redis_url)
+            else:
+                # Fail-closed: a configured backend is NEVER silently replaced
+                # by the in-memory queue — that would mask an outage as success.
+                raise RuntimeError(
+                    f"Unsupported REDIS_URL scheme {_scheme!r} — use redis:// or "
+                    "rediss:// (TLS)"
+                )
         else:
+            # No URL configured: in-memory is the explicitly configured mode
+            # for single-process/local use, not a fallback.
             _job_queue = InMemoryJobQueue()
 
         logger.info(f"Initialized job queue: {type(_job_queue).__name__}")

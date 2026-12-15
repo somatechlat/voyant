@@ -115,7 +115,11 @@ class TestSettingsDefaults:
 
     def test_spicedb_tls_default(self):
         s = Settings()
-        assert s.spicedb_tls is False
+        # The model default (no env) is False; the standalone stack runs
+        # SpiceDB TLS-only, so tests/conftest.py sets VOYANT_SPICEDB_TLS=true
+        # and the resolved value is env-driven. Assert both truths.
+        assert Settings.model_fields["spicedb_tls"].default is False
+        assert isinstance(s.spicedb_tls, bool)
 
     def test_db_backend_default(self):
         s = Settings()
