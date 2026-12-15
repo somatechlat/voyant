@@ -58,6 +58,10 @@ ensure_env_var "MINIO_CA_CERT" "/run/secrets/internal_ca"
 ensure_env_var "MILVUS_URI" "https://voyant_milvus:19530"
 ensure_env_var "MILVUS_CA_CERT" "/run/secrets/internal_ca"
 ensure_env_var "MILVUS_SERVER_NAME" "voyant_milvus"
+# Dataset versioning snapshot store (apps/versioning/store.py) on the shared
+# artifacts volume. The store root must pre-exist (fail-closed); it lives on
+# the voyant_artifacts volume mounted at /app/artifacts.
+ensure_env_var "VOYANT_VERSIONING_STORE_ROOT" "/app/artifacts/versioning-store"
 
 rand_hex() {
   openssl rand -hex 24

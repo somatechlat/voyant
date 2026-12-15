@@ -20,11 +20,13 @@ from apps.ingestion.api import ingestion_router
 from apps.intent.api import intent_router
 from apps.lineage.api import lineage_router
 from apps.llm_providers.api import llm_router
+from apps.mcp.gateway import mcp_gateway_router
 from apps.ml_platform.api import ml_router
 from apps.ml_platform.mlflow_api import mlflow_router
 from apps.notifications.api import notifications_router
 from apps.ontology.api import ontology_router
 from apps.ontology.branching_api import branching_router, scenario_router
+from apps.ontology.odl.api_portable import portable_export_router
 from apps.pipelines.api import pipelines_router
 from apps.scraper.api import scrape_router, scraper_v2_router
 from apps.scraper.template_api import template_router
@@ -36,6 +38,7 @@ from apps.sql.api import sql_router
 # New feature routers
 from apps.streaming.api import streaming_router
 from apps.uptp_core.api import uptp_router
+from apps.versioning.api import versioning_router
 from apps.webhooks.api import webhooks_router
 from apps.workflows.api import artifacts_router, jobs_router, presets_router
 from apps.workspaces.api import workspaces_router
@@ -79,6 +82,9 @@ api.add_router("/intent", intent_router, tags=["intent"])
 api.add_router("/llm", llm_router, tags=["llm-providers"])
 api.add_router("/evals", evals_router, tags=["evals"])
 api.add_router("/lineage", lineage_router, tags=["lineage"])
+api.add_router("/mcp-gateway", mcp_gateway_router, tags=["mcp-gateway"])
+api.add_router("/export/ontology", portable_export_router, tags=["ontology-portable-export"])
+api.add_router("/versioning", versioning_router, tags=["versioning"])
 api.add_router("/auth", auth_router, tags=["auth"])
 api.add_router("/pipelines", pipelines_router, tags=["pipelines"])
 api.add_router("/dashboards", dashboards_router, tags=["dashboards"])

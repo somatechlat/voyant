@@ -22,6 +22,7 @@
 set -euo pipefail
 
 SECRETS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../infra/standalone/secrets" && pwd)"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 if [ ! -d "$SECRETS_DIR" ]; then
   echo "FATAL: $SECRETS_DIR does not exist." >&2
@@ -92,5 +93,10 @@ export MINIO_ENDPOINT="localhost:45900"
 export MILVUS_URI="https://localhost:19530"
 export MILVUS_CA_CERT="$_ca_cert"
 export MILVUS_SERVER_NAME="localhost"
+# Dataset versioning snapshot store (apps/versioning/store.py). The store root
+# is created explicitly here — the operator entry point — because the store
+# itself never creates its root implicitly (fail-closed).
+export VOYANT_VERSIONING_STORE_ROOT="$REPO_ROOT/artifacts/versioning-store"
+mkdir -p "$VOYANT_VERSIONING_STORE_ROOT"
 
 exec "$@"

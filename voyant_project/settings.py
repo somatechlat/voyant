@@ -162,6 +162,7 @@ INSTALLED_APPS = [
     "apps.evals",  # AIP Evals — agent assurance (suites, evaluators, runs)
     "apps.lineage",  # Computed data lineage (persisted graph, impact analysis)
     "apps.pipelines",  # Pipeline Builder (multi-step data pipelines)
+    "apps.versioning",  # Dataset versioning control plane (refs, snapshots, releases, runs)
     "apps.dashboard_builder",  # Dashboard Builder (custom dashboards & widgets)
     "apps.features",  # Feature Store (feature groups, online/batch serving, statistics)
     "apps.notifications",  # Notification Center (in-app notifications, preferences)
