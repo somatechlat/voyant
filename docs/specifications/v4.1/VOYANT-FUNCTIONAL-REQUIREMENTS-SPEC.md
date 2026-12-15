@@ -77,22 +77,22 @@ Requirements use **SHALL** (mandatory), **SHOULD** (recommended), **MAY** (optio
 ### 4.1 Architecture (factual)
 Voyant is a Django (Django Ninja REST) monolith with PostgreSQL metadata storage, Trino+Iceberg as the lakehouse query layer, DuckDB for local/in-process analytics, Temporal for durable orchestration, Kafka for streaming, a Lit-based SPA dashboard, an MCP server exposing platform tools, and Docker Compose/Helm deployment assets.
 
-### 4.2 Verified inventory (counted 2026-12-09)
+### 4.2 Verified inventory (counted 2026-12-15)
 
 Every count below is reproducible by `python3 scripts/verification/verify_doc_counts.py`
 (the CI doc-truth gate), except where the Evidence column names a different command.
 
 | Asset | Count | Evidence |
 |---|---|---|
-| Django apps | 25 (`apps.*` in INSTALLED_APPS; 28 packages under `apps/`) | `voyant_project/settings.py`; `apps/` directory listing |
-| REST route declarations (Django Ninja) | 458 | `@*router.<verb>(` grep across `apps/` (`verify_doc_counts.py`) |
+| Django apps | 27 (`apps.*` in INSTALLED_APPS; 30 packages under `apps/`) | `voyant_project/settings.py`; `apps/` directory listing |
+| REST route declarations (Django Ninja) | 476 | `@*router.<verb>(` grep across `apps/` (`verify_doc_counts.py`) |
 | MCP tools | 80 | `apps/mcp/tools_*.py` (`@mcp_app.tool`) |
 | Ontology models | 14 model classes (ObjectType, ObjectTypeGroup, Property, Object, LinkType, Link, Interface, StructType, SharedProperty, ValueType, ActionType, Function, PIIDetection, QualityScore) plus 2 `TextChoices` enums | `apps/ontology/models.py` |
 | Temporal workflows | 18 | `@workflow.defn` in `apps/` (all 18 registered in `apps/worker/worker_main.py`) |
 | Temporal activities | 63 | `@activity.defn` in `apps/` (all 63 registered in default worker mode) |
 | Dashboard views (Lit) | 26 (`view-*.ts`, each one `@customElement`) | `dashboard/src/views/` |
 | SDKs | 3 (`sdk/python`, `sdk/typescript`, `sdk/go`) | `sdk/` |
-| Test functions (`def test_`, incl. async) | 2,826 in `tests/` + `apps/`; collected by pytest (`testpaths = ["tests"]`, live count: CI) | `verify_doc_counts.py`; `python3 -m pytest --collect-only -q` |
+| Test functions (`def test_`, incl. async) | 3,283 in `tests/` + `apps/`; collected by pytest (`testpaths = ["tests"]`, live count: CI) | `verify_doc_counts.py`; `python3 -m pytest --collect-only -q` |
 | Helm charts | 2 (`infra/standalone/helm/voyant-udb`, `udb-api`) | `infra/standalone/helm/` |
 | Deployment stacks | Docker Compose (integrated + standalone), k8s manifests, Tiltfile | `infra/` |
 
@@ -564,7 +564,7 @@ Capability numbers in parentheses map to the 74-capability inventory (§7).
 - `FR-VOY-F-084.01` (Implemented) Every mutating and reading endpoint SHALL require a named permission (e.g. `write:pipelines`, `read:*`) via the auth guard; complementary ABAC engine evaluates attribute policies with deny-overrides combining.
 - `FR-VOY-F-084.02` (Implemented) Permission checks SHALL apply uniformly to REST and MCP tool entry points.
 **Acceptance criteria.** (a) Endpoint inventory audit: 100% of routes declare an auth/permission guard (measurable by grep + schema); (b) a denied ABAC decision returns 403 in `enforce` mode.
-**Evidence.** `apps/core/security/auth.py` (referenced `require_permission` across the REST route declarations in `apps/`; 458 route declarations counted per `verify_doc_counts.py`), `apps/governance/abac.py` (ABACEngine, `evaluate_abac`), `apps/governance/middleware.py` (GovernancePolicyMiddleware: enforce/warn/audit modes).
+**Evidence.** `apps/core/security/auth.py` (referenced `require_permission` across the REST route declarations in `apps/`; 476 route declarations counted per `verify_doc_counts.py`), `apps/governance/abac.py` (ABACEngine, `evaluate_abac`), `apps/governance/middleware.py` (GovernancePolicyMiddleware: enforce/warn/audit modes).
 
 #### VOY-F-085 — Scoped Sessions, Encryption, Comprehensive Audit (cap 54)
 **Description.** Session scoping, data protection (in transit/at rest), and a complete, tamper-evident audit trail.
@@ -872,7 +872,7 @@ Per characteristic: requirement (SHALL) and verified current state. Quality requ
 | **Compatibility** | Interop via REST/GraphQL/OpenAPI/MCP; MLflow-compatible API; multi-SDK. | Verified: GraphQL (`apps/graphql/schema.py`), OpenAPI generation, MCP server, MLflow-compat API, 3 SDKs. Outbound MCP and Java SDK missing. |
 | **Usability** | Consistent dashboard UX; accessible rendering; discoverable objects. | 26 dashboard views, Playwright-validated suites, WCAG 2.1 AA contrast fixes in history; object-app UX limited by missing auto-views/write-back (VOY-F-103/100). |
 | **Reliability** | Durable orchestration, retries, resumable jobs, fail-closed security defaults. | Temporal workflows for analysis/ingest/CDC/ML; resumable CDC cursors; intent engine fail-closed. Weakness: pipeline runs reported active without an executor (VOY-F-048) — a reliability AND honesty defect. |
-| **Security** | AuthN/AuthZ everywhere, tenant isolation, policy enforcement at query layer, audit. | RBAC guards on the 458 route declarations, ABAC engine, RLS/column masking on the Trino path, audit middleware. Missing: markings propagation, export propagation, tamper-evident audit, encryption scope (VOY-F-081/085/086). |
+| **Security** | AuthN/AuthZ everywhere, tenant isolation, policy enforcement at query layer, audit. | RBAC guards on the 476 route declarations, ABAC engine, RLS/column masking on the Trino path, audit middleware. Missing: markings propagation, export propagation, tamper-evident audit, encryption scope (VOY-F-081/085/086). |
 | **Maintainability** | Modularity, analyzability, testability; no dead code; docs match code. | 25 Django apps (28 packages under `apps/`), 2,728 test functions (`tests/` + `apps/`); active dead-code cleanup (§4.3). Rule "no stubs/TODOs in production paths" still violated by the action-notification stub and the dangling pipeline workflow — tracked in this document as Partial/Missing. |
 | **Portability** | Deploy to cloud, on-prem, air-gapped; environment-adaptive configuration. | Compose + Helm/k8s verified. Air-gapped delivery, release channels, and edge portability missing (VOY-F-110/116). |
 

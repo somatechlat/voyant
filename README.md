@@ -134,7 +134,7 @@ This is Palantir's "agent grounding + permission inheritance," done open and pro
 
 ## API surface
 
-**REST:** 458 endpoints (Django Ninja) across sources, jobs, analyze, SQL, artifacts, governance, discovery, search, scrape, capsules, ontology, ML, streaming, and more.
+**REST:** 476 endpoints (Django Ninja) across sources, jobs, analyze, SQL, artifacts, governance, discovery, search, scrape, capsules, ontology, ML, streaming, and more.
 **GraphQL:** single-query access to the platform graph.
 **MCP:** 80 tools (`voyant.*`, `scrape.*`) for agent orchestration.
 

@@ -145,13 +145,13 @@ Each module has ONE authoritative doc containing ISO requirements + detailed des
 | Metric | Value |
 |--------|-------|
 | Version | 4.0.0 |
-| Python LOC | 122,775 (all `*.py` excl. migrations; measured 2026-12-09) |
-| TypeScript LOC | 16,109 (dashboard/src; measured 2026-12-09) |
-| Django apps | 25 (in INSTALLED_APPS; 28 packages under `apps/`) |
-| REST endpoints | 458 (Django Ninja route decorators across `apps/`) |
+| Python LOC | 141,624 (all `*.py` excl. migrations; measured 2026-12-15) |
+| TypeScript LOC | 16,356 (dashboard/src; measured 2026-12-15) |
+| Django apps | 27 (in INSTALLED_APPS; 30 packages under `apps/`) |
+| REST endpoints | 476 (Django Ninja route decorators across `apps/`) |
 | MCP tools | 80 |
 | Temporal | 18 workflows / 63 activities (`@workflow.defn` / `@activity.defn` in `apps/`) |
-| Test functions | 2,826 defined (`tests/` + `apps/`); collected by pytest (`tests/`, live count: CI) — run status: CI report (full suite runs against the Docker stack) |
+| Test functions | 3,283 defined (`tests/` + `apps/`); collected by pytest (`tests/`, live count: CI) — run status: CI report (full suite runs against the Docker stack) |
 | Playwright E2E | tests/e2e — result in CI report |
 | Docker services | 28 (committed standalone compose, measured 2026-12-09; reproduce: `docker compose -f infra/standalone/docker-compose.yml config --services \| wc -l` — uncommitted infra WIP adds a 29th, a DataHub Postgres init service) |
 | Functional capability status | 74 capabilities: 11 Implemented / 40 Partial / 23 Missing (v4.1 FR spec) |

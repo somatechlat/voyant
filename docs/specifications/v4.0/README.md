@@ -17,8 +17,8 @@ functional-requirements accounting lives in v4.1:
   (see `docs/specifications/v4.1/VOYANT-FUNCTIONAL-REQUIREMENTS-SPEC.md`;
   reproduce the tally with `grep -cE '^\*\*Status: (Implemented|Partial|Missing) · Priority'`
   against that file's 74 `#### VOY-F-` parent sections).
-- Verified system facts (2026-12-09, reproducible via
-  `python3 scripts/verification/verify_doc_counts.py`): 458 REST route
+- Verified system facts (2026-12-15, reproducible via
+  `python3 scripts/verification/verify_doc_counts.py`): 476 REST route
   declarations, 80 MCP tools,
   14 ontology data models (+2 enums), 26 dashboard views, Python/TypeScript/Go
   SDKs (no Java SDK), Click CLI (26 leaf commands in 7 subcommand groups +
