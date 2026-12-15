@@ -101,10 +101,11 @@ Lakehouse on object storage (Minio + Iceberg/Parquet/Arrow). Compute pushed down
 
 APIs + workflows for: **access**, **rectification**, **erasure ("right to be forgotten")**, **portability**, **objection**, **restriction**, **suspension**. Wire these to the Ontology (real deletion across lakehouse + indices). Consent & lawful-basis registry. Retention/TTL + automated expiry.
 
-### 3.4 International transfer & residency — **flagged blocker**
+### 3.4 International transfer & residency — **RESOLVED (2026-12-15)**
 
-- ⚠️ **LLM calls go to `https://token-plan-sgp.xiaomimimo.com/v1` (Singapore)** = international transfer of personal data. Serper (search) is another outbound transfer.
-- Required: a lawful transfer mechanism (adequacy / SCCs / explicit consent) **or** data minimization (send no personal data to the LLM — anonymize/redact before the call) **or** residency pinning (in-region inference). **Decision required (see §9).**
+- **Decision:** Production runs a **self-hosted MiMo model inside our own data center** → no personal data leaves our infrastructure → **no cross-border transfer** in production, so no GDPR/LOPDP transfer mechanism (SCCs/adequacy/consent) is required. The self-hosting *is* the residency control.
+- **Testing (current):** calls go to the configured LLM endpoint as-is. The endpoint is a single, clearly-marked config value (`settings.LLM_ENDPOINT`) so swapping to the local MiMo is a one-line change — nothing hard-coded to the external provider.
+- **Still in scope for P1 (data itself, regardless of where the model runs):** access control, retention, erasure, audit — GDPR/LOPDP apply to the data even when it stays in-house.
 - Transfer register + ROPA (records of processing), DPIA for high-risk processing, breach detection + notification (GDPR 72h; LOPDP to the Superintendencia de Protección de Datos Personales), DPO/Delegado.
 
 ---
@@ -210,7 +211,7 @@ Enforcement: `check_doc_truth.py` gates state-docs (RFPs/plans exempt from "deli
 
 ## 9. Open decisions (need owner input)
 
-1. **LLM international transfer (blocker):** Singapore inference. Approve a transfer mechanism, or mandate anonymization before LLM, or residency-pinned inference? (Affects P1 compliance.)
+1. **LLM international transfer (blocker):** **RESOLVED 2026-12-15** — production runs a self-hosted MiMo model in our own data center (no cross-border transfer, so no transfer mechanism required). Testing uses the configured endpoint; swapping to the local model is a one-line `settings` change. See §3.4.
 2. **First capability domain after P2:** recommend **Governance/RLS enforcement (P4)**; Ontology/ODL (P3) is the alternative.
 3. **Scope of "clone":** Foundry parity (Ontology/Pipelines/Workshop/AIP) or also Gotham (maps/sensors/edge)?
 4. **Deployment target:** multi-tenant SaaS (millions) as primary, with on-prem/air-gapped profile?
