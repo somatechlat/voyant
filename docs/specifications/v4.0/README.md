@@ -23,11 +23,12 @@ functional-requirements accounting lives in v4.1:
   14 ontology data models (+2 enums), 26 dashboard views, Python/TypeScript/Go
   SDKs (no Java SDK), Click CLI (26 leaf commands in 7 subcommand groups +
   root; reproduce: `grep -rhoE '@[a-z_]+\.command\(' cli/ | wc -l`).
-- Tests are **not** all passing: the full run of 2026-12-09 against the Docker
-  stack measured 2,358 collected — 2,278 passed, 25 failed, 48 skipped, 9
-  errors (mostly infra-dependent) — with 46% coverage
-  (`python3 -m pytest --cov=apps` on the full stack; run-state is
-  environment-sensitive — cite the CI report for current status).
+- Tests are **not** all passing: the full run of 2026-12-15 against the Docker
+  stack measured 2,987 collected — 2,956 passed, 4 failed, 26 skipped, 1
+  error (4 load tests need a live API server, 1 Spicedb check needs the
+  app-side TLS client; 46% coverage measured on the 2026-12-09 run with
+  `python3 -m pytest --cov=apps`; run-state is environment-sensitive — cite
+  the CI report for current status).
 
 ---
 
