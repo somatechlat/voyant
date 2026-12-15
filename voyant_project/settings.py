@@ -195,8 +195,10 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     # Custom Voyant middleware. Order is important for request processing.
     "apps.core.middleware.RequestIdMiddleware",  # Adds a unique ID to each request.
-    "apps.core.middleware.TenantMiddleware",  # Identifies the tenant for the request.
+    # RBAC must run BEFORE Tenant: the tenant binding resolves the request's
+    # tenant claim against the validated JWT principal (tenant_binding.py).
     "apps.core.middleware.RBACMiddleware",  # Injects user for realm+tenant ORM filtering.
+    "apps.core.middleware.TenantMiddleware",  # Binds the tenant identity (JWT ↔ X-Tenant-ID).
     "apps.core.middleware.SomaContextMiddleware",  # Injects agent context if available.
     "apps.governance.middleware.GovernancePolicyMiddleware",  # Enforces active governance policies.
     "apps.core.middleware.APIVersionMiddleware",  # Handles API versioning.

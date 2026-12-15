@@ -12,6 +12,8 @@ tenant header would read and write rows belonging to another caller.
 
 from ninja.errors import HttpError
 
+from apps.core.security.tenant_binding import resolve_request_tenant
+
 
 def require_tenant_id(request) -> str:
     """Return the caller's tenant identity from the ``X-Tenant-ID`` header.
@@ -35,4 +37,7 @@ def require_tenant_id(request) -> str:
     tenant_id = (request.headers.get("X-Tenant-ID") or "").strip()
     if not tenant_id:
         raise HttpError(400, "X-Tenant-ID header is required")
-    return tenant_id
+    # Bind the claim to the authenticated principal (JWT tenant claim):
+    # a mismatched header raises 403, and an identity-less tenant claim
+    # raises 403 when security is enforced (tenant_binding.py).
+    return resolve_request_tenant(request)

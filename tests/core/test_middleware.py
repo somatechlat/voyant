@@ -33,17 +33,33 @@ class TestMiddleware:
         assert request_id_var.get() == "test-id"
 
     def test_tenant_middleware(self, rf):
-        middleware = TenantMiddleware(get_response)
+        # The tenant is request-scoped: bound for the request and restored
+        # after it (no leak into later work on the same thread).
+        seen = {}
+
+        def capture(request):
+            seen["tenant"] = tenant_id_var.get()
+            return HttpResponse("OK")
+
+        middleware = TenantMiddleware(capture)
         request = rf.get("/", HTTP_X_TENANT_ID="tenant-123")
         middleware(request)
 
-        assert tenant_id_var.get() == "tenant-123"
+        assert seen["tenant"] == "tenant-123"
+        assert tenant_id_var.get() == "default"
 
     def test_tenant_middleware_default(self, rf):
-        middleware = TenantMiddleware(get_response)
+        seen = {}
+
+        def capture(request):
+            seen["tenant"] = tenant_id_var.get()
+            return HttpResponse("OK")
+
+        middleware = TenantMiddleware(capture)
         request = rf.get("/")
         middleware(request)
 
+        assert seen["tenant"] == "default"
         assert tenant_id_var.get() == "default"
 
     def test_soma_context_middleware(self, rf):

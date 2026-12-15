@@ -9,6 +9,7 @@ from ninja import Router, Schema
 from apps.core.api_utils import run_async
 from apps.core.config import get_settings
 from apps.core.events import publish_scraper_event
+from apps.core.middleware import get_tenant_id
 from apps.core.security.auth import require_permission
 
 logger = logging.getLogger(__name__)
@@ -208,7 +209,7 @@ def start_scrape(request, payload: ScrapeStartSchema):
     ScrapeJob, _ = _get_models()
     validate_url, validate_urls, SSRFError = _get_security()
 
-    tenant_id = request.headers.get("X-Tenant-ID", settings.default_tenant_id)
+    tenant_id = get_tenant_id(request)
 
     # Validate all URLs (SSRF protection - Security Auditor)
     try:
@@ -380,7 +381,7 @@ def transcribe_media(request, payload: ScrapeTranscribeSchema):
 @scrape_router.get("/status/{job_id}", response=ScrapeJobSchema)
 def get_scrape_status(request, job_id: str):
     ScrapeJob, _ = _get_models()
-    tenant_id = request.headers.get("X-Tenant-ID", settings.default_tenant_id)
+    tenant_id = get_tenant_id(request)
     job = get_object_or_404(ScrapeJob, job_id=job_id, tenant_id=tenant_id)
 
     return {
@@ -400,7 +401,7 @@ def get_scrape_status(request, job_id: str):
 @scrape_router.post("/cancel", auth=require_permission("write:jobs"))
 def cancel_scrape(request, job_id: str):
     ScrapeJob, _ = _get_models()
-    tenant_id = request.headers.get("X-Tenant-ID", settings.default_tenant_id)
+    tenant_id = get_tenant_id(request)
     job = get_object_or_404(ScrapeJob, job_id=job_id, tenant_id=tenant_id)
 
     # Cancel workflow execution when a running scrape is stopped.
@@ -425,7 +426,7 @@ def cancel_scrape(request, job_id: str):
 @scrape_router.get("/result/{job_id}", response=ScrapeResultSchema)
 def get_scrape_result(request, job_id: str):
     ScrapeJob, ScrapeArtifact = _get_models()
-    tenant_id = request.headers.get("X-Tenant-ID", settings.default_tenant_id)
+    tenant_id = get_tenant_id(request)
     job = get_object_or_404(ScrapeJob, job_id=job_id, tenant_id=tenant_id)
     artifacts = ScrapeArtifact.objects.filter(job=job)
 
@@ -449,7 +450,7 @@ def get_scrape_result(request, job_id: str):
 @scrape_router.get("/metrics/{job_id}")
 def get_scrape_metrics(request, job_id: str):
     ScrapeJob, _ = _get_models()
-    tenant_id = request.headers.get("X-Tenant-ID", settings.default_tenant_id)
+    tenant_id = get_tenant_id(request)
     job = get_object_or_404(ScrapeJob, job_id=job_id, tenant_id=tenant_id)
 
     return {

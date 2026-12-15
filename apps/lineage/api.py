@@ -69,11 +69,16 @@ def _tenant_id(request) -> str:
     The caller's tenant identity is stated explicitly, following the platform
     convention (search, sensors, scraper): a missing or blank header is
     rejected instead of being silently assigned to a shared default tenant.
+    The claim is then bound to the authenticated principal (JWT tenant claim)
+    per :mod:`apps.core.security.tenant_binding` — a mismatched header raises
+    403, and an identity-less tenant claim raises 403 under enforcement.
     """
     tenant_id = (request.headers.get("X-Tenant-ID") or "").strip()
     if not tenant_id:
         raise HttpError(400, "X-Tenant-ID header is required")
-    return tenant_id
+    from apps.core.security.tenant_binding import resolve_request_tenant
+
+    return resolve_request_tenant(request)
 
 
 @lineage_router.get("", response=list[NodeOut])

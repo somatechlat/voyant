@@ -43,13 +43,36 @@ class RequestIdMiddleware:
 
 
 class TenantMiddleware:
+    """Bind the request's tenant identity (JWT ↔ ``X-Tenant-ID``).
+
+    Runs after ``RBACMiddleware`` (the MIDDLEWARE order is the contract) so
+    the validated principal is available. The binding rule lives in
+    :mod:`apps.core.security.tenant_binding` — the single source of truth.
+    A violated claim (header/token mismatch, unvalidated token, or a tenant
+    claim with no principal under enforcement) is rejected here, before any
+    view or raw header reader can scope data by it.
+    """
+
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        tenant_id = request.headers.get("X-Tenant-ID", "default")
-        tenant_id_var.set(tenant_id)
-        return self.get_response(request)
+        from ninja.errors import HttpError
+
+        from apps.core.security.tenant_binding import resolve_request_tenant
+
+        try:
+            bound_tenant = resolve_request_tenant(request)
+        except HttpError as exc:
+            return JsonResponse({"detail": exc.message}, status=exc.status_code)
+        token = tenant_id_var.set(bound_tenant or "default")
+        try:
+            return self.get_response(request)
+        finally:
+            # Restore the previous value: the tenant is request-scoped and
+            # must not leak into later requests or background work running on
+            # the same thread (same discipline as current_user_var above).
+            tenant_id_var.reset(token)
 
 
 class SomaContextMiddleware:
@@ -107,8 +130,31 @@ def get_request_id() -> str:
 
 
 def get_tenant_id(request=None) -> str:
-    if request is not None:
-        return request.headers.get("X-Tenant-ID", tenant_id_var.get())
+    """Return the request's bound tenant identity.
+
+    When a request is given, the tenant claim is bound to the authenticated
+    principal per :mod:`apps.core.security.tenant_binding` (a mismatched
+    ``X-Tenant-ID`` raises 403). Data-plane access that resolves to no
+    identity at all raises 400 under enforcement instead of silently scoping
+    to a shared default tenant. Background/system calls (no request) read the
+    middleware-bound context variable.
+    """
+    if request is None:
+        return tenant_id_var.get()
+    from ninja.errors import HttpError
+
+    from apps.core.security.tenant_binding import (
+        auth_enforced,
+        resolve_request_tenant,
+    )
+
+    bound_tenant = resolve_request_tenant(request)
+    if bound_tenant is not None:
+        return bound_tenant
+    if auth_enforced():
+        raise HttpError(
+            400, "Tenant identity required: authenticate or state X-Tenant-ID"
+        )
     return tenant_id_var.get()
 
 
@@ -138,17 +184,27 @@ class RBACMiddleware:
 
     This allows the ORM layer (via RBACManager) to auto-filter querysets
     based on the current user's realm and tenant_id. The middleware
-    attempts to validate the Bearer token if present, but does NOT raise
-    errors for missing or invalid tokens — it simply leaves the user as None
-    so that optional authentication patterns and public endpoints continue
-    to work.
+    resolves the Bearer token if present. Missing tokens leave the user as
+    ``None`` so that public endpoints continue to work. A PRESENT but
+    unvalidated token never downgrades silently: under enforcement
+    (production) the request is rejected with the real failure status (401
+    for a bad token, 503 when the identity provider is unreachable); with
+    auth disabled (explicit dev/test opt-out) it is ignored, as before.
+
+    Must run BEFORE ``TenantMiddleware``: the tenant binding needs the
+    resolved principal (see ``voyant_project/settings.MIDDLEWARE``).
     """
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        user = self._resolve_user(request)
+        from ninja.errors import HttpError
+
+        try:
+            user = self._resolve_user(request)
+        except HttpError as exc:
+            return JsonResponse({"detail": exc.message}, status=exc.status_code)
         current_user_var.set(user)
         response = self.get_response(request)
         # Reset to None after the request to prevent leakage across contexts.
@@ -157,19 +213,28 @@ class RBACMiddleware:
 
     @staticmethod
     def _resolve_user(request) -> Any | None:
+        from ninja.errors import HttpError
+
         auth_header = request.headers.get("Authorization", "")
         if not auth_header.startswith("Bearer "):
             return None
         token = auth_header.split(" ", 1)[1].strip()
         if not token:
             return None
-        try:
-            from apps.core.security.auth import get_auth
+        from apps.core.security.auth import get_auth
+        from apps.core.security.tenant_binding import auth_enforced
 
+        try:
             return get_auth().validate_token(token)
-        except Exception:
-            # Do not break the request cycle for invalid tokens here;
-            # endpoint-level auth decorators will enforce strict validation.
+        except HttpError:
+            if auth_enforced():
+                raise
+            return None
+        except Exception as exc:
+            if auth_enforced():
+                raise HttpError(
+                    500, f"Token validation failed: {exc}"
+                ) from exc
             return None
 
 

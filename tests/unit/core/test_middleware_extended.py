@@ -215,18 +215,35 @@ class TestRequestIdMiddleware:
 
 class TestTenantMiddleware:
     def test_sets_tenant_from_header(self):
-        mw, response = _make_middleware(TenantMiddleware)
+        # The tenant is request-scoped: bound for the request (visible to the
+        # handler) and restored after it — no leak into later work on the
+        # same thread.
+        seen = {}
+        response = FakeResponse()
+
+        def get_response(request):
+            seen["tenant"] = tenant_id_var.get()
+            return response
+
+        mw = TenantMiddleware(get_response)
         req = FakeRequest(headers={"X-Tenant-ID": "tenant-xyz"})
         mw(req)
-        assert tenant_id_var.get() == "tenant-xyz"
-        tenant_id_var.set("default")
+        assert seen["tenant"] == "tenant-xyz"
+        assert tenant_id_var.get() == "default"
 
     def test_defaults_to_default_tenant(self):
-        mw, response = _make_middleware(TenantMiddleware)
+        seen = {}
+        response = FakeResponse()
+
+        def get_response(request):
+            seen["tenant"] = tenant_id_var.get()
+            return response
+
+        mw = TenantMiddleware(get_response)
         req = FakeRequest(headers={})
         mw(req)
+        assert seen["tenant"] == "default"
         assert tenant_id_var.get() == "default"
-        tenant_id_var.set("default")
 
 
 # ── SomaContextMiddleware ─────────────────────────────────────────────────────
