@@ -433,3 +433,19 @@
 - Checks: ruff clean, py_compile clean, scripts/check_file_length.py (all owned files <= 650; pre-existing violations only in apps/core/config.py + scripts/examples/patiotuerca_crawl.py — outside owned paths), Django import smoke clean for all modules + test modules.
 - Honest limitations: apply/DB tests unexecuted; link types cannot carry element versions (no runtime column — key rejected); export after update apply reports store-bumped versions (store is authoritative) so it differs from the last declared document; duplicate-active-row defence in the applier is untestable via ORM (DB unique constraints fire first).
 - Observed concurrent changes outside owned paths (untouched): infra/standalone/**, apps/evals/**, apps/lineage/**, apps/scraper/**, apps/governance/**.
+
+## 2026-12-15 — wave 6 claims (versioning / portable export / MCP gateway) — opencode-mimo
+- Three parallel author agents on disjoint new paths (apps/versioning/**, apps/ontology/odl/export_portable.py+api_portable.py, apps/mcp/gateway.py+discovery.py), tests authored alongside; pytest forbidden (shared DB) — direct/isolated-runner verification by authors, central full-suite run + integration (INSTALLED_APPS/routers/exports) + commits by lead. Claims appended above; ledger append-only.
+
+## 2026-12-15 — JWT↔X-Tenant-ID binding claim — opencode-mimo
+- Lead owns apps/core/middleware.py + new apps/core/security/tenant_binding.py + settings
+  MIDDLEWARE order + tenant_scope/lineage tenant helpers + tests/unit/core/test_tenant_binding.py.
+  Disjoint from wave-6 author agents (versioning / odl portable export / mcp gateway). pytest
+  runs centrally by lead only.
+
+## 2026-12-15 — wave 6 integration + JWT binding landed (commits) — opencode-mimo
+- Lead integration pass complete. Central full suite (one pytest): 3,308 collected — 3,281 passed, 4 failed (tests/performance/test_load_api.py, need a live API server), 23 skipped. ruff + check_file_length (650) + check_doc_truth + verify_doc_counts all green.
+- Real bugs found during integration and fixed (not worked around): (1) governance load_policy_bundle poisoned the Postgres transaction on store failure so the outage DENY audit write died — now savepoint-isolated; (2) ninja TestClient(router) binds a Router singleton with no unbind, poisoning later URLconf imports — restore conftests added for versioning/ontology; (3) versioning API tests shared a content-idempotent snapshot store root across tests/runs (one test corrupts files on purpose) — per-test isolated store root now; (4) verify_doc_counts MCP/route regexes counted docstring mentions as declarations — anchored to line starts (tool count stays 80).
+- Commits: 6b862f9 governance savepoint; 45a389e JWT↔X-Tenant-ID binding (fail-closed) + request-scoped tenant context fix; 8ee2123 wave 6 (apps/versioning + ODL portable export + MCP gateway, 227 tests, mounts /versioning /export/ontology /mcp-gateway, env wiring VOYANT_VERSIONING_STORE_ROOT); f23965e docs re-pin (505 endpoints, 3,583 test functions).
+- Honest limitations (kept as such in the docs): no Iceberg/Nessie/Temporal (in-process synchronous execution), versioning store is local-filesystem file://, MCP grants enforced but not derived from ontology policy, load tests need a live server.
+- Next (sequenced): header/RLS data-plane on v1 /scrape/* + template_api; emitter call-sites in apps/worker + apps/ontology/services.py; Workshop write-back; evals→lineage wiring; pipeline execution DAGs; permission derivation from ontology at the gateway.
