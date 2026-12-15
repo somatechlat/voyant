@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -42,6 +43,60 @@ class IntentPlan:
             "status": self.status,
             "error": self.error,
         }
+
+
+def parse_plan_response(content: str, intent_type: IntentType) -> IntentPlan:
+    """Parse an LLM JSON response into an :class:`IntentPlan`.
+
+    Fail-closed (RULES §14): every value must come from the LLM response.
+    ``confidence`` is REQUIRED and must be a real number in [0.0, 1.0] — no
+    fabricated default (0.5, 0.3, ...) is ever substituted for a missing or
+    malformed value, and a malformed response raises instead of yielding a
+    made-up plan. ``steps`` must be present and a list. Parse errors propagate
+    (JSON errors and ValueError) so the failover chain can try the next
+    candidate and, when all candidates fail, surface an explicit
+    ``status="unavailable"`` plan rather than a fabricated one.
+    """
+    data = json.loads(content)  # JSONDecodeError propagates — never masked
+    if not isinstance(data, dict):
+        raise ValueError(
+            f"LLM plan response must be a JSON object, got {type(data).__name__}"
+        )
+
+    if "confidence" not in data:
+        raise ValueError("LLM plan response is missing required 'confidence'")
+    raw_confidence = data["confidence"]
+    if isinstance(raw_confidence, bool):
+        raise ValueError(
+            f"LLM plan 'confidence' must be a real number, got {raw_confidence!r}"
+        )
+    try:
+        confidence = float(raw_confidence)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            f"LLM plan 'confidence' must be a real number, got {raw_confidence!r}"
+        ) from exc
+    if not 0.0 <= confidence <= 1.0:
+        raise ValueError(
+            f"LLM plan 'confidence' must be within [0.0, 1.0], got {confidence}"
+        )
+
+    steps = data.get("steps")
+    if not isinstance(steps, list):
+        raise ValueError(f"LLM plan 'steps' must be present and a list, got {steps!r}")
+    assumptions = data.get("assumptions", [])
+    if not isinstance(assumptions, list):
+        raise ValueError(
+            f"LLM plan 'assumptions' must be a list when present, got {assumptions!r}"
+        )
+
+    return IntentPlan(
+        intent_type=IntentType(data.get("intent_type", intent_type.value)),
+        confidence=confidence,
+        steps=steps,
+        assumptions=assumptions,
+        raw_llm_response=content,
+    )
 
 
 # ── Tool catalog for LLM context ──────────────────────────────────────────

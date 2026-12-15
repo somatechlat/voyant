@@ -1,4 +1,8 @@
-"""LLM failover provider chain: built from the provider registry, cached, resettable."""
+"""LLM failover provider chain: built from settings + the provider registry, cached, resettable.
+
+Model precedence (RULES §13): the PRIMARY model is always ``settings.LLM_MODEL``;
+the registry supplies only infrastructure and FALLBACK candidates.
+"""
 
 from __future__ import annotations
 
@@ -33,27 +37,39 @@ class LLMProviderConfig:
 FAILOVER_CHAIN: list[LLMProviderConfig] = []
 
 
-def _default_model(provider) -> str:
-    """A provider's default active model name, or ``"default"``."""
+def _default_model(provider) -> str | None:
+    """A registry provider's default active model name, or ``None``.
+
+    Used ONLY for registry-supplied FALLBACK candidates (other providers in the
+    chain). The PRIMARY model is always ``settings.LLM_MODEL`` — a registry
+    ``is_default`` flag never overrides it. A provider with no active default
+    model supplies no candidate (``None``) and is skipped: no placeholder model
+    name is ever fabricated (RULES §14).
+    """
     model_obj = provider.models.filter(  # type: ignore[attr-defined]
         status="active", is_default=True
     ).first()
-    return model_obj.name if model_obj else "default"
+    return model_obj.name if model_obj else None
 
 
 def _build_failover_chain() -> list[LLMProviderConfig]:
     """Build the failover chain from resolved AI config + the provider registry.
 
-    Authority model (RULES §13):
+    Authority model (RULES §13) — model precedence is fixed and one-way:
 
-      * Provider definitions (API URL, default model, per-provider timeout) come
-        from the ``LLMProvider`` registry — the runtime-switchable source of truth.
+      * The PRIMARY model is ALWAYS ``settings.LLM_MODEL`` (``cfg.model``).
+        The registry's ``is_default`` model NEVER overrides it. The registry
+        supplies only infrastructure (API URL, per-provider timeout) and
+        FALLBACK candidates.
+      * Model-level fallbacks come from ``settings.LLM_MODEL_FALLBACKS`` and are
+        tried on the primary provider before moving to other providers. A
+        manual top-tier model (e.g. ``mimo-v2.6-pro-ultraspeed``) is never
+        auto-added to the chain — switching to it is a settings change.
+      * Remaining active registry providers are cross-provider fallback
+        candidates, each carrying its registry default model.
       * Behavioral sampling params come from Django settings via
         :func:`resolve_ai_config` and are stamped onto every entry.
       * Credentials are resolved from Vault via :func:`try_resolve_api_key`.
-
-    The configured primary provider is tried first, then the remaining active
-    providers in the registry's declared order (no hardcoded slug list).
 
     Fail-closed (RULES §14): a registry or secrets-store failure raises — it is
     never swallowed into a silently-shorter chain. A provider that simply has no
@@ -90,13 +106,15 @@ def _build_failover_chain() -> list[LLMProviderConfig]:
     chain: list[LLMProviderConfig] = []
     seen: set[str] = set()
 
-    # Primary first: use the registry definition when registered, else the
-    # config defaults (fresh deploy before the registry is populated).
+    # Primary first. The MODEL is settings.LLM_MODEL (cfg.model) — the registry
+    # contributes infrastructure only (API URL, per-provider timeout); when the
+    # provider is not registered yet (fresh deploy), the settings defaults
+    # stand in. A registry default model must never overwrite the primary.
     primary = registered.get(cfg.provider)
     entry = _entry(
         cfg.provider,
         primary.api_base_url if primary else cfg.api_url,
-        _default_model(primary) if primary else cfg.model,
+        cfg.model,
         primary.timeout_seconds if primary else cfg.timeout_seconds,
         0,
     )
@@ -104,25 +122,32 @@ def _build_failover_chain() -> list[LLMProviderConfig]:
         chain.append(entry)
         seen.add(cfg.provider)
 
-    # Model-level fallback: try the configured fallback models (e.g.
-    # mimo-v2.6-flash -> mimo-v2.6-pro) before moving to other providers. Each
-    # attempt is a distinct (provider, model) candidate in the failover chain and
-    # its failure is reported, not masked — sanctioned LLM resilience, not a
-    # banned fallback.
-    if entry is not None and primary is not None:
+        # Model-level fallback: try the configured fallback models (e.g.
+        # mimo-v2.6-flash -> mimo-v2.6-pro) before moving to other providers.
+        # These are settings-declared, so they do not depend on the registry.
+        # Each attempt is a distinct (provider, model) candidate in the failover
+        # chain and its failure is reported, not masked — sanctioned LLM
+        # resilience, not a banned fallback.
         for fallback_model in cfg.fallback_models:
             if fallback_model == entry.model:
                 continue
             chain.append(replace(entry, model=fallback_model, priority=len(chain)))
 
-    # Remaining active providers in the registry's declared order.
+    # Remaining active providers in the registry's declared order — these are
+    # the registry-supplied FALLBACK candidates, carrying their registry default
+    # model (never the primary, which stays settings.LLM_MODEL).
     for provider in active:
         if provider.slug in seen:
+            continue
+        model = _default_model(provider)
+        if model is None:
+            # The provider declares no usable default model, so it supplies no
+            # candidate. Absent candidate — not a masked failure.
             continue
         entry = _entry(
             provider.slug,
             provider.api_base_url,
-            _default_model(provider),
+            model,
             provider.timeout_seconds,
             len(chain),
         )

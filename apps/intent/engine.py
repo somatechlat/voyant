@@ -26,6 +26,7 @@ from apps.intent.engine_plan import (
     VALID_TOOL_NAMES,
     IntentPlan,
     IntentType,
+    parse_plan_response,
 )
 from apps.intent.engine_providers import (
     FAILOVER_CHAIN,
@@ -76,7 +77,7 @@ __all__ = [
     "_handle_presets", "_handle_profile", "_handle_quality", "_handle_quotas",
     "_handle_scrape", "_handle_search", "_handle_sources", "_handle_sql", "_handle_status",
     "_handle_tables", "_handle_vector", "get_failover_chain", "get_intent_engine", "logger",
-    "reset_failover_chain", "reset_intent_engine",
+    "parse_plan_response", "reset_failover_chain", "reset_intent_engine",
 ]
 
 logger = logging.getLogger(__name__)
@@ -180,49 +181,52 @@ class IntentEngine:
         return IntentType.QUERY
 
     def resolve_schema(self, tenant_id: str) -> dict[str, Any]:
-        """Load tenant's ontology for LLM context."""
-        try:
-            from apps.ontology.models import LinkType, ObjectType, Property
+        """Load tenant's ontology for LLM context.
 
-            types = ObjectType.objects.filter(
-                tenant_id=tenant_id, deleted_at__isnull=True
+        Fail-closed (RULES §14): a database error while loading the tenant
+        ontology PROPAGATES to the caller — it is never swallowed into a
+        silently-empty schema, which would make the LLM plan blind to the real
+        ontology while claiming success. A tenant that genuinely has no
+        ontology types is a legitimate empty result, not an error.
+        """
+        from apps.ontology.models import LinkType, ObjectType, Property
+
+        types = ObjectType.objects.filter(
+            tenant_id=tenant_id, deleted_at__isnull=True
+        )
+        schema: dict[str, Any] = {"object_types": [], "link_types": []}
+
+        for ot in types[:50]:
+            props = Property.objects.filter(object_type=ot)
+            schema["object_types"].append(
+                {
+                    "name": ot.name,
+                    "description": ot.description,
+                    "properties": [
+                        {
+                            "name": p.name,
+                            "type": p.property_type,
+                            "required": p.required,
+                        }
+                        for p in props
+                    ],
+                }
             )
-            schema: dict[str, Any] = {"object_types": [], "link_types": []}
 
-            for ot in types[:50]:
-                props = Property.objects.filter(object_type=ot)
-                schema["object_types"].append(
-                    {
-                        "name": ot.name,
-                        "description": ot.description,
-                        "properties": [
-                            {
-                                "name": p.name,
-                                "type": p.property_type,
-                                "required": p.required,
-                            }
-                            for p in props
-                        ],
-                    }
-                )
-
-            links = LinkType.objects.filter(
-                tenant_id=tenant_id, deleted_at__isnull=True
+        links = LinkType.objects.filter(
+            tenant_id=tenant_id, deleted_at__isnull=True
+        )
+        for lt in links[:100]:
+            schema["link_types"].append(
+                {
+                    "name": lt.name,
+                    "source": lt.source_object_type.name,
+                    "target": lt.target_object_type.name,
+                    "cardinality": lt.cardinality,
+                }
             )
-            for lt in links[:100]:
-                schema["link_types"].append(
-                    {
-                        "name": lt.name,
-                        "source": lt.source_object_type.name,
-                        "target": lt.target_object_type.name,
-                        "cardinality": lt.cardinality,
-                    }
-                )
 
-            return schema
-        except Exception as exc:
-            logger.warning("Failed to resolve schema: %s", exc)
-            return {"object_types": [], "link_types": []}
+        return schema
 
     def generate_plan(
         self,
@@ -371,25 +375,15 @@ Generate a JSON execution plan for this intent."""
         return self._parse_plan(content, intent_type)
 
     def _parse_plan(self, content: str, intent_type: IntentType) -> IntentPlan:
-        """Parse LLM JSON response into IntentPlan."""
-        try:
-            data = json.loads(content)
-            return IntentPlan(
-                intent_type=IntentType(data.get("intent_type", intent_type.value)),
-                confidence=float(data.get("confidence", 0.5)),
-                steps=data.get("steps", []),
-                assumptions=data.get("assumptions", []),
-                raw_llm_response=content,
-            )
-        except (json.JSONDecodeError, ValueError) as exc:
-            logger.warning("Failed to parse LLM response: %s", exc)
-            return IntentPlan(
-                intent_type=intent_type,
-                confidence=0.3,
-                steps=[],
-                assumptions=[f"LLM response parsing failed: {exc}"],
-                raw_llm_response=content,
-            )
+        """Parse LLM JSON response into IntentPlan.
+
+        Delegates to :func:`apps.intent.engine_plan.parse_plan_response`, which
+        is fail-closed (RULES §14): ``confidence`` must be a real value from the
+        response — never fabricated — and malformed responses raise so the
+        failover chain (and ultimately the explicit unavailable plan) handles
+        them.
+        """
+        return parse_plan_response(content, intent_type)
 
     def _unavailable_plan(self, intent_type: IntentType, reason: str) -> IntentPlan:
         """Build an explicit ``status="unavailable"`` plan — never fabricates steps.
