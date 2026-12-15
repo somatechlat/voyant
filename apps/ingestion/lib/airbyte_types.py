@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime
 from enum import StrEnum
+from typing import Any
 
 # =============================================================================
 # Airbyte Job States
@@ -60,4 +62,35 @@ class AirbyteClientConfig:
     api_key: str | None = None
     basic_auth_user: str | None = None
     basic_auth_password: str | None = None
+
+
+# =============================================================================
+# Health Check Result
+# =============================================================================
+
+
+@dataclass(frozen=True)
+class AirbyteHealth:
+    """Typed outcome of an Airbyte health probe.
+
+    Fail-closed contract: when ``healthy`` is False the real failure is always
+    reported in ``error`` (message), ``error_type`` (exception class name) and
+    ``details`` — a failed probe is never silently reduced to a bare ``False``.
+    """
+
+    healthy: bool
+    checked_at: datetime
+    error: str | None = None
+    error_type: str | None = None
+    details: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize the result (e.g. for health endpoints)."""
+        return {
+            "healthy": self.healthy,
+            "checked_at": self.checked_at.isoformat(),
+            "error": self.error,
+            "error_type": self.error_type,
+            "details": dict(self.details),
+        }
 

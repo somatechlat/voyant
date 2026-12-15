@@ -83,6 +83,17 @@ def _dict_rows(result) -> list[dict[str, Any]]:
     return [dict(zip(columns, row)) for row in result.fetchall()]
 
 
+def _count_from(result, context: str) -> int:
+    """Extract the integer count from a DuckDB result row, or raise.
+
+    A malformed/empty relation is a real failure: reporting ``0`` would
+    fabricate a count.
+    """
+    if not result or result[0] is None:
+        raise RuntimeError(f"DuckDB returned no row count for {context}")
+    return int(result[0])
+
+
 def _filter_sql(
     prefix: str,
     sensor_external_ids: Sequence[str] | None,
@@ -139,7 +150,7 @@ def upsert_readings(
     prepared: list[tuple[Any, ...]] = []
     synced_at = datetime.now(UTC).replace(tzinfo=None)
     for row in rows:
-        value = row.get("value")
+        value = row["value"]
         prepared.append(
             (
                 str(row["reading_id"]),
@@ -172,7 +183,7 @@ def upsert_readings(
             f" AND i.ts = {SENSOR_READINGS_TABLE}.ts"
             f" AND i.metric = {SENSOR_READINGS_TABLE}.metric)"
         ).fetchone()
-        rows_replaced = int(deleted[0]) if deleted and deleted[0] is not None else 0
+        rows_replaced = _count_from(deleted, "upsert DELETE")
 
         conn.execute(
             f"INSERT INTO {SENSOR_READINGS_TABLE} "
@@ -188,7 +199,7 @@ def upsert_readings(
         "rows_written": rows_written,
         "rows_replaced": rows_replaced,
         "rows_appended": rows_written - rows_replaced,
-        "table_rows_total": int(total[0]) if total else 0,
+        "table_rows_total": _count_from(total, f"{SENSOR_READINGS_TABLE} total"),
     }
     logger.info("Upserted %d reading rows into DuckDB: %s", rows_written, result)
     return result
@@ -257,7 +268,7 @@ def sync_sensor_readings(
         "rows_written": rows_written,
         "rows_replaced": rows_replaced,
         "rows_appended": rows_written - rows_replaced,
-        "table_rows_total": int(total[0]) if total else 0,
+        "table_rows_total": _count_from(total, f"{SENSOR_READINGS_TABLE} total"),
         "since": since,
         "until": until,
     }

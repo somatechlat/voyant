@@ -84,19 +84,19 @@ class TestConnectSource:
 
     @pytest.mark.asyncio
     async def test_connect_source_with_empty_response(self, client):
-        """connect_source should handle empty sourceId gracefully."""
+        """connect_source must FAIL CLOSED on an empty response (no fabricated id)."""
+        from apps.core.lib.errors import ExternalServiceError
+
         with patch.object(
             client, "_request", new_callable=AsyncMock, return_value={}
         ):
-            result = await client.connect_source(
-                workspace_id="ws-1",
-                source_definition_id="def-mysql",
-                name="Empty Source",
-                connection_config={},
-            )
-
-        assert result["source_id"] == ""
-        assert result["status"] == "provisioned"
+            with pytest.raises(ExternalServiceError, match="no source id"):
+                await client.connect_source(
+                    workspace_id="ws-1",
+                    source_definition_id="def-mysql",
+                    name="Empty Source",
+                    connection_config={},
+                )
 
     @pytest.mark.asyncio
     async def test_connect_source_propagates_service_error(self, client):
@@ -187,19 +187,19 @@ class TestProvisionDestination:
 
     @pytest.mark.asyncio
     async def test_provision_destination_empty_response(self, client):
-        """provision_destination should handle empty response gracefully."""
+        """provision_destination must FAIL CLOSED on an empty response (no fabricated id)."""
+        from apps.core.lib.errors import ExternalServiceError
+
         with patch.object(
             client, "_request", new_callable=AsyncMock, return_value={}
         ):
-            result = await client.provision_destination(
-                workspace_id="ws-1",
-                destination_definition_id="def-test",
-                name="Test Dest",
-                connection_config={},
-            )
-
-        assert result["destination_id"] == ""
-        assert result["status"] == "provisioned"
+            with pytest.raises(ExternalServiceError, match="no destination id"):
+                await client.provision_destination(
+                    workspace_id="ws-1",
+                    destination_definition_id="def-test",
+                    name="Test Dest",
+                    connection_config={},
+                )
 
 
 class TestConvenienceFunctions:

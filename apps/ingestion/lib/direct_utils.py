@@ -51,13 +51,28 @@ class DirectFileIngester:
         """
         self.conn = duckdb.connect(db_path)
 
-    def _table_row_count(self, table_name: str) -> int | None:
-        """Return the row count of an existing table, or None if it does not exist."""
-        try:
-            result = self.conn.execute(f"SELECT COUNT(*) FROM {table_name}").fetchone()
-            return int(result[0]) if result else 0
-        except duckdb.Error:
-            return None
+    def _table_exists(self, table_name: str) -> bool:
+        """Return True if ``table_name`` exists in the current schema.
+
+        The absence of a table is only ever reported through this explicit
+        catalog lookup — never inferred from a swallowed query error.
+        """
+        result = self.conn.execute(
+            "SELECT COUNT(*) FROM information_schema.tables "
+            "WHERE table_schema = current_schema() AND lower(table_name) = lower(?)",
+            [table_name],
+        ).fetchone()
+        return int(result[0]) > 0
+
+    def _table_row_count(self, table_name: str) -> int:
+        """Return the row count of an existing table.
+
+        Raises:
+            duckdb.Error: if the count cannot be read. Errors are never treated
+                as "table missing" — that would silently rebuild a live table.
+        """
+        result = self.conn.execute(f"SELECT COUNT(*) FROM {table_name}").fetchone()
+        return int(result[0])
 
     def ingest_file(self, file_path: str, table_name: str, mode: str = "append") -> dict[str, Any]:
         """
@@ -123,29 +138,29 @@ class DirectFileIngester:
                     format=ext,
                 )
 
-            rows_before = self._table_row_count(table_name)
-            table_existed = rows_before is not None and mode != "replace"
+            table_existed = self._table_exists(table_name)
+            appending = table_existed and mode == "append"
+            rows_before = self._table_row_count(table_name) if appending else 0
 
-            if not table_existed:
+            if appending:
+                self.conn.execute(
+                    f"INSERT INTO {table_name} SELECT * FROM {source_sql}"
+                )
+            else:
                 self.conn.execute(f"DROP TABLE IF EXISTS {table_name}")
                 self.conn.execute(
                     f"CREATE TABLE {table_name} AS SELECT * FROM {source_sql}"
                 )
-            else:
-                self.conn.execute(
-                    f"INSERT INTO {table_name} SELECT * FROM {source_sql}"
-                )
 
-            # Report rows actually written by this call and the table total.
-            rows_total = self._table_row_count(table_name)
-            if rows_total is None:
+            # Post-condition: the target table must exist before counting rows.
+            if not self._table_exists(table_name):
                 raise IngestionError(
                     "VYNT-8003",
                     f"Target table {table_name} missing after ingestion",
                     table=table_name,
                 )
-            baseline = rows_before if table_existed else 0
-            rows_written = rows_total - baseline
+            rows_total = self._table_row_count(table_name)
+            rows_written = rows_total - rows_before
 
             logger.info(
                 f"Ingested {rows_written} rows from {file_path} into table "

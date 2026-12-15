@@ -24,9 +24,7 @@ async def test_airbyte_health():
         pytest.skip(
             "Airbyte base_url is not configured in this environment. Skipping test."
         )
-    healthy = (
-        await client.is_healthy()
-    )  # Corrected method call from .health() to .is_healthy()
-    if not healthy:
-        pytest.skip("Airbyte not reachable in this environment. Skipping test.")
-    assert healthy is True
+    health = await client.check_health()
+    if not health.healthy:
+        pytest.skip(f"Airbyte not reachable ({health.error}). Skipping test.")
+    assert health.healthy is True

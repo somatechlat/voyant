@@ -142,7 +142,7 @@ def connect_source(request, payload: ConnectSourceRequest):
             connection_config=payload.connection_config,
         )
 
-        airbyte_source_id = source_result.get("source_id", "")
+        airbyte_source_id = source_result["source_id"]
 
         response = ConnectSourceResponse(
             source_id=payload.source_id,
@@ -160,7 +160,7 @@ def connect_source(request, payload: ConnectSourceRequest):
                 name=f"dest-{source.name}",
                 connection_config=dest_config,
             )
-            response.airbyte_destination_id = dest_result.get("destination_id", "")
+            response.airbyte_destination_id = dest_result["destination_id"]
             response.destination_status = "provisioned"
 
         # Update source status
@@ -215,13 +215,11 @@ def provision_destination(request, payload: ProvisionDestinationRequest):
         )
 
         return ProvisionDestinationResponse(
-            destination_id=result.get("destination_id", ""),
-            name=result.get("name", payload.name),
-            workspace_id=result.get("workspace_id", payload.workspace_id),
-            destination_definition_id=result.get(
-                "destination_definition_id", payload.destination_definition_id
-            ),
-            status=result.get("status", "provisioned"),
+            destination_id=result["destination_id"],
+            name=result["name"],
+            workspace_id=result["workspace_id"],
+            destination_definition_id=result["destination_definition_id"],
+            status=result["status"],
         )
 
     except Exception as exc:

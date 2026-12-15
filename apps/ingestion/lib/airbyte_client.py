@@ -17,9 +17,21 @@ from apps.core.lib.circuit_breaker import (
     get_circuit_breaker,
 )
 from apps.core.lib.errors import ExternalServiceError
-from apps.ingestion.lib.airbyte_types import AirbyteClientConfig, AirbyteJobStatus
+from apps.ingestion.lib.airbyte_types import AirbyteClientConfig, AirbyteHealth, AirbyteJobStatus
 
 logger = logging.getLogger(__name__)
+
+
+def _require_id(entity: str, context: str, *candidates: Any) -> str:
+    """Return the first non-empty candidate id, or raise — never invent an id."""
+    for candidate in candidates:
+        if candidate:
+            return str(candidate)
+    raise ExternalServiceError(
+        code="VYNT-6001",
+        message=f"Airbyte {context} returned no {entity} id",
+        details={"entity": entity, "context": context},
+    )
 
 
 # =============================================================================
@@ -230,7 +242,7 @@ class AirbyteClient:
 
         response = await self._request("POST", "/sources", json_data=payload)
 
-        source_id = response.get("sourceId", "")
+        source_id = _require_id("source", "provisioning", response.get("sourceId"))
 
         logger.info(f"Airbyte source provisioned: source_id={source_id}")
 
@@ -281,7 +293,7 @@ class AirbyteClient:
 
         response = await self._request("POST", "/destinations", json_data=payload)
 
-        destination_id = response.get("destinationId", "")
+        destination_id = _require_id("destination", "provisioning", response.get("destinationId"))
 
         logger.info(f"Airbyte destination provisioned: destination_id={destination_id}")
 
@@ -298,15 +310,16 @@ class AirbyteClient:
     # =========================================================================
 
     async def list_connections(self) -> list[dict[str, Any]]:
-        """
-        Retrieves a list of all existing Airbyte connections.
-
-        Returns:
-            List[Dict[str, Any]]: A list of dictionaries, where each dictionary
-                                  represents an Airbyte connection.
-        """
+        """Return all Airbyte connections; raise if the response has no list."""
         response = await self._request("GET", "/connections")
-        return response.get("connections", [])
+        connections = response.get("connections")
+        if not isinstance(connections, list):
+            raise ExternalServiceError(
+                code="VYNT-6001",
+                message="Airbyte /connections response has no 'connections' list",
+                details={"response_keys": sorted(response)},
+            )
+        return connections
 
     async def get_connection(self, connection_id: str) -> dict[str, Any]:
         """
@@ -363,9 +376,11 @@ class AirbyteClient:
 
         response = await self._request("POST", "/connections", json_data=payload)
 
-        connection_id = response.get("connectionId") or response.get(
-            "connection", {}
-        ).get("connectionId", "")
+        connection_id = _require_id(
+            "connection", "connection creation",
+            response.get("connectionId"),
+            (response.get("connection") or {}).get("connectionId"),
+        )
 
         logger.info(
             f"Dynamic Airbyte connection created: connection_id={connection_id}"
@@ -392,7 +407,11 @@ class AirbyteClient:
 
         response = await self._request("POST", f"/connections/{connection_id}/sync")
 
-        job_id = response.get("job", {}).get("id", response.get("jobId"))
+        job_id = _require_id(
+            "job", f"sync for connection {connection_id}",
+            (response.get("job") or {}).get("id"),
+            response.get("jobId"),
+        )
 
         logger.info(
             f"Airbyte sync triggered: job_id={job_id} for connection {connection_id}."
@@ -406,26 +425,31 @@ class AirbyteClient:
         }
 
     async def get_job_status(self, job_id: str) -> dict[str, Any]:
-        """
-        Retrieves the current status and metrics of an Airbyte synchronization job.
+        """Retrieve status and metrics for an Airbyte synchronization job.
 
-        Args:
-            job_id (str): The unique identifier of the Airbyte job.
+        ``status`` is always present. Optional metrics (``attempts``,
+        ``bytes_synced``, ``records_synced``) are ``None`` when the API omits
+        them — never defaulted to fabricated ``0`` values.
 
-        Returns:
-            Dict[str, Any]: A dictionary containing detailed job status,
-                            including bytes synced, records synced, and timestamps.
+        Raises:
+            ExternalServiceError: If the response carries no job status.
         """
         response = await self._request("GET", f"/jobs/{job_id}")
 
         job_info = response.get("job", response)
+        status = job_info.get("status")
+        if not isinstance(status, str):
+            raise ExternalServiceError(
+                code="VYNT-6001", message=f"Airbyte job {job_id} has no status",
+                details={"job_id": job_id, "response_keys": sorted(job_info)},
+            )
 
         return {
             "job_id": job_id,
-            "status": job_info.get("status", "unknown").lower(),
-            "attempts": job_info.get("attempts", 0),
-            "bytes_synced": job_info.get("bytesSynced", 0),
-            "records_synced": job_info.get("recordsSynced", 0),
+            "status": status.lower(),
+            "attempts": job_info.get("attempts"),
+            "bytes_synced": job_info.get("bytesSynced"),
+            "records_synced": job_info.get("recordsSynced"),
             "created_at": job_info.get("createdAt"),
             "updated_at": job_info.get("updatedAt"),
         }
@@ -473,7 +497,7 @@ class AirbyteClient:
                 )
 
             status = await self.get_job_status(job_id)
-            job_status = status.get("status", "unknown").lower()
+            job_status = status["status"]
 
             if job_status in ("succeeded", "failed", "cancelled"):
                 logger.info(
@@ -490,32 +514,28 @@ class AirbyteClient:
     # Health Check
     # =========================================================================
 
-    async def is_healthy(self) -> bool:
-        """
-        Performs a health check against the Airbyte API.
+    async def check_health(self) -> AirbyteHealth:
+        """Probe ``GET /health`` and return a typed :class:`AirbyteHealth`.
 
-        Returns:
-            bool: True if the Airbyte API is reachable and
-                returns a healthy status, False otherwise.
+        Fail-closed: a failed probe reports the real error (``error``,
+        ``error_type``, ``details``) in the result — it is never silently
+        turned into a bare ``False``. Unexpected exceptions propagate.
         """
         try:
             await self._request("GET", "/health")
-            return True
-        except Exception as e:
-            logger.warning(f"Airbyte health check failed: {e}.")
-            return False
+        except (CircuitBreakerOpenError, ExternalServiceError) as exc:
+            return AirbyteHealth(
+                healthy=False,
+                checked_at=datetime.now(UTC),
+                error=str(exc),
+                error_type=type(exc).__name__,
+                details=getattr(exc, "details", None) or {},
+            )
+        return AirbyteHealth(healthy=True, checked_at=datetime.now(UTC))
 
     def get_circuit_breaker_status(self) -> dict[str, Any]:
-        """
-        Retrieves the current status and metrics of the internal circuit breaker.
-
-        Returns:
-            Dict[str, Any]: A dictionary containing circuit breaker state and metrics.
-                            Returns {"state": "unknown"} if the circuit breaker is not initialized.
-        """
-        if self._circuit_breaker:
-            return self._circuit_breaker.get_metrics()
-        return {"state": "unknown"}
+        """Return the circuit breaker's real state and metrics (never "unknown")."""
+        return self._circuit_breaker.get_metrics()
 
 
 # =============================================================================
