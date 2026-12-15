@@ -13,6 +13,7 @@ from apps.core.alerting import get_alerting_router
 from apps.core.auth_api import auth_router
 from apps.dashboard_builder.api import dashboards_router
 from apps.discovery.api import discovery_router, sources_router
+from apps.evals.api import evals_router
 from apps.features.api import features_router
 from apps.governance.api import governance_router
 from apps.ingestion.api import ingestion_router
@@ -75,6 +76,7 @@ api.add_router("/ontology", scenario_router, tags=["ontology-scenarios"])
 api.add_router("/ml", ml_router, tags=["ml"])
 api.add_router("/intent", intent_router, tags=["intent"])
 api.add_router("/llm", llm_router, tags=["llm-providers"])
+api.add_router("/evals", evals_router, tags=["evals"])
 api.add_router("/auth", auth_router, tags=["auth"])
 api.add_router("/pipelines", pipelines_router, tags=["pipelines"])
 api.add_router("/dashboards", dashboards_router, tags=["dashboards"])

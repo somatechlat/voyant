@@ -128,6 +128,7 @@ INSTALLED_APPS = [
     "apps.ml_platform",  # ML Platform (experiments, models, serving)
     "apps.intent",  # Intent Engine (LLM-powered intent translation)
     "apps.llm_providers",  # LLM Provider management (Groq, OpenAI, MiMo, etc.)
+    "apps.evals",  # AIP Evals — agent assurance (suites, evaluators, runs)
     "apps.pipelines",  # Pipeline Builder (multi-step data pipelines)
     "apps.dashboard_builder",  # Dashboard Builder (custom dashboards & widgets)
     "apps.features",  # Feature Store (feature groups, online/batch serving, statistics)
