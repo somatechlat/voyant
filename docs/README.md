@@ -133,10 +133,9 @@ Each module has ONE authoritative doc containing ISO requirements + detailed des
 
 ## 8. ARCHIVE (Historical — Not Active)
 
-| Directory | Content |
-|-----------|---------|
-| [archive/pre-v4.0/](archive/pre-v4.0/) | Pre-v4.0 specs, audits, compliance reports (26 files) |
-| [archive/v4.0-superseded-plans/](archive/v4.0-superseded-plans/) | SDP, PDP, Rapid Dev Plan, UI Plan, Frontend Plan |
+Removed 2026-12-16 (docs cleanup): `archive/pre-v4.0/` and `archive/v4.0-superseded-plans/`
+were hard-deleted — superseded twice over, zero live references. Full history remains in git
+(`git log -- docs/archive`). Superseded-but-current-era plans stay in `plans/` with banners.
 
 ---
 
