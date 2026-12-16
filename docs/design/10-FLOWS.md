@@ -57,12 +57,12 @@ Edge cases: partial results (sources unreachable → partial banner, fail-closed
 flowchart TD
   A[Agent proposes transaction via /intent/execute] --> B{Policy decision AEGIS}
   B -->|auto-allow| E[Execute via tool]
-  B -->|requires approval| C[Approvals Inbox item: diff + blast radius + lineage impact]
-  C --> D{Human: Approve / Reject / Amend}
+  B -->|requires approval| C[Approvals Inbox item - diff + blast radius + lineage impact]
+  C --> D{Human - Approve / Reject / Amend}
   D -->|Approve| E
   D -->|Amend| A
   D -->|Reject| Z[Receipt of rejection - audited]
-  E --> F[Receipt written: before/after, policy trace, lineage edge]
+  E --> F[Receipt written - before/after, policy trace, lineage edge]
   F --> G[Receipts & Undo Ledger row — spec-only surface]
   G --> H{Later review}
   H -->|Undo single — shipped in-process only| I[Inverse action + new receipt]
@@ -83,10 +83,10 @@ Covered in depth in `09-AGENTIC-ADMIN.md` §4 sequence + §3 grants + §5 tools.
 
 ```mermaid
 flowchart LR
-  T[Template] --> CH[Charter: mission, limits, scopes]
-  CH --> TL[Tools tab: habilitate from 80-tool catalog]
-  TL --> GR[Grant Studio: permissions, expiry, permission sets]
-  GR --> EV[Evals gate: CRUCIBLE suites must pass]
+  T[Template] --> CH[Charter - mission, limits, scopes]
+  CH --> TL[Tools tab - habilitate from 80-tool catalog]
+  TL --> GR[Grant Studio - permissions, expiry, permission sets]
+  GR --> EV[Evals gate - CRUCIBLE suites must pass]
   EV --> CA[Canary rollout]
   CA --> AP[Activation approval - human]
   AP --> LIVE[Active - Mission Control visible]
@@ -128,10 +128,10 @@ Parity clone of Palantir Global Branching (`08 §3`): agent or human edits DAG �
 ```mermaid
 flowchart LR
   A[Human asks for report/number] --> B[Agent query via /intent/query]
-  B --> C[Retrieval: /search, /sql, objects]
+  B --> C[Retrieval - /search, /sql, objects]
   C --> D[Answer + citations]
   D --> E[Provenance badge per number → source record, query, derivation chain]
-  E --> F{Human: trust / challenge}
+  E --> F{Human - trust / challenge}
   F -->|challenge| G[Open lineage path + raw source]
   F -->|trust| H[Save as dashboard/playbook]
 ```

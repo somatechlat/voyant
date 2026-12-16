@@ -13,7 +13,7 @@
 
 ```mermaid
 flowchart LR
-  subgraph Principal["Human (principal)"]
+  subgraph Principal[Human - principal]
     A[Provision agent] --> B[Write charter]
     B --> C[Habilitate tools]
     C --> D[Grant permissions]
@@ -94,7 +94,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-  subgraph lifecycle["Agent lifecycle (Agent Control)"]
+  subgraph lifecycle[Agent lifecycle - Agent Control]
     C1[Create from template] --> C2[Write charter]
     C2 --> C3[Habilitate tools + grants]
     C3 --> C4[Evals gate CRUCIBLE suites]
@@ -109,11 +109,11 @@ flowchart TD
     C9 -->|Resume approval| C7
     C10 --> C11[Revoke grants, kill sessions, freeze capsules, keep receipts]
   end
-  subgraph inbox["Approvals Inbox (single HITL surface)"]
-    I1[Pending: grants, transactions, connector mints, destructive actions]
-    I2[Each item: diff preview + blast radius + lineage impact + policy trace]
+  subgraph inbox[Approvals Inbox - single HITL surface]
+    I1[Pending - grants, transactions, connector mints, destructive actions]
+    I2[Each item - diff preview + blast radius + lineage impact + policy trace]
     I3{Approve / Reject / Amend}
-    I4[Batch rules: auto-allow X under conditions - becomes policy]
+    I4[Batch rules - auto-allow X under conditions - becomes policy]
   end
   C6 -.-> I1
   I1 --> I2 --> I3
@@ -138,7 +138,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  N[Human or agent: connect this source] --> D[Agent drafts connector + schedule]
+  N[Human or agent - connect this source] --> D[Agent drafts connector + schedule]
   D --> V{Human review}
   V -->|approve config| S[Credential/secret binding - human only]
   S --> R[Register connector]

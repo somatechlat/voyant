@@ -79,19 +79,19 @@ flowchart TB
     subgraph L7[Builder Spectrum]
         OV[Object Views + Render Hints]
         NCB[No-Code Builder - widgets/vars/events]
-        SDK[Generated SDKs: Python / TS / Go + CLI]
-        MCPc[MCP Clients: Claude / OpenAI / ADK]
+        SDK[Generated SDKs - Python / TS / Go + CLI]
+        MCPc[MCP Clients - any conformant MCP host]
     end
     subgraph L6[Agent Platform]
-        RT[Agent Runtime: MCP gateway, permission-inherited tools]
-        EVALS[Evals Engine: suites, LLM-judge, simulated actions]
-        HITL[HITL: approval gates, review staging]
-        BROKER[Model Broker: OpenAI/Anthropic/Gemini/Ollama]
+        RT[Agent Runtime - MCP gateway, permission-inherited tools]
+        EVALS[Evals Engine - suites, LLM-judge, simulated actions]
+        HITL[HITL - approval gates, review staging]
+        BROKER[Model Broker - configurable providers]
     end
     subgraph L5[Ontology Kernel]
-        SEM[Semantic: object/link/interface types, fn-backed props]
-        KIN[Kinetic: action types, submission criteria, side effects, undo]
-        ODL[ODL: OWL / JSON-LD / OSI export+import]
+        SEM[Semantic - object/link/interface types, fn-backed props]
+        KIN[Kinetic - action types, submission criteria, side effects, undo]
+        ODL[ODL - OWL / JSON-LD / OSI export+import]
     end
     subgraph L4[Governance Plane]
         MK[Markings + propagation engine]
@@ -100,16 +100,16 @@ flowchart TB
         AUD[Audit + policy middleware]
     end
     subgraph L3[Data Plane]
-        VCS[Dataset Versioning: Iceberg + Git-style refs]
-        PE[Pipeline Execution: Temporal + DuckDB/Trino runners]
+        VCS[Dataset Versioning - Iceberg + Git-style refs]
+        PE[Pipeline Execution - Temporal + DuckDB/Trino runners]
         ING[Ingestion + OCTOPUS + IoT sensors]
     end
     subgraph L2[Ops Plane]
-        UPD[Pull-based Updater: signed, channels, air-gap bundles]
-        METER[Metering: compute-s / GB-months / tokens]
+        UPD[Pull-based Updater - signed, channels, air-gap bundles]
+        METER[Metering - compute-s / GB-months / tokens]
         OBS[OTel observability]
     end
-    STORE[("Iceberg on MinIO/S3 + Postgres metadata + Milvus + Kafka")]
+    STORE[Iceberg on MinIO/S3 + Postgres metadata + Milvus + Kafka]
     L7 --> L6 --> L5 --> L4 --> L3 --> L2 --> STORE
     L6 -. tool calls under caller permissions .-> L4
     L5 -. every write emits lineage .-> L4
