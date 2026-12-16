@@ -1,0 +1,15 @@
+flowchart LR
+  H[Human action] --> PROP[Proposal]
+  A[Agent action] --> PROP
+  PROP --> CHECKS[CHECKS panel - blast radius - cost - policy]
+  CHECKS --> INBOX[Approvals inbox 14]
+  INBOX --> DEC{Independent decider}
+  DEC -->|approve| EXEC[Execute mutation]
+  DEC -->|deny| DENY[Denial receipt]
+  EXEC --> RECEIPT[Forward-only receipt]
+  RECEIPT --> UNDO[Undo = inverse receipt]
+  DENY --> LEDGER[Receipts ledger 15]
+  RECEIPT --> LEDGER
+  UNDO --> LEDGER
+  SELF[Agent tries to approve own item] --> BLOCK[REJECT-SELF twice]
+  BLOCK --> DENY

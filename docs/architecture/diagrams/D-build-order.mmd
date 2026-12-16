@@ -1,0 +1,11 @@
+flowchart TB
+  F[PKG-F foundation] --> G[PKG-G governance core]
+  G --> D[PKG-D data ops]
+  G --> A[PKG-A agent platform]
+  G --> W[PKG-W web data suite]
+  G --> O[PKG-O ops]
+  G --> X[PKG-X admin and distribution]
+  A --> V[PKG-V1 to V6 expansion verticals]
+  W1[PKG-W1 Kestra adapter] --> O
+  Dx[PKG-Dx data extensions] --> D
+  Ax[PKG-Ax tune loop] --> A

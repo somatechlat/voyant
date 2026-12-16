@@ -1,0 +1,16 @@
+flowchart LR
+  S19[Screen 19 workflows] --> APIB[Voyant API - receipt bridge]
+  S06E[Screen 06e cloud schedules] --> APIB
+  S10[Screen 10 streaming] --> APIB
+  APIB -->|create flows disabled| KAPI[Kestra REST API]
+  TRIG[Trigger enable = approval item] --> KAPI
+  KAPI --> KSCHED[Kestra scheduler - Apache 2.0]
+  KSCHED --> KWORK[Kestra workers]
+  KWORK --> RUNNERS[Task runners - process - docker]
+  KWORK --> KAF[Kafka and Flink events]
+  KAPI --> HIST[Execution history]
+  HIST --> R19[Runs matrix - Gantt - attempt chips]
+  KAF --> INBOX2[Dual-drive inbox - SLA labels]
+  VAULT2[Vault - per-execution secrets] --> RUNNERS
+  RECE2[Receipts per execution] --> LEDG[Receipts ledger]
+  HIST --> RECE2

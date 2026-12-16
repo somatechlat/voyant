@@ -1,6 +1,12 @@
 # VOYANT v4.0 — Executive Architecture Presentation
 ## Autonomous Data Intelligence for AI Agents
 
+> **DEPRECATED (2026-12-16) — DO NOT USE FOR CURRENT WORK.** This v4.0 presentation is stale:
+> it cites "~240 REST Endpoints" (now 505), "38 Views", the Lit 3 stack, and an M1–M16 module
+> taxonomy that no longer matches the codebase. The current architecture of record is
+> `docs/architecture/2026-12-16-SYSTEM-ARCHITECTURE.md` (+ `diagrams/architecture-map.json`).
+> Its mermaid labels predate the label rule and are excluded from gates. Kept as history only.
+
 **Prepared for:** IT Leadership & Executive Review
 **Date:** 2026-09-11
 **Version:** 4.0.0

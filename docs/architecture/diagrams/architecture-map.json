@@ -1,0 +1,184 @@
+{
+  "meta": {
+    "id": "VOYANT-ARCH-MAP-2026-12-16",
+    "version": "1.0.0",
+    "purpose": "Machine-readable architecture graph. Agents read this to render or extend diagrams (docs/architecture/diagrams/*.mmd are the canonical sources; this map is the superset).",
+    "sources": [
+      "docs/architecture/2026-12-16-SYSTEM-ARCHITECTURE.md",
+      "docs/design/12-ENGINEERING-STACK.md",
+      "docs/plans/2026-12-16-IMPLEMENTATION-PLAN.md",
+      "docs/design/research/2026-12-16-exceeds-register.md",
+      "docs/design/research/competitive/vendor/kestra-adoption-study.md"
+    ],
+    "laws": [
+      "VOY-EXC-LAW-01 features are copied, code is never copied",
+      "VOY-ENG-LAW-02 open-source engines are adopted as dependencies with license recorded",
+      "VOY-UIUX-D-01 dual-drive parity: every feature agent-driven and human-driven",
+      "VOY-UIUX-D-02 LLM-agnostic: zero model-brand strings in product surfaces"
+    ],
+    "mermaid_label_rule": "Node labels must not contain ( ) : \" ' §. Sequence-diagram message text is exempt."
+  },
+  "layers": [
+    {
+      "id": "surfaces",
+      "label": "Surfaces - one codebase",
+      "nodes": [
+        {"id": "web", "label": "Web console Vue 3", "kind": "surface", "status": "design-standard"},
+        {"id": "desktop", "label": "Desktop Tauri 2", "kind": "surface", "status": "design-standard"},
+        {"id": "mobile", "label": "Mobile Tauri 2", "kind": "surface", "status": "design-standard"},
+        {"id": "cli", "label": "CLI", "kind": "surface", "status": "live", "note": "every console action gets a CLI verb"},
+        {"id": "sdk", "label": "Typed SDK", "kind": "surface", "status": "live"},
+        {"id": "mcp_clients", "label": "Agent MCP clients", "kind": "surface", "status": "live", "note": "agents connect like humans do"}
+      ]
+    },
+    {
+      "id": "frontend",
+      "label": "Frontend layer",
+      "nodes": [
+        {"id": "shell", "label": "00 shell - palette - inbox - agent fab", "kind": "screen", "screens": ["00"]},
+        {"id": "screens", "label": "Screens 00 to 32", "kind": "screen-set", "note": "39 specs, 38 screens + index; prune pending per user mandate"},
+        {"id": "design_system", "label": "Design system - tokens SSOT", "kind": "standard", "ref": "docs/design/tokens/voyant-tokens.json"},
+        {"id": "stores", "label": "Pinia domain stores", "kind": "state"}
+      ]
+    },
+    {
+      "id": "api",
+      "label": "API layer",
+      "nodes": [
+        {"id": "ninja", "label": "Django Ninja - 505 routes", "kind": "api", "status": "live", "measured": "2026-12-15"},
+        {"id": "channels", "label": "Channels WS and SSE", "kind": "api", "status": "live"},
+        {"id": "mcp_server", "label": "MCP server - 80 tools", "kind": "api", "status": "live", "ref": "apps/mcp/tools.py"},
+        {"id": "graphql", "label": "GraphQL", "kind": "api", "status": "live"}
+      ]
+    },
+    {
+      "id": "trust",
+      "label": "Trust core - every write passes here",
+      "nodes": [
+        {"id": "approvals", "label": "Approvals + REJECT-SELF service", "kind": "trust", "status": "live-partial", "honesty": "self-approval API guard is a REQUIRED FIX - see RFP scope audit", "screens": ["14"]},
+        {"id": "receipts", "label": "Receipts ledger + inverse undo", "kind": "trust", "status": "live", "screens": ["15"]},
+        {"id": "aegis", "label": "AEGIS policy engine - fail closed", "kind": "trust", "status": "live", "screens": ["09"], "extension": "lane-aware policy class adopted from Snowflake IS_AGENT_ACTIVATED pattern"},
+        {"id": "lineage", "label": "Lineage + provenance", "kind": "trust", "screens": ["09"], "extension": "column-level per Databricks + Palantir must-match"},
+        {"id": "versioning", "label": "Versioning + snapshots", "kind": "trust", "status": "live"},
+        {"id": "dsr", "label": "DSR clocks - LOPDP and GDPR", "kind": "trust", "status": "spec-only-gap", "screens": ["30"]}
+      ]
+    },
+    {
+      "id": "agents",
+      "label": "Agent platform",
+      "nodes": [
+        {"id": "sessions", "label": "Agent sessions + leases", "kind": "agent", "screens": ["07", "24"]},
+        {"id": "grant_studio", "label": "MCP Grant Studio", "kind": "agent", "screens": ["07"], "adoption": "Palantir tool-grant picker + IOMETE pre-flight risk rating"},
+        {"id": "confirm_write", "label": "Confirm before write", "kind": "agent", "adoption": "Databricks ASK-style in-flight interrupt"},
+        {"id": "crucible", "label": "CRUCIBLE eval gates", "kind": "agent", "status": "live", "screens": ["08"], "note": "verified no competitor gates deployment on eval"},
+        {"id": "yachaq", "label": "YACHAQ dual-drive overlay", "kind": "agent", "screens": ["01"]},
+        {"id": "spend", "label": "Spend - rate - guardrails - anomaly feed", "kind": "agent", "screens": ["24", "12"], "adoption": "Databricks budgets block-usage + MotherDuck agent cost isolation"}
+      ]
+    },
+    {
+      "id": "data",
+      "label": "Data engines",
+      "nodes": [
+        {"id": "ingestion", "label": "Ingestion + CDC", "kind": "data", "screens": ["02"], "adoption": "Snowflake pipe-health page + freshness contracts"},
+        {"id": "sql", "label": "SQL workbench", "kind": "data", "screens": ["03"], "adoption": "MotherDuck Instant SQL + Palantir Quiver card canvas"},
+        {"id": "ontology", "label": "Ontology", "kind": "data", "screens": ["04"], "adoption": "Palantir OMA authoring UX"},
+        {"id": "pipelines", "label": "Pipelines", "kind": "data", "screens": ["05"], "adoption": "Palantir Pipeline Proposals tab + Snowflake canvas-YAML parity"},
+        {"id": "websuite", "label": "Web Data suite 06", "kind": "data", "screens": ["06", "06a", "06b", "06c", "06d", "06e", "06f"]},
+        {"id": "search", "label": "Search", "kind": "data", "status": "live", "ref": "apps/search/api.py"}
+      ]
+    },
+    {
+      "id": "verticals",
+      "label": "Verticals",
+      "nodes": [
+        {"id": "v23", "label": "Databases - branches - PITR", "kind": "vertical", "screens": ["23"], "status": "spec-only-gap"},
+        {"id": "v25", "label": "Documents + retrieval", "kind": "vertical", "screens": ["25", "27"], "status": "spec-only-gap", "adoption": "Databricks IDP side-by-side + per-field citations"},
+        {"id": "v26", "label": "Models - registry + serving", "kind": "vertical", "screens": ["26"], "status": "partial-live", "note": "/ml and /features routers live; serving plane spec-only"},
+        {"id": "v28", "label": "App studio", "kind": "vertical", "screens": ["28"], "status": "spec-only-gap", "adoption": "Palantir env-separated release mgmt"},
+        {"id": "v29", "label": "SecOps + CDP", "kind": "vertical", "screens": ["29", "30"], "status": "spec-only-gap"},
+        {"id": "v31", "label": "Clean rooms + notebooks", "kind": "vertical", "screens": ["31", "32"], "status": "spec-only-gap"}
+      ]
+    },
+    {
+      "id": "execution",
+      "label": "Execution plane",
+      "nodes": [
+        {"id": "kestra", "label": "Kestra scheduler + workers - Apache 2.0 adopted", "kind": "execution", "status": "adopted", "license": "Apache-2.0", "boundary": "scheduler/triggers/DAG/workers adopted; UI never embedded; secrets never stored (Vault only); receipts/RBAC/cost stay ours", "screens": ["19", "06e", "10", "20"]},
+        {"id": "temporal", "label": "Temporal durable workflows", "kind": "execution", "status": "live"},
+        {"id": "kafka", "label": "Kafka + Flink", "kind": "execution", "status": "live"}
+      ]
+    },
+    {
+      "id": "storage",
+      "label": "Storage",
+      "nodes": [
+        {"id": "postgres", "label": "Postgres", "kind": "storage", "status": "live"},
+        {"id": "duckdb", "label": "DuckDB", "kind": "storage", "status": "live", "adoption": "embedded desktop engine + dual execution routing per MotherDuck study"},
+        {"id": "objects", "label": "MinIO and S3", "kind": "storage", "status": "live"},
+        {"id": "redis", "label": "Redis", "kind": "storage", "status": "live"}
+      ]
+    },
+    {
+      "id": "infra",
+      "label": "Security and observability",
+      "nodes": [
+        {"id": "vault", "label": "Vault - secrets system of record", "kind": "infra", "status": "live", "note": "Kestra OSS secrets are never the system of record"},
+        {"id": "opa", "label": "OPA policy decisions", "kind": "infra", "status": "live"},
+        {"id": "otel", "label": "OTEL - Prom - Grafana - Loki - Tempo", "kind": "infra", "status": "live", "extension": "queryable system tables per IOMETE + Databricks"}
+      ]
+    }
+  ],
+  "edges": [
+    {"from": "surfaces", "to": "frontend"},
+    {"from": "frontend", "to": "api"},
+    {"from": "api", "to": "trust"},
+    {"from": "api", "to": "agents"},
+    {"from": "api", "to": "data"},
+    {"from": "data", "to": "verticals"},
+    {"from": "agents", "to": "trust"},
+    {"from": "verticals", "to": "trust"},
+    {"from": "data", "to": "execution"},
+    {"from": "agents", "to": "execution"},
+    {"from": "trust", "to": "storage"},
+    {"from": "data", "to": "storage"},
+    {"from": "execution", "to": "storage"},
+    {"from": "trust", "to": "infra"},
+    {"from": "execution", "to": "infra"}
+  ],
+  "hitl_loop": {
+    "nodes": ["human action", "agent action", "proposal", "CHECKS panel - blast radius - cost - policy", "Approvals inbox 14", "independent decider", "execute mutation", "denial receipt", "forward-only receipt", "undo = inverse receipt", "REJECT-SELF twice"],
+    "invariants": [
+      "REJECT-SELF enforced twice: affordance hidden + service DENY fail-closed",
+      "human-only typed-confirm gates on destructive verbs",
+      "undo is never a silent revert",
+      "no optimistic defaults - unavailable is truth"
+    ]
+  },
+  "packages": {
+    "PKG-F": {"label": "foundation", "screens": ["00"], "milestone": "M0"},
+    "PKG-G": {"label": "governance core", "screens": ["13", "14", "15", "09"], "milestone": "M1"},
+    "PKG-D": {"label": "data ops", "screens": ["02", "03", "04", "05"], "milestone": "M2"},
+    "PKG-Dx": {"label": "data extensions", "screens": ["02", "04", "05"], "milestone": "M2"},
+    "PKG-A": {"label": "agent platform", "screens": ["07", "08", "24"], "milestone": "M3"},
+    "PKG-Ax": {"label": "tune loop", "screens": ["08"], "milestone": "M3"},
+    "PKG-W": {"label": "web data suite", "screens": ["06", "06a-f"], "milestone": "M4"},
+    "PKG-W1": {"label": "Kestra adapter - replaces new-runner scope", "screens": ["19", "06e"], "milestone": "M4"},
+    "PKG-O": {"label": "ops", "screens": ["10", "19", "20", "22"], "milestone": "M5"},
+    "PKG-X": {"label": "admin and distribution", "screens": ["11", "12", "16", "17", "18", "21"], "milestone": "M5"},
+    "PKG-V1": {"label": "databases vertical", "screens": ["23"], "milestone": "M6"},
+    "PKG-V2": {"label": "docs + retrieval vertical", "screens": ["25", "27"], "milestone": "M6"},
+    "PKG-V3": {"label": "models vertical", "screens": ["26"], "milestone": "M6"},
+    "PKG-V4": {"label": "app studio vertical", "screens": ["28"], "milestone": "M6"},
+    "PKG-V5": {"label": "secops + cdp vertical", "screens": ["29", "30"], "milestone": "M6"},
+    "PKG-V6": {"label": "collab + notebooks vertical", "screens": ["31", "32"], "milestone": "M6"}
+  },
+  "rendering": {
+    "canonical_mmd": [
+      "docs/architecture/diagrams/A-layered-architecture.mmd",
+      "docs/architecture/diagrams/B-hitl-loop.mmd",
+      "docs/architecture/diagrams/C-kestra-execution.mmd",
+      "docs/architecture/diagrams/D-build-order.mmd"
+    ],
+    "agent_instructions": "To take a diagram to the next level: read this map, generate mermaid under the mermaid_label_rule, render with mermaid-cli, and keep node labels free of ( ) : \" ' §. Any new diagram must cite its source node ids from this map."
+  }
+}

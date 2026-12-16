@@ -7,6 +7,9 @@
 `docs/design/research/competitive/vendor/kestra-adoption-study.md` (execution plane decision).
 **Law:** features are copied, CODE is never copied. Open-source engines are adopted as
 DEPENDENCIES with their license recorded (VOY-ENG-LAW-01/02).
+**Agent package:** machine-readable map = `diagrams/architecture-map.json`; canonical diagram
+sources = `diagrams/A…D.mmd` (mermaid). Agents extend diagrams from the map and keep node labels
+free of `():"'§` (sequence message text is exempt).
 
 ---
 

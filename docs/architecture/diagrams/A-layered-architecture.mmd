@@ -1,0 +1,84 @@
+flowchart TB
+  subgraph SURFACES[Surfaces - one codebase]
+    WEB[Web console Vue 3]
+    DESK[Desktop Tauri 2]
+    MOB[Mobile Tauri 2]
+    CLI[CLI]
+    SDKV[Typed SDK]
+    AGCLI[Agent MCP clients]
+  end
+  subgraph FRONT[Frontend layer]
+    SHELL[00 shell - palette - inbox - agent fab]
+    SCR[Screens 00 to 32]
+    UI[Design system - tokens SSOT]
+    STORES[Pinia domain stores]
+  end
+  subgraph API[API layer]
+    NINJA[Django Ninja - 505 routes]
+    WS[Channels WS and SSE]
+    MCPSRV[MCP server - 80 tools]
+    GQL[GraphQL]
+  end
+  subgraph TRUST[Trust core - every write passes here]
+    APPR[Approvals + REJECT-SELF service]
+    RECE[Receipts ledger + inverse undo]
+    AEGIS[AEGIS policy engine - fail closed]
+    LIN[Lineage + provenance]
+    VER[Versioning + snapshots]
+    DSR[DSR clocks - LOPDP and GDPR]
+  end
+  subgraph AGENTS[Agent platform]
+    SESS[Agent sessions + leases]
+    GRANT[MCP Grant Studio]
+    CONF[Confirm before write]
+    CRUC[CRUCIBLE eval gates]
+    YACH[YACHAQ dual-drive overlay]
+    SPEND[Spend - rate - guardrails - anomaly feed]
+  end
+  subgraph DATA[Data engines]
+    ING[Ingestion + CDC]
+    SQLW[SQL workbench]
+    ONT[Ontology]
+    PIPE[Pipelines]
+    SCRA[Web Data suite 06]
+    SRCH[Search]
+  end
+  subgraph VERT[Verticals]
+    V23[Databases - branches - PITR]
+    V25[Documents + retrieval]
+    V26[Models - registry + serving]
+    V28[App studio]
+    V29V[SecOps + CDP]
+    V31V[Clean rooms + notebooks]
+  end
+  subgraph EXEC[Execution plane]
+    KESTRA[Kestra scheduler + workers - Apache 2.0 adopted]
+    TEMP[Temporal durable workflows]
+    KAFKA[Kafka + Flink]
+  end
+  subgraph STORE[Storage]
+    PG[Postgres]
+    DUCK[DuckDB]
+    OBJ[MinIO and S3]
+    RED[Redis]
+  end
+  subgraph INFRA[Security and observability]
+    VAULT[Vault - secrets system of record]
+    OPA[OPA policy decisions]
+    OTEL[OTEL - Prom - Grafana - Loki - Tempo]
+  end
+  SURFACES --> FRONT
+  FRONT --> API
+  API --> TRUST
+  API --> AGENTS
+  API --> DATA
+  DATA --> VERT
+  AGENTS --> TRUST
+  VERT --> TRUST
+  DATA --> EXEC
+  AGENTS --> EXEC
+  TRUST --> STORE
+  DATA --> STORE
+  EXEC --> STORE
+  TRUST --> INFRA
+  EXEC --> INFRA
