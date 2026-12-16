@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Data Platform — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem active"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Customer Data Platform</div>
+            <div class="mono muted" style="font-size:0.72rem">customer 360 · identity resolution · audiences · activation · consent & DSR</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+
+        <div class="canvas">
+          <div class="kpis">
+            <div class="kpi"><div class="n">4.8 M</div><div class="l">perfiles unificados</div><div class="d">sin mover ni duplicar datos · fuentes 11</div></div>
+            <div class="kpi"><div class="n">97.2%</div><div class="l">identity match rate</div><div class="d">reglas + aprendizaje del agente · humano confirma</div></div>
+            <div class="kpi"><div class="n">18</div><div class="l">audiencias activas</div><div class="d">6 destinos de activación · enable humano</div></div>
+            <div class="kpi"><div class="n">6</div><div class="l">solicitudes DSR abiertas</div><div class="d">relojes LOPDP/GDPR corriendo · deep-link 09</div></div>
+          </div>
+
+          <div class="eyebrow mt28">Customer 360 · c-100245 · Ana Torres</div>
+          <div class="card" style="padding:6px 10px">
+            <table class="dtable">
+              <tr><th>Atributo</th><th>Valor</th><th>Provenance</th><th>Freshness</th><th>Consent</th></tr>
+              <tr><td class="mono">email</td><td class="mono">ana.t@…</td><td class="mono">crm-ec · field src</td><td class="mono">2 h</td><td><span class="indicator ok">GRANTED</span></td></tr>
+              <tr><td class="mono">phone</td><td class="mono">+593 9…</td><td class="mono">orders · derived</td><td class="mono">1 d</td><td><span class="indicator warn">PENDING</span></td></tr>
+              <tr><td class="mono">segment_tier</td><td class="mono">gold</td><td class="mono">audience engine</td><td class="mono">6 h</td><td><span class="indicator ok">GRANTED</span></td></tr>
+              <tr><td class="mono">birth_date</td><td class="mono">1988-…</td><td class="mono">web form · cell sovereignty</td><td class="mono">120 d</td><td><span class="indicator danger">REVOKED</span></td></tr>
+            </table>
+            <div class="receipt mt12"><b>SOVEREIGNTY</b> · cada celda declara provenance + freshness + consent · una celda REVOKED sale de activación y de exports</div>
+            <div class="mt12"><button class="btn btn-primary btn-xs"><span class="mi sm">fact_check</span> Editar consentimiento</button> <button class="btn btn-ghost btn-xs"><span class="mi sm">gpp_maybe</span> Solicitar DSR</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Identity resolution · merge candidates</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead brand"><span class="mi sm">merge_type</span></div><div class="body"><div class="t">c-100245 ↔ c-204811 · agent-proposed</div><div class="s mono">evidencia: email exact + tel 0.92 + device 3 compartidos · diff 2 atributos</div></div><div class="indicator warn">PENDING</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Aprobar merge</button><button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Rechazar</button></div>
+            <div class="row"><div class="lead warn"><span class="mi sm">merge_type</span></div><div class="body"><div class="t">c-305512 ↔ c-305519 · agent-proposed</div><div class="s mono">evidencia: dirección fuzzy 0.81 · sin email · [inferred] misma persona</div></div><div class="indicator warn">PENDING</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Aprobar merge</button><button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Rechazar</button></div>
+            <div class="row"><div class="lead ok"><span class="mi sm">call_split</span></div><div class="body"><div class="t">c-401233 · merge aplicado 2026-12-10</div><div class="s mono">por María Ruiz · recibo r-8812 · reversible solo vía inverse receipt</div></div><div class="indicator ok">MERGED</div><button class="btn btn-danger btn-xs"><span class="mi sm">call_split</span> Unmerge</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Audiences · segment builder</div>
+          <div class="card" style="padding:6px 10px">
+            <table class="dtable">
+              <tr><th>Audiencia</th><th>Regla</th><th>Tamaño</th><th>Calculada</th><th>Destinos</th><th></th></tr>
+              <tr><td class="mono">churn-risk-30d</td><td class="mono">orders.gap > 30d and tier = gold</td><td class="mono">128 402</td><td class="mono">14:05</td><td class="mono">email-esp · ads</td><td><button class="btn btn-ghost btn-xs"><span class="mi sm">play_arrow</span> Calcular</button> <button class="btn btn-primary btn-xs"><span class="mi sm">campaign</span> Activar</button></td></tr>
+              <tr><td class="mono">winback-ec</td><td class="mono">consent.email = granted and gap > 90d</td><td class="mono">44 910</td><td class="mono">13:40</td><td class="mono">email-esp</td><td><button class="btn btn-ghost btn-xs"><span class="mi sm">play_arrow</span> Calcular</button> <button class="btn btn-primary btn-xs"><span class="mi sm">campaign</span> Activar</button></td></tr>
+            </table>
+            <div class="receipt mt12"><b>DUAL-DRIVE</b> · el agente propone segmentos y borradores de campaña · <b>Activar es human-only</b> · celdas REVOKED nunca entran al segmento</div>
+          </div>
+
+          <div class="eyebrow mt28">Activation connectors · marketing / adtech</div>
+          <div class="card">
+            <div class="chips">
+              <span class="chip on">email ESP · conectado</span>
+              <span class="chip on">ads custom audience · conectado</span>
+              <span class="chip on">CRM · conectado</span>
+              <span class="chip">webhook · sin credenciales</span>
+              <span class="chip">SMS · sin credenciales</span>
+            </div>
+            <div class="kv"><span class="k">estado</span><span class="v mono">activación difiere hasta 15 min · respetando consent por celda</span></div>
+            <div class="receipt mt12"><b>human-only</b> · conectar/activar destinos es humano · credenciales nunca en pantalla</div>
+            <div class="mt12"><button class="btn btn-ghost btn-xs"><span class="mi sm">vpn_key</span> Conectar</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Real-Time Profile API</div>
+          <div class="card">
+            <div class="kv"><span class="k">endpoint</span><span class="v mono">GET /v1/profile/{id} · spec-only · gap · latencia objetivo &lt; 50 ms</span></div>
+            <div class="kv"><span class="k">claves</span><span class="v mono">cdp-live-…8f2 · 12.4 k invocaciones/d · mostrada una sola vez</span></div>
+            <div class="kv"><span class="k">consumo</span><span class="v mono">top-1 campaña churn-risk-30d · 61%</span></div>
+            <div class="mt12"><button class="btn btn-primary btn-xs"><span class="mi sm">add</span> Crear clave</button> <button class="btn btn-danger btn-xs"><span class="mi sm">block</span> Revocar</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Consent & DSR · relojes estatutarios</div>
+          <div class="card" style="padding:6px 10px">
+            <table class="dtable">
+              <tr><th>Solicitud</th><th>Tipo</th><th>Reloj</th><th>Estado</th><th></th></tr>
+              <tr><td class="mono">dsr-118</td><td>erasure GDPR</td><td class="mono">queda 12 d de 30</td><td><span class="indicator warn">IN PROGRESS</span></td><td><button class="btn btn-danger btn-xs"><span class="mi sm">delete_forever</span> Ejecutar borrado</button></td></tr>
+              <tr><td class="mono">dsr-117</td><td>acceso LOPDP</td><td class="mono">queda 4 d de 15</td><td><span class="indicator warn">IN PROGRESS</span></td><td><button class="btn btn-ghost btn-xs"><span class="mi sm">open_in_new</span> Ver 09</button></td></tr>
+              <tr><td class="mono">dsr-112</td><td>revocación consent</td><td class="mono">cerrada · recibo r-9021</td><td><span class="indicator ok">DONE</span></td><td><button class="btn btn-ghost btn-xs"><span class="mi sm">open_in_new</span> Ver 09</button></td></tr>
+            </table>
+            <div class="receipt mt12"><b>SOVEREIGNTY</b> · borrado = forward-only receipt + propagación a destinos · el reloj LOPDP/GDPR nunca se pausa · agente ejecuta solo con gate humano</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">person_search</span>
+          <div class="t">Inspector · campo</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+        <div class="eyebrow">c-100245 · email</div>
+        <div class="card">
+          <div class="kv"><span class="k">valor</span><span class="v mono">ana.t@…</span></div>
+          <div class="kv"><span class="k">provenance</span><span class="v mono">crm-ec · campo email · ingest 2026-12-14</span></div>
+          <div class="kv"><span class="k">freshness</span><span class="v mono">2 h · trust 0.96</span></div>
+          <div class="kv"><span class="k">consent</span><span class="v mono">granted 2026-11-02 · marketing email · revocable</span></div>
+          <div class="kv"><span class="k">sovereignty</span><span class="v mono">celda residencia EC · exports re-mascarados</span></div>
+        </div>
+        <div class="eyebrow mt20">Propuesta · agent-drafted</div>
+        <div class="card">
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">refresh phone desde orders</div><div class="s mono">evidencia 4 órdenes · diff mostrado</div></div><div class="indicator warn">PENDING</div></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">marcar birth_date stale 120 d</div><div class="s mono">propuesta · no borra nada</div></div><div class="indicator warn">PENDING</div></div>
+          <div class="receipt mt12"><b>RECEIPT</b> propuesta registrada · <b>REJECT-SELF</b> · merge, consent y borrado son solo humanos · undo = receipt inverso</div>
+          <div class="mt12"><button class="btn btn-ghost btn-xs"><span class="mi sm">account_tree</span> Ver lineage</button> <button class="btn btn-ghost btn-xs"><span class="mi sm">schedule</span> Marcar stale</button></div>
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Merge request · c-100245 ↔ c-204811 · evidence diff</div><div class="s">drafted by agent · REJECT-SELF · merge approval human-only</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">gpp_maybe</span></div>
+            <div class="body"><div class="t">DSR clock · dsr-118 erasure GDPR · quedan 12 d</div><div class="s">ejecución de borrado requiere humano · deep-link 09</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en audiencia churn-risk-30d</div><div class="s">Diego Vásquez · comentario en thread de activación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-9131 · voyant.cdp.identity.propose</div><div class="s">solo propuesta · sin mutación · diff guardado</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-9021 · consent revoke dsr-112</div><div class="s">propagado a 3 destinos · undo = receipt inverso</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · voyant.cdp.activation.enable</div><div class="s">REJECT-SELF · el agente jamás activa destinos · revisa 30</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Customer Data Platform</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">merge_type</span> New merge draft</button>
+          <button class="btn btn-sm"><span class="mi sm">groups</span> Build audience</button>
+          <button class="btn btn-sm"><span class="mi sm">campaign</span> Draft campaign</button>
+          <button class="btn btn-sm"><span class="mi sm">fact_check</span> Check consent</button>
+          <button class="btn btn-sm"><span class="mi sm">gpp_maybe</span> Run DSR</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">¿El perfil de Ana Torres está completo? Revisa los candidatos de merge.</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Encontré <b>2 candidatos</b>: c-204811 (email exacto + teléfono 0.92 + 3 devices) y c-305519 (dirección fuzzy 0.81). Muestro el diff de evidencia; <b>aprobar el merge es solo humano</b> — yo jamás apruebo mi propia propuesta (REJECT-SELF). Ojo: <b>birth_date está REVOKED</b> y sale de toda activación.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.cdp.identity.propose <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">2 merge candidates · evidence diff attached
+consent scan: 1 cell REVOKED excluded from activation · human approval required</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> propuesta de merge registrada · undo = receipt inverso (unmerge) · decisión humana pendiente</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

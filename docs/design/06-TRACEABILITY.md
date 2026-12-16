@@ -562,7 +562,7 @@ Global registries traced: **N-01…14 (14) · U-01…07 (7) · A-01…10 (10) ·
 
 ## Appendix A — AC index extension (2026-12): `AC-06A…F`, `AC-16-*`, `AC-17-*`, `AC-18-*` (append-only; no existing rows modified)
 
-Mapping is AC → requirement ID(s) → owning screen file §14; `— (§…)` marks screen-level ACs bound to a state-matrix/contract clause instead of one F ID. `06d-scraper-builder` has a spec of record (`screens/06d-scraper-builder.md`, 2026-12-16) issuing AC-06D-001…012 in its own §14 register (rows appended in `06-TRACEABILITY-APPENDIX-B.md` Appendix D).
+Mapping is AC → requirement ID(s) → owning screen file §14; `— (§…)` marks screen-level ACs bound to a state-matrix/contract clause instead of one F ID. `06d-scraper-builder` has a spec of record (`screens/06d-scraper-builder.md`, 2026-12-16) issuing AC-06D-001…012 in its own §14 register (rows appended in `06-TRACEABILITY-APPENDIX-B.md` Appendix D). Wave-2 screens `23`…`32` (2026-12-16) issue AC-23-*…AC-32-* in their own §14 registers — rows in `06-TRACEABILITY-APPENDIX-B.md` Appendix E.
 
 | AC ID | Requirement ID(s) | Screen |
 |---|---|---|

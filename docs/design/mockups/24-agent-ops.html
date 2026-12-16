@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Ops · Gateway & Governance — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem active"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Agent Ops · Gateway & Governance</div>
+            <div class="mono muted" style="font-size:0.72rem">spend ledger · rate limits · guardrails · on-behalf-of · anomalías · tool-call trace</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+
+        <div class="canvas">
+          <div class="kpis">
+            <div class="kpi"><div class="n">182.40</div><div class="l">USD / mes</div><div class="d">LLM (configurable, System Settings) + tools</div></div>
+            <div class="kpi"><div class="n">3</div><div class="l">open anomalies</div><div class="d">2 prompt-injection · 1 acceso inusual</div></div>
+            <div class="kpi"><div class="n">60 / min</div><div class="l">rate limit por agente</div><div class="d">cuota 250K tokens/día · burst 20</div></div>
+            <div class="kpi"><div class="n">100%</div><div class="l">calls on-behalf-of</div><div class="d">user-level permissions · sin secretos</div></div>
+          </div>
+
+          <div class="eyebrow mt28">Spend ledger · LLM (configurable, System Settings) · agent · MCP tool</div>
+          <div class="card">
+            <div class="kv"><span class="k">yachaq-ops · LLM</span><span class="v mono">12.4M tokens · 84.20 USD · 62% del budget</span></div>
+            <div class="bar"></div>
+            <div class="kv"><span class="k">explorador-01 · LLM</span><span class="v mono">6.1M tokens · 41.30 USD · 41%</span></div>
+            <div class="bar"></div>
+            <div class="kv"><span class="k">MCP voyant.sql</span><span class="v mono">4,812 calls · 28.90 USD · 22%</span></div>
+            <div class="bar"></div>
+            <div class="kv"><span class="k">MCP scrape.fetch</span><span class="v mono">1,204 calls · 9.10 USD · 8%</span></div>
+            <div class="receipt mt12"><b>HONESTY</b> · costos por LLM (configurable, System Settings) — cero marcas de modelo (VOY-UIUX-D-02) · spec-only · gap: gasto por tool aún no facturable</div>
+          </div>
+
+          <div class="eyebrow mt28">Rate limits · quotas · presupuestos</div>
+          <div class="card">
+            <div class="kv"><span class="k">rate-limit</span><span class="v mono">60 calls/min por agente · burst 20</span></div>
+            <div class="kv"><span class="k">quota tokens</span><span class="v mono">250K/día por agente · 2M/día tenant</span></div>
+            <div class="kv"><span class="k">budget</span><span class="v mono">acme-prod · 182.40 / 300 USD mes</span></div>
+            <div class="kv"><span class="k">sobre-cuota</span><span class="v mono">fail-closed · DENY + recibo · nunca degrade</span></div>
+            <div class="receipt mt12"><b>DUAL-DRIVE</b> · topar, congelar y presupuestar es humano (human-only) · el agente lee y propone, jamás aplica</div>
+          </div>
+
+          <div class="eyebrow mt28">Guardrails · allow / deny / egress</div>
+          <div class="card">
+            <div class="kv"><span class="k">allow tool classes</span><span class="v mono">read · query · extract</span></div>
+            <div class="kv"><span class="k">deny tool classes</span><span class="v mono">destructive · delete · secrets · fail-closed</span></div>
+            <div class="kv"><span class="k">egress</span><span class="v mono">solo *.acme.ec · resto DENY + auditoría</span></div>
+            <div class="kv"><span class="k">kill switch</span><span class="v mono">Freeze all · segundos · reversible · human-only</span></div>
+            <div class="receipt mt12"><b>REJECT-SELF</b> · el agente jamás edita sus propias guardrails ni rate limits (AC-AG-003) · propone, un humano firma</div>
+          </div>
+
+          <div class="eyebrow mt28">Anomaly feed · prompt-injection · jailbreak · acceso inusual</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead danger"><span class="mi sm">gpp_bad</span></div><div class="body"><div class="t">anom-118 · prompt-injection en tool-call</div><div class="s mono">yachaq-ops · scrape.fetch · payload con instrucción oculta · run detenido</div></div><div class="indicator danger">HIGH</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Triage</button><button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Cerrar</button></div>
+            <div class="row"><div class="lead warn"><span class="mi sm">lock</span></div><div class="body"><div class="t">anom-117 · patrón jailbreak</div><div class="s mono">explorador-01 · intento de salto de sistema · negado fail-closed</div></div><div class="indicator warn">MED</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Triage</button><button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Cerrar</button></div>
+            <div class="row"><div class="lead warn"><span class="mi sm">schedule</span></div><div class="body"><div class="t">anom-115 · acceso inusual</div><div class="s mono">carlos@acme.ec · 41 tool-calls en 2 min · fuera de horario</div></div><div class="indicator warn">MED</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Triage</button><button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Cerrar</button></div>
+          </div>
+
+          <div class="eyebrow mt28">System of record · agents · MCP · tools</div>
+          <div class="card">
+            <div class="kv"><span class="k">agents</span><span class="v mono">6 registrados · 2 running · charters versionados</span></div>
+            <div class="kv"><span class="k">MCP servers</span><span class="v mono">3 · 80 tools verificados · cada tool con clase de política</span></div>
+            <div class="kv"><span class="k">tool-call trace</span><span class="v mono">cada invocación MCP con veredicto + recibo en ledger 15</span></div>
+            <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo catálogo para ambos carriles · cerrar anomalías y congelar es humano (human-only) · el agente propone</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">travel_explore</span>
+          <div class="t">Inspector · tool-call trace</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+        <div class="eyebrow">call-7741 · voyant.sql</div>
+        <div class="card">
+          <div class="kv"><span class="k">agent</span><span class="v mono">yachaq-ops · session s-914</span></div>
+          <div class="kv"><span class="k">on-behalf-of</span><span class="v mono">maría.ruiz · user-level permissions</span></div>
+          <div class="kv"><span class="k">verdict</span><span class="v mono">ALLOW · política ABAC r-4</span></div>
+          <div class="kv"><span class="k">tokens / cost</span><span class="v mono">18.2K tokens · 0.14 USD</span></div>
+          <div class="kv"><span class="k">receipt</span><span class="v mono">r-8851 → ledger 15</span></div>
+        </div>
+        <div class="eyebrow mt20">On-behalf-of · quién actúa como quién</div>
+        <div class="card">
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">yachaq-ops → maría.ruiz (Admin)</div><div class="s mono">activo · permisos del principal</div></div><div class="indicator ok">ON</div></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">explorador-01 → svc-extract</div><div class="s mono">service principal · sin secretos en UI</div></div><div class="indicator ok">ON</div></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">any agent → admin principal</div><div class="s mono">prohibido · fail-closed</div></div><div class="indicator danger">DENY</div></div>
+          <div class="receipt mt12"><b>RECEIPT</b> cada tool-call con veredicto + recibo · cerrar anomalías o editar guardrails es humano · undo = nuevo recibo</div>
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Agent Ops</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">block</span> Freeze agent</button>
+          <button class="btn btn-sm"><span class="mi sm">speed</span> Set rate limit</button>
+          <button class="btn btn-sm"><span class="mi sm">tune</span> Edit guardrails</button>
+          <button class="btn btn-sm"><span class="mi sm">travel_explore</span> Open trace</button>
+          <button class="btn btn-sm"><span class="mi sm">task_alt</span> Close anomaly</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">¿Por qué subió el spend de yachaq-ops esta semana?</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Subió 38%: 4,812 invocaciones a <b>voyant.sql</b> con 12.4M de tokens (84.20 USD — 62% del budget). Además detecté un <b>prompt-injection</b> en scrape.fetch (anom-118, HIGH) y un patrón de jailbreak negado fail-closed. Propongo rate-limit 40 calls/min y <b>Freeze agent</b> sobre explorador-01 — topar, congelar y cerrar anomalías es <b>solo humano</b>.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.ops.spend <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">yachaq-ops: 12.4M tokens · 84.20 USD · 62% budget
+anomalies: anom-118 prompt-injection HIGH · anom-117 jailbreak DENY
+proposal: rate-limit 40/min · freeze explorador-01 · human approve required</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> propuesta registrada · REJECT-SELF · el agente jamás aplica sus propios límites ni cierra sus propias anomalías · undo = nuevo recibo</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

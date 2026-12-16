@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Ops — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem active"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Security Ops</div>
+            <div class="mono muted" style="font-size:0.72rem">telemetría · detection as code · triage · hunt · IOC · cumplimiento</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+
+        <div class="canvas">
+          <div class="kpis">
+            <div class="kpi"><div class="n">1.24 B</div><div class="l">eventos / 24 h</div><div class="d">8 fuentes · OCSF-normalized · retención 90 d</div></div>
+            <div class="kpi"><div class="n">37</div><div class="l">alertas abiertas</div><div class="d">4 críticas · triage del agente · humano confirma</div></div>
+            <div class="kpi"><div class="n">6 min</div><div class="l">mediana detect → triage</div><div class="d">el agente propone severidad · el humano cierra</div></div>
+            <div class="kpi"><div class="n">128</div><div class="l">reglas detection-as-code</div><div class="d">tests 126 pass · 2 fail · deploy solo humano</div></div>
+          </div>
+
+          <div class="eyebrow mt28">Telemetry ingestion · fuentes</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead ok"><span class="mi sm">security</span></div><div class="body"><div class="t">edr-endpoints · EDR/XDR class</div><div class="s mono">412 M ev/d · OCSF normalized 99.8% · lag 12 s</div></div><div class="indicator ok">LIVE</div><button class="btn btn-ghost btn-xs"><span class="mi sm">open_in_new</span> Ver flujo</button></div>
+            <div class="row"><div class="lead ok"><span class="mi sm">lan</span></div><div class="body"><div class="t">netflow-edge · firewall/NetFlow class</div><div class="s mono">606 M ev/d · OCSF normalized 98.1% · lag 41 s</div></div><div class="indicator ok">LIVE</div><button class="btn btn-ghost btn-xs"><span class="mi sm">open_in_new</span> Ver flujo</button></div>
+            <div class="row"><div class="lead warn"><span class="mi sm">badge</span></div><div class="body"><div class="t">idp-auth · identity/IdP class</div><div class="s mono">88 M ev/d · OCSF normalized 94.2% · lag 3 min · drift de schema</div></div><div class="indicator warn">DEGRADED</div><button class="btn btn-ghost btn-xs"><span class="mi sm">open_in_new</span> Ver flujo</button></div>
+            <div class="row"><div class="lead ok"><span class="mi sm">cloud</span></div><div class="body"><div class="t">cloud-audit · cloud audit class</div><div class="s mono">121 M ev/d · OCSF normalized 99.9% · lag 8 s</div></div><div class="indicator ok">LIVE</div><button class="btn btn-ghost btn-xs"><span class="mi sm">open_in_new</span> Ver flujo</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Detection rules as code · repo</div>
+          <div class="card" style="padding:6px 10px">
+            <table class="dtable">
+              <tr><th>Rule</th><th>Branch</th><th>Tests</th><th>Version</th><th>Estado</th><th></th></tr>
+              <tr><td class="mono">brute-force-ssh.det</td><td class="mono">draft/agent</td><td><span class="indicator ok">12/12 PASS</span></td><td class="mono">v7</td><td><span class="indicator warn">DRAFT</span></td><td><button class="btn btn-primary btn-xs"><span class="mi sm">rocket_launch</span> Deploy</button></td></tr>
+              <tr><td class="mono">exfil-dns-tunnel.det</td><td class="mono">main</td><td><span class="indicator ok">9/9 PASS</span></td><td class="mono">v3</td><td><span class="indicator ok">DEPLOYED</span></td><td><button class="btn btn-ghost btn-xs"><span class="mi sm">play_circle</span> Tests</button></td></tr>
+              <tr><td class="mono">impossible-travel.det</td><td class="mono">draft/agent</td><td><span class="indicator danger">2 FAIL</span></td><td class="mono">v2</td><td><span class="indicator danger">BLOCKED</span></td><td><button class="btn btn-ghost btn-xs"><span class="mi sm">play_circle</span> Tests</button></td></tr>
+            </table>
+            <div class="receipt mt12"><b>DUAL-DRIVE</b> · el agente escribe borradores y tests · <b>Deploy es human-only</b> · jamás despliega su propia regla (REJECT-SELF)</div>
+          </div>
+
+          <div class="eyebrow mt28">Triage queue · agente primero, humano confirma</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead danger"><span class="mi sm">report_problem</span></div><div class="body"><div class="t">alert-9041 · brute-force SSH · host srv-billing-02</div><div class="s mono">evidencia 47 intentos · 3 IPs nuevas · regla brute-force-ssh.det v6</div></div><div class="indicator danger">CRIT</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Confirmar</button><button class="btn btn-danger btn-xs"><span class="mi sm">block</span> Cerrar</button></div>
+            <div class="row"><div class="lead warn"><span class="mi sm">radar</span></div><div class="body"><div class="t">alert-9038 · possible DNS tunneling · net segment dmz</div><div class="s mono">evidencia 1.2 k queries · entropía alta · [inferred] C2 beacon</div></div><div class="indicator warn">HIGH</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Confirmar</button><button class="btn btn-danger btn-xs"><span class="mi sm">block</span> Cerrar</button></div>
+            <div class="row"><div class="lead info"><span class="mi sm">schedule</span></div><div class="body"><div class="t">alert-9033 · impossible travel · user carlos@acme.ec</div><div class="s mono">evidencia Quito → 2 400 km en 18 min · sin VPN corporativa</div></div><div class="indicator info">MED</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Confirmar</button><button class="btn btn-danger btn-xs"><span class="mi sm">block</span> Cerrar</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Hunt · NL → DSL → SQL (read-only)</div>
+          <div class="card">
+            <div class="kv"><span class="k">consulta NL</span><span class="v mono">inicios de sesión desde IPs nuevas en las últimas 24 h con riesgo alto</span></div>
+            <div class="kv"><span class="k">traducción</span><span class="v mono">dsl: auth.login where ip.first_seen &lt; 24h and risk.gte = 70</span></div>
+            <div class="kv"><span class="k">SQL generado</span><span class="v mono">SELECT user, ip, ts FROM ocsf.auth WHERE ip_first_seen > now() - 24h</span></div>
+            <div class="kv"><span class="k">alcance</span><span class="v mono">read-only · 90 d retención · celdas con sovereignty bloqueadas</span></div>
+            <div class="receipt mt12"><b>RECEIPT</b> toda hunt queda en el ledger · traducción mostrada antes de ejecutar · sin escritura</div>
+            <div class="mt12"><button class="btn btn-primary btn-xs"><span class="mi sm">manage_search</span> Run hunt</button> <button class="btn btn-ghost btn-xs"><span class="mi sm">code</span> Ver SQL</button></div>
+          </div>
+
+          <div class="eyebrow mt28">IOC matching · feeds</div>
+          <div class="card" style="padding:6px 10px">
+            <table class="dtable">
+              <tr><th>IOC</th><th>Tipo</th><th>Feed</th><th>Hits 7 d</th><th>Acción</th></tr>
+              <tr><td class="mono">45.9.x.x</td><td>IP</td><td class="mono">threat-feed-ec</td><td class="mono">12</td><td><button class="btn btn-ghost btn-xs"><span class="mi sm">block</span> Bloquear IOC</button></td></tr>
+              <tr><td class="mono">update-cdn.example</td><td>domain</td><td class="mono">osint-agente</td><td class="mono">3</td><td><button class="btn btn-ghost btn-xs"><span class="mi sm">block</span> Bloquear IOC</button></td></tr>
+              <tr><td class="mono">sha256:9f2c…</td><td>hash</td><td class="mono">edr-sandbox</td><td class="mono">1</td><td><button class="btn btn-ghost btn-xs"><span class="mi sm">block</span> Bloquear IOC</button></td></tr>
+            </table>
+          </div>
+
+          <div class="eyebrow mt28">Integraciones · SIEM · SOAR · EDR · XDR</div>
+          <div class="card">
+            <div class="chips">
+              <span class="chip on">SIEM · conectado</span>
+              <span class="chip on">SOAR · conectado</span>
+              <span class="chip">EDR · sin credenciales</span>
+              <span class="chip">XDR · sin credenciales</span>
+            </div>
+            <div class="kv"><span class="k">credenciales</span><span class="v mono">nunca en pantalla · binding humano · rotación 90 d</span></div>
+            <div class="receipt mt12"><b>human-only</b> · conectar y rotar credenciales es humano · el agente orquesta sin ver secretos</div>
+            <div class="mt12"><button class="btn btn-ghost btn-xs"><span class="mi sm">vpn_key</span> Conectar</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Compliance exports</div>
+          <div class="card">
+            <div class="kv"><span class="k">marcos</span><span class="v mono">ISO 27001 · LOPDP · GDPR · trazabilidad por recibo</span></div>
+            <div class="kv"><span class="k">último informe</span><span class="v mono">2026-12-15 · 214 controles · 3 excepciones con dueño</span></div>
+            <div class="mt12"><button class="btn btn-ghost btn-xs"><span class="mi sm">download</span> Exportar informe</button> <button class="btn btn-ghost btn-xs"><span class="mi sm">event</span> Agendar</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">radar</span>
+          <div class="t">Inspector · incidente</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+        <div class="eyebrow">inc-2210 · alert-9041 · CRIT</div>
+        <div class="card">
+          <div class="kv"><span class="k">detectado</span><span class="v mono">hace 22 min · regla v6 · 47 eventos</span></div>
+          <div class="kv"><span class="k">timeline</span><span class="v mono">09:41 primer intento · 09:58 lockout · 10:03 alerta</span></div>
+          <div class="kv"><span class="k">observables</span><span class="v mono">3 IPs · 1 hash · 1 dominio · linked en 04</span></div>
+          <div class="kv"><span class="k">impacto</span><span class="v mono">host srv-billing-02 · datos financieros · sovereignty activa</span></div>
+          <div class="kv"><span class="k">owner</span><span class="v mono">sin asignar</span></div>
+        </div>
+        <div class="eyebrow mt20">Propuesta de triage · agent-drafted</div>
+        <div class="card">
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">severity CRIT → mantener</div><div class="s mono">evidencia adjunta · 47 eventos · 3 IPs nuevas</div></div><div class="indicator warn">PENDING</div></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">runbook sugerido · contención de host</div><div class="s mono">propuesta · no ejecuta nada solo</div></div><div class="indicator warn">PENDING</div></div>
+          <div class="receipt mt12"><b>RECEIPT</b> triage del agente registrado · <b>REJECT-SELF</b> · cerrar el incidente es solo humano · undo = reabrir</div>
+          <div class="mt12"><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Confirmar triage</button> <button class="btn btn-danger btn-xs"><span class="mi sm">block</span> Cerrar incidente</button> <button class="btn btn-ghost btn-xs"><span class="mi sm">person</span> Asignar</button></div>
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Deploy request · brute-force-ssh.det v7 · tests 12/12</div><div class="s">drafted by agent · REJECT-SELF · deploy human-only</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Incident assign · inc-2210 · carlos@acme.ec</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en inc-2210 timeline</div><div class="s">Diego Vásquez · comentario en thread del incidente</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-9114 · voyant.security.hunt</div><div class="s">solo lectura · traducción mostrada · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-9109 · ingest edr-endpoints</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · voyant.security.ioc.block</div><div class="s">REJECT-SELF · el agente jamás bloquea IOCs · revisa 29</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Security Ops</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">rule</span> New rule draft</button>
+          <button class="btn btn-sm"><span class="mi sm">manage_search</span> Run hunt</button>
+          <button class="btn btn-sm"><span class="mi sm">radar</span> Triage alert</button>
+          <button class="btn btn-sm"><span class="mi sm">tune</span> Propose severity</button>
+          <button class="btn btn-sm"><span class="mi sm">download</span> Export report</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">Hay un pico de intentos SSH en srv-billing-02 — triaguéalo y dime la severidad.</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Triagué <b>alert-9041</b>: 47 intentos desde 3 IPs nuevas en 22 min (regla <b>brute-force-ssh.det v6</b>). Propongo severidad <b>CRIT</b> con runbook de contención. <b>Cerrar el incidente es solo humano</b> — yo nunca cierro mi propio triage (REJECT-SELF).</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.security.triage <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">alert-9041 · 47 events · 3 new IPs · rule v6
+proposal: severity CRIT · runbook contención · human close required</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> triage registrado · decisión humana pendiente: confirmar / cerrar · undo = reabrir el incidente</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

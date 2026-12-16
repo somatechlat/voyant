@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Databases & Branching — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem active"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Databases & Branching</div>
+            <div class="mono muted" style="font-size:0.72rem">instancias serverless · ramas tipo git · PITR · Data API · memoria de agentes</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+
+        <div class="canvas">
+          <div class="kpis">
+            <div class="kpi"><div class="n">3</div><div class="l">database instances</div><div class="d">1 prod · 1 agent-state · 1 dev</div></div>
+            <div class="kpi"><div class="n">3</div><div class="l">ramas activas</div><div class="d">1 rama aislada de agente</div></div>
+            <div class="kpi"><div class="n">12.40</div><div class="l">USD / día</div><div class="d">serverless · atribuible a tenant</div></div>
+            <div class="kpi"><div class="n">7 días</div><div class="l">ventana PITR</div><div class="d">restore a rama aislada · activar es humano</div></div>
+          </div>
+
+          <div class="eyebrow mt28">Database instances</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead ok"><span class="mi sm">database</span></div><div class="body"><div class="t">pg-core-01 · OLTP producción</div><div class="s mono">serverless · auto 2–32 ACU · us-east-1 · 0.58 USD/h · RLS on</div></div><div class="indicator ok">RUNNING</div><button class="btn btn-ghost btn-xs"><span class="mi sm">terminal</span> Abrir SQL</button></div>
+            <div class="row"><div class="lead brand"><span class="mi sm">smart_toy</span></div><div class="body"><div class="t">pg-agents-01 · agent state</div><div class="s mono">ramas aisladas · permisos heredados · pgvector on · 0.31 USD/h</div></div><div class="indicator ok">RUNNING</div><button class="btn btn-ghost btn-xs"><span class="mi sm">terminal</span> Abrir SQL</button></div>
+            <div class="row"><div class="lead"><span class="mi sm">database</span></div><div class="body"><div class="t">pg-dev-01 · desarrollo</div><div class="s mono">scale-to-zero · idle 6h · 0.09 USD/h · sin datos de producción</div></div><div class="indicator info">IDLE</div><button class="btn btn-ghost btn-xs"><span class="mi sm">terminal</span> Abrir SQL</button></div>
+          </div>
+
+          <div class="eyebrow mt28">SQL editor · schema browser</div>
+          <div class="card">
+            <div class="kv"><span class="k">conexión</span><span class="v mono">pg-core-01 · public.orders · solo lectura para agentes</span></div>
+            <div class="kv"><span class="k">query</span><span class="v mono">select count(*) from orders where created_at > now() - interval '24 hours'</span></div>
+            <div class="kv"><span class="k">schema</span><span class="v mono">public · 14 tablas · orders · customers · prices_ec …</span></div>
+            <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">última corrida · hace 12 min · 1,204 filas · 0.4s</div><div class="s mono">explain disponible · escritura en main es human-only</div></div><div class="indicator ok">OK</div><button class="btn btn-ghost btn-xs"><span class="mi sm">play_arrow</span> Ejecutar</button><button class="btn btn-ghost btn-xs"><span class="mi sm">query_stats</span> Explain</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Ramas · branching like code</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead ok"><span class="mi sm">account_tree</span></div><div class="body"><div class="t">main · base de pg-core-01</div><div class="s mono">permisos heredados · último cambio hace 12 min · 23 objetos</div></div><div class="indicator ok">PROD</div><button class="btn btn-primary btn-xs"><span class="mi sm">add</span> Crear rama</button></div>
+            <div class="row"><div class="lead brand"><span class="mi sm">smart_toy</span></div><div class="body"><div class="t">agent/explorador-01 · rama aislada</div><div class="s mono">hereda permisos de main · datos aislados · 9/12 tools · hace 3 min</div></div><div class="indicator info">AGENT</div><button class="btn btn-ghost btn-xs"><span class="mi sm">call_split</span> Fusionar</button><button class="btn btn-danger btn-xs"><span class="mi sm">block</span> Drop</button></div>
+            <div class="row"><div class="lead warn"><span class="mi sm">account_tree</span></div><div class="body"><div class="t">dev/precios-ec · rama de trabajo</div><div class="s mono">datos sintéticos · sin escritura a main · hace 2 h</div></div><div class="indicator warn">STALE</div><button class="btn btn-ghost btn-xs"><span class="mi sm">call_split</span> Fusionar</button><button class="btn btn-danger btn-xs"><span class="mi sm">block</span> Drop</button></div>
+          </div>
+
+          <div class="eyebrow mt28">PITR · restore a rama aislada</div>
+          <div class="card">
+            <div class="kv"><span class="k">ventana</span><span class="v mono">7 días · WAL continuo · ancla 2026-12-14 03:00</span></div>
+            <div class="kv"><span class="k">restore</span><span class="v mono">a rama aislada · validado antes de activar</span></div>
+            <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">restore propuesto · ancla 2026-12-14 03:00</div><div class="s mono">validación en rama aislada · activar es solo humano</div></div><div class="indicator warn">PENDING</div><button class="btn btn-danger btn-xs"><span class="mi sm">history</span> Activar restore</button></div>
+            <div class="receipt mt12"><b>DUAL-DRIVE</b> · el agente propone el punto de restore · activar es human-only · nunca automático</div>
+          </div>
+
+          <div class="eyebrow mt28">Réplicas · Data API · extensiones</div>
+          <div class="card">
+            <div class="kv"><span class="k">read replicas</span><span class="v mono">pg-core-01-ro · 2 réplicas · lag 1.2s · autoscale</span></div>
+            <div class="kv"><span class="k">Data API</span><span class="v mono">api://pg-core-01 · REST + row-level security · 3 políticas</span></div>
+            <div class="kv"><span class="k">extensiones</span><span class="v mono">PostGIS 3.4 · pgvector 0.7 · estado OK</span></div>
+            <div class="receipt mt12"><b>RECEIPT</b> endpoint de producción es human-only · el agente solo consulta · spec-only · gap en el contrato de API</div>
+          </div>
+
+          <div class="eyebrow mt28">Memoria persistente de agentes</div>
+          <div class="card" style="padding:6px 10px">
+            <table class="dtable">
+              <tr><th>Namespace</th><th>Vive en</th><th>Lee</th><th>Escribe</th></tr>
+              <tr><td class="mono">agent.memory.explorador-01</td><td class="mono">agent/explorador-01</td><td>agente + humano</td><td>agente · solo su rama</td></tr>
+              <tr><td class="mono">agent.scratchpad.run-8f17</td><td class="mono">temp schema</td><td>agente</td><td>agente</td></tr>
+              <tr><td class="mono">gold.labels</td><td class="mono">main · pg-core-01</td><td>agente + humano</td><td>humano · human-only</td></tr>
+              <tr><td class="mono">policy.trace</td><td class="mono">main · pg-core-01</td><td>todos</td><td>sistema · append-only</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">account_tree</span>
+          <div class="t">Inspector · rama</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+        <div class="eyebrow">agent/explorador-01 · rama aislada</div>
+        <div class="card">
+          <div class="kv"><span class="k">base</span><span class="v mono">pg-core-01 @ main · ancla 2026-12-14 03:00</span></div>
+          <div class="kv"><span class="k">permisos</span><span class="v mono">heredados de main · 9/12 tools · sin secretos</span></div>
+          <div class="kv"><span class="k">datos</span><span class="v mono">aislados · sin escritura a main · PITR propio</span></div>
+          <div class="kv"><span class="k">tamaño</span><span class="v mono">1.2 GB · 0.04 USD/día</span></div>
+          <div class="kv"><span class="k">estado</span><span class="v mono">ACTIVA · lease del agente 2h</span></div>
+        </div>
+        <div class="eyebrow mt20">Proposal · agent-drafted</div>
+        <div class="card">
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">esquema orders_log + col geo</div><div class="s mono">1 tabla nueva · sin breaking change</div></div><div class="indicator warn">PENDING</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Aplicar</button><button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Rechazar</button></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">índice pgvector en docs.embedding</div><div class="s mono">impacto: +8% storage · búsquedas más rápidas</div></div><div class="indicator warn">PENDING</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Aplicar</button><button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Rechazar</button></div>
+          <div class="receipt mt12"><b>RECEIPT</b> propuesta · REJECT-SELF · merge y drop con datos los decides tú</div>
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Merge request · agent/explorador-01 → main</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">rule</span></div>
+            <div class="body"><div class="t">Schema proposal · orders_log + col geo</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en agent/explorador-01</div><div class="s">Diego Vásquez · comentario en thread de rama</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-9012 · db.branch.create</div><div class="s">rama aislada creada por agente · permisos heredados</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-9008 · db.query</div><div class="s">solo lectura · RLS ALLOW · sin mutación</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · escritura a main denegada</div><div class="s">intento de agente · fail-closed · revisa 09</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Databases & Branching</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">add</span> Nueva base</button>
+          <button class="btn btn-sm"><span class="mi sm">account_tree</span> Crear rama</button>
+          <button class="btn btn-sm"><span class="mi sm">call_split</span> Fusionar rama</button>
+          <button class="btn btn-sm"><span class="mi sm">history</span> Restore PITR</button>
+          <button class="btn btn-sm"><span class="mi sm">cloud</span> Data API</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">¿Dónde vive la memoria persistente del agente explorador-01?</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Vive en su <b>rama aislada</b> <b>agent/explorador-01</b>, con permisos heredados de main y datos aislados. El agente escribe solo ahí; <b>main es solo escritura humana</b>. Puedo proponer ramas y esquemas — nunca merge ni drop con datos.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.db.branch.list <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">3 ramas · main PROD · agent/explorador-01 AGENT · dev/precios-ec STALE
+memoria: agent.memory.explorador-01 en rama aislada · escritura main DENY fail-closed</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> rama propuesta · merge y drop con datos es human-only · undo = nueva rama</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

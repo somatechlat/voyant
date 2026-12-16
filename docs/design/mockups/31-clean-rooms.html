@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean Rooms — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem active"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Clean Rooms</div>
+            <div class="mono muted" style="font-size:0.72rem">colaboración sin datos crudos · jobs · output release gate · query audit</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+
+        <div class="canvas">
+          <div class="kpis">
+            <div class="kpi"><div class="n">5</div><div class="l">salas activas</div><div class="d">12 participantes · 2 a expirar en 30 d</div></div>
+            <div class="kpi"><div class="n">1 208</div><div class="l">queries auditadas</div><div class="d">ambas partes · cada query con recibo</div></div>
+            <div class="kpi"><div class="n">34</div><div class="l">outputs liberados</div><div class="d">solo agregados · k-anon ≥ 50 · 0 filas crudas</div></div>
+            <div class="kpi"><div class="n">3</div><div class="l">propuestas de output</div><div class="d">revisión humana pendiente · release human-only</div></div>
+          </div>
+
+          <div class="eyebrow mt28">Rooms · colaboración gobernada</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead ok"><span class="mi sm">handshake</span></div><div class="body"><div class="t">andes-retail · acme-prod + partner-a</div><div class="s mono">propósito overlap de audiencias · data-in 2 tablas + 3 tablas · data-out 4 agregados</div></div><div class="indicator ok">ACTIVE</div><button class="btn btn-ghost btn-xs"><span class="mi sm">open_in_new</span> Abrir sala</button></div>
+            <div class="row"><div class="lead warn"><span class="mi sm">handshake</span></div><div class="body"><div class="t">banca-fraude · acme-prod + partner-b</div><div class="s mono">propósito detección de fraude · data-in 1 tabla + 1 tabla · data-out 1 agregado · expira 2027-01-15</div></div><div class="indicator warn">EXPIRING</div><button class="btn btn-ghost btn-xs"><span class="mi sm">open_in_new</span> Abrir sala</button></div>
+            <div class="row"><div class="lead info"><span class="mi sm">handshake</span></div><div class="body"><div class="t">retail-media · acme-prod + partner-c</div><div class="s mono">propósito medición de campañas · data-in 2 tablas + 2 tablas · data-out 2 agregados</div></div><div class="indicator info">DRAFT</div><button class="btn btn-ghost btn-xs"><span class="mi sm">open_in_new</span> Abrir sala</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Colaboración jobs · sala andes-retail</div>
+          <div class="card" style="padding:6px 10px">
+            <table class="dtable">
+              <tr><th>Job</th><th>Tipo</th><th>Autor</th><th>Estado</th><th></th></tr>
+              <tr><td class="mono">job-311 · overlap_age_band</td><td>SQL</td><td class="mono">partner-a</td><td><span class="indicator ok">DONE</span></td><td><button class="btn btn-ghost btn-xs"><span class="mi sm">visibility</span> Ver resultados</button> <button class="btn btn-primary btn-xs"><span class="mi sm">publish</span> Proponer output</button></td></tr>
+              <tr><td class="mono">job-312 · ltv_quartiles</td><td>Python</td><td class="mono">acme-prod · agente</td><td><span class="indicator warn">REVIEW</span></td><td><button class="btn btn-ghost btn-xs"><span class="mi sm">visibility</span> Ver resultados</button> <button class="btn btn-primary btn-xs"><span class="mi sm">publish</span> Proponer output</button></td></tr>
+              <tr><td class="mono">job-313 · cohort_churn</td><td>SQL</td><td class="mono">acme-prod</td><td><span class="indicator info">QUEUED</span></td><td><button class="btn btn-ghost btn-xs"><span class="mi sm">play_arrow</span> Run job</button></td></tr>
+            </table>
+            <div class="receipt mt12"><b>DUAL-DRIVE</b> · cualquier parte corre jobs bajo la política de la sala · los resultados se revisan antes de liberar · <b>filas crudas nunca salen</b></div>
+          </div>
+
+          <div class="eyebrow mt28">Output release review · gate humano</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead warn"><span class="mi sm">playlist_add_check</span></div><div class="body"><div class="t">out-88 · overlap_age_band · agregado 6 filas</div><div class="s mono">k-anon 52 de umbral 50 · PASS · sin celdas sovereignty · diff visible</div></div><div class="indicator warn">PENDING</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Liberar output</button><button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Rechazar</button></div>
+            <div class="row"><div class="lead danger"><span class="mi sm">playlist_add_check</span></div><div class="body"><div class="t">out-89 · ltv_quartiles · agregado 4 filas</div><div class="s mono">k-anon 47 de umbral 50 · FAIL · supresión propuesta por el agente</div></div><div class="indicator danger">BLOCKED</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Liberar output</button><button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Rechazar</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Templates gallery · jobs predefinidos</div>
+          <div class="card">
+            <div class="chips">
+              <span class="chip on">Audience overlap</span>
+              <span class="chip on">Attribution lift</span>
+              <span class="chip">Cohort retention</span>
+              <span class="chip">Fraud signal match</span>
+              <span class="chip">Category affinity</span>
+            </div>
+            <div class="kv"><span class="k">plantillas</span><span class="v mono">parámetros tipados · sin acceso a filas · corre con la política de la sala</span></div>
+            <div class="mt12"><button class="btn btn-ghost btn-xs"><span class="mi sm">add</span> Usar template</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Query audit · ambas partes</div>
+          <div class="card" style="padding:6px 10px">
+            <table class="dtable">
+              <tr><th>Query</th><th>Actor</th><th>Salida</th><th>Recibo</th></tr>
+              <tr><td class="mono">SELECT band, COUNT(*) … GROUP BY band</td><td class="mono">partner-a</td><td class="mono">6 filas · agregado</td><td class="mono">r-9150</td></tr>
+              <tr><td class="mono">py: ltv_quartiles q75</td><td class="mono">acme-prod · agente</td><td class="mono">4 filas · agregado</td><td class="mono">r-9151</td></tr>
+              <tr><td class="mono">SELECT * FROM customers</td><td class="mono">partner-b</td><td class="mono">DENY · raw rows</td><td class="mono">r-9148</td></tr>
+            </table>
+            <div class="mt12"><button class="btn btn-ghost btn-xs"><span class="mi sm">download</span> Exportar auditoría</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Participation agreements</div>
+          <div class="card">
+            <div class="kv"><span class="k">partner-a</span><span class="v mono">firmado 2026-09-12 · expira 2027-09-12 · purpose-bound</span></div>
+            <div class="kv"><span class="k">partner-b</span><span class="v mono">firmado 2026-01-15 · expira 2027-01-15 · renovación propuesta</span></div>
+            <div class="kv"><span class="k">partner-c</span><span class="v mono">sin firmar · sala en draft</span></div>
+            <div class="receipt mt12"><b>human-only</b> · invitar, firmar y cerrar salas es humano · expiración apaga el acceso automáticamente</div>
+            <div class="mt12"><button class="btn btn-primary btn-xs"><span class="mi sm">draw</span> Firmar acuerdo</button> <button class="btn btn-ghost btn-xs"><span class="mi sm">event_repeat</span> Renovar</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Monetización & billing</div>
+          <div class="card">
+            <div class="kv"><span class="k">estado</span><span class="v mono">spec-only · gap · sin backend de facturación · no inventado</span></div>
+            <div class="kv"><span class="k">diseño</span><span class="v mono">precio por output liberado + suscripción por sala · decisión de negocio pendiente</span></div>
+            <div class="receipt mt12"><b>spec-only · gap</b> · la monetización es nota de diseño · ninguna cifra de billing se muestra como verificada</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">policy</span>
+          <div class="t">Inspector · sala</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+        <div class="eyebrow">andes-retail · policy</div>
+        <div class="card">
+          <div class="kv"><span class="k">participants</span><span class="v mono">acme-prod · partner-a · purpose-bound</span></div>
+          <div class="kv"><span class="k">k-anonymity</span><span class="v mono">umbral 50 · supresión automática bajo umbral</span></div>
+          <div class="kv"><span class="k">raw rows</span><span class="v mono">nunca visibles para ninguna parte · fail-closed</span></div>
+          <div class="kv"><span class="k">sovereignty</span><span class="v mono">celdas EC bloqueadas en exports · LOPDP/GDPR activo</span></div>
+          <div class="kv"><span class="k">expira</span><span class="v mono">2027-09-12 · apagado automático del acceso</span></div>
+        </div>
+        <div class="eyebrow mt20">Propuesta de output · agent-drafted</div>
+        <div class="card">
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">out-88 · agregar con supresión</div><div class="s mono">k-anon 52 · PASS · diff de 6 filas</div></div><div class="indicator warn">PENDING</div></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">out-89 · recomendar supresión 1 fila</div><div class="s mono">k-anon 47 · FAIL · propuesta sin ejecutar</div></div><div class="indicator danger">BLOCKED</div></div>
+          <div class="receipt mt12"><b>RECEIPT</b> propuesta registrada · <b>REJECT-SELF</b> · el agente nunca libera sus propios outputs · undo = receipt inverso</div>
+          <div class="mt12"><button class="btn btn-ghost btn-xs"><span class="mi sm">receipt_long</span> Ver recibo</button> <button class="btn btn-danger btn-xs"><span class="mi sm">block</span> Cerrar sala</button></div>
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Output release request · andes-retail · out-88 · k-anon 52</div><div class="s">proposed by agent · REJECT-SELF · release human-only</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">draw</span></div>
+            <div class="body"><div class="t">Agreement sign · partner-c · retail-media</div><div class="s">firmar es humano · la sala sigue en draft hasta firmar</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en job-312 ltv_quartiles</div><div class="s">Diego Vásquez · comentario en thread del job</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-9151 · voyant.cleanroom.job.run</div><div class="s">job-312 · agregado · 0 filas crudas expuestas</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-9150 · query audit partner-a</div><div class="s">query registrada · release pendiente · enlace lineage activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · voyant.cleanroom.output.release</div><div class="s">REJECT-SELF · el agente jamás libera outputs · revisa 31</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Clean Rooms</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">code</span> New job draft</button>
+          <button class="btn btn-sm"><span class="mi sm">play_arrow</span> Run job</button>
+          <button class="btn btn-sm"><span class="mi sm">publish</span> Propose output</button>
+          <button class="btn btn-sm"><span class="mi sm">person_add</span> Invite participant</button>
+          <button class="btn btn-sm"><span class="mi sm">draw</span> Sign agreement</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">Corre el job de overlap en andes-retail y prepárame el output para liberar.</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Ejecuté <b>job-311 overlap_age_band</b> bajo la política de la sala: 6 filas agregadas, <b>0 filas crudas</b>. El check de k-anonymity da 52 (umbral 50) → PASS. En <b>out-89</b> la edad da 47 → propongo suprimir 1 fila. <b>Liberar outputs es solo humano</b> — nunca libero mis propios resultados (REJECT-SELF).</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.cleanroom.job.run <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">job-311 SQL · room policy enforced · aggregate-only
+k-anon 52 PASS · out-88 proposed · human release required</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> output propuesto y auditado · release gate humano pendiente · undo = receipt inverso</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

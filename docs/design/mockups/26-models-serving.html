@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Models & Serving — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem active"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Models & Serving</div>
+            <div class="mono muted" style="font-size:0.72rem">registro · versiones · gate CRUCIBLE · endpoints · canary · feature store · costo</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+
+        <div class="canvas">
+          <div class="kpis">
+            <div class="kpi"><div class="n">7</div><div class="l">modelos registrados</div><div class="d">23 versiones · 2 en staging</div></div>
+            <div class="kpi"><div class="n">3</div><div class="l">endpoints</div><div class="d">2 en producción · 1 canary 10%</div></div>
+            <div class="kpi"><div class="n">6 / 7</div><div class="l">eval gate CRUCIBLE</div><div class="d">1 versión FAIL · bloqueada de deploy</div></div>
+            <div class="kpi"><div class="n">142.00</div><div class="l">USD / día</div><div class="d">serving · atribuible por endpoint</div></div>
+          </div>
+
+          <div class="eyebrow mt28">Model registry</div>
+          <div class="card" style="padding:6px 10px">
+            <table class="dtable">
+              <tr><th>Modelo</th><th>Versión</th><th>Stage</th><th>Eval gate</th><th>Entrenado por</th></tr>
+              <tr><td class="mono">churn-features</td><td class="mono">v7</td><td>production</td><td><span class="indicator ok">PASS 0.87</span></td><td>María Ruiz · humano</td></tr>
+              <tr><td class="mono">churn-features</td><td class="mono">v8</td><td>staging</td><td><span class="indicator ok">PASS 0.88</span></td><td>agente draft · humano entrenó</td></tr>
+              <tr><td class="mono">doc-extract</td><td class="mono">v2</td><td>staging</td><td><span class="indicator danger">FAIL 0.71</span></td><td>equipo ML · humano</td></tr>
+              <tr><td class="mono">prices-forecast</td><td class="mono">v3</td><td>production</td><td><span class="indicator ok">PASS 0.92</span></td><td>Diego Vásquez · humano</td></tr>
+            </table>
+          </div>
+
+          <div class="eyebrow mt28">Endpoints · serving</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead ok"><span class="mi sm">speed</span></div><div class="body"><div class="t">ep-churn-prod · estable</div><div class="s mono">v7 · tráfico 90% · 3 réplicas · p95 118ms · err 0.2%</div></div><div class="indicator ok">RUNNING</div><button class="btn btn-ghost btn-xs"><span class="mi sm">rocket_launch</span> Deploy</button></div>
+            <div class="row"><div class="lead warn"><span class="mi sm">science</span></div><div class="body"><div class="t">ep-churn-canary · canary</div><div class="s mono">v8 · tráfico 10% · 1 réplica · p95 131ms · err 0.1%</div></div><div class="indicator warn">CANARY</div><button class="btn btn-danger btn-xs"><span class="mi sm">rollback</span> Rollback</button></div>
+            <div class="row"><div class="lead ok"><span class="mi sm">speed</span></div><div class="body"><div class="t">ep-doc-extract · estable</div><div class="s mono">v2 · tráfico 100% · 2 réplicas · p95 240ms · err 0.4%</div></div><div class="indicator ok">RUNNING</div><button class="btn btn-ghost btn-xs"><span class="mi sm">rocket_launch</span> Deploy</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Traffic split · canary</div>
+          <div class="card">
+            <div class="kv"><span class="k">estable</span><span class="v mono">v7 · 90% · 3 réplicas · p95 118ms</span></div>
+            <div class="bar"></div>
+            <div class="kv"><span class="k">canary</span><span class="v mono">v8 · 10% · 1 réplica · p95 131ms</span></div>
+            <div class="bar"></div>
+            <div class="kv"><span class="k">política</span><span class="v mono">cambio de tráfico human-only · typed confirm</span></div>
+            <div class="receipt mt12"><b>DUAL-DRIVE</b> · el agente propone deploy y rollback · mover tráfico o retirar es solo humano</div>
+          </div>
+
+          <div class="eyebrow mt28">Deploy wizard · versión → endpoint</div>
+          <div class="card">
+            <div class="kv"><span class="k">paso 1</span><span class="v mono">versión v8 · gate CRUCIBLE PASS 0.88</span></div>
+            <div class="kv"><span class="k">paso 2</span><span class="v mono">endpoint ep-churn-prod · réplicas 3 → 4</span></div>
+            <div class="kv"><span class="k">paso 3</span><span class="v mono">canary 10% · ventana de observación 24h</span></div>
+            <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">propuesta lista · agente-drafted</div><div class="s mono">deploy, rollback y retire son human-only · typed confirm</div></div><div class="indicator warn">PENDING</div><button class="btn btn-ghost btn-xs"><span class="mi sm">task_alt</span> Proponer deploy</button><button class="btn btn-primary btn-xs"><span class="mi sm">rocket_launch</span> Deploy</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Feature store</div>
+          <div class="card" style="padding:6px 10px">
+            <table class="dtable">
+              <tr><th>Tabla</th><th>Frescura</th><th>Owner</th><th>Estado</th></tr>
+              <tr><td class="mono">fs.customer_30d</td><td class="mono">2 h</td><td>equipo datos</td><td><span class="indicator ok">OK</span></td></tr>
+              <tr><td class="mono">fs.price_ec_daily</td><td class="mono">26 h</td><td>María Ruiz</td><td><span class="indicator warn">STALE</span></td></tr>
+              <tr><td class="mono">fs.doc_entities</td><td class="mono">12 min</td><td>equipo ML</td><td><span class="indicator ok">OK</span></td></tr>
+            </table>
+          </div>
+
+          <div class="eyebrow mt28">Costo por endpoint · hoy</div>
+          <div class="card">
+            <div class="kv"><span class="k">ep-churn-prod</span><span class="v mono">84.20 USD/día · 3 réplicas · 59%</span></div>
+            <div class="bar"></div>
+            <div class="kv"><span class="k">ep-doc-extract</span><span class="v mono">41.10 USD/día · 2 réplicas · 29%</span></div>
+            <div class="bar"></div>
+            <div class="kv"><span class="k">ep-churn-canary</span><span class="v mono">16.70 USD/día · 1 réplica · 12%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">verified</span>
+          <div class="t">Inspector · versión</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+        <div class="eyebrow">churn-features v8 · staging</div>
+        <div class="card">
+          <div class="kv"><span class="k">métricas</span><span class="v mono">auc 0.88 · f1 0.81 · precision 0.79</span></div>
+          <div class="kv"><span class="k">artifacts</span><span class="v mono">model.bin · features.json · card.md</span></div>
+          <div class="kv"><span class="k">eval gate</span><span class="v mono">CRUCIBLE PASS 0.88 ≥ 0.85 · run-2026-12-14-03</span></div>
+          <div class="kv"><span class="k">lineage</span><span class="v mono">08-evals run · dataset facturas_ec · fs.customer_30d</span></div>
+          <div class="kv"><span class="k">entrenado por</span><span class="v mono">agente draft · entrenamiento humano · 2026-12-14</span></div>
+        </div>
+        <div class="eyebrow mt20">Proposal · agent-drafted</div>
+        <div class="card">
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">deploy v8 canary 10%</div><div class="s mono">ep-churn-prod · ventana 24h · rollback listo</div></div><div class="indicator warn">PENDING</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Aplicar</button><button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Rechazar</button></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">rollback canary a v7</div><div class="s mono">alternativa · si err supera 0.5% en 24h</div></div><div class="indicator warn">PENDING</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Aplicar</button><button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Rechazar</button></div>
+          <div class="receipt mt12"><b>RECEIPT</b> propuesta de deploy · REJECT-SELF · deploy, rollback y retire son typed-confirm human-only</div>
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Deploy request · churn-features v8 · canary 10%</div><div class="s">drafted by agent · REJECT-SELF · typed confirm al aprobar</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">schedule</span></div>
+            <div class="body"><div class="t">Retire request · doc-extract v1</div><div class="s">drafted by agent · retirar endpoint es human-only</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en churn-features v8</div><div class="s">Diego Vásquez · comentario en thread de deploy</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-9212 · model.register</div><div class="s">v8 registrada · lineage a run-2026-12-14-03</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-9208 · predict</div><div class="s">predicción de agente · solo lectura · sin mutación</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Eval gate FAIL · doc-extract v2</div><div class="s">0.71 &lt; 0.85 · deploy bloqueado fail-closed · revisa 08</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Models & Serving</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">add</span> Registrar versión</button>
+          <button class="btn btn-sm"><span class="mi sm">task_alt</span> Proponer deploy</button>
+          <button class="btn btn-sm"><span class="mi sm">speed</span> Predicción</button>
+          <button class="btn btn-sm"><span class="mi sm">rollback</span> Rollback</button>
+          <button class="btn btn-sm"><span class="mi sm">hub</span> Feature store</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">¿La versión v8 está lista para producción?</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">v8 pasó el gate <b>CRUCIBLE</b> (auc 0.88 ≥ 0.85) y su lineage está completo. Propongo <b>canary 10%</b> en ep-churn-prod con ventana de 24h. El <b>deploy, el rollback y el cambio de tráfico son solo humanos</b> (typed confirm) — te dejo la propuesta.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.model.eval.gate <span style="margin-left:auto">0.7s</span></div>
+              <div class="tool-body">churn-features v8 · PASS 0.88 vs gate 0.85 · lineage complete
+proposal: canary 10% · 24h window · human approve required · REJECT-SELF</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> propuesta de deploy registrada · REJECT-SELF · undo = rollback como nuevo recibo</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

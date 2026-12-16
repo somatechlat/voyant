@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Intelligence — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem active"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Document Intelligence</div>
+            <div class="mono muted" style="font-size:0.72rem">parse · extracción · clasificación · cola de revisión humana · PII · rutas de salida</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+
+        <div class="canvas">
+          <div class="kpis">
+            <div class="kpi"><div class="n">1,284</div><div class="l">docs procesados / 7d</div><div class="d">facturas · contratos · remisiones</div></div>
+            <div class="kpi"><div class="n">42</div><div class="l">en cola de parse</div><div class="d">2 jobs corriendo · 1 reintento</div></div>
+            <div class="kpi"><div class="n">0.91</div><div class="l">confianza media</div><div class="d">campos extraídos · gold labels humanas</div></div>
+            <div class="kpi"><div class="n">316</div><div class="l">campos PII redactados</div><div class="d">política de redacción · cambio human-only</div></div>
+          </div>
+
+          <div class="eyebrow mt28">Fuentes de documentos</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead ok"><span class="mi sm">file_upload</span></div><div class="body"><div class="t">facturas-noviembre.zip · upload</div><div class="s mono">42 docs · PDF · pendientes de parse · 18.2 MB</div></div><div class="indicator warn">COLA</div><button class="btn btn-primary btn-xs"><span class="mi sm">play_arrow</span> Parse</button></div>
+            <div class="row"><div class="lead ok"><span class="mi sm">cloud</span></div><div class="body"><div class="t">s3://acme-docs/contratos · conector</div><div class="s mono">1,190 docs · PDF/DOCX · al día · sync cada 1h</div></div><div class="indicator ok">OK</div><button class="btn btn-ghost btn-xs"><span class="mi sm">play_arrow</span> Parse</button></div>
+            <div class="row"><div class="lead info"><span class="mi sm">bolt</span></div><div class="body"><div class="t">correo compras · conector</div><div class="s mono">52 docs/día · automático · adjuntos filtrados</div></div><div class="indicator info">AUTO</div><button class="btn btn-ghost btn-xs"><span class="mi sm">visibility</span> Ver</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Parse jobs · cola y progreso</div>
+          <div class="card" style="padding:6px 10px">
+            <table class="dtable">
+              <tr><th>Documento</th><th>Tipo</th><th>Estado</th><th>Confianza</th><th>Revisión</th></tr>
+              <tr><td class="mono">F001-000891.pdf</td><td>factura</td><td><span class="indicator ok">PARSE OK</span></td><td class="mono">0.94</td><td>pendiente</td></tr>
+              <tr><td class="mono">F001-000892.pdf</td><td>factura</td><td><span class="indicator ok">PARSE OK</span></td><td class="mono">0.87</td><td>pendiente</td></tr>
+              <tr><td class="mono">contrato-2291.pdf</td><td>contrato</td><td><span class="indicator warn">REVISIÓN</span></td><td class="mono">0.62</td><td>humano asignado</td></tr>
+              <tr><td class="mono">remisión-771.pdf</td><td>remisión</td><td><span class="indicator danger">FALLÓ</span></td><td class="mono">—</td><td>reintento</td></tr>
+            </table>
+          </div>
+
+          <div class="eyebrow mt28">Cola de revisión humana · campos extraídos</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead brand"><span class="mi sm">smart_toy</span></div><div class="body"><div class="t">proveedor · "Distribuidora Andes SA"</div><div class="s mono">confianza 0.96 · propuesto por agente · F001-000892</div></div><div class="indicator ok">ALTO</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Verificar</button><button class="btn btn-ghost btn-xs"><span class="mi sm">draw</span> Corregir</button></div>
+            <div class="row"><div class="lead brand"><span class="mi sm">smart_toy</span></div><div class="body"><div class="t">total · "1,204.50"</div><div class="s mono">confianza 0.71 · propuesto por agente · baja · F001-000892</div></div><div class="indicator warn">BAJO</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Verificar</button><button class="btn btn-ghost btn-xs"><span class="mi sm">draw</span> Corregir</button></div>
+            <div class="row"><div class="lead"><span class="mi sm">description</span></div><div class="body"><div class="t">fecha_emisión · "2026-11-28"</div><div class="s mono">confianza 0.99 · OCR doble · F001-000891</div></div><div class="indicator ok">ALTO</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Verificar</button><button class="btn btn-ghost btn-xs"><span class="mi sm">draw</span> Corregir</button></div>
+            <div class="receipt mt12"><b>RECEIPT</b> el agente propone valores · verificar la gold label es solo humano · REJECT-SELF</div>
+          </div>
+
+          <div class="eyebrow mt28">PII · detección y redacción</div>
+          <div class="card">
+            <div class="kv"><span class="k">detección</span><span class="v mono">cédula · RUC · email · teléfono · ON</span></div>
+            <div class="kv"><span class="k">redacción</span><span class="v mono">máscara parcial · hash reversible · ON</span></div>
+            <div class="kv"><span class="k">política</span><span class="v mono">cambio human-only · 316 campos redactados / 7d</span></div>
+            <div class="kv"><span class="k">gold labels</span><span class="v mono">aprobación human-only · agente nunca verifica lo suyo</span></div>
+            <div class="receipt mt12"><b>DUAL-DRIVE</b> · el agente clasifica y redacta bajo política · cambiar la política PII es solo humano</div>
+          </div>
+
+          <div class="eyebrow mt28">Rutas de salida</div>
+          <div class="card">
+            <div class="kv"><span class="k">dataset</span><span class="v mono">facturas_ec · upsert por doc_id · lineage activo</span></div>
+            <div class="kv"><span class="k">ontología</span><span class="v mono">elemento Factura (04) · enlace con provenance</span></div>
+            <div class="kv"><span class="k">export</span><span class="v mono">CSV/JSONL · recibo por corrida · destino gobernado</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">description</span>
+          <div class="t">Inspector · documento</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+        <div class="eyebrow">F001-000892.pdf · factura</div>
+        <div class="card">
+          <div class="kv"><span class="k">parse</span><span class="v mono">OK · 2.1s · OCR doble · 1 página</span></div>
+          <div class="kv"><span class="k">confianza</span><span class="v mono">0.87 media · 8 campos · 2 bajo 0.75</span></div>
+          <div class="kv"><span class="k">PII</span><span class="v mono">2 campos redactados · cédula · teléfono</span></div>
+          <div class="kv"><span class="k">esquema</span><span class="v mono">factura_ec v3 · publicado por humano</span></div>
+          <div class="kv"><span class="k">ruta salida</span><span class="v mono">facturas_ec + elemento Factura</span></div>
+        </div>
+        <div class="eyebrow mt20">Proposal · agent-drafted</div>
+        <div class="card">
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">total = 1,204.50</div><div class="s mono">conf 0.71 · OCR cruzado con línea de detalle</div></div><div class="indicator warn">PENDING</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Verificar</button><button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Rechazar</button></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">esquema factura_ec v4 · + campo pais</div><div class="s mono">propuesta · publicar esquema es human-only</div></div><div class="indicator warn">PENDING</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Verificar</button><button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Rechazar</button></div>
+          <div class="receipt mt12"><b>RECEIPT</b> propuesta de valor y esquema · REJECT-SELF · la gold label la firma un humano</div>
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Gold-label review · 2 campos bajo 0.75</div><div class="s">drafted by agent · REJECT-SELF · verificar es humano</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">rule</span></div>
+            <div class="body"><div class="t">Schema publish · factura_ec v4 · + campo pais</div><div class="s">drafted by agent · publicar esquema es human-only</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en F001-000892</div><div class="s">Diego Vásquez · comentario en cola de revisión</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-9124 · doc.parse</div><div class="s">42 docs · 39 OK · undo = nuevo recibo</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-9118 · doc.redact</div><div class="s">12 campos PII · política vigente · sin valores en claro</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Parse falló · remisión-771.pdf</div><div class="s">OCR ilegible · reintento programado · revisa 22</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Document Intelligence</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">rule</span> Nuevo esquema</button>
+          <button class="btn btn-sm"><span class="mi sm">play_arrow</span> Parse</button>
+          <button class="btn btn-sm"><span class="mi sm">category</span> Clasificar</button>
+          <button class="btn btn-sm"><span class="mi sm">task_alt</span> Verificar campo</button>
+          <button class="btn btn-sm"><span class="mi sm">alt_route</span> Enrutar salida</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">Procesa las facturas de noviembre y dime cuáles fallaron.</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Parseé <b>42 docs</b>: 39 OK, 2 con confianza baja (0.62 y 0.71) y 1 falló (<b>remisión-771.pdf</b>, OCR ilegible). Propongo valores para <b>total</b> y <b>proveedor</b> — la <b>verificación de gold labels es solo humana</b> (REJECT-SELF).</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.doc.parse <span style="margin-left:auto">0.9s</span></div>
+              <div class="tool-body">job 8f21 · 42 docs · 39 ok · 2 low-confidence · 1 failed
+PII: 12 campos redactados bajo política · salida: facturas_ec + elemento Factura</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> propuestas registradas · publicar esquema y aprobar gold es human-only · undo = nuevo recibo</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

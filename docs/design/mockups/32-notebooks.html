@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notebooks — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem active"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Notebooks</div>
+            <div class="mono muted" style="font-size:0.72rem">celdas Python · SQL · Scala · R · coautoría · auto-versiones · Git · compute conectado</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+
+        <div class="canvas">
+          <div class="kpis">
+            <div class="kpi"><div class="n">14</div><div class="l">notebooks</div><div class="d">6 con coautoría · 2 con compute</div></div>
+            <div class="kpi"><div class="n">3</div><div class="l">editando ahora</div><div class="d">presencia en vivo · celda activa visible</div></div>
+            <div class="kpi"><div class="n">47</div><div class="l">auto-versiones / 7 días</div><div class="d">Git: 2 ramas · 1 push pendiente</div></div>
+            <div class="kpi"><div class="n">2</div><div class="l">jobs desde notebooks</div><div class="d">pantalla 19 · registro humano-only</div></div>
+          </div>
+
+          <div class="eyebrow mt28">Notebooks · este workspace</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead brand"><span class="mi sm">code</span></div><div class="body"><div class="t">churn-features · nb-014</div><div class="s mono">owner María Ruiz · Python 8 · SQL 2 · MD 3 · editó Diego V. hace 12 min · Git feat/churn ●sync · compute personal-py-01</div></div><div class="indicator ok">3 EN LÍNEA</div><button class="btn btn-ghost btn-xs"><span class="mi sm">open_in_new</span> Abrir</button></div>
+            <div class="row"><div class="lead warn"><span class="mi sm">code</span></div><div class="body"><div class="t">precios-ec-diario · nb-009</div><div class="s mono">owner Diego Vásquez · SQL 6 · Python 2 · editó agente m-31 hace 1 h · Git main ●1 commit sin push · compute cluster-etl-02</div></div><div class="indicator warn">SIN PUSH</div><button class="btn btn-ghost btn-xs"><span class="mi sm">open_in_new</span> Abrir</button></div>
+            <div class="row"><div class="lead"><span class="mi sm">code</span></div><div class="body"><div class="t">ventas-informe · nb-003</div><div class="s mono">owner Ana Torres · R 5 · MD 4 · editó Ana T. ayer · Git main ●sync · compute sin adjuntar</div></div><div class="indicator info">SIN COMPUTE</div><button class="btn btn-ghost btn-xs"><span class="mi sm">open_in_new</span> Abrir</button></div>
+            <div class="row"><div class="lead ok"><span class="mi sm">code</span></div><div class="body"><div class="t">demo-visual-transform · nb-021</div><div class="s mono">owner María Ruiz · Python 3 · SQL 1 · editó María R. hace 3 h · Git main ●sync · compute personal-py-01</div></div><div class="indicator ok">OK</div><button class="btn btn-ghost btn-xs"><span class="mi sm">open_in_new</span> Abrir</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Editor · churn-features · nb-014</div>
+          <div class="card mt12">
+            <div class="chips" style="align-items:center">
+              <span class="mono" style="font-size:0.92rem;font-weight:700">churn-features</span>
+              <span class="pill ok"><span class="mi sm" style="font-size:13px">task_alt</span> auto version v14</span>
+              <span class="pill"><span class="mi sm" style="font-size:13px">fork_right</span> Git feat/churn ●sync</span>
+              <span class="pill warn"><span class="mi sm" style="font-size:13px">warning</span> compute attach · spec-only · gap</span>
+              <span class="pill info"><span class="mi sm" style="font-size:13px">group</span> 3 en línea</span>
+            </div>
+            <div class="chips mt12">
+              <button class="btn btn-primary btn-xs"><span class="mi sm">play_arrow</span> Ejecutar todo</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">restart_alt</span> Reiniciar kernel</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">add</span> Nueva celda</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">dashboard_customize</span> Visual transform</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">dashboard</span> Convertir a dashboard</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">html</span> Exportar HTML</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">download</span> Exportar IPython</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">share</span> Compartir…</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">schedule</span> Programar job</button>
+              <button class="btn btn-primary btn-xs"><span class="mi sm">publish</span> Publicar versión</button>
+            </div>
+            <div class="receipt mt12"><b>DUAL-DRIVE</b> · ejecución real: celdas SQL → /v1/sql/query (read-only · live) · Python · Scala · R → sandbox <b>spec-only · gap</b> · Ctrl+Enter = ejecutar celda · el buffer que ves es exactamente lo que se ejecuta</div>
+          </div>
+
+          <!-- celda 1 · markdown -->
+          <div class="card mt12" style="padding:12px 14px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span class="pill" style="height:22px;padding:0 10px">celda 1 · Markdown</span>
+              <span class="mono muted" style="font-size:0.66rem">editado por María R. · auto version v14</span>
+              <button class="btn btn-ghost btn-xs" style="margin-left:auto"><span class="mi sm">forum</span> Comentar</button>
+            </div>
+            <div class="mono" style="font-size:0.8rem;line-height:1.8"><b>## Churn por cohorte — ventas 2026</b><br><span class="muted">objetivo: churn mensual por cohorte de alta · toda celda cita su snapshot de origen</span></div>
+          </div>
+
+          <!-- celda 2 · python -->
+          <div class="card mt12" style="padding:12px 14px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span class="pill brand" style="height:22px;padding:0 10px">celda 2 · Python</span>
+              <span class="mono muted" style="font-size:0.66rem">[3] · 0.4s · cita ventas-2026@snap-8f3a</span>
+              <button class="btn btn-primary btn-xs" style="margin-left:auto"><span class="mi sm">play_arrow</span> Ejecutar celda</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">forum</span> Comentar</button>
+            </div>
+            <div class="mono" style="font-size:0.76rem;line-height:1.8">
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">1</span><span>df = pd.read_snapshot(<span class="muted">"ventas-2026@snap-8f3a"</span>)</span></div>
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">2</span><span>coh = df.groupby(<span class="muted">"cohorte"</span>)[<span class="muted">"churn"</span>].mean().round(3)</span></div>
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">3</span><span><span class="brand-text">print</span>(coh)</span></div>
+            </div>
+            <div class="eyebrow mt8">output · 3 filas · 0.4s</div>
+            <table class="dtable mt8">
+              <thead><tr><th>cohorte</th><th>churn_rate</th><th>Provenance</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">2026-08</td><td class="mono">0.041</td><td class="mono muted" style="font-size:0.7rem">ventas-2026@snap-8f3a · r-9102</td></tr>
+                <tr><td class="mono">2026-09</td><td class="mono">0.058</td><td class="mono muted" style="font-size:0.7rem">ventas-2026@snap-8f3a · r-9102</td></tr>
+                <tr><td class="mono">2026-10</td><td class="mono">0.072</td><td class="mono muted" style="font-size:0.7rem">ventas-2026@snap-8f3a · r-9102</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- celda 3 · sql -->
+          <div class="card mt12" style="padding:12px 14px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span class="pill brand" style="height:22px;padding:0 10px">celda 3 · SQL</span>
+              <span class="mono muted" style="font-size:0.66rem">[1] · 82 ms · motor read-only · q-8852</span>
+              <button class="btn btn-primary btn-xs" style="margin-left:auto"><span class="mi sm">play_arrow</span> Ejecutar celda</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">forum</span> Comentar</button>
+            </div>
+            <div class="mono" style="font-size:0.76rem;line-height:1.8">
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">1</span><span><span class="brand-text">SELECT</span> cohorte, <span class="brand-text">AVG</span>(churn) <span class="brand-text">AS</span> churn_rate</span></div>
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">2</span><span><span class="brand-text">FROM</span> ventas_2026.public.clientes</span></div>
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">3</span><span><span class="brand-text">GROUP BY</span> cohorte <span class="brand-text">ORDER BY</span> churn_rate <span class="brand-text">DESC</span></span></div>
+            </div>
+            <div class="eyebrow mt8">output · chart · 3 categorías</div>
+            <div class="kv mt8"><span class="k mono">2026-10</span><span class="v"><div class="bar"></div></span></div>
+            <div class="kv"><span class="k mono">2026-09</span><span class="v"><div class="bar"></div></span></div>
+            <div class="kv"><span class="k mono">2026-08</span><span class="v"><div class="bar"></div></span></div>
+            <div class="resolve-bar"><span class="mi sm">forum</span> 2 comentarios en esta celda · <span class="mention">@Diego</span> notificado</div>
+          </div>
+
+          <!-- celda 4 · visual transform -->
+          <div class="card mt12" style="padding:12px 14px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span class="pill brand" style="height:22px;padding:0 10px">celda 4 · Visual transform</span>
+              <span class="mono muted" style="font-size:0.66rem">genera el código — el código SIEMPRE es visible</span>
+              <button class="btn btn-primary btn-xs" style="margin-left:auto"><span class="mi sm">add_task</span> Insertar celda generada</button>
+            </div>
+            <div class="chips">
+              <span class="chip on">fuente ventas_2026</span>
+              <span class="chip on">filtro región = Guayas</span>
+              <span class="chip on">agrupar cohorte</span>
+              <span class="chip on">métrica churn_rate</span>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">dashboard_customize</span> Visual transform</button>
+            </div>
+            <div class="mono mt8" style="font-size:0.76rem;line-height:1.8">
+              <div><span class="muted">-- generado por el transform visual · editable como cualquier celda</span></div>
+              <div><span class="brand-text">SELECT</span> cohorte, <span class="brand-text">AVG</span>(churn) <span class="brand-text">AS</span> churn_rate</div>
+              <div><span class="brand-text">FROM</span> ventas_2026.public.clientes <span class="brand-text">WHERE</span> region = <span class="muted">'Guayas'</span></div>
+              <div><span class="brand-text">GROUP BY</span> cohorte</div>
+            </div>
+            <div class="receipt mt8"><b>HONESTY</b> · low-code genera código visible, nunca oculto · el agente puede proponer el mismo transform · undo = nueva versión</div>
+          </div>
+
+          <!-- celda 5 · error -->
+          <div class="card mt12" style="padding:12px 14px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span class="pill" style="height:22px;padding:0 10px">celda 5 · Python</span>
+              <span class="mono muted" style="font-size:0.66rem">[2] · 0.1s · sin output de datos</span>
+              <button class="btn btn-primary btn-xs" style="margin-left:auto"><span class="mi sm">play_arrow</span> Ejecutar celda</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">forum</span> Comentar</button>
+            </div>
+            <div class="mono" style="font-size:0.76rem;line-height:1.8">
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">1</span><span>piv = df.pivot_table(index=<span class="muted">"cohorte"</span>, values=<span class="muted">"monto"</span>)</span></div>
+            </div>
+            <div class="row mt8"><div class="lead danger"><span class="mi sm">report_problem</span></div><div class="body"><div class="t mono" style="font-size:0.74rem">Error · KeyError 'cohorte'</div><div class="s mono">la celda NO corrió · resultado desconocido ≠ 0 · reintento es decisión humana</div></div><div class="indicator danger">ERROR</div></div>
+          </div>
+
+          <div class="eyebrow mt28">Coautoría · comentarios en celda 3</div>
+          <div class="card">
+            <div class="chips" style="align-items:center">
+              <span class="pill ok"><span class="mi sm" style="font-size:13px">group</span> María R. · celda 2</span>
+              <span class="pill ok"><span class="mi sm" style="font-size:13px">group</span> Diego V. · celda 3</span>
+              <span class="pill"><span class="mi sm" style="font-size:13px">smart_toy</span> agente m-31 · propone · sin edición directa</span>
+            </div>
+            <div class="thread mt12">
+              <div class="comment">
+                <div class="avatar">DV</div>
+                <div>
+                  <div><span class="who">Diego Vásquez</span> <span class="when">14:31 · analyst</span></div>
+                  <div class="text">¿La celda 3 filtra solo ventas cerradas? <span class="mention">@María</span> el churn sube si entran pedidos abiertos.</div>
+                </div>
+              </div>
+              <div class="comment">
+                <div class="avatar">MR</div>
+                <div>
+                  <div><span class="who">María Ruiz</span> <span class="when">14:35 · owner</span></div>
+                  <div class="text">Cierto — agrego <span class="mention">@estado = cerrada</span> en el WHERE y re-ejecuto.</div>
+                </div>
+              </div>
+              <div class="comment">
+                <div class="avatar yq"></div>
+                <div>
+                  <div><span class="who">YACHAQ.AI</span> <span class="when">14:36</span></div>
+                  <div class="text">Propongo el filtro y una celda de control que compare ambas métricas antes de publicar.</div>
+                  <div class="draft">agent-drafted comment — awaiting human review</div>
+                </div>
+              </div>
+              <div class="resolve-bar">
+                <span class="mi sm">forum</span> 3 comentarios · 1 borrador
+                <button class="btn btn-ghost btn-xs"><span class="mi sm">add_comment</span> Añadir comentario</button>
+                <button class="btn btn-ghost btn-xs" style="margin-left:auto"><span class="mi sm">check</span> Resolver</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="eyebrow mt28">Historial de versiones + Git</div>
+          <div class="card">
+            <div class="list">
+              <div class="row"><div class="lead ok"><span class="mi sm">history</span></div><div class="body"><div class="t mono" style="font-size:0.76rem">v14 · auto · hace 12 min · Diego V.</div><div class="s mono">+1 celda SQL · snapshot de celdas + outputs</div></div><div class="indicator ok">ACTUAL</div><button class="btn btn-ghost btn-xs"><span class="mi sm">difference</span> Ver diff</button></div>
+              <div class="row"><div class="lead"><span class="mi sm">history</span></div><div class="body"><div class="t mono" style="font-size:0.76rem">v13 · auto · hace 2 h · María R.</div><div class="s mono">editó celda 2 · agent m-31 propuso el cambio</div></div><div class="indicator info">AUTO</div><button class="btn btn-ghost btn-xs"><span class="mi sm">difference</span> Ver diff</button></div>
+              <div class="row"><div class="lead brand"><span class="mi sm">publish</span></div><div class="body"><div class="t mono" style="font-size:0.76rem">v12 · publicada · María R.</div><div class="s mono">human-only · publicar versión jamás es del agente</div></div><div class="indicator ok">PUBLICADA</div></div>
+            </div>
+            <div class="mono mt12" style="font-size:0.74rem;line-height:1.8">
+              <div><span class="muted">- coh = df.groupby(</span><span class="muted">"region"</span><span class="muted">)</span></div>
+              <div><span class="brand-text">+ coh = df.groupby(</span><span class="brand-text">"cohorte"</span><span class="brand-text">)</span></div>
+            </div>
+            <div class="chips mt12" style="align-items:center">
+              <span class="pill"><span class="mi sm" style="font-size:13px">fork_right</span> branch feat/churn · pull 09:40 · 1 commit sin push</span>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">download</span> Pull</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">upload</span> Push</button>
+            </div>
+            <div class="receipt mt12"><b>RECEIPT</b> · auto-version = snapshot en el store de versiones · push = credencial humana · undo = nueva versión · merge = human-only</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">code</span>
+          <div class="t">Inspector · celda 2</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+        <div class="eyebrow">celda 2 · Python · [3]</div>
+        <div class="card">
+          <div class="kv"><span class="k">language</span><span class="v mono">Python · también SQL · Scala · R</span></div>
+          <div class="kv"><span class="k">kernel</span><span class="v mono">kernel attach · spec-only · gap</span></div>
+          <div class="kv"><span class="k">exec count</span><span class="v mono">[3] · 0.4s</span></div>
+          <div class="kv"><span class="k">compute</span><span class="v mono">personal-py-01 · spec-only · gap</span></div>
+          <div class="kv"><span class="k">last editor</span><span class="v mono">Diego Vásquez · hace 12 min</span></div>
+          <div class="kv"><span class="k">citations</span><span class="v mono">ventas-2026@snap-8f3a · q-8841</span></div>
+          <div class="kv"><span class="k">receipts</span><span class="v mono">r-9102 run · r-9098 auto-version</span></div>
+          <div class="chips mt12">
+            <button class="btn btn-primary btn-xs"><span class="mi sm">play_arrow</span> Ejecutar celda</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">forum</span> Comentar</button>
+          </div>
+        </div>
+        <div class="eyebrow mt20">Compute picker · pantalla 20</div>
+        <div class="card">
+          <div class="chips">
+            <span class="chip on">personal-py-01 · personal compute</span>
+            <span class="chip">cluster-etl-02 · shared</span>
+            <span class="chip">cluster-analitica-01 · shared · cuota 3/8</span>
+          </div>
+          <div class="receipt mt12"><b>GAP</b> attach de compute es <b>spec-only · gap</b> · la abstracción de compute no está fijada (ver 20) · jamás se muestra compute adjunto que no exista</div>
+        </div>
+        <div class="eyebrow mt20">Buffer restatement</div>
+        <div class="card">
+          <div class="t" style="font-size:0.82rem">la celda que ves es exactamente lo que se ejecuta</div>
+          <div class="s mono mt8">el agente nunca ejecuta código que no está reescrito en el buffer visible · jamás afirma un resultado que no observó</div>
+          <div class="receipt mt12"><b>RECEIPT</b> ejecución de agente = sandbox + receipt · publicar versión = <b>human-only</b> · REJECT-SELF</div>
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Version publish request · churn-features v15</div><div class="s">drafted by agent · REJECT-SELF · publicar versión es humano</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">share</span></div>
+            <div class="body"><div class="t">Share request · churn-features → workspace ventas</div><div class="s">drafted by agent · aprobación humana requerida · RBAC heredado</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en celda 3 de churn-features</div><div class="s">Diego Vásquez · comentario en thread de la celda</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-9102 · notebook.cell.run sandbox</div><div class="s">3 filas observadas · snapshot citado · sin escritura</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-9098 · auto version v14</div><div class="s">undo handle v14 · snapshot de celdas + outputs</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · celda 5 ejecución denegada</div><div class="s">grant execute:notebook ausente · fail-closed · revisa 13</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Notebooks</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">add</span> Nueva celda</button>
+          <button class="btn btn-sm"><span class="mi sm">play_arrow</span> Ejecutar celda</button>
+          <button class="btn btn-sm"><span class="mi sm">playlist_play</span> Ejecutar todo</button>
+          <button class="btn btn-sm"><span class="mi sm">dashboard_customize</span> Visual transform</button>
+          <button class="btn btn-sm"><span class="mi sm">dashboard</span> Convertir a dashboard</button>
+          <button class="btn btn-sm"><span class="mi sm">html</span> Exportar HTML</button>
+          <button class="btn btn-sm"><span class="mi sm">schedule</span> Programar job</button>
+          <button class="btn btn-sm"><span class="mi sm">share</span> Compartir</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">Propón una celda que calcule churn por cohorte y cite la fuente.</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Dejo la propuesta en la <b>celda 4</b> con el código <b>reescrito en el buffer</b> — ves exactamente lo que se ejecuta. Cito <b>ventas-2026@snap-8f3a</b>. La ejecuté en sandbox: 3 filas observadas. <b>Publicar la versión es humano</b> — no la publico yo.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.notebook.cell.run <span style="margin-left:auto">0.4s</span></div>
+              <div class="tool-body">sandbox acme-prod · Python · buffer restated · 3 filas observadas
+cita: ventas-2026@snap-8f3a · publish version = human-only · [unverified] tool name</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT r-9102</b> · celda propuesta + ejecución sandbox registrada · undo = nueva versión · publicar versión = <b>human-only · REJECT-SELF</b></div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

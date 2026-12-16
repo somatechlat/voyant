@@ -69,7 +69,9 @@ governs it.
 
 What Databricks ships that Voyant does **not** have today. Statuses: `live` · `partial` ·
 `spec-only` · `MISSING` (decided, unshipped). This is the honest gap list behind the "exceeds"
-claim — the RFP must close the `MISSING` rows.
+claim — the RFP must close the `MISSING` rows. *Wave 2 (2026-12-16): screens **23–32** issued
+specs of record for these gaps — rows flip to `spec-only` where a spec now exists; every backend
+remains unbuilt and honestly marked.*
 
 | Databricks capability | What it does | Voyant status | Action (RFP) |
 |---|---|---|---|
@@ -77,16 +79,16 @@ claim — the RFP must close the `MISSING` rows.
 | System tables (audit · billing · lineage) | queryable platform telemetry | `partial` — receipts ledger is write-only truth; no SQL-queryable system tables | Expose ledger/system tables via SQL surface (03/15) |
 | Unity Catalog grants/tags/classification | central governance + auto-classification | `partial` — AEGIS policies + clearances live; no auto-classification scan | Add classification scan + tag propagation (09) |
 | Genie / AI/BI (NL → viz, Genie Code, scheduled AI tasks) | conversational analytics | `partial` — agent sheet + KPI templates; no scheduled NL analytics | NL→viz in 11 + scheduled agent digests (inbox) |
-| MLflow experiments · model serving · feature store | full MLOps lifecycle | `partial` — CRUCIBLE evals live; experiments/feature-store/serving MISSING | RDP for model registry + serving (08) |
+| MLflow experiments · model serving · feature store | full MLOps lifecycle | `partial` — CRUCIBLE evals live; registry/serving/feature-store = `spec-only` (26, wave 2) | Build registry + serving (26 spec of record) |
 | Delta Sharing / OpenSharing (GA, shared output, identity providers) | cross-org data sharing | **MISSING** (clean rooms CUT by decision) | Decide: share-by-receipt export or full Delta-Sharing analogue |
-| Clean rooms + identity resolution | multi-party compute | CUT (recorded) | Keep cut; cite DSR/sovereignty alternative |
+| Clean rooms + identity resolution | multi-party compute | CUT reversed 2026-12-16 → `spec-only` (31 governed: raw rows never leave, release human-only; identity resolution `spec-only` 30) | Build governed clean rooms (31) + identity resolution (30) |
 | SQL warehouses + query federation | federated SQL at scale | `partial` — SQL console + provenance; federation across engines unverified | Pin engine matrix in 03 (currently spec) |
 | Dashboards: comments, alerts, schedules | BI collaboration | `partial` — 11 widget set + comments (04 threads); widget alerts MISSING | Widget-level alerting → 10 topics |
 | Lakehouse Monitoring (data quality/health) | freshness, drift, quality monitors | `partial` — freshness indicators + 05 checks; no drift monitors | Quality monitors → 05/10 |
 | Budgets & cluster policies | cost governance | `partial` — 12 cost ops + quotas; enforcement = fail-closed spec | Enforce budget policy at dispatch (12) |
 | Marketplace / Partner Connect | ecosystem distribution | `spec-only` — 06f Data Apps (docs-only marketplace over live `/v1/uptp`) | RFP: marketplace, install = grant request |
-| Notebooks + repos + jobs-as-code | engineering workflow | `partial` — Monaco SQL/editor; no notebook runtime | Decide scope: SQL-first, notebooks out |
-| Vector search + AI functions | RAG inside the lakehouse | **MISSING** | RDP: retrieval tools under AEGIS policy |
+| Notebooks + repos + jobs-as-code | engineering workflow | `partial` — Monaco SQL/editor; notebook runtime = `spec-only` (32 — "notebooks out" decision REVERSED 2026-12-16 by mandate) | Build notebook runtime (32 spec of record) |
+| Vector search + AI functions | RAG inside the lakehouse | `spec-only` (27, wave 2) — unshipped | Build retrieval + AI functions under AEGIS (27 spec of record) |
 | Serverless compute | instant elastic runtime | `partial` — Temporal cloud runs (06e); compute abstraction unpinned | Pin in 11-STACK (infra RFP) |
 
 **Where Voyant exceeds Databricks:** hard eval gate before agent activation (CRUCIBLE) ·
@@ -112,20 +114,20 @@ Databricks' own words. This section EXTENDS §2.1 (its rows remain the register 
 
 | Databricks class (live site) | Their words (short) | Voyant status | Owning screen | Action |
 |---|---|---|---|---|
-| Lakebase OLTP Postgres | "the database that scales automatically and branches like code"; agent branches; pgvector; PostgREST API + RLS; scale-to-zero | **MISSING** | 20 (adjacent) | RDP: OLTP + persistent agent-state layer |
-| Databricks Apps | "managed serverless runtime with built-in auth and governance" (Python UIs) | **MISSING** | 06f / 11 | RFP: app runtime for Data Apps |
-| Agent Bricks | "build, deploy and orchestrate AI agents… synthetic data, custom evaluation, and automated tuning" (+ RLHF) | partial — CRUCIBLE gate ships; no continuous tuning loop | 08 | RDP: eval→tune loop (CRUCIBLE v2) |
-| Unity Gateway (AI gateway) | "control plane for access, security and cost across models, agents, MCPs, tools and coding agents"; rate limits | partial — MCP gateway live (82 tools, permission-gated); no per-model/agent cost + rate-limit plane | 07 / 18 | RFP: cost/guardrail control plane |
-| AI governance class | "detect anomalies like prompt injection, jailbreaks or unusual access patterns in real time"; on-behalf-of access; system of record incl. MCP servers | partial — 09 policies + receipts + REJECT-SELF; no runtime anomaly detection | 09 / 22 | RFP: agent-activity monitoring |
+| Lakebase OLTP Postgres | "the database that scales automatically and branches like code"; agent branches; pgvector; PostgREST API + RLS; scale-to-zero | `spec-only` (23, wave 2) | 23 | Build OLTP + persistent agent-state layer (23 spec of record) |
+| Databricks Apps | "managed serverless runtime with built-in auth and governance" (Python UIs) | `spec-only` (28, wave 2) | 28 | Build app runtime for Data Apps (28 spec of record) |
+| Agent Bricks | "build, deploy and orchestrate AI agents… synthetic data, custom evaluation, and automated tuning" (+ RLHF) | partial — CRUCIBLE gate ships; no continuous tuning loop | 08 / 26 | RDP: eval→tune loop (CRUCIBLE v2); registry/training panels `spec-only` (26) |
+| Unity Gateway (AI gateway) | "control plane for access, security and cost across models, agents, MCPs, tools and coding agents"; rate limits | partial — MCP gateway live (82 tools, permission-gated); no per-model/agent cost + rate-limit plane | 24 | Build cost/guardrail control plane (24 spec of record) |
+| AI governance class | "detect anomalies like prompt injection, jailbreaks or unusual access patterns in real time"; on-behalf-of access; system of record incl. MCP servers | partial — 09 policies + receipts + REJECT-SELF; no runtime anomaly detection | 24 / 09 | Build agent-activity monitoring (24 spec of record) |
 | Genie Ontology / Business Semantics | "automatically created enterprise context layer… governed truth" | partial — 04 ontology is human-curated + provenance (exceeds); no shared semantics layer | 04 | RFP: business-semantics layer |
 | Lakeflow Connect · Designer · ZeroOps | managed CDC connectors; "AI-first authoring"; drift remediation, root causes | partial — 02/05 ship jobs + checks; CDC + drift remediation absent | 02 / 05 | RFP |
 | Spark Declarative Pipelines | "agents declare target data states"; compiler dry runs; Expectations | partial — 05 DAG + checks | 05 | RFP: declarative authoring lane |
-| Document Intelligence | "parse, extract and classify enterprise documents at scale with built-in governance" | **MISSING** | 06 suite / 08 | RDP |
+| Document Intelligence | "parse, extract and classify enterprise documents at scale with built-in governance" | `spec-only` (25, wave 2) | 25 | Build document pipeline (25 spec of record) |
 | Lakehouse//RT | "millisecond performance at massive scale… operational analytics and BI serving" | partial — 10 streaming; no serving layer | 10 | RDP |
 | Predictive optimization | "automatically rewrite data files to improve data layout" | **MISSING** | 20 | RFP (infra) |
-| Geospatial SQL functions | built-in SQL geospatial + `ai_query()` | **MISSING** | 03 | RFP: function catalog |
+| Geospatial SQL functions | built-in SQL geospatial + `ai_query()` | `spec-only` (27, wave 2) | 27 | Build function catalog under AEGIS (27 spec of record) |
 | OpenSharing interop (Linux Foundation) | share "data, models, agents"; "No Databricks account or license is required to consume" | gap — 21 is receipt-governed sharing; no open-protocol interop | 21 | decision: adopt open protocol vs receipt-only export |
-| Lakewatch SIEM · CustomerLake CDP | agentic SIEM vertical; agentic CDP + "Agentic Identity Resolution" | **MISSING** | none | decision: CUT/pending — outside current 28-screen scope (recorded like managed service) |
+| Lakewatch SIEM · CustomerLake CDP | agentic SIEM vertical; agentic CDP + "Agentic Identity Resolution" | `spec-only` (29 · 30, wave 2) | 29 · 30 | Build SIEM + CDP verticals (29/30 specs of record) |
 
 **Deltas to existing §2.1 rows (live site, 2026-12-16):**
 - *Lakeflow Jobs row* — gap **grows**: ZeroOps autonomous remediation + agent-operated orchestration (not just cron runner absence).

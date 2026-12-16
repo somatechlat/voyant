@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retrieval & AI Functions — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem active"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Retrieval & AI Functions</div>
+            <div class="mono muted" style="font-size:0.72rem">vector indexes · RAG playground · AI function catalog · embedding pipelines · AEGIS</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+
+        <div class="canvas">
+          <div class="kpis">
+            <div class="kpi"><div class="n">5</div><div class="l">vector indexes</div><div class="d">2.4M chunks · 4 fresh · 1 stale</div></div>
+            <div class="kpi"><div class="n">12</div><div class="l">AI functions</div><div class="d">AI · geospatial · forecasting · policy-classed</div></div>
+            <div class="kpi"><div class="n">94%</div><div class="l">respuestas con citas</div><div class="d">toda respuesta RAG cita chunks recuperados</div></div>
+            <div class="kpi"><div class="n">spec-only</div><div class="l">scheduler runner</div><div class="d">schedules almacenados · sin cron runner · gap honesto</div></div>
+          </div>
+
+          <div class="eyebrow mt28">Vector indexes</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead ok"><span class="mi sm">database</span></div><div class="body"><div class="t">idx-orders-emb · 384 dims</div><div class="s mono">1.2M rows · source orders-mart · freshness 12 min · pipeline emb-orders</div></div><div class="indicator ok">FRESH</div><button class="btn btn-ghost btn-xs"><span class="mi sm">refresh</span> Rebuild</button></div>
+            <div class="row"><div class="lead warn"><span class="mi sm">database</span></div><div class="body"><div class="t">idx-docs-legal · 768 dims</div><div class="s mono">420K chunks · source docs/contratos · freshness 3 d · pipeline emb-docs</div></div><div class="indicator warn">STALE</div><button class="btn btn-ghost btn-xs"><span class="mi sm">refresh</span> Rebuild</button></div>
+            <div class="row"><div class="lead ok"><span class="mi sm">database</span></div><div class="body"><div class="t">idx-prices-ec · 384 dims</div><div class="s mono">180K rows · source prices_ec · freshness 1 h · pipeline emb-prices</div></div><div class="indicator ok">FRESH</div><button class="btn btn-ghost btn-xs"><span class="mi sm">refresh</span> Rebuild</button></div>
+          </div>
+
+          <div class="eyebrow mt28">RAG playground · query → chunks con citas → respuesta AEGIS</div>
+          <div class="card">
+            <div class="kv"><span class="k">query</span><span class="v mono">¿cuál es la política de devoluciones para precios?</span></div>
+            <div class="kv"><span class="k">retrieved</span><span class="v mono">3 chunks · idx-docs-legal · score 0.82</span></div>
+            <div class="kv"><span class="k">citas</span><span class="v mono">c-12 contrato-marco cláusula 4 · c-15 anexo B</span></div>
+            <div class="kv"><span class="k">answer</span><span class="v mono">bajo AEGIS policy · deny-overrides fail-closed · campos personales [MASKED]</span></div>
+            <div class="receipt mt12"><b>RECEIPT</b> retrieval con citas · AEGIS aplicado · campos enmascarados jamás se revelan · undo = nuevo recibo</div>
+          </div>
+
+          <div class="eyebrow mt28">AI function catalog · AI · geospatial · forecasting</div>
+          <div class="card" style="padding:6px 10px">
+            <table class="dtable">
+              <tr><th>Function</th><th>Class</th><th>Policy</th><th>Last use</th></tr>
+              <tr><td class="mono">ai_answer(query)</td><td>AI</td><td class="mono">AEGIS read</td><td class="mono">2 min</td></tr>
+              <tr><td class="mono">ai_extract(doc)</td><td>AI</td><td class="mono">AEGIS read+mask</td><td class="mono">1 h</td></tr>
+              <tr><td class="mono">geo_within(point, region)</td><td>geospatial</td><td class="mono">AEGIS read</td><td class="mono">3 h</td></tr>
+              <tr><td class="mono">forecast(series, horizon)</td><td>forecasting</td><td class="mono">AEGIS read</td><td class="mono">1 d</td></tr>
+            </table>
+          </div>
+
+          <div class="eyebrow mt28">Embedding pipelines · source → chunk → embed → index</div>
+          <div class="card">
+            <div class="kv"><span class="k">emb-orders</span><span class="v mono">orders-mart → chunk 512 → embed → idx-orders-emb · diario 02:00</span></div>
+            <div class="kv"><span class="k">emb-docs</span><span class="v mono">docs/contratos → chunk 1K → embed → idx-docs-legal · semanal</span></div>
+            <div class="kv"><span class="k">schedule</span><span class="v mono">almacenado · runner spec-only · gap (paridad 19)</span></div>
+            <div class="receipt mt12"><b>DUAL-DRIVE</b> · el agente construye/rebuild indexes y corre retrieval · publicar función, borrar índice y cambiar policy class es humano (human-only)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">functions</span>
+          <div class="t">Inspector · function detail</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+        <div class="eyebrow">ai_answer · AI class</div>
+        <div class="card">
+          <div class="kv"><span class="k">signature</span><span class="v mono">ai_answer(query text, max_tokens int)</span></div>
+          <div class="kv"><span class="k">policy class</span><span class="v mono">AEGIS read · cambio human-only</span></div>
+          <div class="kv"><span class="k">examples</span><span class="v mono">2 · query devoluciones · query garantías</span></div>
+          <div class="kv"><span class="k">usage receipts</span><span class="v mono">1,204 invocaciones · r-8855 → ledger 15</span></div>
+        </div>
+        <div class="eyebrow mt20">Index detail · idx-docs-legal</div>
+        <div class="card">
+          <div class="kv"><span class="k">dims / chunks</span><span class="v mono">768 · 420K</span></div>
+          <div class="kv"><span class="k">rebuild jobs</span><span class="v mono">3 · último 2026-12-16 02:00 · ok 4m12s</span></div>
+          <div class="kv"><span class="k">freshness</span><span class="v mono">3 d · STALE · unknown ≠ 0</span></div>
+          <button class="btn btn-ghost btn-sm mt12"><span class="mi sm">refresh</span> Rebuild index</button>
+          <div class="receipt mt12"><b>REJECT-SELF</b> · el agente propone funciones · publicar al catálogo es humano · AC-AG-003</div>
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Retrieval & AI Functions</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">refresh</span> Rebuild index</button>
+          <button class="btn btn-sm"><span class="mi sm">search</span> Run RAG query</button>
+          <button class="btn btn-sm"><span class="mi sm">account_tree</span> New pipeline</button>
+          <button class="btn btn-sm"><span class="mi sm">add_circle</span> Propose function</button>
+          <button class="btn btn-sm"><span class="mi sm">receipt_long</span> Usage receipts</button>
+          <button class="btn btn-sm"><span class="mi sm">publish</span> Publish function</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">¿Qué chunks sostienen la respuesta sobre devoluciones?</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Recuperé 3 chunks de <b>idx-docs-legal</b> (score 0.82): <b>c-12</b> contrato-marco cláusula 4 y <b>c-15</b> anexo B sostienen la respuesta. Campos personales quedan <b>[MASKED]</b> por AEGIS. Propongo además reindexar idx-docs-legal (STALE 3 d) — rebuild es de mi lado, pero <b>publicar una función al catálogo es solo humano</b>.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.retrieval.rag_query <span style="margin-left:auto">0.9s</span></div>
+              <div class="tool-body">idx-docs-legal: 3 chunks · score 0.82 · citations c-12 c-15
+answer under AEGIS read+mask · masked fields kept masked
+rebuild proposal drafted · publish function = human approve required</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> retrieval r-8860 registrado con citas · REJECT-SELF · publicar ai_extract_v2 al catálogo lo haces tú · undo = nuevo recibo</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

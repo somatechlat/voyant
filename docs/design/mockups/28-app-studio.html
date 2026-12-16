@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App Studio — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem active"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">App Studio</div>
+            <div class="mono muted" style="font-size:0.72rem">apps · Git → build → deploy · runtime logs · auth binding · data bindings · agent slots</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+
+        <div class="canvas">
+          <div class="kpis">
+            <div class="kpi"><div class="n">7</div><div class="l">apps</div><div class="d">5 live · 1 draft · 1 paused</div></div>
+            <div class="kpi"><div class="n">14</div><div class="l">deploys / 7 d</div><div class="d">Git commit → build → deploy</div></div>
+            <div class="kpi"><div class="n">9</div><div class="l">data bindings</div><div class="d">cada uno con policy AEGIS</div></div>
+            <div class="kpi"><div class="n">2</div><div class="l">agent slots</div><div class="d">apps que hospedan YACHAQ.AI</div></div>
+          </div>
+
+          <div class="eyebrow mt28">Apps</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead ok"><span class="mi sm">widgets</span></div><div class="body"><div class="t">app-ventas-andes · Python UI</div><div class="s mono">owner María Ruiz · runtime serverless · ventas.andes.acme.ec · 12.40 USD/mes</div></div><div class="indicator ok">LIVE</div><button class="btn btn-ghost btn-xs"><span class="mi sm">description</span> Logs</button><button class="btn btn-primary btn-xs"><span class="mi sm">rocket_launch</span> Deploy</button></div>
+            <div class="row"><div class="lead warn"><span class="mi sm">widgets</span></div><div class="body"><div class="t">app-precios-ec · Python UI</div><div class="s mono">owner Diego Vásquez · draft · sin URL · 0.00 USD</div></div><div class="indicator warn">DRAFT</div><button class="btn btn-ghost btn-xs"><span class="mi sm">description</span> Logs</button><button class="btn btn-primary btn-xs"><span class="mi sm">rocket_launch</span> Deploy</button></div>
+            <div class="row"><div class="lead"><span class="mi sm">widgets</span></div><div class="body"><div class="t">app-extract-hub · Python UI</div><div class="s mono">owner svc-build · paused · 3.10 USD/mes</div></div><div class="indicator info">PAUSED</div><button class="btn btn-ghost btn-xs"><span class="mi sm">description</span> Logs</button><button class="btn btn-ghost btn-xs"><span class="mi sm">history</span> Rollback</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Deploy pipeline · Git → build → deploy</div>
+          <div class="card">
+            <div class="kv"><span class="k">commit</span><span class="v mono">a3f9c21 · fix binding policy · main</span></div>
+            <div class="kv"><span class="k">build</span><span class="v mono">ok · 2m14s · Python UI frameworks (configurable)</span></div>
+            <div class="kv"><span class="k">deploy staging</span><span class="v mono">ok · v12 · smoke 6/6</span></div>
+            <div class="kv"><span class="k">deploy production</span><span class="v mono">human-only · propuesta pendiente</span></div>
+            <div class="kv"><span class="k">rollback</span><span class="v mono">v12 → v11 · undo = nuevo recibo</span></div>
+            <div class="receipt mt12"><b>DUAL-DRIVE</b> · el agente redacta código/config y propone deploys · desplegar a producción es humano (human-only) · REJECT-SELF</div>
+          </div>
+
+          <div class="eyebrow mt28">Auth binding · OIDC / SSO</div>
+          <div class="card">
+            <div class="kv"><span class="k">OIDC / SSO</span><span class="v mono">acme-ec · dominio verificado</span></div>
+            <div class="kv"><span class="k">service principals</span><span class="v mono">auto-gestión · rotación 90 d · sin secretos en UI</span></div>
+            <div class="kv"><span class="k">session</span><span class="v mono">user-level permissions · on-behalf-of</span></div>
+            <div class="kv"><span class="k">auth changes</span><span class="v mono">human-only · fail-closed si el policy store cae</span></div>
+            <div class="receipt mt12"><b>REJECT-SELF</b> · el agente jamás cambia auth ni otorga bindings de su propia app · AC-AG-003</div>
+          </div>
+
+          <div class="eyebrow mt28">Governed data bindings · AEGIS</div>
+          <div class="card" style="padding:6px 10px">
+            <table class="dtable">
+              <tr><th>Dataset</th><th>Mode</th><th>Policy</th><th>Status</th></tr>
+              <tr><td class="mono">orders-mart</td><td>read</td><td class="mono">AEGIS row-level</td><td><span class="indicator ok">GRANTED</span></td></tr>
+              <tr><td class="mono">prices_ec</td><td>read+write</td><td class="mono">AEGIS cell-level</td><td><span class="indicator warn">PENDING</span></td></tr>
+              <tr><td class="mono">customers</td><td>read</td><td class="mono">AEGIS mask email</td><td><span class="indicator ok">GRANTED</span></td></tr>
+            </table>
+          </div>
+
+          <div class="eyebrow mt28">Agent embedding slots · template gallery</div>
+          <div class="card">
+            <div class="kv"><span class="k">app-ventas-andes</span><span class="v mono">slot YACHAQ.AI habilitado · 9 tools · voyant.inbox</span></div>
+            <div class="kv"><span class="k">app-extract-hub</span><span class="v mono">slot sin habilitar</span></div>
+            <div class="kv"><span class="k">templates</span><span class="v mono">tpl-ventas · tpl-datagrid · tpl-agent-chat · Python UI frameworks</span></div>
+            <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo slot de agente para ambos carriles · otorgar bindings y auth es humano (human-only) · el agente propone</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">rocket_launch</span>
+          <div class="t">Inspector · app detail</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+        <div class="eyebrow">app-ventas-andes · LIVE · v12</div>
+        <div class="card">
+          <div class="kv"><span class="k">runtime</span><span class="v mono">managed serverless · auth integrada [spec-only · gap]</span></div>
+          <div class="kv"><span class="k">owner</span><span class="v mono">María Ruiz · Admin</span></div>
+          <div class="kv"><span class="k">versions</span><span class="v mono">v12 actual · v11 rollback disponible</span></div>
+          <div class="kv"><span class="k">runtime logs</span><span class="v mono">14:32:08 · 3 errores 401 · spec-only · gap</span></div>
+          <div class="kv"><span class="k">cost</span><span class="v mono">12.40 USD/mes · atribuido a acme-prod</span></div>
+        </div>
+        <div class="eyebrow mt20">Deploy stages · a3f9c21</div>
+        <div class="card">
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">Git commit · a3f9c21</div><div class="s mono">main · fix binding policy</div></div><div class="indicator ok">OK</div></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">build · 2m14s</div><div class="s mono">Python UI frameworks (configurable)</div></div><div class="indicator ok">OK</div></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">deploy staging · v12</div><div class="s mono">smoke 6/6</div></div><div class="indicator ok">OK</div></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">deploy production</div><div class="s mono">human-only · propuesta del agente pendiente</div></div><div class="indicator warn">GATE</div></div>
+          <button class="btn btn-primary btn-xs mt12"><span class="mi sm">task_alt</span> Deploy production</button>
+          <div class="receipt mt12"><b>RECEIPT</b> propuesta de deploy v12 registrada · producción lo firma un humano · undo = rollback v11 como nuevo recibo</div>
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · App Studio</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">add_circle</span> New app</button>
+          <button class="btn btn-sm"><span class="mi sm">dashboard_customize</span> Use template</button>
+          <button class="btn btn-sm"><span class="mi sm">rocket_launch</span> Propose deploy</button>
+          <button class="btn btn-sm"><span class="mi sm">description</span> View logs</button>
+          <button class="btn btn-sm"><span class="mi sm">history</span> Rollback</button>
+          <button class="btn btn-sm"><span class="mi sm">link</span> Grant binding</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">¿Listo app-ventas-andes para producción?</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">El build pasó (2m14s) y el commit <b>a3f9c21</b> está en staging v12 con smoke 6/6. Falta el binding <b>prices_ec</b> (read+write, AEGIS cell-level) — otorgar bindings es <b>solo humano</b>. Dejé la propuesta de deploy con el diff de bindings; <b>desplegar a producción lo firmas tú</b> (REJECT-SELF).</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.apps.deploy_status <span style="margin-left:auto">0.7s</span></div>
+              <div class="tool-body">app-ventas-andes v12 · build ok 2m14s · smoke 6/6
+bindings: orders-mart GRANTED · prices_ec PENDING · customers GRANTED
+deploy proposal drafted · production deploy = human approve required</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> propuesta de deploy v12 registrada · decisión humana pendiente · undo = rollback v11 como nuevo recibo</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>
