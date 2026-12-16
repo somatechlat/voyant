@@ -40,6 +40,17 @@ plus freeze/limit actions that are **human-only**.
 - **US-24-D** *Auditor:* "As an auditor, I follow every tool call from verdict to receipt link and I
   see honestly that per-tool cost attribution is a declared gap, not a shipped number."
 
+**Ownership (single-owner map, `research/2026-12-16-overlap-adjudication.md` §2):**
+- **O-06 — the tool-call / policy trace row is owned here** and specified once as ONE shared
+  read-only component (§1.3); `00`/`01`/`07` embed it — never a second renderer with a second field
+  set.
+- **O-07 — agent/LLM-dimension spend measurement is owned here** (the spend ledger). `01`/`00` KPIs
+  read this ledger; `12`'s spend charts consume it. Compute-dimension spend is `20`'s (O-08).
+- **O-01 freeze pill is read-only here:** this screen renders the global-freeze state as a
+  read-only pill fed by `01`'s single freeze command id — it never renders a freeze-all control of
+  its own. The per-agent `Freeze agent` action invokes `07`'s single suspend command id (O-02, one
+  receipt id).
+
 ### 1.1 DUAL-DRIVE (VOY-UIUX-D-01) — agent lane / human lane / meeting points
 
 | Lane | Surface on this screen | Powers | Limits |
@@ -64,14 +75,35 @@ System Settings)** (VOY-UIUX-D-02).
 | VOY-24-002 | The rate-limit + quota surface shall render per-agent limits (calls/min, burst, tokens/day) and enforce over-quota **fail-closed** DENY + receipt | AC-24-002 |
 | VOY-24-003 | Guardrail policies shall render allow/deny tool classes and egress rules; a denied class is refused **fail-closed** with zero result leakage | AC-24-003 |
 | VOY-24-004 | The on-behalf-of matrix shall show which agent acts as which principal under user-level permissions, and shall refuse agent→admin escalation fail-closed | AC-24-004 |
-| VOY-24-005 | The anomaly feed shall render prompt-injection · jailbreak · unusual-access detections with severity + triage actions; anomaly closure is **human-only** | AC-24-005 |
-| VOY-24-006 | The tool-call trace viewer shall show every MCP call with verdict, on-behalf-of principal, tokens/cost and receipt link | AC-24-006 |
-| VOY-24-007 | The system-of-record catalog shall list agents, MCP servers and tools with policy classes and charter versions | AC-24-007 |
+| VOY-24-005 | The **standing** (always-on runtime) anomaly feed shall render prompt-injection · jailbreak · unusual-access detections with severity + triage actions; anomaly closure is **human-only** | AC-24-005 |
+| VOY-24-006 | The tool-call trace viewer shall render every MCP call through the ONE shared read-only trace-row component (O-06, §1.3): verdict, on-behalf-of principal, tokens/cost and receipt link | AC-24-006 |
+| VOY-24-007 | The system-of-record catalog shall list agents, MCP servers and tools with policy classes and charter versions, and shall display **durable/parked runs** as a first-class `awaiting signal` state (never silently queued) | AC-24-007 |
 | VOY-24-008 | Freeze / rate-limit / guardrail edit / anomaly closure shall be **human-only**; the agent lane may read and propose only and never touches its own guardrails, limits or anomalies (AC-AG-003 REJECT-SELF) | AC-24-008 |
 | VOY-24-009 | Every policy mutation and closure shall write a receipt with `audit_id` + before/after; undo shall be a new receipt (forward-only) | AC-24-009 |
 | VOY-24-010 | Policy-store outage shall render the degraded fail-closed banner and disable every mutation button | AC-24-010 |
 | VOY-24-011 | JWT↔`X-Tenant-ID` mismatch shall render the hard 403 denial card with request id | AC-24-011 |
 | VOY-24-012 | A dropped live channel shall set the `Offline` badge and disable mutating controls while keeping the last trace readable and timestamped | AC-24-012 |
+| VOY-24-013 | This spend ledger shall be the ONE agent/LLM-dimension spend truth (O-07): `01`/`00` KPIs and `12` spend charts read it; no surface composes an independent spend number | AC-24-013 |
+| VOY-24-014 | Budget enforcement shall match the vendor bar and exceed it: **block-usage** (over-budget dispatch is DENY'd fail-closed, never just alarmed), webhook/email actions, shared + per-user thresholds (must-match) **and per-agent budgets** (exceed — no studied vendor ships per-agent) | AC-24-014 |
+| VOY-24-015 | Every trace row shall carry **trace→data-version lineage**: a link from the call to the data version(s) it read or wrote (lineage edge), so a verdict is followable to the exact dataset state | AC-24-015 |
+
+### 1.3 Shared component — tool-call / policy trace row (O-06 · spec of record)
+
+ONE shared **read-only** component, specified here and embedded by `00`/`01`/`07` (and rendered
+natively here): no screen renders a trace row of its own. Per-call row schema — four fields, always
+all four, never a subset:
+
+| Field | Content | Honesty rule |
+|---|---|---|
+| `verdict` | `ALLOW` / `DENY` / `ASK` + the policy ref that decided (e.g. `política ABAC r-4`) | verdict is the service's; the UI never invents a PASS on a DENY (N-02) |
+| `on-behalf-of` | the principal the agent acted as (user-level permissions) | `any agent → admin principal` renders DENY |
+| `tokens / cost` | tokens and cost of the call | per-tool cost attribution is `spec-only · gap` until billing telemetry exists — never an estimate as measured |
+| `receipt link` | `r-8851 → ledger 15` | a denied call has no receipt (the tool never ran) and shows zero result leakage |
+
+The component is read-only in every host (no inline editing, no inline decision), fully
+keyboard-navigable, and identical in both lanes. **Trace→data-version lineage (VOY-24-015):** each
+row deep-links the data version(s) the call read or wrote, so any verdict is followable to the exact
+dataset state.
 
 ## 2. High-fidelity annotated mock (from `24-agent-ops.html`, abridged)
 
@@ -116,7 +148,7 @@ System Settings)** (VOY-UIUX-D-02).
 |---|---|---|
 | `Triage` (anomaly row ×3) | primary xs | Classify + route the detection (`anom-118` prompt-injection HIGH · `anom-117` jailbreak MED · `anom-115` unusual access MED) → triage receipt; does **not** close the anomaly |
 | `Cerrar` (anomaly row ×3) | ghost xs | Close the anomaly — **human-only**; hidden (not disabled) for the detecting agent (AC-AG-003) and refused fail-closed API-side |
-| `Freeze agent` (tool-sheet) | sm | Freeze one agent — sessions paused, grants held (J5) — **human-only**; agent-issued call refused with denial receipt |
+| `Freeze agent` (tool-sheet) | sm | Freeze one agent — sessions paused, grants held (J5) — **human-only**; invokes `07`'s single suspend command id (O-02, one receipt id); agent-issued call refused with denial receipt. No freeze-all control exists here — the frozen state is a read-only pill fed by `01` (O-01) |
 | `Set rate limit` (tool-sheet) | sm | Edit calls/min · burst · tokens/day per agent — **human-only** policy mutation → receipt + approval item |
 | `Edit guardrails` (tool-sheet) | sm | Edit allow/deny tool classes + egress — **human-only**; the agent never edits its own guardrails (REJECT-SELF) |
 | `Open trace` (tool-sheet) | sm | Open the tool-call trace viewer in the inspector (call-7741 class) with verdict + receipt link |
@@ -136,7 +168,9 @@ it is fail-closed by law.
 
 **Guardrail policy** (via `Edit guardrails`): `allow tool classes` `read · query · extract` · `deny
 tool classes` `destructive · delete · secrets · fail-closed` · `egress` `solo *.acme.ec · resto DENY
-+ auditoría` · `kill switch` `Freeze all · segundos · reversible · human-only`. Egress patterns are
++ auditoría` · `kill switch` `Freeze all · segundos · reversible · human-only` (read-only policy row:
+the freeze *control* is `01`'s ONE command id — this screen renders the frozen state as a **read-only
+pill**, O-01). Egress patterns are
 host globs; a call whose egress host is not matched is DENY'd at the gateway with zero result
 leakage (`09 §1`).
 
@@ -176,7 +210,7 @@ Nothing auto-closes; a detection the agent surfaced stays open until a human clo
 | `Triage` | ✔ | ✔ | ✖ | ✔ triage-assist only (classify + route) |
 | `Cerrar` / `Close anomaly` | ✔ | ✔ | ✖ | ✖ **never its own** (AC-AG-003) — hidden + refused |
 | `Set rate limit` / `Edit guardrails` | ✔ **human-only** | ✔ | ✖ | ✖ propose only (`pending-approval`) |
-| `Freeze agent` / Freeze all kill switch | ✔ **human-only** | ✔ | ✖ | ✖ propose only |
+| `Freeze agent` (launches `07`'s suspend command id, O-02) / frozen-state pill (read-only, O-01) | ✔ **human-only** | ✔ | ✖ | ✖ propose only |
 | On-behalf-of grant changes | ✔ (via 07 Grant Studio) | ✔ request | ✖ | ✖ never self-grant |
 | Bind credentials / secrets anywhere | **human-only** (`09 §6`) | ✖ | ✖ | ✖ never sees secrets |
 
@@ -351,11 +385,14 @@ model brand string.
 | AC-24-002 | The rate-limit surface renders calls/min, burst and tokens/day per agent and an over-quota call is DENY'd fail-closed with a receipt — never degraded service. |
 | AC-24-003 | Guardrail rows render allow/deny tool classes + egress; a denied class or non-matching egress host is refused at the gateway with zero result leakage. |
 | AC-24-004 | The on-behalf-of matrix shows agent→principal rows under user-level permissions, and `any agent → admin principal` renders DENY fail-closed. |
-| AC-24-005 | The anomaly feed renders prompt-injection / jailbreak / unusual-access detections with severity + `Triage`; `Cerrar` / `Close anomaly` are human-only and the detecting agent sees no close affordance. |
-| AC-24-006 | The trace viewer shows every MCP call with agent, on-behalf-of principal, verdict + policy ref, tokens/cost and receipt link (`r-8851 → ledger 15`). |
-| AC-24-007 | The system-of-record catalog lists agents, MCP servers and tools with policy classes and charter versions (`80 tools verificados`, §10). |
+| AC-24-005 | The standing anomaly feed renders prompt-injection / jailbreak / unusual-access detections with severity + `Triage`; `Cerrar` / `Close anomaly` are human-only and the detecting agent sees no close affordance. |
+| AC-24-006 | The trace viewer renders every MCP call through the ONE shared read-only trace-row component (O-06, §1.3) — verdict + policy ref, on-behalf-of principal, tokens/cost and receipt link (`r-8851 → ledger 15`) — with the same four fields on every embedding screen. |
+| AC-24-007 | The system-of-record catalog lists agents, MCP servers and tools with policy classes and charter versions (`80 tools verificados`, §10), and durable/parked runs render `awaiting signal` as a first-class state — never silently queued. |
 | AC-24-008 | Freeze / rate-limit / guardrail edit / anomaly closure are human-only; the agent lane proposes only, and REJECT-SELF is enforced twice — affordance hidden AND service fail-closed with a denial receipt (AC-AG-003). |
 | AC-24-009 | Every policy mutation and closure writes a receipt with `audit_id` + before/after to ledger 15, and undo is a new receipt (forward-only). |
 | AC-24-010 | Policy-store outage renders the degraded fail-closed banner and disables every mutating button; no optimistic policy render occurs. |
 | AC-24-011 | JWT↔`X-Tenant-ID` mismatch renders the hard 403 denial card with reason + request id and shows no data. |
 | AC-24-012 | A dropped live channel sets the `Offline` badge within `motion.duration.slow`, disables mutations, and keeps the last trace readable with its capture timestamp. |
+| AC-24-013 | Every spend figure on `01`/`00` KPIs and `12` spend charts traces to this ledger (O-07); any surface without a ledger read renders `unavailable` — no independently composed spend number exists. |
+| AC-24-014 | Over-budget dispatch is DENY'd fail-closed (block-usage, with receipt) — never merely alarmed; thresholds render shared + per-user (must-match) and per-agent (exceed) with webhook/email actions; an agent never mutes its own budget alarm (G-14). |
+| AC-24-015 | Every trace row links to the data version(s) its call read or wrote (trace→data-version lineage) and the link resolves to the lineage edge in ledger 15. |

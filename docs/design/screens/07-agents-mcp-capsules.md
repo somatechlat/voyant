@@ -21,6 +21,17 @@ the platform.
 - **US-07-D** *Incident commander (J5):* "As IC, I suspend an agent (sessions paused, grants held), revoke grants with typed confirmation, and keep receipts forever."
 - **US-07-E** *Agent (API principal):* "As an agent, I discover only the tools I may execute and request — never grant — permissions."
 
+**Ownership (single-owner map, `research/2026-12-16-overlap-adjudication.md` §2):**
+- **O-02 — per-agent suspend/kill lifecycle is owned here** (the state machine + the live spine
+  `POST /capsules/{id}/suspend|archive`). `01`/`24` render the *same action* (one command id, one
+  receipt id) or a deep link — never a second endpoint behind a racing button. The **global** freeze
+  is NOT here: that is `01`/O-01's single command id.
+- **O-03 — agent activation decision is owned here: J3 ends at the human activation approval on this
+  screen.** `08` provides gate *evidence* only (never the decision); `01` shows the status badge.
+- **O-42 — fleet/agent inventory is owned here** (definitions + lifecycle truth, one column set).
+  `01` renders the runtime view of this inventory; `24` renders the policy-class view. There is one
+  agent list.
+
 ### 1.1 DUAL-DRIVE (VOY-UIUX-D-01) — agent lane / human lane / meeting points
 
 | Lane | Surface on this screen | Powers | Limits |
@@ -29,6 +40,19 @@ the platform.
 | Human-driven | Provisioning Studio wizard · Grant Studio · lifecycle buttons · Approvals Inbox · MCP Playground · marketplace (one tool set, two drivers — `VOY-UIUX-AR-04`) | authors the same charters/grants/permission sets; Grant / Revoke / Break-glass; Certify/Activate/Suspend/Archive (admin-only); decides approvals; invokes permitted tools in the Playground | same receipts as the agent lane; destructive actions typed-confirmed with cascade preview; a human-authored activation still passes the CRUCIBLE eval gate (J3) |
 
 **Where the lanes meet:** (1) **approval gates** — every grant change / permission-set attach / tool-toggle request, capsule install, activation and break-glass grant lands `pending-approval` in Approvals Inbox (screen 14); the proposing agent's approve affordance is absent and the API refuses (REJECT-SELF, AC-AG-003). (2) **shared receipts** — both lanes write the same receipts (`audit_id`, `policy_refs`, before/after) into the one ledger (screen 15); revoke/undo is a new receipt, never a silent revert. Model choice is never a surface: the agent definition's `model` field is configuration — **LLM (configurable, System Settings)**, screen 18 (VOY-UIUX-D-02).
+
+### 1.2 Requirement register (adopted control-plane contracts — shall)
+
+Adoption sources are feature-level only (`research/2026-12-16-exceeds-register.md` §0 law): no vendor
+code is copied; each row is a clean-room requirement.
+
+| ID | Requirement (shall) | AC |
+|---|---|---|
+| VOY-UIUX-F-07-08 | The tool-grant picker (Grant Studio / Tools tab) shall be a typed, per-agent **grant picker** (Palantir-class): every tool grant is explicit, scoped, expirable and previewed before it takes effect; ungranted tools stay invisible | AC-07-011 |
+| VOY-UIUX-F-07-09 | Publish of an agent definition or capsule shall be **policy-blocked on provenance**: a publish whose provenance is incomplete, or whose plan violates a provenance/compile-time policy block (mask/RLS/class), is refused *before* execution — the block lives in the plan, never discovered at runtime | AC-07-012 |
+| VOY-UIUX-F-07-10 | Execution shall follow **plan → execute with a pre-flight risk rating** (IOMETE adoption): every plan renders its risk rating to the human before `execute`, and risky steps route to the approval gate | AC-07-013 |
+| VOY-UIUX-F-07-11 | Every write-class tool call shall require **confirm-before-write** (typed confirmation for destructive classes) before it executes | AC-07-014 |
+| VOY-UIUX-F-07-12 | A guardrail verdict of `ASK` class shall **interrupt the agent in-flight** mid-run and route that step to a human decision (Databricks ASK-class adoption); REJECT-SELF applies to the decision — the interrupted agent never approves its own continuation | AC-07-015 |
 
 ## 2. High-fidelity annotated mock — Agent Provisioning Studio + Agent Control (the spine)
 
@@ -102,7 +126,7 @@ GRANT STUDIO (spec-only surface, live policy API)          AGENT DETAIL (shipped
 | `Approve / Reject / Request changes / View policy trace / Preview blast radius` | Approvals Inbox item controls (`09 §4`) | live API `PUT /approvals/{id}/approve|reject`; `Amend` + blast-radius = `spec-only` |
 | `Install capsule` (marketplace) | **Install = grant request**: creates the installation *and* an approval item for the grants it needs | live `POST /capsules/install` (permission `install:capsule`); approval wiring `spec-only` |
 | `Run` (capsule) | Executes installed capsule, returns instance to poll | live `POST /capsules/run` (`execute:research`) |
-| `Suspend (global kill)` | Freezes fleet: sessions paused, grants held (J5) | `spec-only` UI over `POST /capsules/{id}/suspend` |
+| `Suspend` (per-agent) | Freezes ONE agent: sessions paused, grants held (J5) — invokes the single suspend command id owned here (O-02); `01`/`24` launch the same id | `spec-only` UI over `POST /capsules/{id}/suspend` |
 | Playground `Invoke` | Calls `POST /mcp-gateway/tools/call` and shows the receipt | `spec-only` rewire (shipped playground calls non-existent `/mcp/…` — see §10) |
 
 ## 5. Forms & fields
@@ -141,9 +165,10 @@ GRANT STUDIO (spec-only surface, live policy API)          AGENT DETAIL (shipped
 | `Esc` | Close drawer/modal (shipped `Esc` handlers) |
 | `?` | Keyboard overlay |
 
-Confirmation law: destructive actions (Archive, Delete, Revoke-cascade, global kill) require typed
+Confirmation law: destructive actions (Archive, Delete, Revoke-cascade, per-agent Suspend) require typed
 confirmation (`DELETE <agent-id>` per `09 §4`) + cascade preview listing sessions/grants/capsules
-affected. Receipts are never deleted.
+affected. Receipts are never deleted. The fleet-wide freeze is not a control of this screen — it is
+`01`'s ONE command id (O-01), launched from `00`/`18`/`20`.
 
 ## 8. Permission & tenant matrix (`09 §7`, extended)
 
@@ -259,7 +284,7 @@ sequenceDiagram
   participant MC as Mission Control / Agent Control
   participant F as Kill & Forensics
   participant AU as /audit + /lineage
-  H->>MC: Anomaly → Freeze global kill or Suspend per agent
+  H->>MC: Anomaly → Freeze all via 01 command id or Suspend per agent
   MC->>AU: sessions paused, grants held fail-closed
   H->>F: Session replay - what the agent saw and called + policy decisions
   F->>AU: snapshot + export evidence pack
@@ -329,3 +354,8 @@ Telemetry: `agent.lifecycle.transition` (from→to, actor, role), `grant.request
 | AC-07-008 | The effective-permission simulator's before/after diff equals what `POST /governance/abac/evaluate` (and `/rls/check`, `/cell-security/check`) return for the same subject. |
 | AC-07-009 | Capsule install renders its grant requests as `pending-approval` items; uninstalled (`DELETE /capsules/installed/{id}`) revokes them. |
 | AC-07-010 | Secrets/credentials never appear in any state of this screen set, including policy traces and agent-rail proposals. |
+| AC-07-011 | The tool-grant picker renders each grant explicitly (tool, scope, expiry) and previews the effective delta before it takes effect; a tool without a grant is invisible, never greyed. |
+| AC-07-012 | A publish with incomplete provenance or a compile-time policy block (mask/RLS/class) is refused before execution with the blocking policy named — the refusal is a receipted DENY, never a runtime surprise. |
+| AC-07-013 | Every agent plan renders a pre-flight risk rating before `execute`; risky steps route to the approval gate and cannot execute unattended. |
+| AC-07-014 | Write-class tool calls require confirm-before-write (typed confirmation for destructive classes); an unconfirmed write never executes. |
+| AC-07-015 | An `ASK`-class guardrail verdict interrupts the run in-flight at that step and routes it to a human decision; the interrupted agent's own continue affordance is hidden and refused (REJECT-SELF, AC-AG-003). |

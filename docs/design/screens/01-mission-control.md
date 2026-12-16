@@ -3,7 +3,7 @@
 **Compliance:** ISO/IEC/IEEE 29148:2018 · ISO 9241-11 · ISO 9241-210 · ISO/IEC 25010:2023 · WCAG 2.2 AA
 **Status:** `spec-only` as a composed screen (Mission Control does not exist in `dashboard/src` today) — **every widget binds to verified live endpoints**, and the shipped primitives it aggregates are live (`dashboard/src/views/view-agents.ts` + `view-agents-tabs.ts` fleet/latency cards + `WS /ws/agents`; `view-dashboard.ts` service health). Kill & Forensics internals (session snapshot, context-window replay, evidence pack) are **`spec-only`** and tagged per row; live kill paths (`/capsules/{id}/suspend|archive`) are called out where they exist. No endpoint in this file is invented — each was verified against the route registry mounted in `apps/core/api.py` (introspected 2026-12-15).
 **Parent docs:** `docs/design/08-PALANTIR-BENCHMARK.md` (§5 Agent Stack, §7 Audit Explorer/Control Panel, §10) · `docs/design/09-AGENTIC-ADMIN.md` (§1, §4, §8) · `docs/design/10-FLOWS.md` (J5, J1).
-**ID scheme:** requirements `VOY-UIUX-F-01-01…-16`; acceptance criteria `AC-01-001…-15`.
+**ID scheme:** requirements `VOY-UIUX-F-01-01…-18`; acceptance criteria `AC-01-001…-17`.
 
 ---
 
@@ -17,7 +17,22 @@ Mission Control is the **one screen where the operator's work is legible and sto
 | US-01-2 | As a **principal**, one click **Freeze** pauses the whole fleet (fail-closed) while keeping evidence intact; per-agent Suspend is one more click (`09 §4`). |
 | US-01-3 | As an **auditor**, I replay any session step-by-step with the agent's **exact context window**, the policy decision for each call, and export an evidence pack that survives agent deletion (`08 §7` Audit Explorer parity). |
 | US-01-4 | As a **tenant admin**, I see each agent's permission state (grants, expiry, pending requests) inline so "why did it do that?" has an answer on the same screen (`09 §3`). |
-| US-01-5 | As a **cost owner**, I watch tokens, latency P50/P95/P99 and error rate per agent so runaway loops are visible before the invoice (fuel for `screens/12` Model & Cost Ops). |
+| US-01-5 | As a **cost owner**, I watch tokens, latency P50/P95/P99 and error rate per agent so runaway loops are visible before the invoice — and every spend tile reads its truth from `24` (agent/LLM, O-07) and `20` (compute, O-08); Mission Control never recomputes spend. |
+
+**Ownership (single-owner map, `research/2026-12-16-overlap-adjudication.md` §2):**
+- **O-01 — Global Freeze / Lift (tenant) is owned here.** This screen owns the freeze *semantics*
+  (what freezes, what a mid-write receipt does), the `frozen-before`/`frozen-after` receipt markers,
+  and the **missing global-freeze transaction (gap G4)** — the spec mandates one server-side
+  transactional freeze, and no client fan-out is acceptable evidence (AC-01-003). Every other freeze
+  affordance is a **launcher of ONE command id**: `00` palette `⌘⇧F` · `18` danger zone · `20` kill
+  switch; `24` renders a read-only frozen pill. One confirm phrase everywhere: `FREEZE <tenant-id>`
+  (G-01).
+- **O-05 — Session replay / forensics is owned here** (context window, snapshots, redaction,
+  evidence pack). `07` shows a session list + "Open in Mission Control" — never a second replay or
+  redaction code path.
+- **G-01 — freeze authority = tenant admin** (one role name from the canonical taxonomy of `17`,
+  O-20). KPI spend truth is *read* from `24` (agent/LLM dimension, O-07) and `20` (compute dimension,
+  O-08) — this screen composes no spend truth of its own (VOY-UIUX-F-01-17).
 
 ### 1.1 DUAL-DRIVE (VOY-UIUX-D-01) — agent lane / human lane / meeting points
 
@@ -66,7 +81,7 @@ Mission Control is the **one screen where the operator's work is legible and sto
 |---|---|---|
 | **F — Shell strip** | Global shell from `screens/00` (tenant truth, degraded banners) | `theme.light.surface-inverse`, `theme.light.danger`, `theme.light.warning` |
 | **A — Mission header** | Fleet summary line (active/waiting/frozen counts, spend), global controls, status banner slot | `theme.light.surface-card`, `theme.light.brand` (primary CTA fill `theme.light.text-on-brand`), `typography.family.display` (`typography.size.h2`, `typography.letterSpacing.title`), `shadow.sm` |
-| **B — Fleet feed** | One card per agent×session: state pill, tokens/s, P50/P95/P99, error rate, permission state (grant expiry, pending request), actor of last intervention; filters (state, risk class, agent, time range) | `theme.light.surface-card` / `surface-card-hover`, `theme.light.success`/`warning`/`danger` + `-bg` pills, `typography.family.mono` (metrics), `viz.1`–`viz.3` (series), `radius.md`, `spacing.3` |
+| **B — Fleet feed** | One card per agent×session: state pill, tokens/s, P50/P95/P99, error rate, permission state (grant expiry, pending request), actor of last intervention; filters (state, risk class, agent, time range). **Durable agent suspension (Palantir-class, VOY-UIUX-F-01-18):** a parked run renders a first-class `awaiting signal` state — suspended/durable agents are displayed as *parked awaiting a signal*, never silently dropped into a queue or hidden | `theme.light.surface-card` / `surface-card-hover`, `theme.light.success`/`warning`/`danger` + `-bg` pills, `typography.family.mono` (metrics), `viz.1`–`viz.3` (series), `radius.md`, `spacing.3` |
 | **C — Session inspector** | Tabs `Replay · Context · Permissions · Evidence`; timeline scrubber; **exact context window** panel; policy trace; receipt row; per-session controls | `theme.light.surface-elevated`, `theme.light.border-hover`, `theme.light.info`/`info-bg` (policy trace), `typography.family.mono` (context payloads), `motion.duration.deliberate` (scrub), `shadow.lg` |
 
 ## 4. Buttons, controls, forms
@@ -134,7 +149,7 @@ Selection state is URL-addressable: `/admin?screen=mission&session=sess_7f3a&ste
 | Snapshot session | ✔ | ✔ | ✖ 403 | ✖ | ✖ |
 | Export evidence pack | ✔ | ✖ 403 | ✖ | ✖ | ✖ |
 | Freeze agent (suspend) | ✔ (`require_role("voyant-admin")` on `/capsules/{id}/suspend`) | ✖ | ✖ | ✖ | ✖ (never self-govern) |
-| Global Freeze / Lift freeze | ✔ | ✖ | ✖ | ✖ | ✖ |
+| Global Freeze / Lift freeze | ✔ — **tenant admin** (G-01 freeze authority; canonical role per O-20) | ✖ | ✖ | ✖ | ✖ |
 | Kill session | ✔ | own agents | ✖ | ✖ | ✖ |
 | Archive / Certify / Activate capsule | ✔ (`voyant-admin` on certify/activate; `voyant-engineer` on create/import/export) | create/import/export | ✖ | ✖ | ✖ |
 
@@ -311,6 +326,8 @@ flowchart TD
 | AC-01-013 | Partial metric streams render `partial` badges and are excluded from tenant totals unless the badge is shown. |
 | AC-01-014 | Every one-click control in Region A/C is reachable and confirmable with keyboard only. |
 | AC-01-015 | Each action in the telemetry list appears in `GET /admin/audit` with actor, tenant, and target id. |
+| AC-01-016 | Every spend/KPI tile on this screen reads its value from `24` (agent/LLM spend, O-07) or `20` (compute spend, O-08) — or renders `unavailable`; Mission Control never composes or estimates spend itself (N-02). |
+| AC-01-017 | Durable/parked agent runs render the `awaiting signal` state in the fleet feed and its filters — a suspended agent is displayed as parked awaiting a signal, never silently queued or hidden (Palantir-class durable suspension). |
 
 ---
 

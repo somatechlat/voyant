@@ -65,10 +65,11 @@ never a vendor.
 | VOY-UIUX-F-17-03 | The manual form shall create the same invite artifact directly (human lane), receipted, with a stated expiry | AC-17-004 |
 | VOY-UIUX-F-17-04 | The pending list shall distinguish `agent-drafted` (act) from `manual invite` (sent) items with expiry dates and deep links to the decision surface | AC-17-005 |
 | VOY-UIUX-F-17-05 | The users table shall render name, role, tenant, status, last-seen with status as icon + label + text, and per-row actions hidden (never disabled) when unpermitted | AC-17-006 |
-| VOY-UIUX-F-17-06 | The roles matrix shall document the five roles (Admin · Operator · Analyst · Viewer · Service-account) with their powers and limits; role escalation shall require admin and render policy-trace verdicts truthfully | AC-17-007 |
+| VOY-UIUX-F-17-06 | The roles matrix shall document the five canonical roles (Admin · Operator · Analyst · Viewer · Service-account) with their powers and limits, plus the `role = System` platform tier; this document owns the canonical taxonomy (O-20) and its single `[inferred]` Keycloak mapping table (§5); role escalation shall require admin and render policy-trace verdicts truthfully | AC-17-007 |
 | VOY-UIUX-F-17-07 | The inspector shall show the role-change diff (before → after, scopes, lease, blast radius) computed from the draft — never hand-written | AC-17-008 |
 | VOY-UIUX-F-17-08 | Every user/role change (invite, approve, reject, amend, suspend, restore, revoke) shall write a receipt into the shared ledger (screen 15); undo is a new receipt | AC-17-009 |
 | VOY-UIUX-F-17-09 | The screen shall enforce tenant binding (`X-Tenant-ID` ↔ JWT) and fail-closed states per §6 with no optimistic rows | AC-17-010 |
+| VOY-UIUX-F-17-10 | An Operator may approve invites ONLY when the invite carries no derived role grants (pure membership); any role-bearing invite shall escalate to an Admin approver (G-07) | AC-17-011 |
 
 ## 2. High-fidelity annotated mock (dual-drive add-user · pending · users · roles · inspector)
 
@@ -181,7 +182,22 @@ Analyst · Viewer · Service account) · `tenant` (select from `GET /v1/admin/te
 | Viewer | `read masked · no export` |
 | Service account | `scoped · lease-bound · no login` |
 
-Backend role mapping (Keycloak realm roles) is `[inferred] · pinned at implementation` (`13 §10`).
+**Canonical taxonomy owner (O-20).** This document owns the canonical five-role set above plus one
+platform tier — `role = System` (the config-governance tier of `18`; NOT a tenant role: it governs
+platform configuration, never emergency freeze — G-01). Every other screen's permission matrix
+(`09`/`12`/`13`/`15`/`16`/`18`) references this set and never redefines it.
+
+**The ONE backend mapping table** (Keycloak realm roles) — `[inferred] · pinned at implementation`,
+cited from `13 §10`; this is the single `[inferred]` mapping in the product (O-20):
+
+| Canonical role (this file) | Keycloak / JWT realm mapping `[inferred]` |
+|---|---|
+| Admin | `voyant-admin` (shipped JWT role map, `13 §8`) |
+| Operator | `voyant-engineer` |
+| Analyst | `voyant-analyst` |
+| Viewer | `voyant-viewer` |
+| Service-account | client-credentials principal (`POST /v1/auth/token`) — no realm login |
+| `role = System` (platform tier) | `voyant-admin` + `write:settings` grant |
 
 ## 6. State matrix (all nine states, per `09 §8`)
 
@@ -219,7 +235,7 @@ Focus order: A → B → D → E → F → G → H → I → J → K/L (overlays
 | View users table + roles matrix | ✔ | ✔ | ✔ (masked) | ✔ (own tenant) | ✔ if `read:*` + permitted tool |
 | Draft invite/role change (Lane A) | ✔ | ✔ | ✖ | ✖ | ✔ **propose only** (draft tool, granted) |
 | Send manual invite (Lane B) | ✔ (`admin.users`) | ✖ | ✖ | ✖ | ✖ never |
-| Approve / Amend / Reject | ✔ | ✔ **if not the requester** (REJECT-SELF) | ✖ | ✖ | ✖ **never** (AC-AG-003; affordance hidden + service DENY) |
+| Approve / Amend / Reject | ✔ | ✔ **if not the requester** (REJECT-SELF); **G-07: pure-membership invites only** — an invite carrying any derived role grant escalates to an Admin approver | ✖ | ✖ | ✖ **never** (AC-AG-003; affordance hidden + service DENY) |
 | Edit role / Suspend / Restore | ✔ (`admin.users`) | ✖ | ✖ | ✖ | ✖ never (esc. requires admin) |
 | Revoke invite (undo) | ✔ | ✔ own drafts | ✖ | ✖ | ✖ |
 | Access audit / receipts | ✔ | ✔ own scope | ✔ (read) | ✔ (read + export) | ✔ read via granted tools |
@@ -246,7 +262,8 @@ in (`no login` per roles matrix).
   identical shape in both lanes.
 - **Escalation rule:** role escalation requires an admin approver; an agent whose draft elevates
   privileges always surfaces the `role escalation requires admin` policy-trace row before the
-  decision is possible.
+  decision is possible. G-07 applies to human approvers too: an Operator may approve only
+  pure-membership invites (no derived role grants); any role-bearing invite escalates to Admin.
 
 ## 10. API bindings (verified against mounted routers, inventory 2026-12-15)
 
@@ -407,7 +424,8 @@ where produced; `users.reject_self_blocked` records the attempted self-approval 
 | AC-17-004 | `Send invitation` (Lane B) creates the invite directly with actor=human, renders it in the pending list with its expiry date, and writes a receipt within one request. |
 | AC-17-005 | The pending list distinguishes `agent-drafted` (`act`) from `manual invite` (`sent`) items with expiry dates and deep links to the inspector decision card and `/approvals` (14). |
 | AC-17-006 | The users table renders status as icon + label + text (ACTIVE/SUSPENDED) and hides row actions the principal may not perform — never renders them disabled (no affordance leakage, `03 §1`). |
-| AC-17-007 | The roles matrix renders all five roles with their exact powers/limits, and a denied escalation renders `role escalation requires admin` with the service's verdict — the UI never shows PASS on a DENY (N-02). |
+| AC-17-007 | The roles matrix renders all five canonical roles with their exact powers/limits (plus the `role = System` platform tier, O-20), and a denied escalation renders `role escalation requires admin` with the service's verdict — the UI never shows PASS on a DENY (N-02). |
 | AC-17-008 | The inspector's role-change card shows before → after, scopes, lease and blast radius computed from the draft artifact; a mismatch between draft and rendered diff fails the contract test. |
 | AC-17-009 | Invite, approve, amend, reject, suspend, restore and revoke each write one receipt (decision, actor, lane, before/after, `undo: revoke invite`) into screen 15; undo is a new receipt, never a silent revert. |
 | AC-17-010 | JWT↔`X-Tenant-ID` mismatch renders the hard 403 card; policy-store outage renders the fail-closed banner and disables `Approve invite`, `Send invitation` and `Suspend` with no optimistic rows (parity `06a AC-06A-003`). |
+| AC-17-011 | An Operator's `Approve` affordance exists only for invites with no derived role grants (pure membership); any role-bearing invite renders `escalates to Admin` in the policy trace and its approve decision is Admin-only (G-07) — enforced fail-closed service-side. |

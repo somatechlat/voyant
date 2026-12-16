@@ -13,6 +13,10 @@
 |---|---|---|---|
 | 13.1 | Login (`view-login`, route `/admin/login`) | **live UI** | `POST /v1/auth/login`, `POST /v1/auth/token`, `POST /v1/auth/refresh`, `GET /v1/auth/me`, `POST /v1/auth/logout` (`apps/core/auth_api.py`) |
 | 13.2 | Session & Scoped-Session console (session chip, clearance scope) | `spec-only` | `Caller.markings`/`clearances`/`session_id` (`apps/mcp/gateway.py:120-186`), `X-Soma-Session-ID` (`apps/core/middleware.py`), AEGIS `Viewer.clearances` (`apps/governance/enforcement_types.py:76-103`) |
+
+**Ownership (O-21):** 13.2 is the **sole owner of the human/console session lifecycle** (scoped mint /
+end). The only other session verbs in the product are *views or narrow delegations* of this lifecycle:
+`16` revoke-own · `17` suspend cascade · `09-02` read-only. There is no second minting path.
 | 13.3 | Tenant & User admin | **live (read-only)** | `GET /v1/admin/tenants` (`apps/admin_panel/api_search.py:130`), `GET /v1/auth/me`; user CRUD is Keycloak-side (console CRUD `spec-only`) |
 | 13.4 | Check-access panel + effective-permission view | `spec-only` UI | `POST /v1/governance/abac/evaluate`, `POST /v1/governance/cell-security/check`, `POST /v1/governance/rls/check`, `GET /v1/mcp-gateway/tools/list` |
 | 13.5 | JWT ↔ `X-Tenant-ID` binding indicator (shell-level) | `spec-only` UI | `apps/core/security/tenant_binding.py` (403 on mismatch — shipped), `apps/core/middleware.py:43-73` |
@@ -34,10 +38,14 @@
 | Agent-driven | Agent rail + gateway discovery (`GET /v1/mcp-gateway/tools/list`, exact filtered set) — LLM (configurable, System Settings); client-credentials login `POST /v1/auth/token` | read-class tools `voyant.governance.schema`, `voyant.lineage`, `voyant.quotas.usage`, `voyant.quotas.tiers`, `voyant.ontology.objects.get/list`, `traverse`, `interfaces.list`; may check **itself** in the Check-access panel; approval-class writes route to screen 14 | **REJECT-SELF** — never requests-and-approves its own grants (AC-AG-003); never reads `keycloak_client_secret`; never mints scoped sessions; never widens its own markings (markings ride the resolved `Caller`); unpermitted tools are **invisible**, never greyed (§9) |
 | Human-driven | Login form (13.1), scoped-session builder (13.2), tenant admin (13.3), Check-access panel for any principal (13.4), binding chip (13.5), tool-sheet | sign in via Keycloak grant; mint/end scoped sessions (human-bound); run verdicts for humans **and** agents with the ordered AEGIS trace; export traces; user CRUD in Keycloak admin | no UI affordance can override the JWT ↔ `X-Tenant-ID` binding (server-enforced, `tenant_binding.py`); console user CRUD is `spec-only` (Keycloak admin today) |
 
-**Where the lanes meet:** (1) **approval gate** — grant requests and scoped-session activation proposed on
-the agent lane land in the Approvals Inbox (screen 14); the agent may request but only a human creates the
-grant; (2) **shared receipts** — both lanes write the same receipt shape (decision + before/after + verbatim
-policy trace) into the one ledger (screen 15), and the trace export is itself receipted (AC-13-008).
+**Where the lanes meet:** (1) **approval gate** — grant requests land in the Approvals Inbox (screen
+14); the agent may request but only a human creates the grant. **Scoped-session mint is HUMAN-BOUND,
+period (G-06):** an agent may only **REQUEST** a scoped session — the request lands in screen 14 as a
+`session_mint` approval item (`spec-only · gap` until the queue enum ships it — §5 of
+`research/2026-12-16-overlap-adjudication.md`) — and it **never** activates a scoped session;
+activation is always a human act on 13.2. (2) **shared receipts** — both lanes write the same receipt
+shape (decision + before/after + verbatim policy trace) into the one ledger (screen 15), and the trace
+export is itself receipted (AC-13-008).
 
 ## 3. High-fidelity annotated ASCII mocks
 
@@ -184,6 +192,13 @@ Interactions: every table row is `tabindex=0` with Enter/Space activation (shipp
 
 ## 8. Permission & tenant matrix
 
+> **Role names (O-20):** the columns below render the *shipped* JWT role map
+> (`voyant-admin`/`engineer`/`analyst`/`viewer`, `apps/core/security/auth.py`). The canonical product
+> taxonomy is the **five roles owned by `17`** — Admin · Operator · Analyst · Viewer · Service-account
+> — plus the `role = System` platform tier (config governance, `18`); the single `[inferred]` mapping
+> table between the canonical roles and Keycloak realm roles lives in `17 §5`. Matrices here and in
+> `09`/`12`/`15`/`16`/`18` only *reference* that canonical set — they never redefine it.
+
 | Capability | voyant-admin | voyant-engineer | voyant-analyst | voyant-viewer | Agent (API principal) |
 |---|---|---|---|---|---|
 | Login (human grant) | ✓ | ✓ | ✓ | ✓ | via `POST /auth/token` (client credentials) |
@@ -227,7 +242,7 @@ Invariants (shipped code, non-negotiable): JWT↔`X-Tenant-ID` mismatch → 403 
 |---|---|---|---|---|
 | 13.3 | §7 Users/Groups/Tokens/OAuth | Users table w/ attributes, preregistration, token lifecycle | CLONE (SIMPLIFY for v1) | Voyant principals include **agents** (client-credentials login `POST /auth/token`) — Palantir's user table has no agent-principal row. |
 | 13.4 | §7 Check access + Access graph | Requirements vs additional-data-requirements, green/failed dots, lineage drill | CLONE+AGENTIC | Our Check runs over **AEGIS layered verdicts** (rbac→abac→cell→classification) and accepts an *agent* as principal — the question Palantir's panel can't ask. |
-| 13.4 | §7 Granular policy builder | All/Any/NOT condition groups | CLONE | Backed by `/governance` policy CRUD (live). |
+| 13.4 | §7 Granular policy builder | All/Any/NOT condition groups | **NOT HERE (O-16)** | Policy authoring / ABAC builder is owned by `09` (O-16); 13.4 is **verdict-only** ("why can't X see this") — it renders the verdict + ordered trace and deep-links to 09 to author or change a policy. |
 | 13.2 | §7 Markings + scoped sessions | Clearance compartmentalization per session | CLONE (propagation = never-cut gap per `08 §9`) | Fail-closed by construction: unknown clearance never granted (`enforcement_decision.py:182`). |
 | 13.5 | §7 Audit/self-logging discipline | Forensic accountability | CLONE+AGENTIC | Binding violations are visible *before* the audit trail, in the shell. |
 
@@ -318,7 +333,7 @@ Telemetry: `auth.login.attempt|success|failure` (reason class, never secrets), `
 | AC-13-001 | VOY-UIUX-F-13-01 | Login success stores access/refresh/user exactly as `view-login.ts:43-51`; failure renders the server reason in an assertive live region. |
 | AC-13-002 | VOY-UIUX-F-13-13 | On JWT↔`X-Tenant-ID` mismatch the console shows a hard 403 state with reason; it never renders a silent empty list (`apps/core/security/tenant_binding.py`). |
 | AC-13-003 | VOY-UIUX-F-13-11 | Check-access returns an ordered per-layer trace (rbac→abac→cell→classification) and the overall effect equals AEGIS deny-overrides (`apps/governance/enforcement.py:15-18`). |
-| AC-13-004 | VOY-UIUX-F-13-05/06 | Scoped sessions never grant an unknown marking; tool preview equals `GET /tools/list` under candidate markings exactly (fail-closed set equality). |
+| AC-13-004 | VOY-UIUX-F-13-05/06 | Scoped sessions never grant an unknown marking; tool preview equals `GET /tools/list` under candidate markings exactly (fail-closed set equality) **and, before minting, enumerates exactly which tools the scoped session REMOVES** (tool-delta preview — match+exceed row: scoped sessions exist elsewhere; the pre-mint removal preview is ours, `research/2026-12-16-exceeds-register.md` §1.2). |
 | AC-13-005 | VOY-UIUX-F-13-08 | Tenant admin renders `GET /admin/tenants` verbatim (six fields) and shows 403 hard state, not empty. |
 | AC-13-006 | VOY-UIUX-F-13-02 | Keycloak outage surfaces "Authentication service unavailable" (503 class) and offers retry; no dev fallback outside localhost+`VITE_ALLOW_LOCAL_LOGIN`. |
 | AC-13-007 | VOY-UIUX-F-13-09 | Secret settings are never editable or revealed in the console (`is_secret` guard, `view-settings.ts:55`). |

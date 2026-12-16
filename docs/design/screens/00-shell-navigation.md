@@ -26,7 +26,7 @@ The shell is the standing frame of the **Voyant Agentic Operations Console**: th
 | Agent-driven | Agent rail (Region D, every route) — its tool set is *exactly* `GET /mcp-gateway/tools/list` (AC-00-006); composer `Ask, grant, or correct…`; runs on the configured LLM (configurable, System Settings) | plans intent (`POST /intent/intent/query`), invokes read tools (`voyant.search`, `voyant.sql`, `voyant.lineage`, `voyant.sources.*`, `voyant.status`, `voyant.jobs.list`, `voyant.quotas.*`), proposes governed writes (approval-routed `execute:tool:<name>`), answers with citation badges, marks its own actions | never approves its own request (REJECT-SELF, AC-AG-003); never renders a tool the gateway would deny (unpermitted tools stay invisible — fail-closed); never sees secrets; never calls `voyant.quotas.set_tier` or any `write:settings`-class tool; never renders `Freeze`-class affordances as its own (AC-00-012); every write must land a receipt row before the canvas claims success |
 | Human-driven | Same shell: palette (⌘K), sidebar nav (A/B), tenant switcher + governance strip (F), rail HITL buttons, receipts strip (E) | author the same artifacts; `Approve / Amend / Reject / Request changes`, typed-confirmed `Freeze all agents`, tenant switch with acknowledge, undo handle on the last governed action | `Freeze` and settings are admin-only — unauthorized roles get hidden-not-disabled affordances (403 elsewhere); unattended agent drafts still pass the J4 approval gate; JWT ↔ `X-Tenant-ID` mismatch hard-denies both lanes |
 
-**Where the lanes meet:** (1) **approval gate** — rail fast-path + `/admin/approvals` inbox of record; the `Approve` affordance is hidden for the requesting agent principal and the service DENYs self-approval (AC-AG-003 REJECT-SELF) — a human decides; (2) **shared receipts** — both lanes write the same receipt shape (`audit_id`, policy decision, before/after, undo handle) into one ledger, surfaced in strip E and `/admin/audit` (US-00-4 self-logging); (3) **one tool set, two drivers** — the rail list equals the gateway list exactly (AC-00-006), so an agent action and a human action on the same object are indistinguishable except for the actor on the receipt.
+**Where the lanes meet:** (1) **approval gate** — rail fast-path + `/admin/approvals` inbox of record; the `Approve` affordance is hidden for the requesting agent principal and the service DENYs self-approval (AC-AG-003 REJECT-SELF) — a human decides. **O-11:** the rail's in-context approval items are a *view of the SAME item id* owned by screen `14` (sole queue + decision verbs); the rail carries no second decision state machine and no independent item identity. (2) **shared receipts** — both lanes write the same receipt shape (`audit_id`, policy decision, before/after, undo handle) into one ledger, surfaced in strip E and `/admin/audit` (US-00-4 self-logging); (3) **one tool set, two drivers** — the rail list equals the gateway list exactly (AC-00-006), so an agent action and a human action on the same object are indistinguishable except for the actor on the receipt.
 
 ## 2. High-fidelity annotated ASCII mock
 
@@ -69,7 +69,7 @@ The shell is the standing frame of the **Voyant Agentic Operations Console**: th
 
 | Region | Contents | Tokens used |
 |---|---|---|
-| **F — Governance strip** | Tenant switcher (`X-Tenant-ID` truth), locale `EN / ES-EC`, theme toggle, global fail-closed banner slot (policy-store-down, offline, 403), ops status pill (`/status`, `/ready`) | `theme.light.surface-inverse`, `theme.light.text-inverse`, `theme.light.danger`/`danger-bg`, `theme.light.warning`/`warning-bg`, `typography.size.caption`, `typography.family.mono` |
+| **F — Governance strip** | Tenant switcher (`X-Tenant-ID` truth), locale `EN / ES-EC`, theme toggle, **the ONE fail-closed degraded banner component** (O-44: a single shell component for policy-store-down / offline / 403 — screens supply copy only, never their own rendering), ops status pill (`/status`, `/ready`) | `theme.light.surface-inverse`, `theme.light.text-inverse`, `theme.light.danger`/`danger-bg`, `theme.light.warning`/`warning-bg`, `typography.size.caption`, `typography.family.mono` |
 | **A/B — Sidebar nav** | Brand mark, grouped routes (Ops · Data · Governance · Platform), active item, collapse to `layout.sidebar-collapsed`, notifications bell (`/notifications`) | `theme.light.surface-sidebar`, `theme.light.border`, `theme.light.brand` (active indicator), `theme.light.brand-wash` (active bg), `layout.sidebar-width`, `spacing.2`–`spacing.4`, `radius.md` |
 | **C — Object canvas** | The routed screen: header (title, state pill, receipt affordance), summary row, primary surface, inspector drawer | `theme.light.surface-page`, `theme.light.surface-card`, `theme.light.text-primary`/`text-secondary`, `shadow.sm`, `layout.content-max`, `layout.card-min-width` |
 | **D — Agent rail** | Plan preview, step progress, evidence citations, HITL actions, cost/latency footer, transcript input | `theme.light.surface-elevated`, `theme.light.border-hover`, `theme.light.brand` (agent accents), `typography.family.editorial` (agent "voice" quotes), `motion.duration.normal` |
@@ -84,7 +84,7 @@ The shell is the standing frame of the **Voyant Agentic Operations Console**: th
 | Tenant switcher | `tenant: <name> ▾` | Switches the bound tenant; sends `X-Tenant-ID`; mismatch with JWT → hard 403 state (never a silent empty list — `09 §1`) | live |
 | Locale toggle | `EN ▾` / `ES-EC` | i18n across shell + screens (see §6 long-text state) | `spec-only` |
 | Theme toggle | `◐` (title "Toggle dark theme") | Switches `data-theme='dark'` (light/dark token sets) | `spec-only` |
-| Command palette | `Search or command…` (placeholder), opens on ⌘K | Palette groups: Navigate · Objects · Commands (incl. `Freeze all agents`, `Open Approvals`) | `spec-only` (palette); nav is live |
+| Command palette | `Search or command…` (placeholder), opens on ⌘K | Palette groups: Navigate · Objects · Commands (incl. `Freeze all agents` — a launcher of `01`'s ONE freeze command id, O-01 — and `Open Approvals`) | `spec-only` (palette); nav is live |
 | Help | `?` opens shortcut overlay | Live (`registerDefaultShortcuts`) | live |
 | Notifications bell | `Notifications` | `GET /notifications` → `/admin/notifications` view | live |
 
@@ -115,7 +115,7 @@ all 26 remain directly deep-linkable (AC-00-001). Rationale: ≤3 interactions t
 | **empty** | Canvas shows editorial empty state (`typography.family.editorial` italic) + primary CTA; rail shows "No mission running — ask or open Mission Control" | C, D |
 | **loading** | Skeleton rows (`theme.light.surface-card-hover`, `motion.duration.slow` shimmer, reduced-motion off) — never spinners on tables | C |
 | **denied (403/401)** | Hard denial card: reason (`JWT ↔ X-Tenant-ID mismatch`, `role lacks permission`), tenant id, request id; nav remains usable for permitted routes; no data substituted | F + C |
-| **degraded (policy-store down)** | Fail-closed banner in F: "Governance unavailable — actions are DENIED and audited." All write affordances disabled; reads marked unverified (`09 §1`, `apps/core/lib/duckdb_governance.py` `PolicyStoreError` → abort + DENY) | F |
+| **degraded (policy-store down)** | Fail-closed banner — the ONE shell component (O-44) — in F: "Governance unavailable — actions are DENIED and audited." All write affordances disabled; reads marked unverified (`09 §1`, `apps/core/lib/duckdb_governance.py` `PolicyStoreError` → abort + DENY). Screens may supply their own copy string but never their own banner rendering | F |
 | **partial-data** | Per-widget "stale" pill with age + `Refresh`; rail footnote "answers may be incomplete (2 sources unreachable)" | C, D |
 | **pending-approval** | Nav badge on `Approvals` (count), rail status "waiting on you", strip E highlights the pending receipt | A, D, E |
 | **conflict** | Banner: "Your change conflicts with an agent action from 12:04" → `Review conflict` opens diff (undo-vs-later-edit case, `10-FLOWS §3` edge cases) | F, E |
@@ -149,7 +149,7 @@ until then; the `?` keyboard-help overlay lists whichever map is active (never b
 |---|---|---|
 | `⌘K` | Command palette (Navigate · Objects · Commands) | VOY-UIUX-F-00-04 |
 | `⌘⇧A` | Focus agent rail composer | VOY-UIUX-F-00-05 |
-| `⌘⇧F` | Global Freeze (opens typed confirmation — never one-stroke destructive) | VOY-UIUX-F-00-06 |
+| `⌘⇧F` | Global Freeze → **launcher of the ONE freeze command id owned by `01`** (O-01: 00 holds no freeze state machine) → typed confirmation `FREEZE <tenant-id>` — never one-stroke destructive | VOY-UIUX-F-00-06 |
 | `⌘⇧P` | Pause live streams on canvas (read-loud screens) | VOY-UIUX-F-00-07 |
 | `g` then `m` / `j` / `a` | Go to Mission Control / Jobs / Approvals (vim-style, input-safe) | VOY-UIUX-F-00-08 |
 
@@ -260,8 +260,8 @@ flowchart TD
   GW --> RCP[Receipt row + lineage edge - strip E]
   S --> HITL[Rail buttons - Approve / Reject / Amend / Request changes]
   HITL --> AP
-  S --> FRZ[Freeze all agents - palette or cmd+shift+F]
-  FRZ --> TC{Typed confirmation - human-only admin}
+  S --> FRZ[Freeze all agents - launcher of 01 freeze command id - palette or cmd+shift+F]
+  FRZ --> TC{Typed confirmation FREEZE tenant-id - human-only admin}
   TC -->|cancel| S
   TC -->|confirmed| FZR[Freeze + audit + receipts marked frozen]
   S --> UNDO[Undo handle - strip E]
@@ -327,8 +327,8 @@ sequenceDiagram
 |---|---|
 | AC-00-001 | All 26 routes in `dashboard/src/main.ts` are reachable from the shell nav or palette; each renders under its deep-link URL on cold load. |
 | AC-00-002 | JWT ↔ `X-Tenant-ID` mismatch renders the hard-denial state with reason and request id — never an empty table (`09 §1`). |
-| AC-00-003 | Policy-store outage renders the fail-closed banner and disables every write affordance; reads show "unverified" marking. |
-| AC-00-004 | ⌘K opens the palette; `Freeze all agents` exists as a command and always reaches a typed confirmation (no single-stroke destructive). |
+| AC-00-003 | Policy-store outage renders the ONE shell fail-closed banner component (O-44 — screens supply copy only) and disables every write affordance; reads show "unverified" marking. |
+| AC-00-004 | ⌘K opens the palette; `Freeze all agents` exists as a command — a launcher of `01`'s ONE freeze command id (O-01, no local freeze state machine) — and always reaches the typed confirmation `FREEZE <tenant-id>` (no single-stroke destructive). |
 | AC-00-005 | `?`, `Escape`, ⌘1–⌘5 behave exactly as `dashboard/src/lib/keyboard.ts` (regression guard). |
 | AC-00-006 | The rail's tool list equals `GET /mcp-gateway/tools/list` exactly (no more, no fewer) — `AC-09-004` parity. |
 | AC-00-007 | Every shell action in §13 telemetry appears in `/admin/audit` within 1 request (actor + tenant + route). |

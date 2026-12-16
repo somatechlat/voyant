@@ -31,7 +31,8 @@ targets (SQL warehouse · job warehouse · warm pools), autoscale min/max worker
 policy proposals, cost/hour and cost attribution by tenant and purpose (extract · query · agent)
 linked to budgets (12), and the **agent runtimes** — ephemeral sandboxes bound by lease (2 h),
 network-isolated, tooled strictly per grant (9/12), with secrets **never mounted** and a hard
-concurrent quota (2/4 per tenant) plus the tenant kill switch Freeze-all (01/12). The governing
+concurrent quota (2/4 per tenant) plus the tenant kill switch Freeze-all — a launcher of `01`'s ONE
+freeze command id (O-01), executed under tenant-admin authority (G-16). The governing
 asymmetry: an agent **requests** a runtime and never self-grants; terminate, topology and cost-caps
 are human-only.
 
@@ -48,6 +49,12 @@ are human-only.
 - **US-20-E** *Auditor:* "As an auditor, I verify that no secret was ever mounted into an agent
   runtime, that credential binding was human-only, and that every topology/cost change carries a
   receipt with actor and lane."
+
+**Ownership (single-owner map, `research/2026-12-16-overlap-adjudication.md` §2):** **O-08 —
+compute-dimension spend measurement + cost attribution is owned here.** `26`'s endpoint cost is a
+*slice of this screen's* attribution; `19`/`04` render `unavailable` per N-02 rather than composing
+an independent cost. Agent/LLM-dimension spend is `24`'s (O-07). The `Freeze all` kill switch below
+is a **launcher of `01`'s ONE freeze command id** (O-01) — see §4.4.
 
 ### 1.1 DUAL-DRIVE (VOY-UIUX-D-01) — agent lane / human lane / meeting points
 
@@ -77,12 +84,14 @@ runtime/agent quality evidence is surfaced, the two evaluation systems (CRUCIBLE
 | VOY-20-004 | Cost/hour and cost attribution shall render per tenant and purpose (extract · query · agent) and link to the tenant budget (12); unverified feeds render `unavailable`, never fabricated numbers | AC-20-004 |
 | VOY-20-005 | Agent runtimes shall be ephemeral sandboxes: lease-bound (2 h), network-isolated, tooled strictly per grant (e.g. 9/12), with secrets never mounted | AC-20-005 |
 | VOY-20-006 | A concurrent sandbox quota (2 of 4 per tenant) shall be enforced and rendered; a request exceeding quota shall be denied fail-closed with reason | AC-20-006 |
-| VOY-20-007 | `Kill` (single sandbox) and `Freeze all` (tenant kill switch, 01/12) shall be human-only, seconds-fast, reversible, and typed-confirmed | AC-20-007 |
+| VOY-20-007 | `Kill` (single sandbox) and `Freeze all` (tenant kill switch — a **launcher of the ONE freeze command id owned by `01`** (O-01), never a state machine of its own) shall be human-only, seconds-fast, reversible, and typed-confirmed with the single phrase `FREEZE <tenant-id>` (G-01) | AC-20-007 |
 | VOY-20-008 | The agent shall only *request* a runtime; grant, terminate, topology and cost-cap changes shall be human-only powers | AC-20-008 |
 | VOY-20-009 | Credential binding (secrets) shall be human-only and never rendered to or mounted for agents (`09 §6`) | AC-20-009 |
 | VOY-20-010 | The screen shall enforce tenant binding (`X-Tenant-ID` ↔ JWT) and fail-closed states per §6 with no optimistic rows | AC-20-010 |
 | VOY-20-011 | KPI tiles (compute targets · running agents · USD/day · idle-terminate) shall be computed only from verified feeds; failed feeds render `unavailable` | AC-20-011 |
 | VOY-20-012 | No surface shall carry a model-branding string; LLM-dependent labels shall read "LLM (configurable, System Settings)" (VOY-UIUX-D-02) | AC-20-012 |
+| VOY-20-013 | Compute shall be **per-principal isolated** (each user / service-account / agent on its own isolated engine, MotherDuck adoption) and **agent cost isolation** shall attribute and cap each agent's compute spend separately | AC-20-015 |
+| VOY-20-014 | The cost/storage surface shall render **storage-lifecycle byte categories** (active · historical · retained-for-clone · failsafe-style categories, MotherDuck adoption) instead of one opaque byte total | AC-20-016 |
 
 ## 2. High-fidelity annotated mock (shell nav + canvas + inspector + overlays)
 
@@ -114,7 +123,7 @@ runtime/agent quality evidence is surfaced, the two evaluation systems (CRUCIBLE
 │               │  policy   efímeros · lease-bound · red aislada               │   · ahorro 22   │
 │               │  quota    2 / 4 concurrentes por tenant                       │    USD/mes PEND │
 │               │  secrets  nunca montados · credential binding es humano       │  max-workers    │
-│               │  kill sw  Freeze all (01/12) · segundos · reversible          │   8 → 4         │
+│               │  kill sw  Freeze all - 01 cmd id · segundos · reversible         │   8 → 4         │
 │               │  DUAL-DRIVE · el agente solicita runtime, jamás se lo auto-   │   · +3 min jobs │
 │               │  concede · matar y topar es humano                            │    pesados PEND │
 │               │──────────────────────────────────────────────────────────────│ RECEIPT propuesta│
@@ -201,7 +210,7 @@ change · permission · receipt written · undo behavior.
 | `Assistant` (FAB) | `auto_awesome` | always enabled | Opens the agent chat overlay | any | per action | per action |
 | chat minimize / maximize / close | `remove` / `open_in_full` / `close` | always enabled | Chat window controls | any | none | n/a |
 | send (composer) | `arrow_upward` | enabled with non-empty text; `Cmd+Enter` equivalent | Sends the prompt; agent replies with granted tools; each tool call renders transcript + receipt | tool calls require grants | `agent.message` + tool receipts | tool-level undo per tool contract |
-| `Freeze all` (01/12; command palette + Mission Control parity) | `pause_circle` | **human-only**; typed confirm (`FREEZE <tenant-id>`, `01`); never one-stroke | Freezes every agent/session of the tenant in seconds: sandboxes paused, grants held, in-flight writes land receipts marked `frozen-before`/`frozen-after` (fail-closed); reversible by `Lift freeze` | human Admin | `freeze.applied` / `freeze.lifted` | `Lift freeze` (reversible by design, `01`) |
+| `Freeze all` (launcher of `01`'s ONE freeze command id, O-01; command palette + Mission Control parity) | `pause_circle` | **human-only**; typed confirm (`FREEZE <tenant-id>` — the one phrase, G-01); never one-stroke | Freezes every agent/session of the tenant in seconds: sandboxes paused, grants held, in-flight writes land receipts marked `frozen-before`/`frozen-after` (fail-closed); reversible by `Lift freeze` | **tenant admin** (G-16 freeze authority — canonical role per `17`, O-20) | `freeze.applied` / `freeze.lifted` | `Lift freeze` (reversible by design, `01`) |
 
 ### 4.5 Agent dock behavior (both overlays)
 
@@ -273,7 +282,7 @@ shell law `00`). Focus ring always visible (2.4.7). Destructive actions (`Termin
 | Apply autoscale policy | ✔ | ✔ | ✖ | ✖ | ✖ (may propose) |
 | Apply idle-terminate proposal | ✔ **if not the requester** (REJECT-SELF) | ✔ same rule | ✖ | ✖ | ✖ **never** (AC-AG-003) |
 | Kill sandbox | ✔ | ✔ | ✖ | ✖ | ✖ never (self-kill denied; human kills) |
-| `Freeze all` / `Lift freeze` | ✔ (typed confirm) | ✖ | ✖ | ✖ | ✖ never |
+| `Freeze all` / `Lift freeze` | ✔ **tenant admin** (G-16; typed confirm `FREEZE <tenant-id>`) | ✖ | ✖ | ✖ | ✖ never |
 | Request runtime / tools (draft) | ✔ | ✔ | ✖ | ✖ | ✔ via granted tools — request only |
 | Grant tools (approve request) | ✔ **if not the requester** | ✖ | ✖ | ✖ | ✖ never |
 | Bind credentials/secret | **human-only** (`09 §6`) | ✖ | ✖ | ✖ | ✖ never sees secrets |
@@ -355,7 +364,7 @@ Verified against mounted routers, inventory 2026-12-15:
 | VOY-20-003 | Idle-terminate proposals | §2.1 Budgets/cluster policies — CLONE+AGENTIC | Proposal-first with REJECT-SELF visible as policy trace before the decision |
 | VOY-20-004 | Cost/hour + attribution → budgets | §2.1 "System tables (audit · billing · lineage)" + "Budgets" (partial) — CLONE | Attribution by tenant+purpose feeds the receipts ledger; unverified feeds say `unavailable` |
 | VOY-20-005/006 | Sandboxes: lease 2h · isolated · 9/12 tools · quota 2/4 | §2.1 "Serverless compute" (compute abstraction unpinned) — EXCEED (governance) | Ephemeral, lease-bound, tool-scoped, secret-free sandboxes with hard concurrency quota — a governed runtime, not raw elasticity |
-| VOY-20-007 | Kill + Freeze-all (01/12) | `01` typed-confirmation kill switch — EXCEED | Seconds-fast, reversible, typed-confirmed, fully receipted (`frozen-before`/`frozen-after`) |
+| VOY-20-007 | Kill + Freeze-all | `01` typed-confirmation kill switch (ONE command id, launcher here) — EXCEED | Seconds-fast, reversible, typed-confirmed, fully receipted (`frozen-before`/`frozen-after`); authority = tenant admin (G-16) |
 | VOY-20-008/009 | Request-never-self-grant; secrets human-only | §4 "Self-approval ban for agents" + §0 dual-drive law — EXCEED | Double-enforced REJECT-SELF; secret *absence* is a rendered guarantee ("nunca montados") |
 | VOY-20-011 | KPI strip | §5 Grafana/Datadog RED tiles — CLONE | Tiles fail honest (`unavailable`) and never fabricate |
 | VOY-20-012 | Provenance labels | §0 law | LLM-agnostic labels (VOY-UIUX-D-02) — no model branding anywhere |
@@ -416,7 +425,7 @@ flowchart TD
   IN --> RS
   AG[Agent proposal draft] --> IN
   AG -.-> SW[Secret field ABSENT - credential binding human-only]
-  CR --> FZ[Freeze all - human-only]
+  CR --> FZ[Freeze all - launcher of 01 cmd id - human-only]
   FZ --> FC{Typed confirm FREEZE tenant-id}
   FC -->|cancel| CR
   FC -->|confirm| FR[Frozen in seconds - reversible Lift freeze]
@@ -535,3 +544,5 @@ model names in telemetry labels (VOY-UIUX-D-02).
 | AC-20-012 | No surface (UI, transcript, telemetry) carries a model-branding string; LLM-dependent labels read "LLM (configurable, System Settings)" (VOY-UIUX-D-02). |
 | AC-20-013 | Every mutating action (start, terminate, clone, policy apply/reject, grant, kill, freeze, lift-freeze) writes exactly one receipt with actor, lane, before/after and undo handle; undo is a new receipt (e.g. `undo = restaurar política`). |
 | AC-20-014 | Sandbox quota, lease semantics and grant counts render from verified sources only; where a source is unverified the value carries `[unverified]` or `spec-only · gap` and never simulates a live counter. |
+| AC-20-015 | Compute is per-principal isolated (each user / service-account / agent on its own isolated engine) and each agent's compute spend is attributed and capped separately (agent cost isolation, MotherDuck adoption); the isolation state renders per principal — a shared engine renders `unavailable`, never a simulated isolation claim. |
+| AC-20-016 | The cost/storage surface renders storage-lifecycle byte categories (active · historical · retained-for-clone · failsafe-style) as distinct byte figures instead of one opaque total; an uncategorized source renders `unavailable` per N-02. |

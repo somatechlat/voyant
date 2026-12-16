@@ -14,6 +14,12 @@ behaviour is regression-tested against suites with graded + binary evaluators, a
 comparable to every other run. Model Serving and Feature Store are the two regulated inputs those
 evals exercise.
 
+**Ownership (single-owner map, `research/2026-12-16-overlap-adjudication.md` §2):** **O-04 — eval
+gate truth is owned here** (suite runs, the `EvalOutcome` records, and `not-evaluated` fail-closed:
+an unevaluated case can never pass). `07`/`01`/`26` consume these verdicts. Per **G-03**, this
+screen provides gate **evidence only** — the activation *decision* routes to `07` (J3 ends at the
+human activation approval there); this screen never owns it.
+
 - **US-08-A** *Agent owner:* "As an owner, I build a CRUCIBLE suite (cases + evaluators), run it against my agent's target, and see per-case pass/fail with scores — then compare this run to the last one and read the diff."
 - **US-08-B** *Tenant admin:* "As an admin, I gate activation on suite pass (J3) and watch scorecards drift over time before I renew trust."
 - **US-08-C** *ML engineer:* "As an ML engineer, I register models/versions, deploy to an endpoint, watch latency percentiles, and roll back a bad deployment."
@@ -27,9 +33,9 @@ evals exercise.
 | Lane | Surface on this screen | Powers | Limits |
 |---|---|---|---|
 | Agent-driven | Agent rail ("Explicar el fallo…", "add regression case") via granted tools (`voyant.analyze`, `voyant.kpi`, `voyant.sql`, `voyant.search`, `voyant.vector.search`, `voyant.profile`, `voyant.quality`, `voyant.status`, `voyant.jobs.list` — §9) | drafts suites/cases/evaluators; proposes regression cases from failing outputs; triggers runs only with `write:evals`; explains failures citing case/evaluator ids | never marks its own run as gate-passing — REJECT-SELF (AC-AG-003); never edits historical runs/metrics (immutable evidence); never self-rates trust; never sees provider secrets (keys server-side, `/llm` proxies); scores are constructed ∈ [0,1] — a fabricated score cannot exist |
-| Human-driven | Suite editor · Runs + Compare+diff · Model Serving deploy/rollback/predict · Feature Store compute · Scorecards | authors the same suites/cases/evaluators; runs suites; approves activation (J3); deploys/rolls back models; records trust ratings and drift thresholds | same artifacts and the same receipts at parity; the judge is **LLM (configurable, System Settings)** — zero model branding anywhere (VOY-UIUX-D-02); activation approval is human-only |
+| Human-driven | Suite editor · Runs + Compare+diff · Model Serving deploy/rollback/predict · Feature Store compute · Scorecards | authors the same suites/cases/evaluators; runs suites; carries the activation decision to `07` (J3 — G-03: evidence here, decision there); deploys/rolls back models; records trust ratings and drift thresholds | same artifacts and the same receipts at parity; the judge is **LLM (configurable, System Settings)** — zero model branding anywhere (VOY-UIUX-D-02); activation approval is human-only |
 
-**Where the lanes meet:** (1) **approval gates** — `model_deployment` requests and any change that relaxes an activation gate arrive `pending-approval` in Approvals Inbox (screen 14); activation after the eval gate is decided by a human, never by the agent (REJECT-SELF, AC-AG-003). (2) **shared receipts** — both lanes write the same run records (`target_label`, `triggered_by`, `config`, `summary`) and per-metric rows (`evaluator_key`, `scope`, `score`, `passed`, `details`) into the one ledger (screen 15); a rerun is a new receipt, never a silent overwrite.
+**Where the lanes meet:** (1) **approval gates** — `model_deployment` requests and any change that relaxes an activation gate arrive `pending-approval` in Approvals Inbox (screen 14); the activation decision after the eval gate **routes to `07`** (G-03 — this screen supplies gate evidence only) and is decided by a human there, never by the agent (REJECT-SELF, AC-AG-003). (2) **shared receipts** — both lanes write the same run records (`target_label`, `triggered_by`, `config`, `summary`) and per-metric rows (`evaluator_key`, `scope`, `score`, `passed`, `details`) into the one ledger (screen 15); a rerun is a new receipt, never a silent overwrite.
 
 ## 2. High-fidelity annotated mock — CRUCIBLE Runs + Compare (the eval spine)
 
@@ -199,7 +205,7 @@ flowchart TD
   D --> F[Regression case added to suite - human or rail proposal]
   F --> R
   M -->|yes| CA[Canary rollout]
-  CA --> AP[Human activation approval - never the agent itself]
+  CA --> AP[Activation decision - human - routes to 07 - G-03]
   AP -->|approve| LIVE[Active - scorecard begins recording]
   LIVE --> DR{Scorecard drift alert}
   DR -->|threshold crossed| J5[J5 - suspend / revoke / forensics]
@@ -268,7 +274,7 @@ sequenceDiagram
   AG->>GW: run request - write:evals required
   GW-->>UI: run + summary + metrics rows
   Note over AG,HU: REJECT-SELF — the agent never marks its own run as gate-passing
-  HU->>UI: activation approval - human only after all gate suites pass
+  HU->>UI: review gate evidence - activation decision routes to 07 - human only
   UI->>LED: evals.run + approval.decided - audit_id + before/after
 ```
 
@@ -328,10 +334,13 @@ Telemetry: `evals.suite.run_started|finished|failed`, `evals.case.scored` (evalu
 | Req | Requirement (shall) | AC |
 |---|---|---|
 | VOY-08-901 | The Tune panel shall show failing cases with synthetic-data generation (labelled `datos sintéticos`, shape `[inferred]`) and agent-proposed prompt/config adjustments for human review | AC-08-901 |
-| VOY-08-902 | `Ejecutar tuning` shall PRODUCE a new eval run (distinct run id + `triggered_by`) — never mutate the failed run and never mark any case passing | AC-08-902 |
-| VOY-08-903 | The gate shall remain human-activated: a tuning run can never flip gate status; activation stays `pending-approval` (REJECT-SELF, AC-AG-003) | AC-08-903 |
+| VOY-08-902 | `Ejecutar tuning` shall PRODUCE a new eval run (distinct run id + `triggered_by`) — never mutate the failed run and never mark any case passing; both runs are **immutable evidence** (tune-run immutability) | AC-08-902 |
+| VOY-08-903 | The gate shall remain human-activated and **tuning never auto-passes its own gate** (REJECT-SELF, AC-AG-003): a tuning run can never flip gate status; the activation decision **routes to `07`** (G-03 — this screen renders gate evidence only) | AC-08-903 |
 | VOY-08-904 | The human-feedback block shall render a 1–5 stakeholder rating + comment and convert a rated output into a regression case; the agent can never write its own rating | AC-08-904 |
 | VOY-08-905 | Every tuning proposal, tuning run, rating and derived case shall write exactly one receipt (actor, lane, before/after, undo handle); undo is a new receipt; policy-store outage disables tuning + feedback writes `fail-closed` | AC-08-905 |
+| VOY-08-906 | The scorer dialog shall expose the built-in judge/evaluator set (the 7 built-ins incl. `llm_judge`) and let a human author scorer parameters; custom scorers register via `register_evaluator` (Databricks scorer-dialog match) | AC-08-906 |
+| VOY-08-907 | Scorecards shall render explicit **pass/fail** per suite and per case with a computed pass rate — never a bare average score | AC-08-907 |
+| VOY-08-908 | Compare shall render **pass-rate deltas** between the two runs (Δ pass rate per suite and per evaluator) with regressions first — in addition to per-case diffs | AC-08-908 |
 
 | AC | Statement |
 |---|---|
@@ -345,7 +354,10 @@ Telemetry: `evals.suite.run_started|finished|failed`, `evals.case.scored` (evalu
 | AC-08-008 | Scorecard provenance links each score to run id, case id, evaluator key + params and target label; the two evaluation systems (CRUCIBLE runs vs `AgentEvaluation`) are labeled distinctly until converged. |
 | AC-08-009 | Policy-store outage disables gated actions and renders the degraded banner; no run/pass status is optimistically rendered (`09 AC-AG-005` posture). |
 | AC-08-901 | The Tune panel renders failing cases with synthetic-data generation and proposed prompt/config adjustments, every element marked `spec-only · gap` until the tuning backend exists. |
-| AC-08-902 | `Ejecutar tuning` produces a NEW eval run record (distinct run id, `triggered_by`) — it never mutates the failed run and a fabricated score cannot exist (constructed invariant). |
-| AC-08-903 | A tuning run can never flip gate status: activation stays `pending-approval` for a human (REJECT-SELF, AC-AG-003) and an unactivated run renders `gate BLOQUEADO`. |
+| AC-08-902 | `Ejecutar tuning` produces a NEW eval run record (distinct run id, `triggered_by`) — it never mutates the failed run (both runs are immutable evidence) and a fabricated score cannot exist (constructed invariant). |
+| AC-08-903 | A tuning run can never flip gate status (tuning never auto-passes its own gate — REJECT-SELF, AC-AG-003): the activation decision routes to `07` (G-03) and an unactivated run renders `gate BLOQUEADO` here as evidence only. |
 | AC-08-904 | Stakeholder feedback renders a 1–5 rating + comment and converts a rated output into a regression case (input/expected prefilled); agent writes to the rating surface are hidden and denied `fail-closed`. |
 | AC-08-905 | Every tuning proposal, tuning run, rating and derived case writes exactly one receipt (actor, lane, before/after, undo handle); undo is a new receipt; policy-store outage disables tuning + feedback writes with the degraded banner. |
+| AC-08-906 | The scorer dialog lists the built-in judge/evaluator set (7 built-ins incl. `llm_judge`) and applies human-authored scorer parameters; a custom scorer renders only after `register_evaluator` registration — no invented scorer keys. |
+| AC-08-907 | Scorecards render explicit `PASS`/`FAIL` per suite and per case plus a computed pass rate; a suite with unevaluated cases shows `not-evaluated` and the pass rate never counts it as pass (fail-closed). |
+| AC-08-908 | Compare renders the pass-rate delta (Δ per suite, Δ per evaluator) between run A and run B with regressions first, alongside the per-case diff and suite-mutation banner. |

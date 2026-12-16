@@ -22,9 +22,11 @@ violation.
 System Settings is the **platform control surface**, gated to humans holding `role = System`. It
 owns LLM configuration, platform tenancy/quotas/retention/sovereignty, feature flags, and the danger
 zone (Freeze all). The product is **LLM-agnostic**: the model is *configuration*, never UI — no
-surface of the product carries model-branding strings, and this screen is the single, audited place
-where model/provider/API-key configuration lives (VOY-UIUX-D-02). Agents **read** non-secret
-configuration; they never write it.
+surface of the product carries model-branding strings, and this screen is the **sole write surface**
+for LLM provider / model / API-key configuration — including the `Test provider` action — and the
+**secret custodian** for those keys (O-18, VOY-UIUX-D-02). `12` renders routing metrics, prices and
+cost ops **read-only** with a link here; there is no second secret-bearing form. Agents **read**
+non-secret configuration; they never write it.
 
 > **VOY-UIUX-D-02 (LLM-agnostic law):** the platform SHALL carry zero model-branding strings in any
 > surface (UI, docs, telemetry labels). The model, its provider, base URL and parameters are
@@ -64,13 +66,14 @@ labels; provenance chips name the *lane*, never a vendor.
 |---|---|---|
 | VOY-UIUX-F-18-01 | The screen shall be editable only by humans with `role = System`; all other principals receive a hard denial card (reason + request id) — never an editable or empty settings view | AC-18-001 |
 | VOY-UIUX-F-18-02 | The LLM configuration card shall expose provider, model-id, base URL, temperature, max tokens and fallback as plain **configuration values** — the model is configuration, never UI, and no surface carries model branding (VOY-UIUX-D-02) | AC-18-002 |
-| VOY-UIUX-F-18-03 | Platform API keys shall be human-only: masked at rest, rotatable, never rendered to agent principals in any state; the judge model shall be pinned to the eval gate | AC-18-003, AC-18-004 |
+| VOY-UIUX-F-18-03 | Platform API keys shall be human-only: masked at rest, rotatable, never rendered to agent principals in any state; the judge model shall be pinned to the eval gate — the pin change is an 18 config write under `role = System` with its own receipt, never an Approvals (14) item (G-08: it is config, not an agent request) | AC-18-003, AC-18-004 |
 | VOY-UIUX-F-18-04 | The platform card shall render tenancy, default quota, retention and sovereignty settings with their change receipts | AC-18-005 |
-| VOY-UIUX-F-18-05 | Feature flags shall be toggled only by `role = System`, each toggle receipted and honestly labeled (off renders `off`) | AC-18-006 |
-| VOY-UIUX-F-18-06 | `Freeze all` shall require typed confirmation with a cascade preview, stop all agent execution in seconds, and be reversible (thaw) — never destructive | AC-18-007 |
+| VOY-UIUX-F-18-05 | Feature flags shall be toggled only by `role = System`, each toggle receipted and honestly labeled (off renders `off`); this screen is the **sole owner** of feature-flag writes (O-19) — `12` renders them read-only with a link here | AC-18-006 |
+| VOY-UIUX-F-18-06 | `Freeze all` shall be a **launcher of the ONE freeze command id owned by `01`** (O-01 — no state machine of its own): it opens the single confirm phrase `FREEZE <tenant-id>` (G-01), shows the cascade preview, stops all agent execution in seconds, and is reversible (thaw) — never destructive | AC-18-007 |
 | VOY-UIUX-F-18-07 | Every configuration change shall write a receipt (actor, change type, before/after, config hash); rollback shall be undo — itself a new receipt | AC-18-008 |
 | VOY-UIUX-F-18-08 | Agents shall read non-secret configuration and never write it; a write attempt shall return DENY fail-closed with a denial receipt, and agent drafts apply only via human action (REJECT-SELF) | AC-18-009 |
 | VOY-UIUX-F-18-09 | Fail-closed and tenant-binding states shall render per §6 with no optimistic configuration rows | AC-18-010 |
+| VOY-UIUX-F-18-10 | Platform API-key rotation shall require **step-up re-auth** — the one rotation rule shared by every key surface (platform keys here · personal keys `16` · integration/sensor keys `12`, O-22) | AC-18-011 |
 
 ## 2. High-fidelity annotated mock (role-gated config cards · inspector audit · danger zone)
 
@@ -146,10 +149,10 @@ labels; provenance chips name the *lane*, never a vendor.
 | Control | Class | Behavior |
 |---|---|---|
 | Config value rows (E/G/H) `Edit`/`Save`/`Cancel` | inline (parity `12 §4` labels) | `role = System` only; Save writes one receipt (before/after + config hash) via `PUT` config paths (`live`, `12 §10`) |
-| `rotate` (API key, F) | secondary | Human-only rotation; masked value; new value display-once to the human `[unverified] · pinned at implementation`; receipt written; agents never see it |
-| Judge model row (F) | read-only | Pinned to the CRUCIBLE eval gate (`research/leading-systems-benchmark.md` §4); change path is a separate receipted decision — never a casual toggle `[inferred]` |
-| Feature flag toggles (H) | toggle (on/off) | `role = System` only; each flip writes a receipt; label text states `on`/`off` (never position-only) |
-| `Freeze all` (I, tool-sheet) | danger + typed confirm | Typed confirmation + cascade preview (all agent executions stop in seconds; receipts/drafts preserved) → freeze → receipt; reversible via `thaw`; never deletes |
+| `rotate` (API key, F) | secondary | Human-only rotation gated by **step-up re-auth** (the one rotation rule of O-22, shared with `16`/`12` key surfaces); masked value; new value display-once to the human `[unverified] · pinned at implementation`; receipt written; agents never see it |
+| Judge model row (F) | read-only | Pinned to the CRUCIBLE eval gate (`research/leading-systems-benchmark.md` §4); the change path is an **18 config write under `role = System` with its own receipt** — never a casual toggle and never an Approvals (14) item (G-08: config, not an agent request) `[inferred]` |
+| Feature flag toggles (H) | toggle (on/off) | `role = System` only (sole flag-write surface, O-19); each flip writes a receipt; label text states `on`/`off` (never position-only) |
+| `Freeze all` (I, tool-sheet) | danger + typed confirm | **Launcher of the ONE freeze command id owned by `01`** (O-01) — no local state machine; typed confirmation = the single phrase `FREEZE <tenant-id>` (G-01) + cascade preview (all agent executions stop in seconds; receipts/drafts preserved) → freeze → receipt; reversible via `thaw`; never deletes |
 | `Platform` / `Model & API key` / `Quotas` / `Feature flags` (tool-sheet) | secondary | Scroll/anchor to the card; the same actions the agent drives via J4 on its own lane (read/draft) |
 | Agent overlay `Apply`/`Amend`/`Reject` on a config draft | primary / secondary / danger-outline | Human-only decision; `Apply` hidden when the acting principal is the requester (AC-AG-003) |
 | Inspector `rollback` (undo) | secondary | Undo writes the inverse config change as a **new receipt** (forward-only) |
@@ -170,9 +173,12 @@ aggregation is `spec-only` gap G8 per `12` status line).
 (receipts-days · sessions-days) · `sovereignty` (region · cipher · transfer policy).
 **Feature flags (card H):** `agent runs` · `web data suite` · `auto-undo suggestions` ·
 `marketplace (UPTP)` — boolean, each with an honest current-state label.
-**Danger zone (card I):** `Freeze all` requires typing the confirmation phrase (C-34) and shows the
-cascade preview before commit. **Validation:** every form enforces role + tenant binding server-side
-first; the UI renders the verdict, never an optimistic one (N-02).
+**Danger zone (card I):** `Freeze all` requires typing the single confirmation phrase **`FREEZE
+<tenant-id>`** (C-34; G-01 — the ONE phrase everywhere) and shows the cascade preview before commit.
+The control is a **launcher of the ONE freeze command id owned by `01`** (O-01): confirmation,
+execution and `frozen-before`/`frozen-after` receipts are `01`'s; this card holds no freeze state of
+its own. **Validation:** every form enforces role + tenant binding server-side first; the UI renders
+the verdict, never an optimistic one (N-02).
 
 ## 6. State matrix (all nine states, per `09 §8`)
 
@@ -306,8 +312,8 @@ flowchart TD
   JD --> WR
   SC --> FF[Feature flag toggles x4 - honest on/off text]
   FF --> WR
-  SC --> FZ[Freeze all - danger zone]
-  FZ --> TC{Typed confirm + cascade preview}
+  SC --> FZ[Freeze all - danger zone - launcher of 01 freeze command id]
+  FZ --> TC{Typed confirm FREEZE tenant-id + cascade preview}
   TC -->|cancel| SC
   TC -->|confirm| FR[Freeze all agents in seconds - reversible thaw]
   FR --> WR
@@ -403,11 +409,12 @@ model branding (VOY-UIUX-D-02).**
 |---|---|
 | AC-18-001 | Any principal without `role = System` receives a hard denial card (reason + request id) — no settings fields, no empty view; edit affordances are absent, not disabled (parity `03 §1` no-affordance-leakage). |
 | AC-18-002 | The LLM card renders provider, model-id, base URL, temperature, max tokens and fallback as plain configuration values; a whole-file/whole-surface scan finds zero model-branding strings (VOY-UIUX-D-02 gate), and the model never appears as product identity. |
-| AC-18-003 | The API key renders masked in every state and is never delivered to any agent principal in any payload (N-11, `09 §6`); `rotate` writes a receipt and displays the new value once to the human only (display-once `[unverified] · pinned at implementation`). |
-| AC-18-004 | The judge model renders `pinned · CRUCIBLE eval gate` and offers no casual edit affordance; any pin change is a separate receipted decision by `role = System` (`[inferred]` enforcement path pinned at implementation). |
+| AC-18-003 | The API key renders masked in every state and is never delivered to any agent principal in any payload (N-11, `09 §6`); `rotate` requires step-up re-auth, writes a receipt, and displays the new value once to the human only (display-once `[unverified] · pinned at implementation`). |
+| AC-18-004 | The judge model renders `pinned · CRUCIBLE eval gate` and offers no casual edit affordance; any pin change is an 18 config write under `role = System` with its own receipt — it never routes to the Approvals queue (14) and never becomes an agent request (G-08) (`[inferred]` enforcement path pinned at implementation). |
 | AC-18-005 | The platform card renders tenancy, default quota, retention and sovereignty; a retention change shows before/after (e.g. `retention 30d → 45d`) and its receipt with config hash. |
-| AC-18-006 | Feature flags toggle only for `role = System`, each flip writes a receipt, and every flag renders its honest state text (`on`/`off`) — an unavailable flag source renders `unavailable`, never a fabricated state. |
-| AC-18-007 | `Freeze all` requires typed confirmation with a cascade preview (all agent executions stop in seconds; receipts and drafts preserved), writes a receipt, and is reversible via thaw — the UI never implies deletion. |
+| AC-18-006 | Feature flags toggle only for `role = System`, each flip writes a receipt, and every flag renders its honest state text (`on`/`off`) — an unavailable flag source renders `unavailable`, never a fabricated state; no other screen offers a flag write (O-19). |
+| AC-18-007 | `Freeze all` is a launcher of the ONE freeze command id owned by `01` (O-01) and requires the single typed phrase `FREEZE <tenant-id>` with a cascade preview (all agent executions stop in seconds; receipts and drafts preserved), writes a receipt, and is reversible via thaw — the UI never implies deletion. |
 | AC-18-008 | Every config change writes one receipt (actor, change type, before/after, config hash); rollback writes the inverse change as a new receipt — the ledger is forward-only (parity `AC-15-003`). |
 | AC-18-009 | Agent write attempts return DENY fail-closed with a denial receipt and no optimistic state; agent drafts render `pending-approval` with `Apply` hidden for the requesting principal (AC-AG-003 REJECT-SELF), and agent transcripts carry zero model branding. |
 | AC-18-010 | Policy-store outage renders the fail-closed banner and disables `Save`, toggles, `rotate` and `Freeze all` with no optimistic rows; JWT↔`X-Tenant-ID` mismatch renders the hard 403 card (parity `06a AC-06A-003/007`). |
+| AC-18-011 | Platform API-key rotation gates behind step-up re-auth — the same single rotation rule stated for every key surface (platform keys here · personal `16` · integration/sensor `12`, O-22); a failed step-up renders DENY and writes no key change. |
