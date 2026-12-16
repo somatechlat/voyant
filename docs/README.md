@@ -28,7 +28,9 @@
 | 1 | **RULES.md** | [RULES.md](../RULES.md) | AUTHORITATIVE coding rules (non-negotiable) |
 | 2 | **Flightbook (run-book)** | [FLIGHTBOOK.md](operations/FLIGHTBOOK.md) | Gates M0–M6, QC cadence, agent roster, live status + handoff |
 | 3 | **v5 Master Plan** | [2026-12-08-VOYANT-V5-OPEN-PALANTIR-MASTER-PLAN.md](plans/2026-12-08-VOYANT-V5-OPEN-PALANTIR-MASTER-PLAN.md) | WHAT to build (roadmap, 4 missing subsystems) |
-| 4 | **Work log** | [a2a/LEDGER.md](plans/a2a/LEDGER.md) | What's done (append-only) |
+| 3b | **Implementation Plan (M0–M7)** | [2026-12-16-IMPLEMENTATION-PLAN.md](plans/2026-12-16-IMPLEMENTATION-PLAN.md) | Build order, 16 packages, vertical slices (RFP delivery annex) |
+| 4 | **Engineering stack** | [12-ENGINEERING-STACK.md](design/12-ENGINEERING-STACK.md) | HOW to code it — full programming stack, module boundaries, features-in-code registry |
+| 5 | **Work log** | [a2a/LEDGER.md](plans/a2a/LEDGER.md) | What's done (append-only) |
 
 **Active plan (single source of truth):** the **v5 Master Plan** above (M0–M6).
 
