@@ -29,6 +29,14 @@ human closes), incident timelines with linked observables, **NL hunt** (query �
 SQL + results, read-only), IOC matching, generic SIEM/SOAR/EDR/XDR integrations and compliance report
 exports. Every triage, deploy, hunt and export writes a receipt; undo is a new receipt.
 
+**Ownership (adjudication `research/2026-12-16-overlap-adjudication.md` O-27 · O-40).** This screen is
+a **detector**: incidents are created by 22's incident lifecycle from ANY detector (O-27) and this
+screen **deep-links 22's incident** — one incident id, one lifecycle, never a second incident store.
+The human-only rules below stand unchanged (VOY-29-002/003/004/005): triage confirm, close and rule
+deploy are human-only; where 29 shows a close affordance it invokes 22's single close action (one
+receipt id) or deep-links it. Documents appear here as **citations only** (doc id + its receipt —
+O-40's owner is 25): no parse, no extraction, no PII treatment on this screen.
+
 - **US-29-A** *SOC analyst:* "As an analyst, I open `alert-9041`, read the agent's evidence (47
   attempts, 3 new IPs), press `Confirmar`, and I alone press `Cerrar` when the incident is done."
 - **US-29-B** *Detection engineer:* "As an engineer, I author `brute-force-ssh.det` as a draft, run
@@ -66,11 +74,16 @@ in either lane.
 | VOY-29-005 | The agent shall never close its own triage or incident (REJECT-SELF, AC-AG-003) — affordance hidden **and** service fail-closed | AC-29-005 |
 | VOY-29-006 | The incident inspector shall show a timeline of events with linked observables (IP, hash, domain) traceable to 04 | AC-29-006 |
 | VOY-29-007 | `Run hunt` shall show the NL → DSL → SQL translation before execution, run read-only, and write a receipt | AC-29-007 |
-| VOY-29-008 | IOC matching shall list indicators with feed provenance and hits; `Bloquear IOC` shall be **human-only** enforcement | AC-29-008 |
-| VOY-29-009 | Integrations shall name connector classes generically (SIEM · SOAR · EDR · XDR) and credential binding shall be **human-only** (`Conectar`) with no secret ever rendered | AC-29-009 |
+| VOY-29-008 | IOC matching shall list indicators with feed provenance and hits; `Bloquear IOC` shall be **human-only** enforcement — and the `human-only` marker renders **inside the affordance** (control label/badge, e.g. `Bloquear IOC · solo humano`), never prose-only | AC-29-008 |
+| VOY-29-009 | Integrations shall name connector classes generically (SIEM · SOAR · EDR · XDR) and credential binding shall be **human-only** (`Conectar`) with no secret ever rendered — the `human-only` marker renders **inside the affordance** (`Conectar · solo humano`), never prose-only | AC-29-009 |
 | VOY-29-010 | Compliance exports shall be receipted (`Exportar informe`, `Agendar`) and `Agendar` shall disclose its runner gap (`spec-only · gap`) | AC-29-010 |
 | VOY-29-011 | Every write on this screen shall emit a receipt to the shared ledger (15) and undo shall be a new forward-only receipt | AC-29-011 |
 | VOY-29-012 | Degraded/denied/offline states shall fail closed: no deploy, no close, no hunt execution without policy-store verdicts | AC-29-012 |
+| VOY-29-013 | The module's object chain shall mirror the Lakewatch parity shape — datasources → rules → signals → alerts → cases — each stage deep-linking the next, with the incident/case record owned by 22 (O-27) | AC-29-013 |
+| VOY-29-014 | The rule wizard shall carry **MITRE ATT&CK tags** (tactic · technique) on every draft, rendered in the rule row and the wizard; untagged drafts are visible as untagged, never silently prettied | AC-29-014 |
+| VOY-29-015 | Hunts shall be **self-logging**: the hunt query itself writes its audit row (meta-audited) — every search observes itself (Palantir `08` §7/#18 parity) | AC-29-015 |
+| VOY-29-016 | **Log access shall be governed like data** (Palantir adoption): log reads pass the same AEGIS policy classes + cell sovereignty as datasets, are permission-filtered and themselves receipted | AC-29-016 |
+| VOY-29-017 | Documents cited in triage/hunt evidence shall render as doc id + receipt only (O-40 owner = 25) — this screen never parses, extracts or treats PII | AC-29-017 |
 
 ## 2. High-fidelity annotated mock (from `29-security-ops.html`)
 
@@ -130,6 +143,10 @@ in either lane.
 
 ## 4. Buttons & controls (button-label parity with the mockup)
 
+(The `solo humano` in-affordance markers of VOY-29-008/009 and the MITRE tag column are additions
+from the 2026-12-16 adjudication/competitive rows — **the visual-contract mockup predates them and
+needs a matching mockup pass**; until then they carry `spec-only · gap` like the rest of the module.)
+
 | Control | Class | Behavior |
 |---|---|---|
 | `Ver flujo` (per source row) | ghost xs | Opens source flow detail (volume, normalization ratio, lag, retention) in the inspector; read-only + receipt |
@@ -139,8 +156,8 @@ in either lane.
 | `Cerrar` (triage row) | danger xs | Closes the alert — **human-only**; hidden from the requester-agent (AC-AG-003); undo = `reopen` receipt |
 | `Run hunt` (hunt card) | primary xs | Executes the translated query read-only after the translation is shown; sovereignty-blocked cells stay blocked |
 | `Ver SQL` (hunt card) | ghost xs | Reveals the full translated SQL for review before/after execution |
-| `Bloquear IOC` (IOC row) | ghost xs | Adds the indicator to the blocklist — **human-only** enforcement; agent gets a denial receipt |
-| `Conectar` (integrations) | ghost xs | Binds connector credentials — **human-only** (`09 §6`); no secret is ever rendered |
+| `Bloquear IOC` (IOC row) | ghost xs | Adds the indicator to the blocklist — **human-only** enforcement; the affordance itself carries the `solo humano` marker (VOY-29-008); agent gets a denial receipt |
+| `Conectar` (integrations) | ghost xs | Binds connector credentials — **human-only** (`09 §6`); the affordance itself carries the `solo humano` marker (VOY-29-009); no secret is ever rendered |
 | `Exportar informe` | ghost xs | Generates the compliance report (ISO 27001 · LOPDP · GDPR) → `report_exported` receipt |
 | `Agendar` | ghost xs | Schedules the export — **`spec-only · gap`**: no scheduler runner exists (parity `06e` gap) |
 | `Confirmar triage` (inspector) | primary xs | Same as `Confirmar` for the open incident (inc-2210) |
@@ -166,6 +183,7 @@ in either lane.
 | `log_source` | `idp-auth · OCSF class Authentication` | normalization target is OCSF-class; class names `[unverified]` |
 | `condition` | `count(auth.fail) >= 40 within 22m by src_ip` | DSL shape `[inferred]`; pinned at implementation |
 | `severity` | `CRIT` | enum CRIT/HIGH/MED/LOW; agent **proposes**, human confirms |
+| `mitre` | `TA0006 · T1110` | MITRE ATT&CK tactic · technique tags (VOY-29-014); rendered on the rule row + wizard; missing tags render `untagged`, never invented |
 | `tests` | `12/12 PASS` | automated tests are mandatory before `Deploy` enables ("Detection as Code with automated testing and deployment") |
 | `version` | `v7` | monotonic; version history is the receipt chain |
 
@@ -181,6 +199,14 @@ proposal rows (`severity CRIT → mantener`, `runbook sugerido · contención de
 
 **Integration form (I):** connector class (SIEM · SOAR · EDR · XDR) · credential slot (human-only,
 never rendered) · rotation policy (`rotación 90 d`).
+
+**Object chain (Lakewatch parity, VOY-29-013):** datasources (D) → rules (E) → signals (rule fires)
+→ alerts (F) → cases (K). Each stage deep-links the next; the **case/incident record is 22's**
+(O-27) — the inspector's incident header shows 22's incident id and deep-links its lifecycle instead
+of carrying a second one. **Hunt self-logging (VOY-29-015):** the hunt query itself writes its audit
+row (meta-audited). **Log-access governance (VOY-29-016):** any log read on this screen (source
+flows, hunt results, audit feeds) is governed like data — AEGIS classes + cell sovereignty +
+permission filter + its own receipt.
 
 ## 6. State matrix (all states per `09 §8` + flow states)
 
@@ -300,6 +326,12 @@ real time" — `partial` (09/22) — Voyant's agent-activity monitoring is an RF
 | VOY-29-007 | Hunt NL → SQL + translation shown | §8 #12 confirm-before-write + citations — CLONE+AGENTIC | Translation is displayed before execution and every hunt is receipted |
 | VOY-29-008/009 | IOC list + generic integrations | §2.1a "machine speed defense" class — `MISSING` | Enforcement and credentials stay human-only; connectors named as classes, never vendors |
 | VOY-29-010 | Compliance exports | §2.1 System tables (audit) `partial` row | Exports are receipted and their scheduling gap is labeled |
+| VOY-29-013 | Object chain datasources → rules → signals → alerts → cases | `research/2026-12-16-exceeds-register.md` §4 (CR6 Lakewatch agentic-SIEM parity rows) — MATCH | We match Lakewatch's shape and gate it: the case record is 22's (one incident lifecycle, O-27) and every stage link is receipted |
+| VOY-29-014 | MITRE-tagged rule wizard | CR6 Lakewatch rule-authoring parity — MATCH | Tags render truthfully (`untagged` stays visible); drafts never self-deploy (VOY-29-003) |
+| VOY-29-015 | Self-logging hunt | `08-PALANTIR-BENCHMARK.md` §8 **#18** self-logged searches — CLONE | The hunt observes itself: the query is an audit row, not just its results |
+| VOY-29-016 | Log-access governance (logs governed like data) | Palantir adoption (log access governed as data, `research/competitive/vendor/palantir-aip-gotham.md`) — ADOPT | Log reads get the same AEGIS + sovereignty + receipt treatment as any dataset read |
+| VOY-29-017 | Document citations (doc id + receipt only) | Adjudication O-40 (owner = 25) | One parser, one PII treatment in the product — this screen only cites |
+| VOY-29-008/009 | `solo humano` marker inside the affordance | Exceeds-register §1.5 "Human-only typed-confirm deploys … human-only" (CR5) | The human-only rule is labeled where the hand goes, not buried in prose |
 
 **Where Voyant exceeds:** forward-only receipts with undo-by-new-receipt on every triage/deploy/hunt ·
 REJECT-SELF enforced in UI (hidden affordance) and service (fail-closed) · human-only deploy, close,
@@ -444,3 +476,8 @@ carries tenant, actor (user/agent), object id, `audit_id`.
 | AC-29-010 | `Exportar informe` produces a receipted compliance export and `Agendar` renders `spec-only · gap: no scheduler runner` instead of claiming a live schedule. |
 | AC-29-011 | Every write emits a receipt to ledger 15 and undo is a new forward-only receipt (`reopen incident`, `revert rule`, `unblock ioc`). |
 | AC-29-012 | Policy-store outage renders the fail-closed banner disabling `Deploy`, `Cerrar` and `Run hunt`; stream drop renders `Offline` and disables mutating controls. |
+| AC-29-013 | The datasources → rules → signals → alerts → cases chain deep-links stage to stage, and the case header shows 22's incident id + deep link — no second incident store exists in this screen (O-27). |
+| AC-29-014 | Every rule draft row and wizard shows its MITRE tactic · technique tags; a draft without tags renders `untagged` — never invented or hidden tags. |
+| AC-29-015 | Each hunt writes a `hunt_query` audit row for the query itself (meta-audited) in addition to its results receipt — the search observes itself. |
+| AC-29-016 | Log reads (source flows, hunt results, audit feeds) are permission-filtered under AEGIS classes + cell sovereignty and each log read writes a receipt; a masked log cell renders `blocked`, never an empty lie. |
+| AC-29-017 | Any document in triage/hunt evidence renders as doc id + its receipt link only; no parse/extract/PII affordance exists on this screen (O-40). |

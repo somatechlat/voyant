@@ -41,6 +41,15 @@ transform** generates code **into a visible cell — never hidden**. Notebooks c
 are **human-only**; the agent co-authors, runs (sandboxed, receipted) and proposes — never
 publishes its own version.
 
+**Ownership (adjudication `research/2026-12-16-overlap-adjudication.md` O-39 · O-31).** **Cells +
+versions** are owned exclusively by this screen: 11's dashboard-widget traceability **cites + deep
+links** here (owner = 32), and the dashboard artifact + publish gate belong to 11 (§4.2 there) —
+the 32→11 convert is one-way. The **buffer restatement law** (VOY-32-011) is restated here as the
+screen's core operating law: **the agent cannot run unseen code** — every proposed line is restated
+into the visible buffer before execution and no receipt may claim an unobserved result. Exports go
+through **21's export menu** (O-31 — export owner) — `Exportar HTML` / `Exportar IPython` route
+into that one dialog instead of carrying their own export pipeline.
+
 - **US-32-A** *Data scientist:* "As a scientist I write Python and SQL cells side by side, run each
   cell, see table/chart outputs with snapshot citations, and roll back with a diff of any version."
 - **US-32-B** *Analyst:* "As an analyst I build a filter in the visual transform and watch the code
@@ -81,14 +90,18 @@ the *lane* ("agent draft", `agente m-31`), never a vendor.
 | VOY-32-002 | The editor shall render a cell list of code and markdown cells with per-cell language pill, execution counter and run controls (`Ejecutar celda`, `Ejecutar todo`, `Reiniciar kernel`) labeled with honest execution scope (SQL → `live` engine; Python/Scala/R → sandbox `spec-only · gap`) | AC-32-002 |
 | VOY-32-003 | Outputs shall render as tables, charts or errors with snapshot citations (`ventas-2026@snap-8f3a`) and receipt ids; an error output shall render `resultado desconocido ≠ 0` — never a fabricated success | AC-32-003 |
 | VOY-32-004 | Coauthoring presence (editor + active cell) and inline comment threads (04 pattern, including `agent-drafted comment — awaiting human review`) shall be shown per cell | AC-32-004 |
-| VOY-32-005 | Automatic version history (auto snapshots + published versions) with `Ver diff`, and a Git panel (`Pull` / `Push`, branch status) shall be rendered; `Publicar versión` shall be human-only | AC-32-005 |
+| VOY-32-005 | Automatic version history (auto snapshots + published versions) with `Ver diff`, and a Git panel (`Pull` / `Push`, branch status) shall be rendered; `Publicar versión` shall be human-only — and the `human-only` rule renders **inside the affordance** (`Publicar versión · solo humano`, control label/badge), never prose-only | AC-32-005 |
 | VOY-32-006 | The low-code visual transform shall generate code **into a visible, editable cell** ("el código SIEMPRE es visible") — code may never be hidden behind the visual layer | AC-32-006 |
 | VOY-32-007 | `Convertir a dashboard` shall link to screen 11 keeping the live query binding; `Exportar HTML` / `Exportar IPython` shall render `spec-only · gap` until an export engine exists | AC-32-007 |
 | VOY-32-008 | The compute picker shall offer personal compute and shared clusters (screen 20 targets) and label attach `spec-only · gap` — never showing attached compute that does not exist | AC-32-008 |
-| VOY-32-009 | `Programar job` shall hand off to screen 19 and production job registration shall be human-only (agent may request, never register) | AC-32-009 |
+| VOY-32-009 | `Programar job` shall hand off to screen 19 and production job registration shall be human-only (agent may request, never register) — the `human-only` rule renders **inside the affordance** (`Programar job · solo humano`), never prose-only | AC-32-009 |
 | VOY-32-010 | The share dialog shall enforce RBAC (notebook roles inherit workspace scope); agent-drafted share requests route to `/v1/approvals` and REJECT-SELF is enforced in UI (hidden affordance) and service (fail-closed) | AC-32-010 |
 | VOY-32-011 | The agent lane shall co-author via propose-code + explanation + citations, run cells only sandboxed + receipted, and obey the buffer restatement law — never claiming an unobserved result | AC-32-011 |
 | VOY-32-012 | Every write (cell edit, run, comment, version, publish, export, convert, share, job, delete) shall write a receipt to the ledger (15) with actor + lane; undo shall be a new receipt | AC-32-012 |
+| VOY-32-013 | Cells + versions are owned by this screen (O-39): 11's widget traceability cites + deep links here; the buffer restatement law (VOY-32-011) is the screen's operating law — **the agent cannot run unseen code** | AC-32-013 |
+| VOY-32-014 | The Git panel shall support **repo folders** (notebooks organized in folders synced with the repo) — Databricks adoption; folder moves are receipted like any write | AC-32-014 |
+| VOY-32-015 | Agent-proposed changes (cells, edits, comments) shall be accepted/rejected **per proposed change** with visible accept/reject affordances — Databricks adoption; acceptance is human-only (REJECT-SELF) | AC-32-015 |
+| VOY-32-016 | `Exportar HTML` / `Exportar IPython` shall route through 21's export menu (O-31, export owner) instead of carrying their own export pipeline | AC-32-016 |
 
 ## 2. High-fidelity annotated mock (from `32-notebooks.html`)
 
@@ -158,6 +171,11 @@ the *lane* ("agent draft", `agente m-31`), never a vendor.
 
 ## 4. Buttons & controls (button-label parity with the mockup)
 
+(The `solo humano` in-affordance markers of VOY-32-005/009, the per-change `Aceptar` / `Rechazar`
+controls and the Git-folder rows are additions from the 2026-12-16 adjudication/adoption rows —
+**the visual-contract mockup predates them and needs a matching mockup pass**; until then they carry
+`spec-only · gap` like the rest of the module.)
+
 | Control | Class | Behavior |
 |---|---|---|
 | `Abrir` ×4 (list rows) | ghost xs | Opens the notebook into the editor (region D–E); row badges (`SIN PUSH` / `SIN COMPUTE`) stay visible in the list |
@@ -173,11 +191,13 @@ the *lane* ("agent draft", `agente m-31`), never a vendor.
 | `Ver diff` ×2 (version rows) | ghost xs | Renders the diff view between the selected version and current (`- groupby(region)` / `+ groupby(cohorte)`) |
 | `Pull` (Git panel) | ghost xs | Pulls the branch; writes `nb-git-pull` receipt |
 | `Push` (Git panel) | ghost xs | Pushes the branch — **credential holder is human**; agent requests only (fail-closed), `nb-git-push` receipt |
-| `Publicar versión` | primary xs | **human-only**: publishes the current notebook version (changelog + diff); agent-issued equivalent is refused (REJECT-SELF) and the affordance is hidden for the requester-agent |
+| `Publicar versión` | primary xs | **human-only** (`Publicar versión · solo humano` in-affordance label, VOY-32-005): publishes the current notebook version (changelog + diff); agent-issued equivalent is refused (REJECT-SELF) and the affordance is hidden for the requester-agent |
 | `Convertir a dashboard` (header + tool-sheet) | ghost xs | Converts to a dashboard (screen 11) keeping the **live query binding**; the publish step is human-only (06d-run-gate parity) |
-| `Exportar HTML` / `Exportar IPython` (header + tool-sheet) | ghost xs | Export renders `spec-only · gap` until an export engine exists; the button never claims a downloaded artifact that does not exist |
+| `Exportar HTML` / `Exportar IPython` (header + tool-sheet) | ghost xs | Routes into **21's export menu** (O-31 — the export owner) with the notebook artifact; the engine behind it renders `spec-only · gap` until one exists; the button never claims a downloaded artifact that does not exist |
 | `Compartir…` / `Compartir` (header + tool-sheet) | ghost xs | Opens the RBAC share dialog (§5); share writes visibility → approval gate (14) |
-| `Programar job` (header + tool-sheet) | ghost xs | Hands off to screen 19; **production job registration is human-only** |
+| `Programar job` (header + tool-sheet) | ghost xs | Hands off to screen 19; **production job registration is human-only** (`Programar job · solo humano` in-affordance label, VOY-32-009) |
+| `Aceptar` / `Rechazar` (per proposed change) | ghost xs | Accepts/rejects one agent-proposed change (cell, edit, comment) — **human-only** per change (VOY-32-015, Databricks adoption); the agent may re-propose, never self-accept |
+| Git folder rows (Git panel) | ghost xs | Organize notebooks in repo folders synced with the branch (VOY-32-014, Databricks adoption); a folder move writes a receipt like any write |
 | Compute picker chip rows | chips (select) | Selects `personal-py-01` (personal compute) / shared clusters (20 targets); attach is `spec-only · gap` |
 | `Menú` / `Inspector` / `YACHAQ.AI` (topbar) | pane toggles | Collapse/expand shell nav, detail panel, chat (shell law `00`) |
 | `Inbox` bell (aria-label `Inbox`) | icon button | Opens the shared inbox overlay (parity `14`) |
@@ -326,6 +346,10 @@ todo` cascades through the same honest per-cell scope labels.
 | VOY-32-010 | Share RBAC + REJECT-SELF | `08` §8 must-clone **#15** access grants + Request-access + Approvals inbox + **#12** typed agent tool picker + confirm-before-write | Agent share requests route to `/v1/approvals` and the agent can never approve them (UI-hidden + service fail-closed) |
 | VOY-32-011 | Agent co-author + sandbox runs | research §2.1a notebook-adjacent rows: "Genie Code" family delta, "Agent Bricks", "Spark Declarative Pipelines — agents declare target data states" | Buffer restatement law + citation-required proposals + "never claims an unobserved result" — the agent lane is auditable cell by cell |
 | VOY-32-008/009 | Compute picker (20) · jobs (19) | research §2.1 "Serverless compute" + "Lakeflow Jobs" rows (both `partial`/`MISSING`) + peer copy "connect to personal compute" `[unverified]` | Attach and job-registration are labeled gaps and gated human-only instead of implied |
+| VOY-32-013 | Cells + versions owner + buffer restatement law | Adjudication O-39 (owner = 32; 11 cites + links) + `research/2026-12-16-overlap-adjudication.md` G-law on buffer restatement | One cell/version store, one operating law: the agent cannot run unseen code — restated before every run |
+| VOY-32-014 | Git folders (repo organization) | `research/2026-12-16-exceeds-register.md` §4.2 adoption row (Databricks: Git folders / repo-organized notebooks) — ADOPT | Folder structure synced with receipts — every move is an audited write |
+| VOY-32-015 | Per-change accept/reject of agent proposals | Exceeds-register §4.2 adoption row (Databricks: accept/reject per proposed change) — ADOPT | Acceptance is human-only per change (REJECT-SELF) instead of an all-or-nothing merge |
+| VOY-32-016 | Exports via 21's export menu | Adjudication O-31 (export owner = 21) | One export menu, one receipt chain (21) instead of per-screen export pipelines |
 
 **Where Voyant exceeds:** receipts + undo-by-new-receipt on every cell run/version/export ·
 REJECT-SELF on publish/share/job (peers gate by role only) · buffer restatement law (the agent can
@@ -511,3 +535,7 @@ Telemetry (to `/alerting` + audit): `voyant.ui.nb.list_opened`, `nb.cell_created
 | AC-32-010 | The share dialog enforces RBAC with workspace-inherited roles, share writes pass `/v1/approvals`, and REJECT-SELF is enforced twice: affordance hidden for the requester-agent and service refusal fail-closed with a denial receipt. |
 | AC-32-011 | The agent lane proposes cells with code + explanation + citations, executes only in a sandbox with a receipt, and obeys the buffer restatement law — no agent message or receipt may claim a result the sandbox run did not return. |
 | AC-32-012 | Every write action (cell edit, run, comment, version, publish, export, convert, share, job, delete) writes a receipt with actor + lane to the ledger (15) and undo is recorded as a new receipt (`nb-version-revert`). |
+| AC-32-013 | 11's widget traceability cites + deep-links this screen's cells/versions (no duplicated version store in 11), and no agent run executes code that was not restated into the visible buffer first (VOY-32-011). |
+| AC-32-014 | The Git panel renders repo folders over notebook rows and a folder move writes a receipt; folder state honestly reflects sync status (`SIN PUSH` stays visible). |
+| AC-32-015 | Each agent-proposed change renders its own `Aceptar` / `Rechazar` pair visible only to humans; the agent's accept attempt is refused (REJECT-SELF) with a denial receipt. |
+| AC-32-016 | `Exportar HTML` / `Exportar IPython` open 21's export menu with the notebook artifact preselected; no second export pipeline or receipt chain exists on this screen (O-31). |

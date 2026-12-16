@@ -33,6 +33,11 @@ receipt-linked; participation agreements are purpose-bound and expire; monetizat
 design note (`spec-only · gap`). Every job, release, agreement and closure writes a receipt; undo is a
 new receipt.
 
+**Ownership (adjudication `research/2026-12-16-overlap-adjudication.md` O-33).** Clean-room creation
+is owned **exclusively** by this screen — one room store, one k-anonymity default, one creation
+dialog. Screen 21 shows a **read-only guarantee card + deep link** to this spec (VOY-21-003): never
+a second creation control.
+
 - **US-31-A** *Partner analyst (party B):* "As partner-a's analyst, I run `job-311 overlap_age_band`
   in `andes-retail`, see only aggregates, and my every query shows up in the shared query audit."
 - **US-31-B** *Room owner (party A):* "As the owner, I review `out-88` (k-anon 52/50 PASS) and press
@@ -51,7 +56,9 @@ new receipt.
 
 **Where the lanes meet:** (1) **the release gate** — the agent prepares `out-88` with its checks and a
 human presses `Liberar output`; the release affordance is hidden from the requester-agent and the
-service refuses fail-closed; (2) **the shared query audit** — both parties' queries and the agent's
+service refuses fail-closed. The release queues in 14 as a **`data_release`**-class item (§5
+queue-enum extension — `spec-only · gap` until the enum ships; interim rule: the item renders
+`action_execution` + a visible `tipo pendiente` honesty chip, never silently mis-typed); (2) **the shared query audit** — both parties' queries and the agent's
 job runs land in one audit with receipts, so "who ran what" is one truth; (3) **shared receipts** —
 both lanes write the same receipt shape into the forward-only ledger (15); undo is a new receipt
 (`withdraw output` / `reopen room`), never a silent edit.
@@ -75,6 +82,10 @@ Settings)** — no model branding appears on this screen, in receipts or in tool
 | VOY-31-010 | Every write shall emit a receipt to the shared ledger (15); undo = new receipt | AC-31-010 |
 | VOY-31-011 | Cell-level sovereignty shall apply inside the room: sovereignty-blocked cells are excluded from jobs and outputs, and DSR/erasure paths reach room data | AC-31-011 |
 | VOY-31-012 | Monetization/billing shall be rendered as `spec-only · gap` design note only — no billing figure is presented as verified | AC-31-012 |
+| VOY-31-013 | Rooms/jobs/outputs shall speak the **DP privacy-budget vocabulary** (ε/δ budget, spend per job, remaining budget) — Snowflake adoption; budget exhaustion fail-closes further jobs | AC-31-013 |
+| VOY-31-014 | Templates shall pass a **template security scan** before instantiation (Snowflake adoption): unsafe patterns are blocked and the scan verdict is shown on the template row | AC-31-014 |
+| VOY-31-015 | **Approval-based analyses shall be the default**: every job runs approval-gated; we additionally gate the OUTPUT release — the Databricks equivalent gates code review, not output content review (say so, never claim their gate is ours) | AC-31-015 |
+| VOY-31-016 | The rooms list shall carry **Invited / Joined / Created** lifecycle tabs (adoption) with honest per-tab empty states | AC-31-016 |
 
 ## 2. High-fidelity annotated mock (from `31-clean-rooms.html`)
 
@@ -135,6 +146,11 @@ Settings)** — no model branding appears on this screen, in receipts or in tool
 
 ## 4. Buttons & controls (button-label parity with the mockup)
 
+(The Invited/Joined/Created tabs, the DP privacy-budget fields and template scan verdicts are
+additions from the 2026-12-16 adjudication/adoption rows — **the visual-contract mockup predates
+them and needs a matching mockup pass**; until then they carry `spec-only · gap` like the rest of
+the module.)
+
 | Control | Class | Behavior |
 |---|---|---|
 | `Abrir sala` (per room row) | ghost xs | Opens room detail (jobs, outputs, audit, agreements) with the room policy loaded |
@@ -164,7 +180,16 @@ Settings)** — no model branding appears on this screen, in receipts or in tool
 (`overlap de audiencias`) · `data-in`/`data-out` summaries (`2 tablas + 3 tablas` · `4 agregados`) ·
 `k-anonymity` (`umbral 50 · supresión automática bajo umbral`) · `raw rows` (`nunca visibles para
 ninguna parte · fail-closed`) · `sovereignty` (`celdas EC bloqueadas en exports · LOPDP/GDPR activo`)
-· `expira` (`2027-09-12 · apagado automático del acceso`).
+· `expira` (`2027-09-12 · apagado automático del acceso`) · `dp budget` (`ε 2.0 · δ 1e-5 · gastado
+0.4 · queda 1.6` — Snowflake adoption VOY-31-013; exhaustion fail-closes further jobs).
+
+**Rooms list tabs (VOY-31-016, adoption):** `Invited` · `Joined` · `Created` lifecycle tabs over the
+same room rows, each with its honest empty state ("Ninguna sala invitada todavía") — never a
+fabricated row.
+
+**Template security scan (VOY-31-014, Snowflake adoption):** every template row shows its scan
+verdict (`scan: PASS · sin patrones inseguros` / `scan: BLOCKED`); a blocked template cannot
+instantiate and the verdict deep-links its receipt.
 
 **Job draft form (E / tool-sheet `New job draft`):**
 
@@ -306,6 +331,10 @@ Status: `spec-only · gap` end-to-end (§9) — we publish the governed contract
 | VOY-31-007 | Query audit | §2.1 System tables (audit) `partial` row + §8 #18 | Both parties' queries in one receipt-linked audit — self-logging searches |
 | VOY-31-008/009 | Agreements + expiry + human-only transitions | §0 dual-drive law (irreversible/secrets = human-only) | Expiry auto-disables access and every transition is labeled + receipted |
 | VOY-31-011/012 | Sovereignty/DSR + monetization note | §4 exceed matrix ("EC residency + LOPDP/GDPR clocks") | Cell-level sovereignty reaches inside the room; billing is honestly `spec-only · gap` |
+| VOY-31-013 | DP privacy-budget vocabulary | `research/2026-12-16-exceeds-register.md` §4.2 match row "Clean-room policy vocabulary: DP budgets, template security scans" (Snowflake) — ADOPT | Budget is a first-class number with spend + remainder; exhaustion fail-closes — never a silent epsilon overspend |
+| VOY-31-014 | Template security scans | Same §4.2 row (Snowflake) — ADOPT | The scan verdict is shown and receipted; a blocked template cannot instantiate |
+| VOY-31-015 | Approval-based analyses default | CR6 (Databricks clean rooms gate CODE, not OUTPUT — "their gate is code-review not output-review") | We match their approval default AND go further: the OUTPUT content gate is ours (k-anonymity + human release). Their gate is code review — we say so and never imply they review outputs |
+| VOY-31-016 | Invited / Joined / Created lifecycle tabs | Adoption row (`research/competitive/vendor/snowflake-platform.md` clean-room lifecycle) | Lifecycle visibility matched with honest per-tab empty states |
 
 **Where Voyant exceeds:** forward-only receipts on every query/job/release · REJECT-SELF on output
 release enforced twice · cell-level sovereignty + statutory DSR paths inside shared compute ·
@@ -443,3 +472,7 @@ Telemetry (to `/alerting` + audit): `cleanroom.room_opened`, `cleanroom.job_draf
 | AC-31-010 | Every write emits a receipt to ledger 15 (jobs, queries, proposals, releases, agreements) and undo is a new forward-only receipt (`withdraw output`, `reopen room`). |
 | AC-31-011 | Sovereignty-blocked cells are excluded from jobs and outputs with a visible marker, and DSR/erasure paths reach room data through 09 with statutory clocks. |
 | AC-31-012 | The monetization card renders `spec-only · gap` verbatim and no billing figure is displayed as verified anywhere on the screen. |
+| AC-31-013 | Room policy renders the DP budget (ε/δ, spent, remaining) as numbers; a job that would exceed the remaining budget is refused with a denial receipt — never a silent overspend. |
+| AC-31-014 | Every template row shows its security-scan verdict; `scan: BLOCKED` templates cannot instantiate and the verdict links its receipt. |
+| AC-31-015 | Every analysis runs approval-gated by default, and the output-release gate is ours (k-anonymity + human release); any UI copy describing the Databricks comparison states their gate is code review, not output review. |
+| AC-31-016 | The rooms list renders `Invited` / `Joined` / `Created` tabs over one room feed with honest empty states per tab — no fabricated rows in any tab. |

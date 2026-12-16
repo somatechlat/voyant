@@ -31,6 +31,13 @@ AEGIS policy), **agent embedding slots** (an app can host a YACHAQ.AI agent) and
 gallery** over Python UI frameworks. Deploying to production, granting bindings, changing auth and
 deleting an app are **human-only**; the agent drafts code/config and proposes deploys as approvals.
 
+**Ownership (adjudication `research/2026-12-16-overlap-adjudication.md` O-34 · O-32).** This screen
+owns the **app service-principal / OIDC binding / rotation** surface — the credential-lifecycle type
+split is: connector-secret bind = `02` (a human types the secret), app service-principals/OIDC/
+rotation = **here**, policy credentials = `09 §6`. Every other screen has **NO credential surface**.
+Installing a published app is a **grant request** rendered by 21's install dialog over 07's flow
+(O-32) — never a second install button or a second approval queue.
+
 - **US-28-A** *App owner:* "As an owner, I see every app's owner, runtime, URL and cost, and I ship
   v12 to staging via Git commit → build → deploy — production is my signature, not the agent's."
 - **US-28-B** *Data steward:* "As a steward, I grant `prices_ec` read+write under AEGIS cell-level
@@ -73,6 +80,10 @@ and service-principal credentials never appear in either lane.
 | VOY-28-010 | Policy-store outage shall render the degraded fail-closed banner disabling deploy, binding and auth controls | AC-28-010 |
 | VOY-28-011 | JWT↔`X-Tenant-ID` mismatch shall render the hard 403 denial card with request id | AC-28-011 |
 | VOY-28-012 | A dropped live channel shall set the `Offline` badge and disable mutating controls while keeping the last deploy stages readable and timestamped | AC-28-012 |
+| VOY-28-013 | Releases shall be **environment-separated** (`dev` → `test` → `prod`): promotion is one explicit human decision per stage, typed-confirmed and receipted — Palantir Foundry match (env-separated release mgmt) | AC-28-013 |
+| VOY-28-014 | App detail shall render a **deploy-stage log** (per-stage timestamps + outcomes) and a `Ver código desplegado` (inspect-deployed-code) read-only view of the exact artifact/commit deployed — Databricks match | AC-28-014 |
+| VOY-28-015 | This screen owns app service-principals/OIDC binding + rotation (O-34): connector-secret binding is `02`'s surface and policy credentials are `09 §6`'s; no other screen renders any credential surface | AC-28-015 |
+| VOY-28-016 | Installing an app/template into a workspace shall be a **grant request** — rendered through 21's install dialog over 07's flow (O-32), with unpermitted tools invisible (fail-closed) | AC-28-016 |
 
 ## 2. High-fidelity annotated mock (from `28-app-studio.html`, abridged)
 
@@ -114,6 +125,10 @@ and service-principal credentials never appear in either lane.
 
 ## 4. Buttons & controls (button-label parity with the mockup)
 
+(`Ver código desplegado` and `Promover` are additions from the 2026-12-16 adjudication/competitive
+rows — **the visual-contract mockup predates them and needs a matching mockup pass**; until then
+they carry `spec-only · gap` like the rest of the module.)
+
 | Control | Class | Behavior |
 |---|---|---|
 | `Logs` (app row ×3) | ghost xs | Open runtime logs for `app-ventas-andes` / `app-precios-ec` / `app-extract-hub` (§5) — `spec-only · gap` where the stream is not wired |
@@ -125,6 +140,8 @@ and service-principal credentials never appear in either lane.
 | `Propose deploy` (tool-sheet) | sm | Draft a deploy proposal with commit + binding diff → `pending-approval` (agent lane uses the same artifact) |
 | `View logs` (tool-sheet) | sm | Same as row `Logs` scoped to the inspected app |
 | `Rollback` (tool-sheet) | sm | Same gate as row `Rollback` — **human-only** |
+| `Promover` (environment, dev → test → prod) | primary xs | Promote the release one environment at a time — **human-only**, typed confirm, one receipt per promotion (Palantir env-separated release-mgmt match) |
+| `Ver código desplegado` (inspector) | ghost xs | Open the read-only inspect-deployed-code view: exact artifact + commit deployed (Databricks match) — `spec-only · gap` until the runtime ships; never editable from here |
 | `Grant binding` (tool-sheet) | sm | Grant a governed data binding (dataset + mode + AEGIS policy) — **human-only**; agent-issued grants refused with denial receipt |
 | `Menú` / `Inspector` / `YACHAQ.AI` (topbar) | pane toggles | Collapse/expand shell nav, detail panel, chat (shell law `00`) |
 | `Inbox` bell (aria-label `Inbox`) | icon button | Opens the shared inbox overlay (parity `14`) |
@@ -141,6 +158,15 @@ and service-principal credentials never appear in either lane.
 main` · `build` `ok · 2m14s · Python UI frameworks (configurable)` · `deploy staging` `ok · v12 ·
 smoke 6/6` · `deploy production` `human-only · propuesta pendiente` · `rollback` `v12 → v11 · undo =
 nuevo recibo`.
+
+**Release environments (Palantir env-separated release-mgmt match):** every app carries separated
+environments `dev` → `test` → `prod`; promotion is one explicit human decision per stage (typed
+confirm + receipt) and an artifact promoted to `test` is pinned to its exact commit — `prod` never
+takes an unpinned build. **Deploy-stage log (Databricks match):** each deploy exposes a per-stage log
+(`commit` · `build` · `deploy` · `smoke`) with timestamps and outcomes, honest about missing streams
+(`logs pendientes`, never "healthy"). **Ver código desplegado (inspect-deployed-code, Databricks
+match):** a read-only view of the exact artifact/commit deployed per environment, linked to its
+deploy receipt.
 
 **Auth binding fields:** `OIDC / SSO` `acme-ec · dominio verificado` · `service principals`
 `auto-gestión · rotación 90 d · sin secretos en UI` · `session` `user-level permissions ·
@@ -255,6 +281,10 @@ notebook runtime`. App names, URLs, commits and costs in the mockup are illustra
 | VOY-28-005 | Governed data bindings | §8 must-clone **#10** Inline Action Form/Table (governed write-back with validation) — CLONE+AGENTIC | Bindings carry AEGIS policy classes as data; grants are human-only and the agent never grants its own |
 | VOY-28-002 | Git CI/CD authoring lane | §2.1 "Notebooks + repos + jobs-as-code | engineering workflow" — `partial — Monaco SQL/editor; no notebook runtime` | We commit to Git → build → deploy receipts and state the notebook gap honestly |
 | VOY-28-007 | Template gallery | §2.2 "Data apps / marketplace add-to-agent | Octoparse Data Hub | 06f + 07 | partial | install = grant request" | Instantiating a template creates a **draft + receipts**, never an unreviewed live app |
+| VOY-28-013 | Env-separated release mgmt (dev → test → prod) | `research/2026-12-16-exceeds-register.md` §4.2 match row "Env-separated release mgmt: dev→test→prod promotion" (Palantir Foundry) | We match the promotion shape AND gate it: each promotion is a human decision with typed confirm + receipt, and the agent can never promote (REJECT-SELF) |
+| VOY-28-014 | Deploy-stage log + `Ver código desplegado` | `research/2026-12-16-exceeds-register.md` §4.2 match rows (Databricks: deploy activity/inspect-deployed-code class) | We match the deploy forensics AND bind it to the receipts ledger — every stage and inspected artifact links its deploy receipt |
+| VOY-28-015 | App service-principals/OIDC/rotation owner | Adjudication O-34 credential-lifecycle type split | One rotation owner, one place any secret metadata is ever shown; no other screen has a credential surface |
+| VOY-28-016 | Install = grant request | Adjudication O-32 (21 dialog over 07's flow) + CR4 "install as grant request" (EXCEED vs raw grants) | Installing a data app writes grants through the one 21 dialog and the one 07 approval flow — unpermitted tools invisible |
 
 **Where Voyant exceeds:** agent-authored apps that can never self-approve their production deploy
 (REJECT-SELF enforced twice) · data bindings with AEGIS policy classes and human-only grants ·
@@ -382,3 +412,7 @@ zero model-brand strings (VOY-UIUX-D-02).
 | AC-28-010 | Policy-store outage renders the degraded fail-closed banner disabling deploy, binding and auth controls with no optimistic stage checkmarks. |
 | AC-28-011 | JWT↔`X-Tenant-ID` mismatch renders the hard 403 denial card with reason + request id and shows no app data. |
 | AC-28-012 | A dropped live channel sets the `Offline` badge within `motion.duration.slow`, disables mutating controls, and keeps the last deploy stages readable with their capture timestamp. |
+| AC-28-013 | Environments are separated `dev` → `test` → `prod`; each promotion is one human typed-confirmed decision with its own receipt, artifacts are commit-pinned, and no affordance lets an agent promote. |
+| AC-28-014 | The deploy-stage log renders per-stage timestamps + outcomes (missing streams render `logs pendientes`), and `Ver código desplegado` shows the exact deployed artifact/commit read-only with its deploy receipt link. |
+| AC-28-015 | Only this screen renders any credential surface: app service-principal/OIDC metadata + rotation (human-only). A credential affordance found on any other screen is a defect (O-34). |
+| AC-28-016 | Install renders the 21 grant-request dialog over 07's flow (one queue, one receipt chain); no second install control and no second approval queue exists anywhere (O-32). |

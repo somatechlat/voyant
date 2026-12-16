@@ -30,6 +30,11 @@ attribute declares provenance, freshness and consent, and a `REVOKED` cell leave
 export. Every merge, activation, consent change and erasure writes a receipt; undo is a new receipt
 (`unmerge` = inverse receipt).
 
+**Ownership (adjudication `research/2026-12-16-overlap-adjudication.md` O-40).** Documents cited on
+this screen (identity evidence, DSR evidence) render as **doc id + its receipt only** — document
+parse/extraction/gold labels are owned by 25 (O-40): no parser, no extraction and no PII treatment
+of document content exists here.
+
 - **US-30-A** *CRM/marketing analyst:* "As an analyst, I open `c-100245 · Ana Torres`, see each
   attribute's provenance, freshness and consent, and I never export a `REVOKED` cell."
 - **US-30-B** *Data steward:* "As a steward, I review the agent's merge candidates with the evidence
@@ -50,7 +55,9 @@ export. Every merge, activation, consent change and erasure writes a receipt; un
 **Where the lanes meet:** (1) **the merge gate** — the agent writes the candidate + evidence diff
 (`c-100245 ↔ c-204811 · email exact + tel 0.92 + device 3 compartidos`) and the human presses
 `Aprobar merge`; the approve affordance is hidden from the requester-agent and the service refuses
-fail-closed; (2) **the erasure gate** — the agent may prepare `dsr-118` and track the clock, but
+fail-closed. The merge approval queues in 14 as an **`identity_merge`**-class item (§5 queue-enum
+extension — `spec-only · gap` until the enum ships; interim rule: the item renders
+`action_execution` + a visible `tipo pendiente` honesty chip, never silently mis-typed); (2) **the erasure gate** — the agent may prepare `dsr-118` and track the clock, but
 `Ejecutar borrado` is **human-only**; (3) **shared receipts** — both lanes write the same receipt
 shape (actor, lane, before/after, consent/sovereignty verdicts, undo handle) into the one forward-only
 ledger (15). `Unmerge` is the inverse of a merge **as a new receipt** — never a silent revert.
@@ -69,11 +76,14 @@ Settings)** — no model branding appears on this screen, in receipts or in tool
 | VOY-30-005 | Activation connectors shall be named as classes (email ESP · ads · CRM · webhook · SMS) and `Activar`/`Conectar` shall be human-only | AC-30-005 |
 | VOY-30-006 | Real-Time Profile API keys shall be shown once, usage-metered, and `Crear clave`/`Revocar` shall be human-only | AC-30-006 |
 | VOY-30-007 | The consent & DSR panel shall run statutory clocks (LOPDP/GDPR) with visible countdown and deep-link `09` | AC-30-007 |
-| VOY-30-008 | `Ejecutar borrado` shall be human-only, propagate to all destinations and write a forward-only receipt | AC-30-008 |
+| VOY-30-008 | `Ejecutar borrado` shall be human-only, propagate to all destinations and write a forward-only receipt **per destination** (per-destination erasure receipts) | AC-30-008 |
 | VOY-30-009 | The agent lane shall propose merges/segments/campaigns within grants and never approve its own request (AC-AG-003 REJECT-SELF) | AC-30-009 |
 | VOY-30-010 | Every write shall emit a receipt to the shared ledger (15); undo = new receipt | AC-30-010 |
 | VOY-30-011 | Consent changes (`Editar consentimiento`) shall be human-only and propagate to every downstream destination | AC-30-011 |
 | VOY-30-012 | Degraded/denied/offline states shall fail closed: no merge, no activation, no erasure without policy verdicts | AC-30-012 |
+| VOY-30-013 | Audience criteria may include **predictive scores** (churn/propensity) computed via 26/08 — CR7 match; every score renders its model/version + freshness and is a criterion, never a decision | AC-30-013 |
+| VOY-30-014 | Identity resolution shall render **identity-provenance UX**: per-identifier provenance (source + first/last seen), link provenance (the evidence behind each link) and a consolidation KPI — match rows (CR7) | AC-30-014 |
+| VOY-30-015 | Documents cited as evidence (identity, DSR) shall render as doc id + its receipt only (O-40 owner = 25) — this screen never parses, extracts or treats document PII | AC-30-015 |
 
 ## 2. High-fidelity annotated mock (from `30-customer-data-platform.html`)
 
@@ -172,10 +182,16 @@ Settings)** — no model branding appears on this screen, in receipts or in tool
 **Merge candidate form (E):** `pair` (`c-100245 ↔ c-204811`) · `evidence` (`email exact + tel 0.92 +
 device 3 compartidos`) · `diff` (`2 atributos`) · `origin` (`agent-proposed`) · `decision`
 (`PENDING`). Fuzzy candidates carry the score (`dirección fuzzy 0.81`) and an `[inferred]` marker —
-the agent never hides that a match is probabilistic.
+the agent never hides that a match is probabilistic. **Identity provenance UX (VOY-30-014, match
+rows):** every identifier row shows per-identifier provenance (`crm-ec · primer visto 2026-03-02`),
+every applied link shows its link provenance (the evidence above), and the resolver KPI strip shows
+the **consolidation KPI** (`perfiles consolidados 68% · cobertura de match 97.2%`).
 
 **Audience form (F):** `rule` (`orders.gap > 30d and tier = gold`) · `size` (`128 402`) ·
-`computed_at` (`14:05`) · `destinations` (`email-esp · ads`) · consent filter enforced at compute time.
+`computed_at` (`14:05`) · `destinations` (`email-esp · ads`) · consent filter enforced at compute
+time. **Predictive criteria (VOY-30-013, CR7 match):** a rule may include churn/propensity scores
+computed via 26/08 — each criterion renders the score's model/version + freshness (`score churn v3 ·
+actualizado 6 h`) and is a criterion only; the agent never treats a score as a decision.
 
 **Profile API (H):** `endpoint` (`GET /v1/profile/{id}` — `spec-only · gap`) · `key`
 (`cdp-live-…8f2`, shown once) · `usage` (`12.4 k requests/d · top-1 campaña 61%`).
@@ -300,6 +316,12 @@ Voyant ("decision: CUT/pending"). **This screen reopens that row as a governed s
 | VOY-30-006 | Real-Time Profile API keys | §2.1a "Real-Time Profile API" — `MISSING` → `spec-only · gap` | Keys shown once, usage-metered, human-only lifecycle |
 | VOY-30-007/008 | Consent & DSR panel | Sovereignty/DSR law (§4 exceed matrix: "EC residency + LOPDP/GDPR clocks") | Statutory clocks are first-class UI, erasure is human-only and propagates with receipts |
 | VOY-30-009/010/011 | Agent drafts + receipts + consent write | §0 dual-drive law + `08 §8` #3/#10 | Both lanes share one artifact schema and one forward-only ledger |
+| VOY-30-001 | Per-cell consent sovereignty | `research/2026-12-16-exceeds-register.md` §1.6 (CR7 EXCEED: "every attribute = provenance + freshness + consent; REVOKED cell leaves activation AND exports") | Per-category consent is the market's best; ours is per **cell** |
+| VOY-30-002/003 | Merge approval + unmerge-as-inverse-receipt | Exceeds-register §1.6 (CR7: "unmatched by any mainstream CDP" — no merge gate anywhere, no unmerge) | Agent proposes with evidence diff → human approves (REJECT-SELF); unmerge = inverse receipt |
+| VOY-30-007/008 | DSR statutory clocks + `Ejecutar borrado` + per-destination erasure receipts | Exceeds-register §1.6 (CR7: market shows status tables + explicit downstream non-guarantees) | Countdowns (LOPDP 15 d `[inferred]` / GDPR 30 d `[inferred]`) + human-only execution + a receipt per destination — the market's non-guarantee becomes our evidence |
+| VOY-30-013 | Predictive scores as audience criteria | Exceeds-register §3 must-match row (CR7 delta 2: "scores via 26/08 as audience criteria") | We match CDP scoring and gate it: scores are criteria with model provenance, never decisions |
+| VOY-30-014 | Identity provenance UX | Exceeds-register §3 must-match row (CR7 delta 5: per-identifier, link provenance, consolidation KPI) | Matched in the resolver/inspector with receipts behind every link |
+| VOY-30-006 | Profile API SLO | Exceeds-register §3 must-match row (CR7 delta 3: "pin SLOs in RFP §5 non-functional") | `< 50 ms` stays `[unverified]` here and is pinned in RFP §5 non-functional — never claimed as measured |
 
 **Where Voyant exceeds:** cell-level sovereignty with statutory DSR clocks (LOPDP/GDPR) ·
 REJECT-SELF enforced on identity resolution · forward-only receipts incl. inverse-receipt `unmerge` ·
@@ -437,3 +459,6 @@ carries tenant, actor (user/agent), object id, `audit_id`.
 | AC-30-010 | Every write on this screen emits a receipt to ledger 15 with actor lane (user/agent) and undo handle. |
 | AC-30-011 | `Editar consentimiento` is human-only and its propagation to downstream destinations is receipted per destination. |
 | AC-30-012 | Policy-store outage renders the fail-closed banner disabling merges, activation and erasure while clocks continue; stream drop renders `Offline` without losing the profile. |
+| AC-30-013 | A predictive-score criterion renders its score, model/version and freshness; the score never auto-targets anything — `Activar` stays human-only regardless of score. |
+| AC-30-014 | The resolver/inspector renders per-identifier provenance, per-link evidence (link provenance) and the consolidation KPI; a missing provenance field renders `unknown`, never an invented source. |
+| AC-30-015 | Documents in identity/DSR evidence render as doc id + receipt link only; no parse/extract/PII affordance exists on this screen (O-40). |

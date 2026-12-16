@@ -13,6 +13,8 @@
 
 Receipt law (from `09` §1/§4): receipts are immutable; destructive deletes **keep receipts** (audit law); a reversion is a new row. The ledger answers "what did this agent actually change, when, under which authority — and can we put it back?"
 
+**Ownership (adjudication `research/2026-12-16-overlap-adjudication.md` O-13 · O-15).** This screen is the SOLE owner of the receipts-ledger + undo contract and of the J5 evidence-pack export (receipt + policy trace + lineage subgraph). Non-owners never carry a second control or state machine: 12/18/16/17 expose Undo **handles** that emit this screen's contract (one receipt shape, one inverse-receipt chain), and `09`'s three sub-screens are request entry points for the export. Forward-only is absolute — undo = inverse receipt, and **no undo tool exists in the gateway catalog and none may ever be added** (O-13).
+
 ## 2. Purpose & user stories
 
 1. *As a* tenant admin, I open the global timeline of every committed transaction and filter by agent, tenant, or object to find the write that broke the report.
@@ -99,6 +101,9 @@ Regions: **A** shell nav · **B** global agent rail · **C** filter rail (agent/
 | VOY-UIUX-F-15-08 | `Open lineage graph` | `GET /v1/lineage/{urn}/graph` (`apps/lineage/api.py:144`) — **live** | **live** |
 | VOY-UIUX-F-15-09 | `Verify integrity` | `POST /v1/versioning/snapshots/{content_hash}/verify` for snapshot-backed receipts (`apps/versioning/api.py:455`) | `spec-only` composition |
 | VOY-UIUX-F-15-10 | Outcome filter "reverted" | Client-side over `ActionExecution.status == undone` once exposed | `spec-only` |
+| VOY-UIUX-F-15-11 | Facet operators `any-of` / `includes` / `is-not` | Each facet (actor, action, resource, outcome) is a tri-state facet chip over the same `GET /admin/audit` params: `any-of` = OR within the facet, `includes` = positive term match, `is-not` = negative term match (exclusion). Palantir Audit-Explorer right-click include/exclude parity — rendered as explicit operators, never hidden gestures | `spec-only` |
+| VOY-UIUX-F-15-12 | Category pills | Toggle pills over receipt categories (actor class agent/human · action class · receipt type · outcome) that narrow the timeline; active pills are removable chips shown above the feed | `spec-only` |
+| VOY-UIUX-F-15-13 | Sessions tab | Second tab beside the timeline: the SAME feed grouped by session id (session → its receipts), read-only — Palantir Audit-Explorer sessions-tab parity; no second renderer, no second data source | `spec-only` |
 
 **Forms.** Undo single requires no form (identity + reason optional, recommended for force). Cascade preview is a checklist-style ordered list where each step shows its inverse diff before confirm; the confirm control is a typed confirmation (`UNDO <n> STEPS`) because cascade reverts are destructive-class (`09` §4 discipline).
 
@@ -134,14 +139,18 @@ Interaction rules: the timeline is **forward-only** — no edit, no delete affor
 
 ## 8. Permission & tenant matrix
 
-| Capability | Tenant admin | Agent owner | Auditor | Agent (API principal) |
-|---|---|---|---|---|
-| View timeline (tenant) | ✓ | own agents' receipts | ✓ | own receipts (read) |
-| Undo single | any (`09` §7) | own | ✗ | **never** (undo is human-decided; inverse *execution* may run under an approved plan) |
-| Undo cascade | any | own (preview only; confirm admin) | ✗ | never |
-| Force with approval | via `screens/14` only | ✗ | ✗ | never |
-| Export evidence pack | ✓ | ✓ (own) | ✓ | ✗ |
-| Delete/edit receipt | **nobody — receipts are immutable** | — | — | — |
+Canonical role set (O-20, owned by `screens/17`): **Admin · Operator · Analyst · Viewer · Service-account**, plus `role = System` (platform tier — config only, never a decision). The `[inferred]` mapping table to Keycloak realm roles lives in `screens/17`; this matrix references the canonical names only.
+
+| Capability | Admin | Operator | Analyst | Viewer | Service-account (API principal) |
+|---|---|---|---|---|---|
+| View timeline (tenant) | ✓ | own agents' receipts | ✓ | ✓ (read) | own receipts (read) |
+| Undo single | ✓ (any receipt) | own agents' receipts | ✗ | ✗ | **never** (undo is human-decided; inverse *execution* may run under an approved plan) |
+| Undo cascade | ✓ (any receipt) | own (preview only; confirm = Admin) | ✗ | ✗ | never |
+| Force with approval | via `screens/14` only | via `screens/14` only | ✗ | ✗ | never |
+| Export evidence pack | ✓ | ✓ (own) | ✓ | ✗ | ✗ |
+| Delete/edit receipt | **nobody — receipts are immutable** | — | — | — | — |
+
+**Undo authority (adjudication G-15).** The undo decision is human-only and granted per this matrix to the canonical roles above — never to `role = System`, never to an agent (the gateway has no undo tool and none may be added). Every undo is **gated by a verifiable policy trace (AC-15-007)**: if the policy decision behind the target receipt cannot be re-resolved, undo is disabled fail-closed. The old "any" permission shorthand is gone: authority is exactly the canonical set listed here.
 
 Tenant scoping: every ledger read passes `get_tenant_id` binding (403 on mismatch); receipts from another tenant are unreachable, not merely hidden.
 
@@ -174,7 +183,7 @@ Tenant scoping: every ledger read passes `get_tenant_id` binding (403 on mismatc
 | This doc | 08 § | Verified Palantir feature | Decision | Why we differ |
 |---|---|---|---|---|
 | Whole screen | §2 Action types: **undo/revert + action log** (parameters → submission criteria → execution → side effects) | CLONE+AGENTIC (`08`: "this is our receipts edge, 1:1+") | Receipts bind three artifacts in one row — values, **policy decision**, **lineage edge** — because an agent's write is only trustworthy if authority and reach are visible together. |
-| §7 timeline | §7 Audit Explorer: filter sidebar, logs table + detail, sessions tab, right-click include/exclude, freshness note | CLONE | Our filters are agent-first (actor = agent subject); the receipt drawer adds undo handles — Palantir's explorer is read-only forensics. |
+| §7 timeline | §7 Audit Explorer: filter sidebar, logs table + detail, sessions tab, right-click include/exclude, freshness note | CLONE | Our filters are agent-first (actor = agent subject); the receipt drawer adds undo handles — Palantir's explorer is read-only forensics. **Match rows (adopted):** any-of/includes/is-not facet operators (exclusion is explicit, never a hidden gesture), category pills, sessions tab, and meta-audited queries — see F-15-11/12/13 + AC-15-011. |
 | Self-logging | §7 "self-logging searches" | CLONE (parity item) | Spec requires audit *reads* to be auditable too (see AC-15-008 — not implemented today). |
 | F-15-09 | §2 Dataset History / Time Travel + §3 Compare | SIMPLIFY | Snapshot verify via `/versioning` instead of a full Time Travel UI. |
 | Conflict on undo | §2 "consistency/conflict debugging" (Action types) | CLONE+AGENTIC | We make the conflict a hard block with Amend path — safer default than silent revert (and stricter than shipped code — §14). |
@@ -269,6 +278,7 @@ Telemetry: `receipt.committed` (type, actor class agent/human, undoable flag), `
 | AC-15-008 | `08` §7 self-logging | Ledger searches/filters are themselves audited (`audit.query` action class) — spec forward; see gap register. |
 | AC-15-009 | VOY-UIUX-F-15-01 | Filters map 1:1 to `GET /admin/audit` params (action, actor, resource_type, tenant_id) and reflect in the deep-link URL (parity `08` §2). |
 | AC-15-010 | VOY-UIUX-F-15-07 | Export produces the J5 evidence pack (receipts + verbatim policy traces + lineage subgraph) and the export itself lands as a receipt. |
+| AC-15-011 | VOY-UIUX-F-15-11/12/13 | Facet parity (Palantir Audit-Explorer class): the filter rail supports `any-of` / `includes` / `is-not` facet operators, category pills, and a Sessions tab over the same feed; every facet and search query is **meta-audited** (`audit.query`) — the explorer observes itself (extends AC-15-008). |
 
 **Gaps register (honest — read before citing "undo exists").**
 (a) **Undo scope is per-action and in-process only.** `ActionExecutor.undo` (`apps/ontology/action_executor.py:356`) reverts one `ActionExecution` per call via `undo_rules` (`status_revert`, `field_revert`); there is **no HTTP endpoint and no MCP tool** exposing it (verified by grep over `apps/` — only docstrings reference it), so `Undo single` in this UI is `spec-only` until a route ships.

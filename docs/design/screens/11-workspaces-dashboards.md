@@ -181,7 +181,7 @@ status-revert receipt, never an edit of history (J2).
 | C Agent rail | build proposals + approvals | `shadow.glass` |
 
 ### 2.4 Buttons & controls + forms & fields
-`+ Widget` (drag to grid; type from palette) · per-widget `Edit` (config: data source, SQL/query ref, filters, title, span/height) · `Reorder` (`POST /dashboards/{id}/widgets/reorder`) · `Hide/Show` (`visible` field) · `Delete widget` (typed confirm) · dashboard: `Save` vs `Publish` (status draft→published — Palantir save/publish semantics, `08 §4`) · `Archive` · `Duplicate` · `Export` menu (PDF/PNG) — **see gap: `POST /dashboards/{id}/export` is called by the UI but not registered in the backend**.
+`+ Widget` (drag to grid; type from palette) · per-widget `Edit` (config: data source, SQL/query ref, filters, title, span/height) · `Reorder` (`POST /dashboards/{id}/widgets/reorder`) · `Hide/Show` (`visible` field) · `Delete widget` (typed confirm) · dashboard: `Save` vs `Publish` (status draft→published — Palantir save/publish semantics, `08 §4`; agent-authored publish = REJECT-SELF gate, VOY-11-904) · `Archive` · `Duplicate` · `Export` menu (PDF/PNG) — every export routes through **21's governed outbound export contract** (masking + expiry + usage audit, O-31; the shared executor is `spec-only · gap`, named once in 21) and **see gap: `POST /dashboards/{id}/export` is called by the UI but not registered in the backend**.
 
 ### 2.5 State matrix
 | State | Rendering |
@@ -204,8 +204,8 @@ Drag-drop widgets (keyboard alternative: `+` add, arrows move, `Shift+arrows` re
 |---|---|---|---|---|
 | Read dashboard | ✔ | ✔ | ✔ | ✔ (read tools) |
 | Edit widgets/config | ✔ | ✔ | ✖ | approval-required |
-| Publish / archive | ✔ | ✖ | ✖ | ✖ (human-only transition) |
-| Export (PDF/PNG) | ✔ | ✔ | ✔ | request |
+| Publish / archive | ✔ | ✖ | ✖ | ✖ (human-only transition; agent-authored publish = REJECT-SELF gate — VOY-11-904) |
+| Export (PDF/PNG, routed via 21) | ✔ | ✔ | ✔ | request |
 | Delete dashboard | ✔ + typed confirm | ✖ | ✖ | ✖ |
 
 ### 2.8 AGENT CONTRACT
@@ -235,7 +235,7 @@ flowchart LR
   G --> R[Receipt + activity - ledger 15]
   Q --> R
   E{Export requested} -->|route missing| X[Export unavailable - honest error - fail-closed]
-  E -->|route present| X2[PDF or PNG export + receipt]
+  E -->|route present| X2[PDF or PNG export via 21 - masking + expiry + usage audit]
   Y[Query engine down] --> F[Widget data unavailable - fail-closed - no fabricated data]
   WA[Widget alert - metric threshold + window] --> WAP[Agent proposes alert - pending]
   WAP --> WAG{Human enable - human-only}
@@ -437,7 +437,7 @@ Telemetry: `widget_inserts{type}`, `widget_render_latency{type}`, `widget_action
 | Dashboards CRUD + widgets + reorder | `/v1/dashboards/*` (verified) | live UI |
 | 13 `WidgetType` values + 12-col grid model | `apps/dashboard_builder/models.py` | live model |
 | UI palette (5 types) vs 13 backend types | — | disclosed mismatch; full-type editing spec-only |
-| `POST /dashboards/{id}/export` (PDF/PNG) | called by UI, **route unregistered** | spec-only until route ships |
+| `POST /dashboards/{id}/export` (PDF/PNG) | called by UI, **route unregistered** | spec-only until route ships; when it ships it routes through 21's governed export contract (O-31) — this screen defines no export contract of its own |
 | `WS /ws/dashboards` auto-refresh | not routed (`routing.py`: `/ws/ontology|jobs|agents|scraper`) | spec-only; poll fallback live |
 | 10-widget Workshop-parity set + render hints | maps onto live types; filter/action/object-view/timeline/embed spec-only | spec-only (M3) |
 | Cross-filter + parameters (Contour parity) | none | spec-only |
@@ -459,5 +459,14 @@ schedules" — `partial` ("widget alerts MISSING → Widget-level alerting → 1
 its spec of record; alerts flow through the screen-10 topics pipeline (dual-drive: agent proposes,
 human enables). **Honesty:** widget alerts and the notebook binding engine have **no verified
 backend** — both `spec-only · gap`; mockup figures `[unverified]`.
+
+### 4.2 Artifact ownership, publish gate, export routing & distribution (adjudication `research/2026-12-16-overlap-adjudication.md` O-39/O-31 · Databricks + MotherDuck matches)
+
+- **Ownership (O-39).** This screen owns the **dashboard artifact + the publish gate** (notebook cells = 32, saved queries = 03). The 32→11 link is **one-directional**: a notebook converts into a dashboard artifact; there is no 11→32 convert affordance anywhere. VOY-11-903's binding note stays a display contract — never a second artifact store.
+- **VOY-11-904** Agent-authored dashboard publish shall be a REJECT-SELF gate enforced twice: the `Publish` affordance is hidden from the agent author AND the service refuses the agent's publish attempt fail-closed with a denial receipt. A human owner/admin publishes with typed confirm; never autosave-to-published. | AC-11-904
+- **Export routing (O-31).** Every dashboard export (PDF/PNG/CSV) routes through **screen 21's governed outbound export contract** (masking + expiry + usage audit). The shared export executor is `spec-only · gap` and its definition lives once — in 21. This screen never ships its own masking/expiry/audit semantics.
+- **VOY-11-905** Schedule / subscribe / embed (Databricks match) shall exist for published dashboards: schedule rows are **summaries of 19's schedule artifact** — deep link to 19 + the same gap string (unattended firing is a `schedule_registration` approval item per the §5 queue enum, `spec-only · gap` until the enum ships); subscriptions are per-user and receipted; embeds use governed tokens and human-only external recipients. Both lanes may draft a schedule/subscribe/embed — enabling is human-only (REJECT-SELF). | AC-11-905
+- **VOY-11-906** All widgets of a board read through ONE shared result cache with a stated freshness; each widget renders cache age and `stale`/`unavailable` per N-02 (`09 §8`) — stale never green, unknown never `0`. | AC-11-906
+- **VOY-11-907** Share dialog = **Grant-on-Save** (MotherDuck adoption, `research/2026-12-16-exceeds-register.md` §4.1): the dialog enumerates exactly the grants that saving will write (principal · role · scope) and writes them as receipts at save time; nothing is shared before save; every grant row deep-links to 15. An agent may propose a share, never apply it (REJECT-SELF). | AC-11-907
 
 **Gaps found while verifying:** (1) `POST /dashboards/{id}/export` is referenced in `view-dashboards-editor.ts` but absent from `apps/dashboard_builder/api.py` — implementation must register it or drop the call; (2) `/ws/dashboards` is not in `apps/core/routing.py` despite the editor's WS auto-refresh; (3) palette/backend type-count mismatch (5 vs 13); (4) the master plan's line-282 widget list differs from the brief-mandated 10 (recorded in §3 cross-reference, brief set is authoritative for M3.b); (5) widget-level alerts and the notebook→dashboard binding engine have no verified backend — `spec-only · gap` (§4.1).

@@ -34,6 +34,11 @@ detection/redaction** under a policy humans own, and **output routing** (dataset
 export). The governing asymmetry: the agent parses, classifies and proposes; **gold labels, schema
 publish and PII policy changes are `human-only`** — and an agent never verifies its own extraction.
 
+**Ownership (adjudication `research/2026-12-16-overlap-adjudication.md` O-40).** This screen is the
+SOLE owner of document parse, extraction and gold labels — and of the PII treatment of document
+content. Screens 29 and 30 **cite documents only** (doc id + its receipt): no second parser, no
+second PII treatment, no re-extraction anywhere else in the product.
+
 - **US-25-A** *Data engineer:* "As an engineer, I publish an extraction schema (fields, types,
   validators), point sources at it, and watch the parse queue — publish is my typed decision."
 - **US-25-B** *Reviewer:* "As a reviewer, I work a queue of extracted fields with confidence badges;
@@ -59,7 +64,10 @@ correction is the gold label and lands as a receipt that retrains nothing silent
 schema** — the agent proposes `factura_ec v4 · + campo pais`; publishing is human-only and the
 proposal stays `pending-approval` in the shared inbox (14) with `Approve` hidden for the requester.
 (3) **shared receipts** — parse jobs, corrections, redactions and routes all write to the one ledger
-(15) with `audit_id`, actor and lane. VOY-UIUX-D-02 applies: lane labels, never model labels.
+(15) with `audit_id`, actor and lane. Gold-label and schema-publish decisions queue in 14 as
+`data_release`-class items (§5 queue-enum extension — `spec-only · gap` until the enum ships;
+interim rule: the item renders `action_execution` + a visible `tipo pendiente` honesty chip, never
+silently mis-typed). VOY-UIUX-D-02 applies: lane labels, never model labels.
 
 ### 1.2 Requirement register (shall)
 
@@ -77,6 +85,10 @@ proposal stays `pending-approval` in the shared inbox (14) with `Approve` hidden
 | VOY-25-010 | Every mutating action shall write exactly one receipt (actor, lane, before/after, undo handle); undo is a new receipt (forward-only) | AC-25-010 |
 | VOY-25-011 | Confidence and PII values shall render honestly: low confidence as `BAJO`, failed parse as `FALLÓ`, unverified feeds as `unavailable` — never fabricated | AC-25-011 |
 | VOY-25-012 | The screen shall enforce tenant binding, label every unverified claim (`spec-only · gap` / `[inferred]` / `[unverified]`) and carry no model-branding string (VOY-UIUX-D-02) | AC-25-012 |
+| VOY-25-013 | The review surface shall render document ↔ extracted fields **side-by-side**, and every field shall carry a **per-field citation** (page/region of the source doc) openable from the row — Databricks/Snowflake IDP match | AC-25-013 |
+| VOY-25-014 | `Generar esquema` (Generate Schema, IDP match) shall draft an extraction schema from sampled documents; the draft is agent-proposable, the publish stays `human-only` (VOY-25-002) — never auto-published | AC-25-014 |
+| VOY-25-015 | `Modo precisión` (Precision mode) shall run a stricter extraction pass prioritizing precision over recall; the mode is labeled on every affected row and confidence stays honest (`BAJO`/`unknown`, never fabricated) | AC-25-015 |
+| VOY-25-016 | Human correction + review tables (per-field correction history and review decisions) shall render in the review surface, every row linked to its receipt | AC-25-016 |
 
 ## 2. High-fidelity annotated mock (from `25-document-intelligence.html`)
 
@@ -129,13 +141,18 @@ proposal stays `pending-approval` in the shared inbox (14) with `Approve` hidden
 ## 4. Button register (every control in the visual contract)
 
 Columns: label exactly as in the mock · icon · states · click behavior → state change ·
-permission · receipt · undo.
+permission · receipt · undo. (`Generar esquema` and `Modo precisión` are additions from the
+2026-12-16 adjudication/IDP-match rows — **the visual-contract mockup predates them and needs a
+matching mockup pass**; until then these two rows carry `spec-only · gap` like the rest of the
+screen.)
 
 ### 4.1 Tool-sheet (screen tools)
 
 | Label | Icon | States | Click behavior → state change | Permission | Receipt | Undo |
 |---|---|---|---|---|---|---|
 | `Nuevo esquema` | `rule` | enabled Admin/Operator; hidden Analyst/Viewer; disabled `degraded` | Opens the schema form (§5); agent-issued opens the same form pre-filled as a **proposal** | `write:schemas` (human publish) | `doc.schema.published` (human) / `doc.schema.proposed` (agent) | `Undo = revert schema version` (new receipt) |
+| `Generar esquema` | `auto_fix` | enabled Admin/Operator on sources with parsed docs; hidden Analyst/Viewer | Drafts an extraction schema from sampled documents (IDP Generate-Schema parity) into the `Nuevo esquema` form as a **proposal**; publish stays `human-only` (VOY-25-002) | `write:schemas` (human publish) | `doc.schema.proposed` (agent draft) / `doc.schema.published` (human) | `Undo = revert schema version` |
+| `Modo precisión` | `center_focus_strong` | toggle on the parse/classify run; disabled `degraded` | Runs the stricter precision-over-recall pass; mode is stamped on every resulting row | `write:documents` / granted `voyant.doc.parse` | `doc.parse` (mode field) | `Undo = re-run parse` |
 | `Parse` | `play_arrow` | enabled on sources with pending docs | Runs parse for the selected source; rows move `COLA` → per-doc status with confidence | `write:documents` (human) / granted `voyant.doc.parse` (agent) | `doc.parse` | `Undo = re-run parse` (new receipt; never a silent overwrite) |
 | `Clasificar` | `category` | enabled | Classifies parsed docs into types (factura · contrato · remisión); classification is a proposal when agent-issued | `write:documents` | `doc.classified` | `Undo = re-classify` (new receipt) |
 | `Verificar campo` | `task_alt` | **hidden** when actor == requester and the field is agent-proposed (REJECT-SELF); **human-only** for gold labels | Verifies the selected field as a gold label | **human-only** | `doc.gold.approved` | `Undo = revert gold label` (new receipt) |
@@ -187,6 +204,17 @@ ON) · `redacción` (máscara parcial · hash reversible · ON) · `política` (
 (`factura_ec v3 · publicado por humano`) · `ruta salida` (`facturas_ec + elemento Factura`).
 **Receipt strip (quoted):** "el agente propone valores · verificar la gold label es solo humano ·
 REJECT-SELF".
+
+**IDP review surface (side-by-side, Databricks/Snowflake match):** the review canvas renders the
+source document beside its extracted fields (`Documento` ↔ `Campos`); every field row opens a
+**per-field citation** — the page/region of the source doc the value came from (`cita: p.1 · región
+4`, `mono`) — and **correction + review tables** list, per field, who corrected what when and which
+review decision applied, each row linked to its receipt (undo = new receipt).
+**Schema draft from `Generar esquema`:** same `Schema form` fields (`name` · `version` · `fields[]` ·
+`validators[]`), prefilled from samples, marked `propuesto` until a human publishes.
+**Precision mode:** a run-level toggle stamped on affected rows (`modo precisión`) — stricter
+extraction (precision over recall) with the same honest confidence vocabulary (`ALTO`/`BAJO`/
+`unknown`).
 
 ## 6. State matrix (all nine states per `09 §8`)
 
@@ -303,6 +331,8 @@ contract, `spec-only · gap`:**
 | VOY-25-007 | Output routing (dataset · ontology · export) | `08-PALANTIR-BENCHMARK.md` §8 **#10** governed write-back with validation + **#3** action spine (undo + action log) — CLONE+AGENTIC | Every routed row-set carries a receipt and lineage edge; undo = new receipt, never a rewrite |
 | VOY-25-009/010 | REJECT-SELF + receipts | §4 exceed matrix "Self-approval ban for agents" + "Receipts + undo ledger" — EXCEED | Double-enforced REJECT-SELF on gold labels; forward-only receipts on every parse/correct/route |
 | VOY-25-011 | Honest states (`FALLÓ` · `BAJO` · `unknown`) | `08-PALANTIR-BENCHMARK.md` §9 "report-ingestion wizard" `[unverified]` (no blind cloning) | Unknown ≠ 0; a failed doc stays failed and labeled until a human resolves it |
+| VOY-25-013/014/015/016 | Side-by-side doc ↔ fields · per-field citations · `Generar esquema` · `Modo precisión` · correction/review tables | `research/2026-12-16-exceeds-register.md` §4.2 match row "IDP side-by-side + per-field citations + Generate Schema + review tables" (Databricks + Snowflake) | We match the IDP authoring shape AND gate it: gold labels + PII policy stay `human-only` (VOY-25-004/005/006), every citation/review row is receipted, and PII values are never rendered — the market's review tables show what ours never puts on screen |
+| VOY-25-002/004/005/006 | Schema publish · gold labels · PII policy `human-only` | `research/2026-12-16-exceeds-register.md` §1.5 "Document gold-label + PII policy gates" — EXCEED (CR5: both vendors weak on exactly this layer) | Agent proposes with confidence; human gold-labels (never self-verifies); PII policy human-only; the never-render-PII rule holds in every state (N-11) |
 
 **Where Voyant exceeds:** the extraction-to-gold transition itself is governed (proposal → confidence
 → human verify → receipt), agents are structurally banned from grading their own work, PII policy
@@ -481,3 +511,7 @@ model names in telemetry labels (VOY-UIUX-D-02).
 | AC-25-010 | Every mutating action (parse, classify, propose, verify, correct, schema publish/reject, PII policy change, route) writes exactly one receipt with actor, lane, before/after and undo handle; undo is a new receipt. |
 | AC-25-011 | Confidence and status render honestly: `0.62` → `REVISIÓN`, failed → `FALLÓ` with reason, missing → `unknown`/`—`, unverified feeds → `unavailable` — never fabricated numbers (AC-23 parity, N-02). |
 | AC-25-012 | JWT↔`X-Tenant-ID` mismatch renders the hard 403 card; policy-store outage renders the degraded fail-closed banner disabling publish, gold labels and PII changes; every unverified claim carries `spec-only · gap` / `[inferred]` / `[unverified]`; no surface carries a model-branding string (VOY-UIUX-D-02). |
+| AC-25-013 | The review canvas renders document and extracted fields side-by-side and every field row opens its per-field citation (page/region of the source doc); a missing citation renders `unknown`, never an invented location. |
+| AC-25-014 | `Generar esquema` produces a schema **proposal** (fields, types, validators) prefilled from samples; it never publishes itself — publish remains a typed-confirm `human-only` decision (VOY-25-002, `data_release`-class item in 14). |
+| AC-25-015 | `Modo precisión` runs are labeled on every affected row and the strict pass never relaxes the honest confidence vocabulary — no fabricated `ALTO`, no `unknown` rendered as `0`. |
+| AC-25-016 | Correction + review tables show per-field correction history and review decisions with actor, timestamp and receipt link; deleting or hiding a correction row is impossible (forward-only). |

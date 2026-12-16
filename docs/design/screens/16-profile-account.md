@@ -44,8 +44,10 @@ receipts ledger (screen 15) like any other governed write.
 | Human-driven | Account card, Preferences card, Security panel (`Add passkey`, `Revoke all`, `Rotate`), `Export my data`, tool-sheet | edits own profile, toggles preferences, manages credentials/sessions, decides on agent drafts | self-service is scoped to *own* account — other users' profiles are screen 17 |
 
 **Where the lanes meet:** (1) **proposal gate** — an agent draft that touches this screen renders as
-a needs-you item and in the agent overlay as a *draft* with `Apply` hidden for the requesting agent
-principal (AC-AG-003 REJECT-SELF); the human applies, amends or rejects; (2) **shared receipts** —
+a needs-you item and in the agent overlay as a *draft* with a read-only `pending` chip and a deep
+link to the same item id in screen 14, whose `Approve`/`Reject`/`Amend` verbs are the sole decision
+surface (O-11); `Approve` stays hidden for the requesting agent principal (AC-AG-003 REJECT-SELF) —
+the human decides in 14, applies, amends or rejects; (2) **shared receipts** —
 both lanes write the same receipt shape (`audit_id`, actor, lane, before/after) into the one ledger
 (screen 15). Secrets (passkey material, API-key values) are **human-only** and are never rendered in
 agent context in any state.
@@ -61,7 +63,7 @@ transcripts — provenance chips name the *lane* ("agent draft"), never a vendor
 | VOY-UIUX-F-16-01 | The account card shall render the owner's identity (display name, email, role, locale + timezone, account status) read-only from the identity service, with `unavailable` for any unfetched field | AC-16-001 |
 | VOY-UIUX-F-16-02 | Preferences (theme, language, approvals digest, mentions, agent-activity visibility) shall be editable by the human owner only; every change writes a receipt within one request | AC-16-002, AC-16-003 |
 | VOY-UIUX-F-16-03 | The security panel (passkeys, active sessions, personal API keys) shall be human-only: invisible to agent principals and never editable or readable in agent context | AC-16-005, AC-16-006 |
-| VOY-UIUX-F-16-04 | Every profile, preference and security change shall write a receipt (actor, lane, before/after) into the shared ledger (screen 15); undo is a new receipt, never a silent revert | AC-16-002, AC-16-007 |
+| VOY-UIUX-F-16-04 | Every profile, preference and security change shall write a receipt (actor, lane, before/after) into the shared ledger (screen 15); undo is a new receipt, never a silent revert — an `Undo` handle here is only a deep link into 15 that emits 15's inverse-receipt contract (O-13); there is no private revert path | AC-16-002, AC-16-007 |
 | VOY-UIUX-F-16-05 | `Export my data` shall produce a receipted personal-data export (ARCO/LOPDP path, `02 §7`) that excludes secrets and other subjects' data | AC-16-008 |
 | VOY-UIUX-F-16-06 | Agent proposals touching this screen shall land as drafts (needs-you) and may only be applied by a human; the self-approval affordance shall be hidden (AC-AG-003) | AC-16-004, AC-16-009 |
 | VOY-UIUX-F-16-07 | The inspector shall show session & clearance context and the owner's recent decisions, each linked to its receipt, with `stale` labeling on aged data | AC-16-010 |
@@ -136,12 +138,12 @@ transcripts — provenance chips name the *lane* ("agent draft"), never a vendor
 | Preferences toggles (×5) | toggle (on/off) | Owner-only write; each flip writes a receipt (before/after) and applies within one request |
 | `Add passkey` | secondary | Human-only passkey ceremony (platform authenticator); registration writes a receipt; no secret material rendered |
 | `Revoke all` (sessions) | danger (`theme.light.danger` + icon + label) | Typed confirmation + cascade preview (sessions killed, drafts kept) → revoke → receipt; undo = new session/lease, never a silent revert |
-| `Rotate` (personal API keys) | secondary | Rotates the key: new value shown **once** to the human owner `[unverified] · pinned at implementation` (no verified key-rotation endpoint — §10), receipt written, old value invalidated |
+| `Rotate` (personal API keys) | secondary | **Owner surface (O-22):** this screen owns *personal* API keys; step-up re-authentication is REQUIRED for rotation on every key surface. Rotates the key: new value shown **once** to the human owner `[unverified] · pinned at implementation` (no verified key-rotation endpoint — §10), receipt written, old value invalidated |
 | `Export my data` (tool-sheet) | secondary | Queues an ARCO/LOPDP personal-data export job; result links a receipt (screen 15) |
 | Userchip menu | menu | Profile & Account (here), Preferences, Sign out — never admin surfaces for non-admins (hidden, not disabled) |
-| Agent overlay `Apply`/`Amend`/`Reject` on a profile draft | primary / secondary / danger-outline | Human-only decision; `Apply` hidden when the acting principal is the requester (AC-AG-003 REJECT-SELF) |
+| Agent overlay draft state + `Open in Approvals` | read-only `pending` chip + deep link | Per O-11 the decision verbs (`Approve`/`Reject`/`Amend`) belong to screen 14 alone (sole queue). The overlay renders the draft with a **read-only `pending`** chip and a deep link to the SAME item id in 14 — never a second decision control (double-decision race). REJECT-SELF is enforced where the decision happens: `Approve` hidden for the requesting principal (AC-AG-003) |
 | Inbox item ack | secondary | Writes an ack receipt + deep-links to 14/15 (parity `06a §4`) |
-| Inbox window `Approve` / `Reject` / `Open` (shared C-41 inbox) | primary / secondary / ghost | Decision on needs-you items (grant requests, invitations); `Approve` hidden for the requesting principal (AC-AG-003 REJECT-SELF); every decision writes a receipt and deep-links to 14/15 |
+| Inbox window `pending` chip + `Open` (shared C-41 inbox) | read-only chip + ghost deep link | needs-you items (agent drafts, grant requests, invitations) render read-only `pending` + deep link to the SAME item id in 14; the decision happens only there and writes its receipt there (deep-linked 14/15). **No inline decision verbs on this screen (O-11)** |
 
 ## 5. Forms & fields
 
@@ -155,6 +157,10 @@ exposes a send-time select (default 08:00 local).
 **Security:** `Add passkey` (platform authenticator ceremony — no password fields rendered) ·
 `Revoke all` requires typing the confirmation phrase (C-34) · `Rotate` requires re-authentication
 step-up (passkey + TOTP) `[inferred]` — step-up policy pinned at implementation.
+**API-key type split (O-22, stated once):** this screen owns **personal** API keys; integration/
+sensor keys are `screens/12`; platform keys are `screens/18`. One step-up rule governs rotation
+**everywhere** (re-auth required before any rotation, personal included) — no surface may offer a
+looser rule.
 **Agent draft payload (rendered in overlay/inbox):** target screen, proposed diff (before/after),
 provenance lane, actor, receipt id. **Never** includes secret values.
 
@@ -188,6 +194,10 @@ Focus order: A → B (toggles → bell → userchip) → E → F → G → H →
 shell law `00`). Overlays trap focus while open and return it to the opener on close.
 
 ## 8. Permission & tenant matrix
+
+Role names below map onto the canonical role set (O-20: **Admin · Operator · Analyst · Viewer ·
+Service-account**, plus `role = System`); the `[inferred]` mapping table to Keycloak realm roles is
+owned by `screens/17`.
 
 | Action | Account owner (human) | Tenant admin | Auditor | Agent (API principal) |
 |---|---|---|---|---|
@@ -256,7 +266,11 @@ mismatch 403). Cross-tenant profile reads → 404/403, never a leak.
 | VOY-UIUX-F-16-04 | Receipts into the shared ledger | `research/leading-systems-benchmark.md` §2.1 "System tables (audit · billing · lineage)" — status `partial` (receipts ledger is write-only truth; SQL-queryable system tables not shipped) — honesty note: ledger-as-truth is `live`, queryable system tables stay an RFP row | A theme change joins the same forensic trail as platform events |
 
 **Where we exceed:** the account is the proof case of the dual-drive law — the agent lane is real
-(drafts, explanations, proposals) yet structurally incapable of editing a human's profile.
+(drafts, explanations, proposals) yet structurally incapable of editing a human's profile. Per
+`research/2026-12-16-exceeds-register.md` §1.2 (CR2): **nobody receipts preferences** — every
+preference change here is a receipt (F-16-02/04), and `Export my data` ships the receipted
+ARCO/LOPDP path (F-16-05) in the same screen. The human-only security panel is kept as designed:
+agents never see secrets in any state (F-16-03, AC-16-005).
 
 ## 12. Flows — `VOY-DESIGN-10` J4 (extended human self-service) + Mermaid
 
@@ -289,9 +303,10 @@ flowchart TD
   PS --> EX[Export my data]
   EX --> JB[ARCO/LOPDP export job]
   JB --> WR
-  AG[Agent draft proposal] --> IN[INBOX needs-you + overlay draft]
-  IN --> GD{Human decision - approval gate}
-  GD -->|Apply - hidden for requester| WR
+  AG[Agent draft proposal] --> IN[INBOX needs-you + overlay draft - pending chip]
+  IN --> DL[Deep link to the same item id in 14 - sole queue]
+  DL --> GD{Human decision in 14 - Approve or Reject or Amend}
+  GD -->|Approve - hidden for requester| WR
   GD -->|Amend| AG
   GD -->|Reject| RJ[Rejected receipt - draft retained]
   AG -.-> RS[DENY + denial receipt - REJECT-SELF]
@@ -319,9 +334,9 @@ sequenceDiagram
   H->>A: please change my theme
   A->>G: profile draft tool - read-class only
   G-->>A: audit_id + draft pending-approval
-  A->>S: draft rendered in overlay + INBOX needs-you
-  Note over A,H: REJECT-SELF - Apply hidden for the requesting agent
-  H->>S: Apply - human-only decision
+  A->>S: draft rendered in overlay + INBOX needs-you - read-only pending chip
+  Note over A,H: REJECT-SELF - Approve hidden for the requesting agent in 14
+  H->>S: deep link to 14 - Approve - human-only decision
   S->>L: profile.preference_toggled receipt - actor human - lane human
   Note over S,L: undo is a new receipt - never a silent revert
 ```
