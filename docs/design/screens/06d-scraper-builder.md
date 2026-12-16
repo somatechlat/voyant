@@ -9,7 +9,7 @@ supersedes the builder fragment there and reuses its verified API spine unchange
 **Visual contract:** `docs/design/mockups/06d-scraper-builder.html` (source of truth for the UI —
 every button, pill and Spanish copy string in this spec is quoted from it).
 **Parent docs:** `screens/06-scraper.md` (§5 `WorkflowStep` forms, §9–§10 VERIFIED API spine —
-`/scrape` · `/scraper` · `/scraper/v2` + `ws/scraper/visual/`) · `screens/06a-scraper-hub.md` /
+`/scrape` · `/scraper` · `/scraper/v2` + `ws/scraper/visual/`) · `screens/06-scraper.md` (Hub tab) /
 `06c-scraper-web-agent.md` (sibling format, DUAL-DRIVE law) · `02-UIUX-SPEC.md` (VOY-UIUX-D-01
 dual-drive, VOY-UIUX-D-02 LLM-agnostic) · `09-AGENTIC-ADMIN.md` (§8 states, AC-AG-003 REJECT-SELF) ·
 `10-FLOWS.md` (J4) · `research/leading-systems-benchmark.md` (§1 Octoparse, §2/§2.1 Databricks) ·
@@ -132,7 +132,7 @@ appear in either lane.
 
 | Control | Class | Behavior |
 |---|---|---|
-| `Validate workflow` | ghost xs | Validates the draft against fixtures ("validate corre contra fixtures") → `GET /v1/scraper/templates/validate`-class verdict; flips the `validate OK` pill; `Run draft` stays gated on success (AC-06D-006) |
+| `Validate workflow` | ghost xs | Validates the draft against fixtures ("validate corre contra fixtures") → `GET /v1/scraper/templates/validate`-class verdict; flips the `validate OK` pill; `Run draft` stays gated on success (AC-06D-006). **O-36: the validation run-gate semantics are owned here** — 06/06b/06c cite this row, never restate it |
 | `Run draft` | primary xs | Requests a run of the draft → **human approval gate (J4)** before anything touches production ("Run draft exige aprobación humana (J4)"); then `POST /v1/scrape/start` (`live`, Temporal) |
 | `Add` ×11 palette rows | ghost xs (Extract row primary) | Navigate · Click · Scroll · Wait · Extract · Enter text · Hover · Paginate · Screenshot · Condition · Loop — appends the typed step to the workflow list (`_addStep` shipped) |
 | `Go` | ghost xs | Navigate the canvas to the URL field value via `ws/scraper/visual/` action `navigate` |
@@ -143,13 +143,13 @@ appear in either lane.
 | `Test` (per step row) | ghost xs (primary on selected row) | Isolated single-step test through `ws/scraper/visual/` — "test aislado del paso · corre en el browser harness y no escribe en prices_ec" |
 | `Export JSON` | ghost xs | Export workflow JSON — **clipboard-only today** (`spec-only · gap`, §10) |
 | `Import JSON` | ghost xs | Import workflow JSON — round-trip of shipped fields (AC-06D-007) |
-| `Save workflow` | primary xs | Persist the draft → target `POST /v1/scraper/v2/workflows` — **`spec-only · gap`: not called by the UI today** |
+| `Save workflow` | primary xs | Persist the draft → target `POST /v1/scraper/v2/workflows` — **`spec-only · gap`: not called by the UI today**. **O-37: this builder is THE workflow-persistence/Save authority of the suite** (06/06b/06c read-only + deep-link `Editar workflow → 06d`) |
 | `Test step` (inspector) | ghost sm | Tests the selected step (step 3) and refreshes the Last test block |
 | `Añadir paso` (tool-sheet) | sm | Same as palette `Add` — open palette picker |
 | `Grabar selección` (tool-sheet) | sm | Record the current canvas pick into the selected step's selector |
 | `Validar workflow` (tool-sheet) | sm | Same as `Validate workflow` (Spanish tool-sheet label parity) |
 | `Probar paso` (tool-sheet) | sm | Same as `Test step` |
-| `Publicar workflow` (tool-sheet) | sm | Publish the validated draft — **human-only**; agent-issued equivalent is refused (REJECT-SELF) |
+| `Publicar workflow` (tool-sheet) | sm | Publish the validated draft — **human-only**; agent-issued equivalent is refused (REJECT-SELF). Catalog publication semantics are `06b`'s (O-38) |
 | `Menú` / `Inspector` / `YACHAQ.AI` (topbar) | pane toggles | Collapse/expand shell nav, detail panel, chat (shell law `00`) |
 | `Inbox` bell (aria-label `Inbox`) | icon button | Opens the shared inbox overlay (parity `14`) |
 | Chat/inbox shared controls | overlay window | `Minimize` · `Maximize` · `Close` window controls; inbox rows `Approve` / `Reject` / `Open`; composer input + `arrow_upward` send; `YACHAQ.AI` floating action button (aria-label `YACHAQ.AI`) |
@@ -178,6 +178,17 @@ number · "picked en canvas" · `ok`; `sku: [data-sku]` — text · attr · "fal
 **Selector guard:** `stability` `0.94 · 30 días` · `pages matched` `3 / 3` · `fallback` `.price-box span`.
 **Receipt note (quoted):** "pick overlay → selector guardado · AGENT puede reusar este selector ·
 gap honesto: el export es clipboard-only hoy: la UI todavía no persiste en /scraper/v2/workflows".
+
+**Suite ownership seam (overlap-adjudication O-35/36/37/38 · O-23 · O-31):** this builder owns
+workflow **persistence/Save authoring** (O-37) and the **validation run-gate semantics** (O-36).
+The **run form** is THE one shared component defined in `06 §5` (O-35) — `Run draft`'s run dialog
+embeds it, no second run form exists. The **template catalog + publish** semantics are owned by
+`06b` (O-38): `Publicar workflow` versions + receipts the workflow here, while catalog publication
+goes through 06b's publish flow (`Use template → 06b` is the suite's one catalog entry). **Data
+exports** route through `21`'s export contract + the `06` Runs evidence surface (O-31) — workflow
+JSON export above is an authoring artifact, not a data export. **Schedules** are not authored here;
+screen `19` is the sole scheduler authority (O-23) with the shared gap string:
+`spec-only · gap: scheduler Kestra-backed (adoption decision) — trigger-enable = approval item; agents create flows disabled:true; adapter PKG-W1 not shipped`.
 
 ## 6. State matrix (all nine states per `09 §8` + flow states)
 

@@ -566,16 +566,16 @@ Mapping is AC → requirement ID(s) → owning screen file §14; `— (§…)` m
 
 | AC ID | Requirement ID(s) | Screen |
 |---|---|---|
-| AC-06A-001 | — (§6 empty state) | 06a |
-| AC-06A-002 | VOY-UIUX-F-06A-04 | 06a |
-| AC-06A-003 | — (§6 degraded) | 06a |
-| AC-06A-004 | VOY-UIUX-F-06A-05 | 06a |
-| AC-06A-005 | VOY-UIUX-F-06A-05 | 06a |
-| AC-06A-006 | VOY-UIUX-F-06A-03 | 06a |
-| AC-06A-007 | — (§6 denied) | 06a |
-| AC-06A-008 | VOY-UIUX-F-06A-01, -02 | 06a |
-| AC-06A-009 | — (§6 offline) | 06a |
-| AC-06A-010 | VOY-UIUX-F-06A-06 | 06a |
+| AC-06A-001 | — (§6 empty state) | 06 |
+| AC-06A-002 | VOY-UIUX-F-06A-04 | 06 |
+| AC-06A-003 | — (§6 degraded) | 06 |
+| AC-06A-004 | VOY-UIUX-F-06A-05 | 06 |
+| AC-06A-005 | VOY-UIUX-F-06A-05 | 06 |
+| AC-06A-006 | VOY-UIUX-F-06A-03 | 06 |
+| AC-06A-007 | — (§6 denied) | 06 |
+| AC-06A-008 | VOY-UIUX-F-06A-01, -02 | 06 |
+| AC-06A-009 | — (§6 offline) | 06 |
+| AC-06A-010 | VOY-UIUX-F-06A-06 | 06 |
 | AC-06B-001 | VOY-UIUX-F-06B-01 | 06b |
 | AC-06B-002 | VOY-UIUX-F-06B-02 | 06b |
 | AC-06B-003 | VOY-UIUX-F-06B-03 | 06b |
@@ -595,26 +595,26 @@ Mapping is AC → requirement ID(s) → owning screen file §14; `— (§…)` m
 | AC-06C-008 | VOY-UIUX-F-06C-04 | 06c |
 | AC-06C-009 | — (§10 gap: scheduler) | 06c |
 | AC-06C-010 | — (§6 denied/degraded) | 06c |
-| AC-06E-001 | VOY-UIUX-F-06E-01 | 06e |
-| AC-06E-002 | VOY-UIUX-F-06E-02 | 06e |
-| AC-06E-003 | VOY-UIUX-F-06E-02 | 06e |
-| AC-06E-004 | VOY-UIUX-F-06E-03 | 06e |
-| AC-06E-005 | VOY-UIUX-F-06E-04 | 06e |
-| AC-06E-006 | VOY-UIUX-F-06E-05 | 06e |
-| AC-06E-007 | VOY-UIUX-F-06E-06 | 06e |
-| AC-06E-008 | VOY-UIUX-F-06E-07 | 06e |
-| AC-06E-009 | VOY-UIUX-F-06E-08 | 06e |
-| AC-06E-010 | VOY-UIUX-F-06E-08 | 06e |
-| AC-06F-001 | VOY-UIUX-F-06F-01 | 06f |
-| AC-06F-002 | VOY-UIUX-F-06F-02 | 06f |
-| AC-06F-003 | VOY-UIUX-F-06F-03 | 06f |
-| AC-06F-004 | VOY-UIUX-F-06F-04 | 06f |
-| AC-06F-005 | VOY-UIUX-F-06F-05 | 06f |
-| AC-06F-006 | VOY-UIUX-F-06F-06 | 06f |
-| AC-06F-007 | VOY-UIUX-F-06F-07 | 06f |
-| AC-06F-008 | VOY-UIUX-F-06F-08 | 06f |
-| AC-06F-009 | VOY-UIUX-F-06F-08 | 06f |
-| AC-06F-010 | VOY-UIUX-F-06F-02 | 06f |
+| AC-06E-001 | VOY-UIUX-F-06E-01 | 06 |
+| AC-06E-002 | VOY-UIUX-F-06E-02 | 06 |
+| AC-06E-003 | VOY-UIUX-F-06E-02 | 06 |
+| AC-06E-004 | VOY-UIUX-F-06E-03 | 06 |
+| AC-06E-005 | VOY-UIUX-F-06E-04 | 06 |
+| AC-06E-006 | VOY-UIUX-F-06E-05 | 06 |
+| AC-06E-007 | VOY-UIUX-F-06E-06 | 06 |
+| AC-06E-008 | VOY-UIUX-F-06E-07 | 06 |
+| AC-06E-009 | VOY-UIUX-F-06E-08 | 06 |
+| AC-06E-010 | VOY-UIUX-F-06E-08 | 06 |
+| AC-06F-001 | VOY-UIUX-F-06F-01 | 21 |
+| AC-06F-002 | VOY-UIUX-F-06F-02 | 21 |
+| AC-06F-003 | VOY-UIUX-F-06F-03 | 21 |
+| AC-06F-004 | VOY-UIUX-F-06F-04 | 21 |
+| AC-06F-005 | VOY-UIUX-F-06F-05 | 21 |
+| AC-06F-006 | VOY-UIUX-F-06F-06 | 21 |
+| AC-06F-007 | VOY-UIUX-F-06F-07 | 21 |
+| AC-06F-008 | VOY-UIUX-F-06F-08 | 21 |
+| AC-06F-009 | VOY-UIUX-F-06F-08 | 21 |
+| AC-06F-010 | VOY-UIUX-F-06F-02 | 21 |
 | AC-16-001 | VOY-UIUX-F-16-01 | 16 |
 | AC-16-002 | VOY-UIUX-F-16-02, -04 | 16 |
 | AC-16-003 | VOY-UIUX-F-16-02 | 16 |

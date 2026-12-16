@@ -10,8 +10,8 @@ their backends do not exist; every binding is `spec-only · gap` (§10).
 **ID scheme:** requirements `VOY-22-<nnn>`; acceptance `AC-22-<nnn>`.
 **Visual contract:** `docs/design/mockups/22-monitoring-data-quality.html` (token-locked mockup
 presented for approval before build).
-**Parent docs:** `screens/06a-scraper-hub.md` (skeleton mirrored here) · `screens/06e-scraper-cloud.md`
-(§10 gap-register style, cited verbatim in §10) · `screens/10-streaming-alerting.md` (alert rules,
+**Parent docs:** `screens/06-scraper.md` (Hub/Runs tabs, ex-06a/06e — skeleton mirrored here; §10
+gap-register style, cited verbatim in §10) · `screens/10-streaming-alerting.md` (alert rules,
 ack semantics, "stale ≠ green", "rules proposed by agents but never self-activated") ·
 `screens/17-users-roles.md` (REJECT-SELF + shared receipts facts) · `screens/15-receipts-ledger.md`
 (forward-only ledger; undo = inverse receipt) · `screens/21-data-sharing-marketplace.md` (blocked

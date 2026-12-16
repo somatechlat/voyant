@@ -10,8 +10,8 @@ backends do not exist; every binding is `spec-only · gap` (§10).
 **ID scheme:** requirements `VOY-21-<nnn>`; acceptance `AC-21-<nnn>`.
 **Visual contract:** `docs/design/mockups/21-data-sharing-marketplace.html` (token-locked mockup
 presented for approval before build).
-**Parent docs:** `screens/06a-scraper-hub.md` (skeleton mirrored here) · `screens/06e-scraper-cloud.md`
-(§10 gap-register style, cited verbatim in §10) · `screens/07-agents-mcp-capsules.md` (install = grant
+**Parent docs:** `screens/06-scraper.md` (Hub/Runs tabs, ex-06a/06e — skeleton mirrored here; §10
+gap-register style, cited verbatim in §10) · `screens/07-agents-mcp-capsules.md` (install = grant
 request, `POST /capsules/install`) · `screens/17-users-roles.md` (REJECT-SELF + shared receipts facts)
 · `screens/15-receipts-ledger.md` (forward-only ledger; undo = inverse receipt) ·
 `08-PALANTIR-BENCHMARK.md` (§8 must-clone #15/#10/#3) · `research/leading-systems-benchmark.md`
@@ -41,6 +41,14 @@ Publishing, revoking and consumer credential issuance are **human-only** transit
   transition (DRAFT → LIVE → REVOKED) and verify the masking claims against the policy trace."
 - **US-21-E** *Tenant admin:* "As a tenant admin, I install a marketplace capsule only through the
   grant-request flow — the install button tells me exactly which tools it will ask for."
+
+**Merged 2026-12-16 (SCREEN-PRUNE P-03):** this screen absorbs `06f-scraper-data-hub.md` — the
+**Web-Data catalog** surface (Data Apps marketplace cards, MCP/REST panels, export form, lineage
+notes). Every `VOY-UIUX-F-06F-*` / `AC-06F-*` ID is re-homed here **unchanged** (§1.2 register,
+§14 ACs); ownership lines per overlap-adjudication **O-32** (install = *this* screen's dialog over
+`07`'s grant-request flow) and **O-31** (export execution = *this* screen's export contract; the
+scraper side keeps only CRUD records + the `06` evidence surface).
+- **US-06F-A…E (re-homed, P-03):** consumer browses versioned Data Apps cards and installs via a human-approved grant request · owner reviews the agent-drafted package and publishes versioned (never the agent) · agent connects over MCP tenant-bound with exactly its granted tools and receipts per call · developer copies a working `curl` for `/v1/scrape/*` and pulls model-declared export formats · auditor replays installs as grant decisions and verifies lineage + receipts like any ingestion.
 
 ### 1.1 DUAL-DRIVE (VOY-UIUX-D-01) — agent lane / human lane / meeting points
 
@@ -79,6 +87,19 @@ composer and provenance chips name the *lane*, never a vendor.
 | VOY-21-901 | The Open protocol interop panel shall render the recorded open-protocol decision, the recipient connect string and the recipient usage audit; share exports shall be consumable without a Voyant account, both lanes may request them (agent tool + human control, same receipt shape) and every export shall write a receipt | AC-21-901 |
 | VOY-21-902 | The open-protocol decision (adopt open protocol vs receipt-only export) shall be recorded as a human-only, receipted decision — agents may propose it, never record it (REJECT-SELF) — and the whole interop engine shall render `spec-only · gap` | AC-21-902 |
 | VOY-21-903 | Partner Connect shall offer one-click integration setup that auto-provisions tokens/connections under a **human-only provisioning gate** (REJECT-SELF enforced twice) with one receipt per provisioned resource; undo = new inverse receipt | AC-21-903 |
+
+**Re-homed from `06f` (P-03) — IDs unchanged, statements verbatim (Web-Data catalog):**
+
+| ID | Requirement (shall) | AC |
+|---|---|---|
+| VOY-UIUX-F-06F-01 | The marketplace shall render Data Apps as versioned cards (dataset/scraper packaged as an app) with honest status; the marketplace as a whole is labeled a design target (`spec-only · gap`) | AC-06F-001 |
+| VOY-UIUX-F-06F-02 | Install shall be a **grant request**: a human approves the requested tool grants before the app can act; agents never approve their own requests; revoke/uninstall is typed-confirmed and receipted | AC-06F-002, AC-06F-010 |
+| VOY-UIUX-F-06F-03 | Publishing shall be agent-draft → **human publish**, versioned, with the draft's provenance lane visible | AC-06F-003 |
+| VOY-UIUX-F-06F-04 | The MCP panel shall render exactly `GET /mcp-gateway/tools/list` (unpermitted tools invisible), bind the agent principal to the tenant, and render the agent model as governed configuration only (VOY-UIUX-D-02: no model branding in UI) | AC-06F-004 |
+| VOY-UIUX-F-06F-05 | The REST panel shall present real `/v1/scrape/*` calls with Bearer auth + `X-Tenant-ID`, token names only (never a real token) | AC-06F-005 |
+| VOY-UIUX-F-06F-06 | Exports shall offer the model-declared formats (JSON · CSV · Excel · XML · JSONL · Parquet) and label scheduled/auto delivery `spec-only · gap` (no executor exists) | AC-06F-006 |
+| VOY-UIUX-F-06F-07 | Scraped data shall carry lineage edges + receipts like any ingestion, linkable from every app and export row | AC-06F-007 |
+| VOY-UIUX-F-06F-08 | The screen shall render grant-pending, app-degraded, export-failed, denied-403 and empty-marketplace states per §6 with no optimistic rows | AC-06F-008, AC-06F-009 |
 
 ## 2. High-fidelity annotated mock (shell nav + canvas + inspector + overlays)
 
@@ -181,7 +202,7 @@ INBOX (Inbox 🔔 → window)                    ASSISTANT (fab auto_awesome →
 | Row `Approve` (task_alt) · share `DRAFT` | primary xs | Enabled for human approver; **hidden/disabled when REJECT-SELF applies** (actor == drafter) | Publishes the draft: `DRAFT → LIVE` after policy-trace `PASS` gate | Admin/Operator (not the requesting principal) | `share-published` receipt + approval item resolved | Revoke (human-only) |
 | Row `Usage` (monitoring) · share `LIVE` | ghost xs | Enabled for `read:shares` | Opens the consumer-read audit view for that share | `read:shares` | read-only (invocation `audit_id`) | — |
 | Row `Audit` (history) · share `REVOKED` | ghost xs | Enabled for all roles (read) | Opens the receipt chain of the share (create → publish → revoke) | `read:audit` | read-only | — |
-| Row `Install` (download) · capsule | ghost xs | Enabled with `install:capsule`; disabled when the capsule's UPTP schema check fails | **Install = grant request** (07): creates the installation record *and* an approval item for the tools it needs — **never auto-grants** | `install:capsule` + human approval | `capsule-install-requested` receipt + grant-request item | Reject request = inverse receipt |
+| Row `Install` (download) · capsule | ghost xs | Enabled with `install:capsule`; disabled when the capsule's UPTP schema check fails | **Install = grant request** (07) — **O-32: the dialog on *this* screen is the suite's one install surface**; it creates the installation record *and* an approval item for the tools it needs — **never auto-grants** | `install:capsule` + human approval | `capsule-install-requested` receipt + grant-request item | Reject request = inverse receipt |
 | `Colapsar menú` (chevron_left) · pane-collapse | icon button | Always | Collapses the sidebar 240px → 64px (shell behavior, screen 00) | any | none | re-expand |
 | `Menú` (menu) · pane-toggle | ghost | Always | Toggles the mobile/overlay menu pane (shell, screen 00) | any | none | — |
 | `Inspector` (view_sidebar) · pane-toggle | ghost | Always | Toggles the detail panel 400px ↔ 48px | any | none | — |
@@ -332,7 +353,10 @@ is `spec-only · gap` unless a verified anchor is named.
 | Consumer usage audit | `GET /v1/shares/{id}/usage` `[unverified]` | **`spec-only · gap`**; per-call `audit_id` auditing is `live` at the gateway | `Usage`, `Usage report` |
 | Clean rooms | `POST /v1/cleanrooms…` `[unverified]` | **`spec-only · gap` — no verified backend** | Clean-room card/dialog |
 | Marketplace catalog | `GET /v1/marketplace/capsules` `[unverified]` | **`spec-only · gap`** | Marketplace list |
-| Capsule install (grant request) | `POST /capsules/install` (permission `install:capsule`) | `live` **anchor per `07 §4`**; approval wiring `spec-only` | `Install` row action |
+| Capsule install (grant request) | `POST /capsules/install` (permission `install:capsule`) | `live` **anchor per `07 §4`**; approval wiring `spec-only` | `Install` row action (O-32: this screen's dialog drives `07`'s flow) |
+| Web-Data catalog (merged 06f) | Data Apps cards + `Publish`/`Install` over the marketplace catalog above; MCP panel = `GET /mcp-gateway/tools/list` (`live`, gateway: 82 tools / 27 scraper as of 2026-12-15); REST panel = real `/v1/scrape/*` (`live`) | catalog `spec-only · gap` (docs-mentions-only); MCP/REST panels `live` | Marketplace section (annex visual in `mockups/06f-scraper-data-hub.html`) |
+| Export execution (O-31) | this screen's export contract (`share.interop-export`, `usage.report_exported`, `capsule.export` `[unverified]` route names) + model-declared formats JSON · CSV · Excel · XML · JSONL · Parquet | `spec-only · gap` — **no executor**; scraper-side `/v1/scraper/v2/exports` is CRUD-only records (`06 §10`) and the `06` Runs evidence surface is the read path | `Export` actions + 06 evidence surface |
+| `ingest.web.archive` (UPTP) | payload defect carried from 06f: adapter sends `{url}` where the tool expects a `urls` list | `spec-only · gap` (defect, unshipped) | capsule tool transcript honesty |
 | Open-protocol interop engine (export + connect string) | `POST /v1/shares/{id}/interop-export` `[unverified]` | **`spec-only · gap` — no verified backend**; the decision record is human-only + receipted (VOY-21-902) | `Exportar share` panel |
 | Partner Connect auto-provisioning | `POST /v1/partners/connect` `[unverified]` | **`spec-only · gap`**; provisioning gate human-only + receipted (VOY-21-903) | `Conectar partner` mini-panel |
 | UPTP schema validation | `/uptp` spine (per `07`) | `live` spine `[unverified]` route spellings pinned at implementation | `uptp schema OK` badge |
@@ -343,7 +367,11 @@ Additional honesty rules: no affordance on this screen may imply an executing sh
 `breaches 90d` KPI is computed from policy-feed events `[inferred]` and renders `unknown` when that
 feed fails; "instalar = solicitud" is rendered in the subtitle so the grant semantics are visible at
 all times. The interop engine and Partner Connect provisioning are `spec-only · gap` end-to-end
-(VOY-21-901…903) and their mockup figures are illustrative `[unverified]`.
+(VOY-21-901…903) and their mockup figures are illustrative `[unverified]`. Merged 06f honesty
+(marketplace is docs-mentions-only `spec-only · gap`; capsule tool names `[unverified]`; exports
+CRUD-only on the scraper side) survives verbatim above — `templates.run` is a resolver NO-OP,
+`skill.execute` is `[partial]`, and `ai.generate|match` is deterministic keyword scoring with zero
+LLM.
 
 ## 11. Benchmark traceability (`08-PALANTIR-BENCHMARK.md` §8 · `research/leading-systems-benchmark.md` §2, §2.1, §2.2)
 
@@ -595,3 +623,18 @@ lane; agent events carry `audit_id` (VOY-UIUX-D-01 receipts law).
 | AC-21-901 | The interop panel renders decision, connect string and usage audit exactly as recorded; an export without a recorded decision is disabled fail-closed; every export writes an `interop-export` receipt and the recipient's reads land in the usage audit. |
 | AC-21-902 | The open-protocol decision gate is human-only (agent affordance hidden + service DENY + denial receipt) and the interop engine renders `spec-only · gap` everywhere — no affordance implies live open-protocol delivery. |
 | AC-21-903 | Partner Connect provisioning is human-only: the agent prepares the integration but cannot provision tokens/connections (REJECT-SELF enforced twice); each provisioned resource writes a receipt and undo is a new inverse receipt. |
+
+**Re-homed from `06f` (P-03) — IDs unchanged, statements verbatim (Web-Data catalog):**
+
+| AC | Statement |
+|---|---|
+| AC-06F-001 | Every marketplace surface renders its honest status (`spec-only · gap` where the marketplace glue is missing); the empty state is editorial + `Publish` CTA — never placeholder apps (N-02). |
+| AC-06F-002 | Clicking `Install` creates a grant request rendered `grant pending`; the app cannot act until a human approves the requested `execute:tool:<name>` grants; an agent principal cannot approve its own request (AC-AG-003). |
+| AC-06F-003 | An agent-drafted package lands as `pending publish`; only a human `Publish` creates a version, and the draft's provenance lane + receipt are visible on the version. |
+| AC-06F-004 | The MCP panel renders exactly `GET /mcp-gateway/tools/list` (unpermitted tools invisible, never greyed), binds the principal to the tenant (mismatch 403), and renders the agent model as governed configuration data from System Settings (no branding anywhere in the panel — VOY-UIUX-D-02). |
+| AC-06F-005 | The REST panel's `curl` works against `/v1/scrape/start|status|result` with Bearer auth + `X-Tenant-ID`; docs/UI show token **names** only, and a JWT↔tenant mismatch demonstrates the 403 card. |
+| AC-06F-006 | The export form offers JSON · CSV · Excel · XML · JSONL · Parquet (model-declared enum) and labels scheduled/auto delivery `spec-only · gap`; a failed export shows `failed` + inline error + `Retry` writing a new receipt — never a false "delivered" claim. |
+| AC-06F-007 | Every app and export row links its lineage edges + receipts ("like any ingestion"); a missing edge renders an explicit "not recorded" chip, never silence. |
+| AC-06F-008 | Policy-store outage renders the fail-closed banner and denies installs, grants and MCP calls; no optimistic grant/tool rows (`09 AC-AG-005`). |
+| AC-06F-009 | JWT↔`X-Tenant-ID` mismatch renders the hard denial state (403 card with reason) — no empty grid (parity `06 AC-06-005`). |
+| AC-06F-010 | Uninstall/revoke shows typed confirmation + cascade preview (grants, activities) and states "receipts are retained"; revoked grants cut agent access with a receipt (`07 AC-07-009`). |

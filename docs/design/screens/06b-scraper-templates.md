@@ -49,7 +49,7 @@ at the run gate, AC parity `06 AC-06-002`).
 **Where the lanes meet:** (1) **approval gate** — agent-drafted templates render in the gallery's
 review queue as `pending-approval` (and in Approvals, screen 14) until a human decision lands; the
 public catalog shows only approved templates; (2) **install = grant request** — an agent adopting a
-template or bundle into the tenant raises a grant request a human grants or denies (parity `06f` /
+template or bundle into the tenant raises a grant request a human grants or denies (parity `21` /
 `07` install semantics), and REJECT-SELF hides the grant affordance from the requester; (3)
 **shared receipts** — a run launched by a human from the table and a run launched by an agent tool
 produce indistinguishable job receipts (`audit_id`, step audit, lineage), one ledger (screen 15).
@@ -77,10 +77,10 @@ labeled **LLM (configurable, System Settings)** (`18`) — never branded (VOY-UI
 │ B  SHELL NAV  │ C  SCREEN HEADER — Template        [Live ●] [+ Publish]      │ D  AGENT RAIL   │
 │               │  Gallery · Bundles · Review queue    (role=tablist)          │                 │
 │  Scraper ◄    │──────────────────────────────────────────────────────────────│ ▸ "Generar      │
-│  Home (06a)   │ E  SEARCH — "paste a URL or describe what to extract"        │   template para │
+│  Home (06)    │ E  SEARCH — "paste a URL or describe what to extract"        │   template para │
 │  Web Agent    │  [Search]  matched-by: deterministic (zero LLM) ●            │   este sitio"   │
 │  (06c)        │──────────────────────────────────────────────────────────────│   [Proponer]    │
-│  Jobs (06e)   │ F  CATEGORY CHIPS: [ecommerce] [social] [listings]           │─────────────────│
+│  Jobs (06)    │ F  CATEGORY CHIPS: [ecommerce] [social] [listings]           │─────────────────│
 │               │  [services] [universal]  (→ /templates/categories)           │ Últimas         │
 │               │──────────────────────────────────────────────────────────────│ propuestas      │
 │               │ G  TEMPLATE BUNDLES (design target — see §10 honesty)        │ · template      │
@@ -131,25 +131,31 @@ labeled **LLM (configurable, System Settings)** (`18`) — never branded (VOY-UI
 | Category chips | secondary chips | `GET /v1/scraper/templates/categories` (`live`) → filtered `GET /v1/scraper/templates` |
 | Bundle `Use` | primary (card) | Prefills run form with the bundle's templates/sources (design target until seeded — §10) |
 | `Preview` | secondary | `GET /v1/scraper/templates/{template_id}/preview` (`live`) — steps + params read-only |
-| `Use` (row) | secondary | Opens run form (mirror `06 §5`) → `POST /v1/scraper/templates/{template_id}/run` (`live` — executes, Temporal dispatch) |
+| `Use` (row) | secondary | Opens the shared run form (`06 §5`, O-35) → `POST /v1/scraper/templates/{template_id}/run` (`live` — executes, Temporal dispatch) |
 | `Diff` (review queue) | secondary | Side-by-side draft diff (agent draft vs current catalog) with provenance lane |
 | `Approve` / `Amend` / `Reject` (review queue) | primary / secondary / danger-outline | Human-only decision → catalog publish; **affordance hidden when requester == actor** (AC-AG-003 REJECT-SELF rule) |
-| `Save workflow` / step controls | secondary | Persist via `/v1/scraper/v2/workflows` + `/steps` (`live` storage; execution scope limited — §10) |
+| `Save workflow` / step controls | secondary | **O-37: workflow persistence/export authoring is owned by `06d`** (one Save semantics) — this gallery deep-links `Editar workflow → 06d`; `/v1/scraper/v2/workflows` storage is `live` but nothing persists from the UI today (§10) |
 | `Validate now` | secondary | `GET /v1/scraper/templates/validate` (`live`) → badge refresh |
 
 ## 5. Forms & fields
 
 **Search field:** `q` (URL or free text) + provenance chip for the ranking lane.
-**Run form** (modal, `layout.modal-max-width` — mirror `06 §5` exactly): template (select), target
-URLs (textarea, one per line), parameter overrides per `TemplateParam` (name/type/required/default),
-`run_mode` (sync/async). **Validation**: every template passes `GET /v1/scraper/templates/validate`
-before run (`live` — reads the definitions); invalid templates cannot be launched (fail-closed at
-the run gate). **Publish form:** name, category, source URL, parameters, selectors map
+**Run form** (modal, `layout.modal-max-width`) — **embeds THE one shared run-form component of the
+suite, defined in `06 §5` (O-35):** there is no second run form anywhere; fields are exactly `06 §5`'s
+(template select, target URLs, `TemplateParam` overrides, `run_mode`). **Validation**: every template
+passes `GET /v1/scraper/templates/validate` before run (`live` — reads the definitions); invalid
+templates cannot be launched (fail-closed at the run gate) — **the validation-gate semantics are
+owned by `06d` (O-36)** and cited here, not restated. **Publish form** (this screen **owns the
+template catalog + publish semantics for the whole suite — O-38**; `Use template → 06b` is the one
+catalog entry, others deep-link here): name, category, source URL, parameters, selectors map
 (name→CSS selector, `typography.family.mono`), workflow steps (stored fields: navigate URL +
 selectors execute today; click/scroll/pagination stored but not executed — §10), visibility
 (tenant). **Review decision form:** decision (approve/amend/reject), note; amend re-enters the flow
 as a new draft revision with full trace. **Schedule attach** (`spec-only · gap`): cron/interval,
-export target — labeled storage-only (scheduler not implemented, §10).
+export target — screen `19` is the **sole scheduler authority** (O-23) and this form carries the
+shared gap string: `spec-only · gap: scheduler Kestra-backed (adoption decision) — trigger-enable =
+approval item; agents create flows disabled:true; adapter PKG-W1 not shipped`. **Export target**
+options route through `21`'s export contract + the `06` Runs evidence surface (O-31).
 
 ## 6. State matrix (all nine states, per `09 §8`)
 
@@ -212,7 +218,9 @@ Tenant rule: every route is tenant-scoped (`X-Tenant-ID` bound to JWT; mismatch 
   its result as a running job; real execution happens only via `POST /v1/scraper/templates/{id}/run`
   (Temporal dispatch) or `POST /v1/scrape/start`.
 - **Approval-required:** every agent-drafted template before catalog publication; any attach of a
-  schedule/export to a template (and note those schedules are `spec-only · gap` storage-only).
+  schedule/export to a template (and note those schedules carry the shared O-23 gap string —
+  `spec-only · gap: scheduler Kestra-backed (adoption decision) — trigger-enable = approval item; agents create flows disabled:true; adapter PKG-W1 not shipped`;
+  screen `19` is the sole scheduler authority).
 - **Forbidden moves:** agents never approve their own drafts (AC-AG-003 affordance hidden + service
   rule per `09 §9`); never bypass `GET /v1/scraper/templates/validate`; never see/echo secrets;
   never silently retry a denied call (DENY terminal per call).
@@ -252,7 +260,10 @@ Mount note: **all scraper routers mount under the `/v1/` prefix** (`GET /v1/scra
   Superintendencia de Compañías, Valores y Seguros. Template coverage for these sources is design
   scope (`[inferred]` selectors to be authored/validated at implementation).
 - **Schedule attach:** `ScrapeSchedule` (cron_expr, timezone, enabled) + `/v1/scraper/v2/schedules`
-  CRUD exist but **no scheduler executes cron** — storage-only (`spec-only · gap`).
+  CRUD exist but **no scheduler executes cron** (O-23: screen `19` is the sole scheduler authority —
+  scheduler is Kestra-backed per the adoption decision; shared suite gap string `spec-only · gap:
+  scheduler Kestra-backed (adoption decision) — trigger-enable = approval item; agents create flows
+  disabled:true; adapter PKG-W1 not shipped`).
 
 ## 11. Benchmark traceability (`research/leading-systems-benchmark.md` · `08-PALANTIR-BENCHMARK.md` §8) + why-we-differ
 

@@ -10,7 +10,7 @@ UI study, integration shape for the Voyant stack (Vue 3 + TS + Tauri 2 console, 
 `[unverified]` = not confirmed today; `[inferred]` = my synthesis. Nothing below describes an
 unviewed screenshot. No raw hex. No model-brand strings (law VOY-UIUX-D-02 respected in prose).
 **Screens referenced:** `screens/19-workflows-scheduler.md` · `screens/05-pipelines-versioning.md` ·
-`screens/06e-scraper-cloud.md` · `screens/10-streaming-alerting.md` · `screens/20-compute-runtime.md` ·
+`screens/06-scraper.md` (Runs/Schedules tabs, ex-06e) · `screens/10-streaming-alerting.md` · `screens/20-compute-runtime.md` ·
 `plans/2026-12-16-IMPLEMENTATION-PLAN.md` (PKG-W1).
 
 ---

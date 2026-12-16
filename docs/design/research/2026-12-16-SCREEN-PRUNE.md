@@ -81,6 +81,25 @@ must-match row (register §4.2) is an EXTENSION of an existing screen (already m
 |---|---|
 | P-01/P-02 merge | `06-scraper.md` absorbs `06a-scraper-hub.md` + `06e-scraper-cloud.md` (then those two files are deleted; their `VOY-*`/`AC-*` IDs preserved under 06) |
 | P-03 merge | `21-data-sharing-marketplace.md` absorbs `06f-scraper-data-hub.md` (then deleted) |
+
+**ID-mapping appendix (tombstone tables preserved here before deletion — IDs unchanged, statements
+verbatim in the new homes):**
+
+| Old ID family | New home |
+|---|---|
+| `VOY-UIUX-F-06A-01…06` | `06-scraper.md` §1.2 requirement register |
+| `AC-06A-001…010` | `06-scraper.md` §14 AC table (AC-06A-006/010 carry the O-23 gap-wording update) |
+| `US-06A-A…E` | `06-scraper.md` §1 (condensed, per P-01) |
+| `VOY-UIUX-F-06E-01…08` | `06-scraper.md` §1.2 requirement register (06E-04 carries the O-23 gap-string update) |
+| `AC-06E-001…010` | `06-scraper.md` §14 AC table (AC-06E-005 carries the O-23 gap-wording update) |
+| `US-06E-A…F` | `06-scraper.md` §1 (condensed, per P-02) |
+| `VOY-UIUX-F-06F-01…08` | `21-data-sharing-marketplace.md` §1.2 requirement register |
+| `AC-06F-001…010` | `21-data-sharing-marketplace.md` §14 AC table |
+| `US-06F-A…E` | `21-data-sharing-marketplace.md` §1 (condensed, per P-03) |
+
+Nothing was renamed, renumbered or dropped; honesty markers from the old bodies survive in
+`06-scraper.md` §10 gaps (h)(i) + stealth/KPI rows. Mockup visuals `mockups/06a|06e|06f-*.html`
+remain as annex visuals (index rows say "merged into 06/21 (annex visual)").
 | Mockups index | `mockups/index.html`: 06a/06e rows relabeled "merged into 06 (annex visual)"; 06f row → "merged into 21"; mockup HTML files kept as annex visuals (no deletion — visual review safety) |
 | Traceability | `06-TRACEABILITY.md` appendix rows: owner column updated for 06a/06e/06f IDs |
 | Adjudication §6 rows | applied per the spec-edit worklist (owns the same files — the merge agent applies BOTH) |

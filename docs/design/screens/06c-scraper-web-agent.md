@@ -36,7 +36,7 @@ carries **plan provenance** — which engine produced it — and every run ends 
   workflow via the intent engine or the deterministic generator, and I submit — I never approve my
   own request."
 - **US-06C-D** *Operator:* "As an operator, I bind the login credentials myself (human-only) and
-  register the schedule after approval — and I see when a schedule is storage-only today."
+  register the schedule after approval — and I see the scheduler gap (`19`, O-23) honestly today."
 - **US-06C-E** *Auditor:* "As an auditor, I read the evidence panel: draft diff, matched templates,
   provenance lane, checks, decision actor, and the run receipts."
 
@@ -55,7 +55,7 @@ not drive a browser.
 
 **Where the lanes meet:** (1) **approval gate** — the decision bar and the `pending-approval` state;
 (2) **grant-request semantics** — an agent's schedule/export registration is a request a human
-grants (install = grant request parity `06b`/`06f`), and REJECT-SELF hides the granting affordance
+grants (install = grant request parity `06b`/`21`), and REJECT-SELF hides the granting affordance
 from the requester; (3) **shared receipts** — the approved run writes the same `audit_id`-bearing
 receipts whether the human clicked Approve & run or an approved schedule fired `[inferred: schedule
 execution — spec-only · gap, §10]`. Secrets/credentials are **human-only**: the credential-binding
@@ -88,11 +88,11 @@ is not rendered.
 ├───────────────┬──────────────────────────────────────────────────────────────┬─────────────────┤
 │ B  SHELL NAV  │ C  SCREEN HEADER — Web Agent          [Live ●] [+ New Task]  │ D  AGENT RAIL   │
 │               │  Workspace · Drafts · Runs               (role=tablist)     │ (propose-only)  │
-│  Home (06a)   │──────────────────────────────────────────────────────────────│─────────────────│
+│  Home (06)    │──────────────────────────────────────────────────────────────│─────────────────│
 │  Templates    │ E  TASK STATEMENT — "Track competitor prices on these 3      │ ▸ "Redactar     │
 │  (06b)        │  pages weekly and alert on >5% change"                       │   plan para     │
 │  Web Agent ◄  │  [Generate plan]  lane: intent engine (LLM-planned) ●        │   esta tarea"   │
-│  Jobs (06e)   │──────────────────────────────────────────────────────────────│   [Proponer]    │
+│  Jobs (06)    │──────────────────────────────────────────────────────────────│   [Proponer]    │
 │  …            │ F  AGENT PLAN (numbered)                                     │─────────────────│
 │               │  1 open each URL · 2 extract .price + .title · 3 paginate x3  │ Propuestas      │
 │               │  4 compare vs last run · 5 emit alert                        │ · plan          │
@@ -110,12 +110,12 @@ is not rendered.
 │               │  ! blast radius: 3 sites, 240    decision actor + audit_id   │                 │
 │               │    rows/day · history: 0                                     │                 │
 │               │  ⚠ unattended schedule → approval required (J4)              │                 │
-│               │  ⚠ schedule: storage-only gap (no scheduler)                 │                 │
+│               │  ⚠ schedule: spec-only gap - see 19 (O-23)                   │                 │
 │               │──────────────────────────────────────────────────────────────│                 │
 │               │ J  DECISION BAR: [Approve & run ⌘↩] [Amend] [Reject]        │                 │
 │               │  REJECT-SELF enforced: self-approval affordance hidden       │                 │
 ├───────────────┴─┴──────────────────────────────────────────────────────────────┴─────────────────┤
-│ K STATUS FOOTER · policy-store: OK · lane: intent engine · scheduler: not implemented (storage)  │
+│ K STATUS FOOTER · policy-store: OK · lane: intent engine · scheduler: gap · see 19 · PKG-W1      │
 └────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -148,7 +148,7 @@ is not rendered.
 | `Amend` | secondary | Opens diff editor; amended draft re-enters CHECKS with full trace (new revision, no silent overwrite) |
 | `Reject` | danger-outline | Terminal decision with reason; draft retained as evidence (learning loop, `10 §6` semantics) |
 | `Bind credentials` | secondary (human-only) | Secret binding per `09 §6`; masked fields, values never echoed (AC parity `06 AC-06-007`) |
-| `Register schedule` | secondary, labeled | `/v1/scraper/v2/schedules` CRUD (`live` storage) — button carries `spec-only · gap: scheduler not implemented (storage-only)` |
+| `Register schedule` | secondary, labeled | `/v1/scraper/v2/schedules` CRUD (`live` storage) — button carries the shared O-23 gap string: `spec-only · gap: scheduler Kestra-backed (adoption decision) — trigger-enable = approval item; agents create flows disabled:true; adapter PKG-W1 not shipped` (screen `19` = sole scheduler authority) |
 | `Cancel run` | danger-outline | `POST /v1/scrape/cancel` (`live`; parity `06 AC-06-004`) |
 
 ## 5. Forms & fields
@@ -163,7 +163,16 @@ stored-only — §10). **CHECKS inputs:** cost-estimate window, blast-radius hor
 **Credential binding** (human-only modal): site, username, secret (masked; never rendered back),
 expiry — writes through the human's own session; agents never receive the values.
 **Schedule form** (`spec-only · gap` execution): cron_expr + timezone + enabled (`ScrapeSchedule`
-fields), export destination from `/v1/scraper/v2/exports` — storage-only until a scheduler exists.
+fields), export destination from `/v1/scraper/v2/exports` — screen `19` is the **sole scheduler
+authority** (O-23); the form carries the shared gap string (`spec-only · gap: scheduler Kestra-backed
+(adoption decision) — trigger-enable = approval item; agents create flows disabled:true; adapter
+PKG-W1 not shipped`) and no affordance may imply a cron fires. Export destinations route through
+`21`'s export contract + the `06` Runs evidence surface (O-31); `/v1/scraper/v2/exports` is
+CRUD-only. **Suite ownership (O-35/36/37/38):** any run dialog embeds THE shared run form defined in
+`06 §5` (O-35 — no second run form); the validation run-gate semantics are owned by `06d` (O-36);
+workflow persistence/Save authoring is owned by `06d` (O-37) — this workspace's `Export JSON` emits
+a draft artifact and deep-links `Editar workflow → 06d`; the template catalog + publish are owned by
+`06b` (O-38) — `Use template → 06b`.
 
 ## 6. State matrix (all nine states, per `09 §8` — incl. flow-specific states)
 
@@ -264,9 +273,12 @@ Mount note: **all scraper routers mount under the `/v1/` prefix** (`GET /v1/scra
   screen capability; not rendered; entry-point decision is `[unverified]` product scope.
 - **Skill execution is mostly simulated** (§9) — simulated steps carry `simulated` badges and write
   no success receipt.
-- **Scheduler not implemented:** `ScrapeSchedule` (cron_expr, timezone, enabled) +
-  `/v1/scraper/v2/schedules` CRUD are storage-only; no scheduler executes cron. "Weekly" in a task
-  statement therefore yields a **registered-but-dormant** schedule with an on-screen gap label.
+- **Scheduler gap (O-23 — screen `19` sole scheduler authority):** `ScrapeSchedule` (cron_expr,
+  timezone, enabled) + `/v1/scraper/v2/schedules` CRUD are storage-only; the scheduler is
+  **Kestra-backed per the adoption decision** but the adapter (**PKG-W1**) is not shipped. Shared
+  suite gap string: `spec-only · gap: scheduler Kestra-backed (adoption decision) — trigger-enable =
+  approval item; agents create flows disabled:true; adapter PKG-W1 not shipped`. "Weekly" in a task
+  statement therefore yields a **registered-but-dormant** schedule with that on-screen gap label.
 - **robots.txt check & cost estimate:** robots.txt respect is a design-behavior check `[inferred]` —
   mechanism pinned at implementation from `GET /mcp-gateway/tools/list`; cost estimate derives from
   `/v1/scrape/metrics/{job_id}` history `[inferred]` and renders `no history` rather than a number
@@ -289,9 +301,11 @@ face** — NL chat **or** visual authoring (§1 "build scrapers without code", a
 workflow) — while the **Databricks-class integration** supplies the governance spine: §2
 "AI-generated comments with human review" (draft → human curates) and Unity Catalog "impact before
 change" lineage (the CHECKS panel). Peer status per §2.2 "Web-data templates, cloud runs"
-(Octoparse class): **`partial`** — honesty note: scheduler `spec-only · gap` (storage-only), gallery
+(Octoparse class): **`partial`** — honesty note: scheduler `spec-only · gap` (Kestra-backed per
+adoption decision; adapter PKG-W1 not shipped — O-23 string, §5), gallery
 unseeded, no autonomous browser agent; per §2.1 "Genie / AI/BI (NL → viz)" is **`partial`** for the
-NL lane and "Lakeflow Jobs + Table Update Triggers" is a **MISSING/gap** class shared with 06e. This
+NL lane and "Lakeflow Jobs + Table Update Triggers" is a **MISSING/gap** class shared with 06's Runs
+tab. This
 screen implements `08-PALANTIR-BENCHMARK` §8 must-clone **#3, #12, #14** (action spine, typed
 tool-picker with confirm-before-write and citations, session debugging timeline) at CLONE+AGENTIC
 fidelity.
@@ -320,7 +334,7 @@ flowchart TD
   H -->|Approve & run - requester is not actor| C[Credential binding - human-only gate - if login step]
   H -->|requester is the actor| RS[REJECT-SELF - affordance hidden - service refuses]
   H -.->|approval timeout| D2[Return to draft - expired receipt - never auto-approved]
-  C --> SC[Register schedule - grant request - storage-only gap today]
+  C --> SC[Register schedule - grant request - gap - see screen 19]
   SC --> R[Run - templates template_id run or scrape start - Temporal]
   R --> CR[Cancel run - new receipt]
   R --> A[Live step audit]
@@ -411,5 +425,5 @@ Telemetry (to `/alerting` + audit): `scraper.webagent.task_submitted`, `scraper.
 | AC-06C-006 | The evidence panel shows draft diff, matched templates, provenance lane, checks verdicts, decision actor, and links to the run's step audit and receipts ledger (15). |
 | AC-06C-007 | Judge/plan failure, validation failure, two-human edit conflict, and approval timeout each render a distinct recoverable state: timeout returns the item to draft with an `expired` receipt and never auto-approves. |
 | AC-06C-008 | An approved run executes only via `POST /v1/scraper/templates/{id}/run` or `POST /v1/scrape/start` (Temporal); the resulting job row links a live step audit (`/v1/scraper/jobs/{job_id}/audit/live`) with per-step errors inline — never a bare "failed" (parity `06 AC-06-001`). |
-| AC-06C-009 | Schedule registration renders `spec-only · gap: scheduler not implemented (storage-only)` and a registered-but-dormant schedule never claims or implies a firing cron. |
+| AC-06C-009 | Schedule registration renders the shared O-23 gap string (`spec-only · gap: scheduler Kestra-backed (adoption decision) — trigger-enable = approval item; agents create flows disabled:true; adapter PKG-W1 not shipped`, screen `19` sole scheduler authority) and a registered-but-dormant schedule never claims or implies a firing cron. |
 | AC-06C-010 | Policy-store outage renders the degraded fail-closed banner and disables Approve & run; JWT↔`X-Tenant-ID` mismatch renders the hard 403 denial card — no optimistic drafts (parity `06 AC-06-005/006`). |

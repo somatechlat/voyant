@@ -11,8 +11,9 @@ verified.
 **Visual contract:** `docs/design/mockups/28-app-studio.html` (source of truth for the UI — every
 button, pill and Spanish copy string in this spec is quoted from it).
 **Parent docs:** `screens/07-agents-mcp-capsules.md` (agent contract patterns, verified MCP spine) ·
-`screens/09-governance-lineage.md` (AEGIS) · `screens/15-receipts-ledger.md` · `screens/06f-scraper-data-hub.md`
-(Data Apps adjacency) · `09-AGENTIC-ADMIN.md` (§8 states, AC-AG-003 REJECT-SELF) · `02-UIUX-SPEC.md`
+`screens/09-governance-lineage.md` (AEGIS) · `screens/15-receipts-ledger.md` ·
+`screens/21-data-sharing-marketplace.md` (Web-Data catalog tab, ex-06f — Data Apps adjacency) ·
+`09-AGENTIC-ADMIN.md` (§8 states, AC-AG-003 REJECT-SELF) · `02-UIUX-SPEC.md`
 (VOY-UIUX-D-01/02) · `08-PALANTIR-BENCHMARK.md` (§8 must-clone #10, #11) ·
 `research/leading-systems-benchmark.md` (§2.1a Databricks Apps row, §2.1 Notebooks row, §2.2 Octoparse row).
 **Tokens:** `docs/design/tokens/voyant-tokens.json` referenced **by name only** — raw hex is a gate
