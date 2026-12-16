@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ontology Expedition — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem active"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Ontology Expedition</div>
+            <div class="mono muted" style="font-size:0.72rem">mission m-31 · branch promote/ont-8 · tenant acme-prod · llm · configurable en System Settings</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+        <div class="tabs">
+        <div class="t">Graph</div>
+          <div class="t">Table</div>
+          <div class="t">Schema</div>
+          <div class="t on">Expedition</div>
+        </div>
+
+        <div class="canvas">
+<!-- mission bar -->
+          <div class="card" style="padding:14px 18px">
+            <div style="display:flex;align-items:center;gap:18px">
+              <div class="stat"><div class="n" style="font-size:1.4rem">4 / 7</div><div class="l">step · clustering</div></div>
+              <div class="pill brand"><span class="dot"></span>RUNNING</div>
+              <div class="pill"><span class="mi sm" style="font-size:13px">payments</span> cost Σ 0.41</div>
+              <div class="chips" style="flex:1">
+                <span class="chip">discover</span>
+                <span class="chip">profile</span>
+                <span class="chip on">cluster</span>
+                <span class="chip">propose</span>
+              </div>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">pause</span> Pause</button>
+            </div>
+            <div class="bar mt12"><span style="width:57%"></span></div>
+            <div class="mono muted mt8" style="font-size:0.68rem">plan: discover → profile → cluster → propose · cost-cap 1.00 · step-level pause para approval (J1)</div>
+          </div>
+
+          <!-- partial-data strip -->
+          <div class="chips mt12">
+            <span class="pill warn"><span class="mi sm" style="font-size:13px">cloud_off</span> partial · 2 sources unreachable</span>
+            <span class="pill">156 candidates</span>
+            <span class="pill ok"><span class="mi sm" style="font-size:13px">check</span> 23 accepted</span>
+            <span class="pill danger"><span class="mi sm" style="font-size:13px">close</span> 8 rejected</span>
+            <span class="pill"><span class="mi sm" style="font-size:13px">history</span> verdicts reversibles hasta la promotion</span>
+          </div>
+
+          <!-- live graph: sources -->
+          <div class="eyebrow mt20">Live expedition graph · 14 fuentes → 27 tipos → 41 links</div>
+          <div style="display:flex;align-items:center;gap:0;margin-top:14px">
+            <div class="card" style="flex:1;padding:10px 12px">
+              <div class="mono" style="font-size:0.72rem">postgres://crm.public.contacts</div>
+              <div class="mono muted" style="font-size:0.64rem">profiled · 1.2M rows · 12 cols</div>
+            </div>
+            <div style="width:30px;height:2px;background:rgba(255,255,255,0.18)"></div>
+            <span class="mi sm brand-text">arrow_forward</span>
+            <div class="card" style="flex:1;padding:10px 12px">
+              <div class="mono" style="font-size:0.72rem">mysql://erp-proveedores.public.proveedores</div>
+              <div class="mono muted" style="font-size:0.64rem">profiled · 2,847 rows · 8 cols</div>
+            </div>
+            <div style="width:30px;height:2px;background:rgba(255,255,255,0.18)"></div>
+            <span class="mi sm brand-text">arrow_forward</span>
+            <div class="card" style="flex:1;padding:10px 12px">
+              <div class="mono" style="font-size:0.72rem">kafka://ventas-2026.public.orden</div>
+              <div class="mono muted" style="font-size:0.64rem">streaming · 18.4M rows · 24 cols</div>
+            </div>
+          </div>
+
+          <!-- connectors down -->
+          <div class="grid3" style="margin-top:4px">
+            <div style="display:flex;flex-direction:column;align-items:center"><div style="width:2px;height:16px;background:rgba(255,255,255,0.18)"></div><span class="mi sm brand-text">arrow_downward</span></div>
+            <div style="display:flex;flex-direction:column;align-items:center"><div style="width:2px;height:16px;background:rgba(255,255,255,0.18)"></div><span class="mi sm brand-text">arrow_downward</span></div>
+            <div style="display:flex;flex-direction:column;align-items:center"><div style="width:2px;height:16px;background:rgba(255,255,255,0.18)"></div><span class="mi sm brand-text">arrow_downward</span></div>
+          </div>
+
+          <!-- candidate types -->
+          <div class="grid3">
+            <div class="card" style="padding:14px">
+              <div style="display:flex;align-items:center;gap:9px">
+                <div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:rgba(255,77,0,0.12);color:var(--brand-text);display:grid;place-items:center"><span class="mi sm">apartment</span></div>
+                <div style="flex:1">
+                  <div style="font-weight:700">Proveedor</div>
+                  <div class="mono muted" style="font-size:0.64rem">cand-014 · 2,847 instancias · 8 props</div>
+                </div>
+                <span class="pill ok" style="height:24px;padding:0 10px"><span class="mi sm" style="font-size:13px">verified</span> VERIFIED</span>
+              </div>
+              <div class="mono muted mt12" style="font-size:0.66rem;line-height:1.8">ruc · nombre · categoria · estado<br>ciudad_id → Cliente (link cand.)</div>
+              <div class="receipt">
+                <b>EVIDENCE</b> · sources/erp-proveedores<br>
+                fila 2,847 · derivación: 12 cols → PII detect → normalize(ruc) → cluster · conf <b>0.82</b><br>
+                <b>cita fuentes reales ✓</b>
+              </div>
+              <div class="chips mt12">
+                <span class="pill ok" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">check</span> ACCEPT</span>
+                <span class="pill danger" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">close</span> REJECT</span>
+                <span class="pill" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">edit</span> ADJUST</span>
+              </div>
+            </div>
+
+            <div class="card" style="padding:14px">
+              <div style="display:flex;align-items:center;gap:9px">
+                <div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:rgba(255,77,0,0.12);color:var(--brand-text);display:grid;place-items:center"><span class="mi sm">group</span></div>
+                <div style="flex:1">
+                  <div style="font-weight:700">Cliente</div>
+                  <div class="mono muted" style="font-size:0.64rem">cand-021 · 41,208 instancias · 11 props</div>
+                </div>
+                <span class="pill ok" style="height:24px;padding:0 10px"><span class="mi sm" style="font-size:13px">verified</span> VERIFIED</span>
+              </div>
+              <div class="mono muted mt12" style="font-size:0.66rem;line-height:1.8">cliente_id · razon_social · region · estado<br>ruc → Proveedor (link cand.)</div>
+              <div class="receipt">
+                <b>EVIDENCE</b> · sources/crm + erp-proveedores<br>
+                fila 41,208 · derivación: 12 cols → PII detect → join ruc → cluster · conf <b>0.91</b><br>
+                <b>cita fuentes reales ✓</b>
+              </div>
+              <div class="chips mt12">
+                <span class="pill ok" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">check</span> ACCEPT</span>
+                <span class="pill danger" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">close</span> REJECT</span>
+                <span class="pill" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">edit</span> ADJUST</span>
+              </div>
+            </div>
+
+            <div class="card" style="padding:14px">
+              <div style="display:flex;align-items:center;gap:9px">
+                <div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:rgba(255,77,0,0.12);color:var(--brand-text);display:grid;place-items:center"><span class="mi sm">receipt_long</span></div>
+                <div style="flex:1">
+                  <div style="font-weight:700">Orden</div>
+                  <div class="mono muted" style="font-size:0.64rem">cand-032 · 18.4M instancias · 24 props</div>
+                </div>
+                <span class="pill ok" style="height:24px;padding:0 10px"><span class="mi sm" style="font-size:13px">verified</span> VERIFIED</span>
+              </div>
+              <div class="mono muted mt12" style="font-size:0.66rem;line-height:1.8">order_id · monto · fecha · canal<br>cliente_id → Cliente (1:N cand.)</div>
+              <div class="receipt">
+                <b>EVIDENCE</b> · sources/ventas-2026<br>
+                fila 18.4M · derivación: 24 cols → type inference → FK detect → cluster · conf <b>0.88</b><br>
+                <b>cita fuentes reales ✓</b>
+              </div>
+              <div class="chips mt12">
+                <span class="pill ok" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">check</span> ACCEPT</span>
+                <span class="pill danger" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">close</span> REJECT</span>
+                <span class="pill" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">edit</span> ADJUST</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- link candidates -->
+          <div class="eyebrow mt20">Link candidates</div>
+          <div class="chips mt12">
+            <span class="pill brand"><span class="mi sm" style="font-size:13px">arrow_forward</span> Proveedor → Orden · 1:N · conf 0.78</span>
+            <span class="pill brand"><span class="mi sm" style="font-size:13px">arrow_forward</span> Cliente → Orden · 1:N · conf 0.93</span>
+            <span class="pill brand"><span class="mi sm" style="font-size:13px">arrow_forward</span> Cliente ↔ Proveedor · N:M · conf 0.71</span>
+          </div>
+
+          <!-- unverified + conflict -->
+          <div class="eyebrow mt20">Unverified · conflict</div>
+          <div class="grid3 mt12">
+            <div class="card" style="padding:14px;border-style:dashed">
+              <div style="display:flex;align-items:center;gap:9px">
+                <div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:rgba(255,77,0,0.12);color:var(--brand-text);display:grid;place-items:center"><span class="mi sm">inventory_2</span></div>
+                <div style="flex:1"><div style="font-weight:700">Producto</div><div class="mono muted" style="font-size:0.64rem">cand-047 · conf 0.54</div></div>
+                <span class="pill" style="height:24px;padding:0 10px"><span class="mi sm" style="font-size:13px">help</span> UNVERIFIED</span>
+              </div>
+              <div class="mono muted mt12" style="font-size:0.66rem">2 fuentes sin perfilar · evidencia incompleta</div>
+            </div>
+            <div class="card" style="padding:14px;border-style:dashed">
+              <div style="display:flex;align-items:center;gap:9px">
+                <div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:rgba(255,77,0,0.12);color:var(--brand-text);display:grid;place-items:center"><span class="mi sm">description</span></div>
+                <div style="flex:1"><div style="font-weight:700">Factura</div><div class="mono muted" style="font-size:0.64rem">cand-052 · conf 0.61</div></div>
+                <span class="pill" style="height:24px;padding:0 10px"><span class="mi sm" style="font-size:13px">help</span> UNVERIFIED</span>
+              </div>
+              <div class="mono muted mt12" style="font-size:0.66rem">fuente unreachable: api-weather · retry pendiente</div>
+            </div>
+            <div class="card" style="padding:14px">
+              <div style="display:flex;align-items:center;gap:9px">
+                <div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:rgba(255,77,0,0.12);color:var(--brand-text);display:grid;place-items:center"><span class="mi sm">merge</span></div>
+                <div style="flex:1"><div style="font-weight:700">Merge review</div><div class="mono muted" style="font-size:0.64rem">conflict · duplicate candidates</div></div>
+                <span class="pill warn" style="height:24px;padding:0 10px"><span class="mi sm" style="font-size:13px">warning</span> 2 = 1?</span>
+              </div>
+              <div class="mono muted mt12" style="font-size:0.66rem;line-height:1.7">“2 candidatos podrían ser la misma entidad”<br>Producto ↔ Artículo · overlap 0.86</div>
+            </div>
+          </div>
+
+          <!-- bulk verdicts + promote -->
+          <div class="divider"></div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <button class="btn btn-ghost btn-sm"><span class="mi sm">done_all</span> Accept all verified</button>
+            <button class="btn btn-ghost btn-sm"><span class="mi sm">block</span> Reject rest</button>
+            <div class="mono muted" style="flex:1;text-align:right;font-size:0.68rem">23 accepted · 8 rejected · 125 pendientes</div>
+          </div>
+          <button class="btn btn-primary mt12 btn-sm"><span class="mi sm">rocket_launch</span> Promote to Ontology</button>
+          <div class="mono muted center mt8" style="font-size:0.68rem">promotion = commit versionado · semver 8.0.0 · manifest 2026-12-rel · export ODL → receipt · reversible v7→v8</div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">hub</span>
+          <div class="t">Inspector · selected object</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+<div style="display:flex;align-items:center;gap:10px">
+          <div class="lead" style="width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:rgba(255,77,0,0.12);color:var(--brand-text);display:grid;place-items:center"><span class="mi sm">apartment</span></div>
+          <div style="flex:1">
+            <div style="font-weight:700">Proveedor</div>
+            <div class="mono muted" style="font-size:0.68rem">cand-014 · 2,847 instancias · 8 props</div>
+          </div>
+          <span class="pill ok" style="height:24px"><span class="mi sm" style="font-size:13px">verified</span> VERIFIED</span>
+        </div>
+        <div class="mt12">
+          <div class="kv"><div class="k">properties</div><div class="v mono">ruc · nombre · categoria · estado</div></div>
+          <div class="kv"><div class="k">link cand.</div><div class="v mono">ciudad_id → Cliente</div></div>
+          <div class="kv"><div class="k">confidence</div><div class="v mono">0.82</div></div>
+          <div class="kv"><div class="k">source</div><div class="v mono">erp-proveedores</div></div>
+          <div class="kv"><div class="k">promotion</div><div class="v mono">promote/ont-8 · semver 8.0.0</div></div>
+        </div>
+        <div class="receipt">
+          <b>EVIDENCE</b> · sources/erp-proveedores · fila 2,847 · derivación: 12 cols → PII detect → normalize(ruc) → cluster · conf <b>0.82</b> · <b>cita fuentes reales ✓</b>
+        </div>
+
+        <!-- comments thread (Databricks/Atlan-style object commenting) -->
+        <div class="eyebrow mt16">Comments · 3</div>
+        <div class="thread mt8">
+          <div class="comment">
+            <div class="avatar human">MR</div>
+            <div>
+              <div><span class="who">María Rivas</span> <span class="when">14:12 · data steward</span></div>
+              <div class="text">¿<span class="mention">@Proveedor.ruc</span> normaliza guiones antes del cluster? El ERP trae formatos mixtos.</div>
+            </div>
+          </div>
+          <div class="comment">
+            <div class="avatar agent">Mi</div>
+            <div>
+              <div><span class="who">Assistant</span> <span class="when">14:14</span></div>
+              <div class="text">Sí — <span class="mention">@Proveedor.ruc</span> pasa por normalize(ruc) antes del cluster; 2,847 filas verificadas contra sources/erp-proveedores.</div>
+            </div>
+          </div>
+          <div class="comment">
+            <div class="avatar agent">Mi</div>
+            <div>
+              <div><span class="who">Assistant</span> <span class="when">14:15</span></div>
+              <div class="text">Sugiero documentar el link <span class="mention">@Cliente.ruc</span> → Proveedor en la descripción del objeto antes de promover.</div>
+              <div class="draft">agent-drafted comment — awaiting human review</div>
+            </div>
+          </div>
+          <div class="resolve-bar">
+            <span class="mi sm">forum</span> 3 comments · 1 draft
+            <button class="btn btn-ghost btn-xs" style="margin-left:auto"><span class="mi sm">check</span> Resolve</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Ontology Expedition</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">explore</span> Nueva expedición</button>
+          <button class="btn btn-sm"><span class="mi sm">task_alt</span> Validar links</button>
+          <button class="btn btn-sm"><span class="mi sm">merge</span> Promover rama</button>
+          <button class="btn btn-sm"><span class="mi sm">report</span> Ver conflictos</button>
+          <button class="btn btn-sm"><span class="mi sm">publish</span> Publicar tipo</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">¿Qué links faltan en customers?</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">3 candidatos sin verificar: customers→orders (1:N), customers→addresses (1:N), customers→segments (N:1). Hay <b>1 conflicto de cardinalidad</b> que requiere tu decisión.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.ontology.links <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">candidates: 3 · unverified: 3 · conflicts: 1 · branch: promote/ont-8</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> candidatos listados · promover rama = humano · undo = revert branch</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

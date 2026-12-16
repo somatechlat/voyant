@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents · MCP · Capsules — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem active"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Agents · MCP · Capsules</div>
+            <div class="mono muted" style="font-size:0.72rem">tenant acme-prod · llm · configurable en System Settings · GET /mcp-gateway/tools/list · 80 herramientas registradas</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+        <div class="tabs">
+        <div class="t">Agents</div>
+          <div class="t">Provisioning</div>
+          <div class="t on">Grant Studio</div>
+          <div class="t">Tools (80)</div>
+          <div class="t">Capsules</div>
+        </div>
+
+        <div class="canvas">
+<!-- provisioning flow stepper -->
+          <div class="eyebrow">Provisioning flow · J3</div>
+          <div class="card mt12" style="padding:16px 18px">
+            <div style="display:flex;align-items:center;gap:0;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:9px"><span class="pill ok" style="height:26px"><span class="mi sm" style="font-size:13px">check</span> ● Template</span><span class="muted mono">—</span></div>
+              <div style="display:flex;align-items:center;gap:9px"><span class="pill ok" style="height:26px"><span class="mi sm" style="font-size:13px">check</span> ● Charter</span><span class="muted mono">—</span></div>
+              <div style="display:flex;align-items:center;gap:9px"><span class="pill ok" style="height:26px"><span class="mi sm" style="font-size:13px">check</span> ● Tools</span><span class="muted mono">—</span></div>
+              <div style="display:flex;align-items:center;gap:9px"><span class="pill brand" style="height:26px"><span class="dot"></span> ● Grants</span><span class="muted mono">—</span></div>
+              <div style="display:flex;align-items:center;gap:9px"><span class="pill" style="height:26px">○ Evals gate</span><span class="muted mono">—</span></div>
+              <div style="display:flex;align-items:center;gap:9px"><span class="pill" style="height:26px">○ Canary</span><span class="muted mono">—</span></div>
+              <div style="display:flex;align-items:center;gap:9px"><span class="pill" style="height:26px">○ Human activation approval</span></div>
+            </div>
+            <div class="receipt" style="margin-top:12px">
+              <b>PASO 4 DE 7 · GRANTS</b> · cada toggle es una <b>grant request</b> → approval inbox · el agente nunca aprueba sus propios grants (AC-07-003) · paso 5 exige suites CRUCIBLE en PASS
+            </div>
+          </div>
+
+          <!-- lattice + tool catalog -->
+          <div class="grid2 mt20" style="grid-template-columns:1.55fr 1fr">
+            <div>
+              <div class="eyebrow">Permission lattice · agent × tool × resource × action × expiry</div>
+              <div class="list mt12" style="padding:2px">
+                <table class="dtable">
+                  <thead><tr><th>Agent</th><th>Tool</th><th>Resource</th><th>Action</th><th>Expiry</th><th>Grant</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td class="mono">explorer-01</td>
+                      <td class="mono">voyant.sql</td>
+                      <td class="mono">schema: analytics.*</td>
+                      <td><span class="pill ok" style="height:24px">select</span></td>
+                      <td class="mono">2027-01-01</td>
+                      <td><div class="toggle on"></div></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">explorer-01</td>
+                      <td class="mono">voyant.ontology.objects.update</td>
+                      <td class="mono">type: Proveedor</td>
+                      <td><span class="pill warn" style="height:24px">write</span></td>
+                      <td class="mono">2026-12-31</td>
+                      <td><div class="toggle on"></div></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">analyst-02</td>
+                      <td class="mono">voyant.ontology.actions.execute</td>
+                      <td class="mono">type: Customer</td>
+                      <td><span class="pill warn" style="height:24px">execute</span></td>
+                      <td><span class="pill warn" style="height:24px"><span class="mi sm" style="font-size:13px">schedule</span> pending</span></td>
+                      <td><div class="toggle"></div></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">scribe-04</td>
+                      <td class="mono">scrape.fetch</td>
+                      <td class="mono">hosts: *.acme.ec</td>
+                      <td><span class="pill ok" style="height:24px">execute</span></td>
+                      <td class="mono">2027-06-30</td>
+                      <td><div class="toggle on"></div></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">watcher-03</td>
+                      <td class="mono">voyant.sources.delete</td>
+                      <td class="mono">sources/erp-proveedores</td>
+                      <td><span class="pill danger" style="height:24px"><span class="mi sm" style="font-size:13px">warning</span> delete</span></td>
+                      <td class="mono">—</td>
+                      <td><div class="toggle"></div></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">analyst-02</td>
+                      <td class="mono">voyant.quotas.set_tier</td>
+                      <td class="mono">tenant: acme-staging</td>
+                      <td><span class="pill danger" style="height:24px"><span class="mi sm" style="font-size:13px">warning</span> admin</span></td>
+                      <td class="mono">—</td>
+                      <td><div class="toggle"></div></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="mono muted mt8" style="font-size:0.7rem">sujetos: somaAgent01 · somax01 · permission_set: <b class="brand-text">default-read</b> (attach a 3 agentes) · lattice resuelta vía POST /governance/abac/evaluate</div>
+
+              <!-- effective-permission simulator -->
+              <div class="eyebrow mt20">Effective-permission simulator · before / after</div>
+              <div class="card mt12">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="pill"><span class="mi sm" style="font-size:14px">difference</span> diff de grants</div>
+                  <div class="pill info"><span class="mi sm" style="font-size:14px">radar</span> blast radius: 3 agentes</div>
+                  <div style="margin-left:auto" class="mono muted">simulación 14:36:11 · sujeto explorer-01</div>
+                </div>
+                <div class="grid2 mt12" style="gap:10px">
+                  <div class="mono" style="font-size:0.72rem;line-height:1.9">
+                    <div class="muted" style="letter-spacing:0.12em;text-transform:uppercase;font-size:0.62rem">Antes · 12 tools</div>
+                    <div style="background:rgba(52,199,123,0.10);color:var(--ok);border-radius:8px;padding:2px 8px;margin-top:6px">+ execute:tool:scrape.fetch</div>
+                    <div style="background:rgba(255,59,48,0.10);color:var(--danger);border-radius:8px;padding:2px 8px;margin-top:6px">− execute:tool:voyant.ontology.actions.execute</div>
+                  </div>
+                  <div class="mono" style="font-size:0.72rem;line-height:1.9">
+                    <div class="muted" style="letter-spacing:0.12em;text-transform:uppercase;font-size:0.62rem">Después · 9 tools</div>
+                    <div>read:* analytics.* <span style="color:var(--ok)">ALLOW</span></div>
+                    <div>rls: orders@region=EC <span style="color:var(--ok)">ALLOW</span></div>
+                    <div>cell: orders.email <span style="color:var(--danger)">MASK</span></div>
+                  </div>
+                </div>
+                <div class="receipt">
+                  <b>AC-07-008</b> · el diff es exactamente lo que devuelven /governance/abac/evaluate + /rls/check + /cell-security/check · sin renders optimistas
+                </div>
+                <div style="display:flex;gap:8px;margin-top:12px">
+                  <button class="btn btn-primary btn-xs"><span class="mi sm">play_arrow</span> Aplicar grants</button>
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">replay</span> Re-simular</button>
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">download</span> Export grant report</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- tool catalog -->
+            <div>
+              <div class="eyebrow">Tool catalog · /mcp-gateway</div>
+              <div class="card mt12" style="padding:13px 15px">
+                <div class="field" style="height:44px"><span class="mi sm muted">search</span> Search tools… <span class="pill" style="margin-left:auto;height:22px">risk ▾</span></div>
+                <div class="mono muted mt8" style="font-size:0.68rem;line-height:1.7">
+                  <b class="brand-text">42 de 80</b> visibles para este caller ·
+                  herramientas sin permiso: <b>INVISIBLES</b> — nunca atenuadas ni contadas (AC-07-001)
+                </div>
+              </div>
+              <div class="list mt12">
+                <div class="row"><div class="lead"><span class="mi sm">database</span></div><div class="body"><div class="t mono" style="font-size:0.82rem">voyant.sql</div><div class="s mono">execute:tool:voyant.sql · args: query, limit</div></div><span class="pill ok" style="height:24px">read</span></div>
+                <div class="row"><div class="lead"><span class="mi sm">travel_explore</span></div><div class="body"><div class="t mono" style="font-size:0.82rem">voyant.search</div><div class="s mono">execute:tool:voyant.search · args: q, sources</div></div><span class="pill ok" style="height:24px">read</span></div>
+                <div class="row"><div class="lead"><span class="mi sm">hub</span></div><div class="body"><div class="t mono" style="font-size:0.82rem">voyant.ontology.actions.execute</div><div class="s mono">execute:tool:…actions.execute · approval-required</div></div><span class="pill warn" style="height:24px"><span class="mi sm" style="font-size:13px">edit</span> write</span></div>
+                <div class="row"><div class="lead"><span class="mi sm">language</span></div><div class="body"><div class="t mono" style="font-size:0.82rem">scrape.fetch</div><div class="s mono">execute:tool:scrape.fetch · args: url, depth</div></div><span class="pill warn" style="height:24px"><span class="mi sm" style="font-size:13px">edit</span> write</span></div>
+                <div class="row"><div class="lead" style="background:rgba(255,59,48,0.12);color:var(--danger)"><span class="mi sm">delete_forever</span></div><div class="body"><div class="t mono" style="font-size:0.82rem">voyant.sources.delete</div><div class="s mono">typed confirmation + cascade preview</div></div><span class="pill danger" style="height:24px"><span class="mi sm" style="font-size:13px">warning</span> destructive</span></div>
+                <div class="row"><div class="lead" style="background:rgba(255,59,48,0.12);color:var(--danger)"><span class="mi sm">gpp_maybe</span></div><div class="body"><div class="t mono" style="font-size:0.82rem">voyant.quotas.set_tier</div><div class="s mono">admin · requiere voyant-admin</div></div><span class="pill danger" style="height:24px"><span class="mi sm" style="font-size:13px">warning</span> destructive</span></div>
+              </div>
+
+              <!-- break-glass -->
+              <div class="eyebrow mt20">Break-glass grant</div>
+              <div class="card mt12">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <button class="btn btn-danger btn-sm"><span class="mi sm">emergency_heat</span> Break-glass grant</button>
+                  <div class="pill warn" style="height:32px"><span class="mi sm" style="font-size:14px">timer</span> auto-expira 00:42:17</div>
+                </div>
+                <div class="field mt12"><span class="label">Motivo (mín. 20 chars)</span> incidente INC-2291 · recuperación de pipeline</div>
+                <div class="receipt">
+                  <b>AC-07-007</b> · reloj de auto-expiración en vivo · crea approval item de revisión obligatoria · motivo auditado en /audit · los receipts nunca se borran
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">difference</span>
+          <div class="t">Case detail · grant diff</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+<div class="kv"><div class="k">subject</div><div class="v">explorer-01</div></div>
+        <div class="kv"><div class="k">tool</div><div class="v mono" style="font-size:0.72rem">voyant.ontology.objects.update</div></div>
+        <div class="kv"><div class="k">resource</div><div class="v mono" style="font-size:0.72rem">type: Proveedor</div></div>
+        <div class="kv"><div class="k">action</div><div class="v"><span class="pill warn" style="height:24px">write</span></div></div>
+        <div class="kv"><div class="k">expiry</div><div class="v mono">2026-12-31</div></div>
+        <div class="kv"><div class="k">permission_set</div><div class="v mono" style="font-size:0.72rem">default-read</div></div>
+        <div class="kv"><div class="k">state</div><div class="v"><span class="indicator warn"><span class="dot"></span>pending-approval</span></div></div>
+
+        <div class="card mt12" style="padding:13px 15px">
+          <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Diff · before → after</div>
+          <div class="grid2 mt8" style="gap:10px">
+            <div class="stat"><div class="n" style="font-size:1.35rem">12</div><div class="l">tools antes</div></div>
+            <div class="stat"><div class="n" style="font-size:1.35rem">9</div><div class="l">tools después</div></div>
+          </div>
+          <div class="mono mt8" style="font-size:0.7rem;line-height:1.9">
+            <span class="brand-text">+</span> execute:tool:scrape.fetch<br>
+            <span style="color:var(--danger)">−</span> execute:tool:voyant.ontology.actions.execute<br>
+            <span class="muted">read:* analytics.* ALLOW · rls orders@region=EC ALLOW · cell orders.email MASK</span>
+          </div>
+        </div>
+
+        <div class="kv"><div class="k">blast radius</div><div class="v"><span class="indicator info"><span class="dot"></span>3 agentes</span></div></div>
+        <div class="kv"><div class="k">simulación</div><div class="v mono">14:36:11</div></div>
+
+        <div class="receipt">
+          <b>AC-07-008</b> · el diff es exactamente lo que devuelven /governance/abac/evaluate + /rls/check + /cell-security/check · sin renders optimistas
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Agents · MCP · Capsules</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">smart_toy</span> Nuevo agente</button>
+          <button class="btn btn-sm"><span class="mi sm">key</span> Grant request</button>
+          <button class="btn btn-sm"><span class="mi sm">policy</span> Simular permisos</button>
+          <button class="btn btn-sm"><span class="mi sm">emergency</span> Break-glass</button>
+          <button class="btn btn-sm"><span class="mi sm">block</span> Revocar</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">Dale a explorador-01 lectura del dataset de precios.</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Redacté el grant request: <b>execute:tool:scrape.fetch</b> sobre prices_ec, expira en 7 días. Yo no puedo aprobarlo (<b>REJECT-SELF</b>) — la simulación muestra el antes/después.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.agent.grant.draft <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">agent: explorer-01 · tool: scrape.fetch · resource: prices_ec · expiry: 7d · approval: human</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> grant borrador · REJECT-SELF · undo = revoke grant</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

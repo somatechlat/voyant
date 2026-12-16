@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipelines — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem active"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Pipelines</div>
+            <div class="mono muted" style="font-size:0.72rem">pl-42 orders-clean · branch feat/orders-clean · tenant acme-prod · llm · configurable en System Settings</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+        <div class="tabs">
+        <div class="t on">Builder</div>
+          <div class="t">Runs</div>
+          <div class="t">Proposals</div>
+          <div class="t">Expectations</div>
+        </div>
+
+        <div class="canvas">
+<!-- toolbar + transform picker -->
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="chips">
+              <span class="chip on"><span class="mi sm" style="font-size:15px">add</span> Step</span>
+              <span class="chip"><span class="mi sm" style="font-size:15px">link</span> Connect</span>
+              <span class="chip"><span class="mi sm" style="font-size:15px">fit_screen</span> Fit</span>
+              <span class="chip"><span class="mi sm" style="font-size:15px">download</span> Export</span>
+            </div>
+            <div class="segment" style="width:260px;margin-left:auto">
+              <div class="seg on">Boards ▾</div>
+              <div class="seg">Pseudocode</div>
+            </div>
+          </div>
+          <div class="chips mt12">
+            <span class="pill">transform catalog:</span>
+            <span class="pill brand">ingest</span>
+            <span class="pill brand">profile</span>
+            <span class="pill brand">quality</span>
+            <span class="pill brand">filter</span>
+            <span class="pill brand">aggregate</span>
+          </div>
+
+          <!-- DAG canvas -->
+          <div class="eyebrow mt20">DAG · 5 steps · 5 edges · validation ✓</div>
+          <div style="display:flex;align-items:center;gap:0;margin-top:14px">
+            <div class="card" style="flex:1;padding:12px 14px">
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="lead" style="width:28px;height:28px;flex:0 0 28px;border-radius:8px;background:rgba(255,77,0,0.12);color:var(--brand);display:grid;place-items:center"><span class="mi sm" style="font-size:16px">input</span></div>
+                <div style="flex:1"><div style="font-weight:700;font-size:0.9rem">ingest</div><div class="mono muted" style="font-size:0.64rem">step-1 · order 1</div></div>
+                <span class="pill ok" style="height:22px;padding:0 8px"><span class="mi sm" style="font-size:12px">check</span> PASS</span>
+              </div>
+              <div class="pill mt8" style="height:24px;font-size:0.62rem">typed: source → ds.orders</div>
+              <div class="mono muted mt8" style="font-size:0.66rem;line-height:1.7">mode=UPDATE · PK=order_id<br>retry 2 · timeout 900s</div>
+            </div>
+            <div style="width:28px;height:2px;background:rgba(255,255,255,0.18)"></div>
+            <span class="mi sm brand-text">arrow_forward</span>
+            <div class="card" style="flex:1;padding:12px 14px">
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="lead" style="width:28px;height:28px;flex:0 0 28px;border-radius:8px;background:rgba(255,77,0,0.12);color:var(--brand);display:grid;place-items:center"><span class="mi sm" style="font-size:16px">query_stats</span></div>
+                <div style="flex:1"><div style="font-weight:700;font-size:0.9rem">profile</div><div class="mono muted" style="font-size:0.64rem">step-2 · order 2</div></div>
+                <span class="pill ok" style="height:22px;padding:0 8px"><span class="mi sm" style="font-size:12px">check</span> PASS</span>
+              </div>
+              <div class="pill mt8" style="height:24px;font-size:0.62rem">typed: ds.orders → profile.stats</div>
+              <div class="mono muted mt8" style="font-size:0.66rem;line-height:1.7">sample 500 rows · 24 cols<br>retry 1 · timeout 600s</div>
+            </div>
+            <div style="width:28px;height:2px;background:rgba(255,255,255,0.18)"></div>
+            <span class="mi sm brand-text">arrow_forward</span>
+            <div class="card" style="flex:1;padding:12px 14px;border-color:rgba(255,77,0,0.28)">
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="lead" style="width:28px;height:28px;flex:0 0 28px;border-radius:8px;background:rgba(255,77,0,0.12);color:var(--brand);display:grid;place-items:center"><span class="mi sm" style="font-size:16px">rule</span></div>
+                <div style="flex:1"><div style="font-weight:700;font-size:0.9rem">quality</div><div class="mono muted" style="font-size:0.64rem">step-3 · selected</div></div>
+                <span class="pill danger" style="height:22px;padding:0 8px">1 FAIL</span>
+              </div>
+              <div class="pill mt8" style="height:24px;font-size:0.62rem">typed: ds.orders → ds.orders_clean</div>
+              <div class="mono muted mt8" style="font-size:0.66rem;line-height:1.7">expectations(3) · severity FAIL<br>retry 0 · timeout 1200s</div>
+            </div>
+          </div>
+          <!-- branch connector -->
+          <div style="display:flex;flex-direction:column;align-items:center;padding:6px 0 2px">
+            <div style="width:2px;height:14px;background:rgba(255,255,255,0.18)"></div>
+            <span class="mi sm brand-text">arrow_downward</span>
+            <div class="mono muted" style="font-size:0.64rem">branch · desde ingest</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0;padding-left:22%">
+            <div class="card" style="flex:1;padding:12px 14px">
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="lead" style="width:28px;height:28px;flex:0 0 28px;border-radius:8px;background:rgba(255,77,0,0.12);color:var(--brand);display:grid;place-items:center"><span class="mi sm" style="font-size:16px">filter_alt</span></div>
+                <div style="flex:1"><div style="font-weight:700;font-size:0.9rem">filter</div><div class="mono muted" style="font-size:0.64rem">step-4 · order 4</div></div>
+                <span class="pill ok" style="height:22px;padding:0 8px"><span class="mi sm" style="font-size:12px">check</span> PASS</span>
+              </div>
+              <div class="pill mt8" style="height:24px;font-size:0.62rem">typed: ds.orders → ds.orders_valid</div>
+              <div class="mono muted mt8" style="font-size:0.66rem;line-height:1.7">expr: monto ≥ 0 · estado ≠ 'TEST'</div>
+            </div>
+            <div style="width:28px;height:2px;background:rgba(255,255,255,0.18)"></div>
+            <span class="mi sm brand-text">arrow_forward</span>
+            <div class="card" style="flex:1;padding:12px 14px">
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="lead" style="width:28px;height:28px;flex:0 0 28px;border-radius:8px;background:rgba(255,77,0,0.12);color:var(--brand);display:grid;place-items:center"><span class="mi sm" style="font-size:16px">functions</span></div>
+                <div style="flex:1"><div style="font-weight:700;font-size:0.9rem">aggregate</div><div class="mono muted" style="font-size:0.64rem">step-5 · order 5</div></div>
+                <span class="pill ok" style="height:22px;padding:0 8px"><span class="mi sm" style="font-size:12px">check</span> PASS</span>
+              </div>
+              <div class="pill mt8" style="height:24px;font-size:0.62rem">typed: ds.orders_valid → ds.kpi_region</div>
+              <div class="mono muted mt8" style="font-size:0.66rem;line-height:1.7">group by region · Σ monto</div>
+            </div>
+          </div>
+
+          <!-- per-node preview -->
+          <div class="eyebrow mt20">Node preview · quality · sample 500 rows</div>
+          <div class="card mt12">
+            <div class="grid4">
+              <div class="stat"><div class="n">500</div><div class="l">rows sampled</div></div>
+              <div class="stat"><div class="n">24</div><div class="l">columns</div></div>
+              <div class="stat"><div class="n">0.3%</div><div class="l">nulls</div></div>
+              <div class="stat"><div class="n">3</div><div class="l">anomalies</div></div>
+            </div>
+            <div class="mono muted mt12" style="font-size:0.68rem">preview limit 500 rows · voyant.profile · snapshot ds.orders@snap-8f3a</div>
+          </div>
+
+          <!-- stepper -->
+          <div class="eyebrow mt20">Branch → Proposal → Checks → Merge</div>
+          <div class="segment mt12">
+            <div class="seg">1 · Branch</div>
+            <div class="seg">2 · Proposal</div>
+            <div class="seg on">3 · Checks</div>
+            <div class="seg">4 · Merge</div>
+          </div>
+
+          <!-- proposal diff -->
+          <div class="card mt12">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="flex:1">
+                <div style="font-weight:700">proposal pr-55 · “clean orders outputs”</div>
+                <div class="mono muted" style="font-size:0.68rem">by agent:m-31 · target main · branch feat/orders-clean · ●open</div>
+              </div>
+              <span class="pill brand" style="height:24px">+3 ~1 −1</span>
+            </div>
+            <div class="mono mt12" style="font-size:0.74rem;line-height:1.9">
+              <div><span class="brand-text">+</span> step quality&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;expectations(3) · severity FAIL · post-build</div>
+              <div><span class="brand-text">+</span> ref ds.orders_clean&nbsp;&nbsp;main → snap-8f3a (fast-forward)</div>
+              <div><span class="brand-text">+</span> expectation schema&nbsp;&nbsp;col set eq · FAIL · blocks build</div>
+              <div class="muted">~ step filter.config&nbsp;&nbsp;expr: monto &gt; 0 → monto ≥ 0</div>
+              <div style="color:var(--danger)">− step legacy_enrich&nbsp;&nbsp;superseded por quality (2026-11-deprecated)</div>
+            </div>
+          </div>
+
+          <!-- checks -->
+          <div class="eyebrow mt20">Checks</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead"><span class="mi sm">account_tree</span></div><div class="body"><div class="t">Cycles</div><div class="s mono">DAG acíclico · orden de ejecución 1→5</div></div><span class="pill ok" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">check</span> PASS</span></div>
+            <div class="row"><div class="lead"><span class="mi sm">sync_problem</span></div><div class="body"><div class="t">Conflicts</div><div class="s mono">SpecConflictError · step filter editado en main@4d2b</div></div><span class="pill danger" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">close</span> FAIL 1</span></div>
+            <div class="row"><div class="lead"><span class="mi sm">rule</span></div><div class="body"><div class="t">Expectations · schema (col set eq)</div><div class="s mono">run-9081 · ds.orders_clean · 3 columnas nuevas sin contrato</div></div><span class="pill danger" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">close</span> FAIL</span></div>
+            <div class="row"><div class="lead"><span class="mi sm">schedule</span></div><div class="body"><div class="t">Expectations · freshness (≤ 24h)</div><div class="s mono">last evaluation 12:04 · umbral 24h · 21h transcurridas</div></div><span class="pill warn" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">warning</span> WARN</span></div>
+            <div class="row"><div class="lead"><span class="mi sm">track_changes</span></div><div class="body"><div class="t">Impact · blast radius</div><div class="s mono">2 downstream datasets stale: ds.orders_clean · ds.invoices</div></div><span class="pill warn" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">warning</span> WARN</span></div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:12px;align-items:center">
+            <button class="btn btn-primary btn-sm"><span class="mi sm">merge</span> Merge w/ build options ▾</button>
+            <button class="btn btn-ghost btn-sm"><span class="mi sm">edit_note</span> Amend</button>
+            <button class="btn btn-danger btn-sm"><span class="mi sm">close</span> Reject</button>
+            <div class="mono muted" style="flex:1;text-align:right;font-size:0.68rem">1 FAIL bloquea el merge · fast-forward: yes</div>
+          </div>
+
+          <!-- build details mini-gantt -->
+          <div class="eyebrow mt20">Build details · run-9081</div>
+          <div class="card mt12">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="mono" style="width:92px;font-size:0.72rem">ingest</div>
+              <div class="bar" style="flex:1"><span style="width:24%"></span></div>
+              <div class="mono muted" style="width:88px;text-align:right;font-size:0.7rem">4.2s ✓</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+              <div class="mono" style="width:92px;font-size:0.72rem">profile</div>
+              <div class="bar" style="flex:1"><span style="width:34%"></span></div>
+              <div class="mono muted" style="width:88px;text-align:right;font-size:0.7rem">6.1s ✓</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+              <div class="mono" style="width:92px;font-size:0.72rem">quality</div>
+              <div class="bar" style="flex:1"><span style="width:66%;background:var(--danger)"></span></div>
+              <div class="mono" style="width:88px;text-align:right;font-size:0.7rem;color:var(--danger)">12.0s ✗</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+              <div class="mono" style="width:92px;font-size:0.72rem">filter</div>
+              <div class="bar" style="flex:1"><span style="width:12%"></span></div>
+              <div class="mono muted" style="width:88px;text-align:right;font-size:0.7rem">2.0s ✓</div>
+            </div>
+            <div class="mono muted mt12" style="font-size:0.68rem">replay guard: inputs pinned al trigger · resume ▸ replays snap-8f3a · backfill ▸ new runs bound to the same snapshots</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">rule</span>
+          <div class="t">Inspector · step-3 quality</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+<div class="kv"><div class="k">node</div><div class="v">step-3 · quality</div></div>
+        <div class="kv"><div class="k">typed</div><div class="v mono" style="font-size:0.72rem">ds.orders → ds.orders_clean</div></div>
+        <div class="kv"><div class="k">transform</div><div class="v">expectations(3) · FAIL</div></div>
+        <div class="kv"><div class="k">retry / timeout</div><div class="v mono">0 · 1200s</div></div>
+        <div class="kv"><div class="k">snapshot</div><div class="v mono" style="font-size:0.72rem">ds.orders@snap-8f3a</div></div>
+        <div class="kv"><div class="k">branch</div><div class="v mono" style="font-size:0.72rem">feat/orders-clean</div></div>
+
+        <div class="card mt12" style="padding:13px 15px">
+          <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Preview · 500-row sample</div>
+          <div class="grid2 mt8" style="gap:10px">
+            <div class="stat"><div class="n" style="font-size:1.35rem">500</div><div class="l">rows sampled</div></div>
+            <div class="stat"><div class="n" style="font-size:1.35rem">24</div><div class="l">columns</div></div>
+            <div class="stat"><div class="n" style="font-size:1.35rem">0.3%</div><div class="l">nulls</div></div>
+            <div class="stat"><div class="n" style="font-size:1.35rem">3</div><div class="l">anomalies</div></div>
+          </div>
+          <div class="mono muted mt8" style="font-size:0.66rem">preview limit 500 rows · voyant.profile · snapshot ds.orders@snap-8f3a</div>
+        </div>
+
+        <div class="card" style="padding:13px 15px">
+          <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Checks results</div>
+          <div class="kv mt8"><div class="k">Cycles</div><div class="v"><span class="indicator ok"><span class="dot"></span>PASS</span></div></div>
+          <div class="kv"><div class="k">Conflicts</div><div class="v"><span class="indicator danger"><span class="dot"></span>FAIL 1</span></div></div>
+          <div class="kv"><div class="k">Expectations · schema</div><div class="v"><span class="indicator danger"><span class="dot"></span>FAIL</span></div></div>
+          <div class="kv"><div class="k">Freshness ≤ 24h</div><div class="v"><span class="indicator warn"><span class="dot"></span>WARN</span></div></div>
+          <div class="kv"><div class="k">Impact · blast radius</div><div class="v"><span class="indicator warn"><span class="dot"></span>WARN</span></div></div>
+        </div>
+
+        <div class="receipt">
+          <b>RECEIPT r-8851</b> · proposal pr-55 registrada · diff guardado · merge = <b>human-only</b> · promesa: todo merge deja receipt + lineage edge
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Pipelines</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">add</span> Nuevo pipeline</button>
+          <button class="btn btn-sm"><span class="mi sm">task_alt</span> Validar DAG</button>
+          <button class="btn btn-sm"><span class="mi sm">play_arrow</span> Ejecutar run</button>
+          <button class="btn btn-sm"><span class="mi sm">fork</span> Crear propuesta</button>
+          <button class="btn btn-sm"><span class="mi sm">merge</span> Merge (humano)</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">¿Está listo el merge de feat/orders-clean?</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Checks: <b>4/5</b> en verde. El 5 (freshness customers) está <b>STALE</b> — no es 0, es desconocido. No promuevo: el merge es tuyo.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.pipeline.checks <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">checks: 4/5 · freshness customers: STALE (7h) · merge: human-only</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> verificación de checks · propuesta v3 · merge pendiente humano</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "$description": "Voyant 'Volcan' Design System v1.0 — SINGLE SOURCE OF TRUTH for every visual constant in the platform. Fused brand DNA of yachaq.ai + somatech.dev (ember #FF4D00, ink #050505, Geist/Inter/JetBrains Mono, Libre Baskerville editorial accent). Every CSS file, TS module and design document references these tokens BY NAME; raw hex outside this file is a gate violation (scripts/verification/check_design_tokens.py). Generated artifacts: dashboard/src/styles/generated/tokens.css and tokens.ts via scripts/design/generate_design_tokens.py — never hand-edit them.",
+  "$extensions": {
+    "com.voyant.meta": {
+      "version": "1.0.0",
+      "date": "2026-12-15",
+      "compliance": "ISO/IEC 25010:2023 (usability) · ISO 9241-11 · ISO 9241-210 · WCAG 2.2 AA · EN 301 549",
+      "sources": ["https://www.yachaq.ai", "https://www.somatech.dev"],
+      "generator": "scripts/design/generate_design_tokens.py",
+      "gate": "scripts/verification/check_design_tokens.py"
+    }
+  },
+
+  "color": {
+    "$type": "color",
+    "$description": "OKLCH-derived ramps: uniform perceptual steps, warm-neutral base. Ember is the literal shared brand of yachaq.ai and somatech.dev. Ramp steps: 50 (wash) 100 (subtle bg) 200 (border-strong/selection) 300 (accent-light) 400 (accent) 500 (core) 600 (interactive/hover) 700 (text-accent AA on light) 800 (deep) 900 (ink-accent).",
+
+    "ember": {
+      "$description": "Brand. #FF4D00 is the literal brand of both source sites (theme-color, ::selection, scrollbars, CTAs). Steps 600-900 exist so brand-colored TEXT can pass WCAG 2.2 AA on light surfaces (500 is a large-text/UI color only).",
+      "50": { "$value": "#FFF4EF" },
+      "100": { "$value": "#FFE5D6" },
+      "200": { "$value": "#FFC9AC" },
+      "300": { "$value": "#FFA678" },
+      "400": { "$value": "#FF7A3D" },
+      "500": { "$value": "#FF4D00", "$description": "THE brand hue (yachaq.ai + somatech.dev). CTAs, active states, focus rings, ::selection. Text usage: large/bold only on light." },
+      "600": { "$value": "#E64500", "$description": "Hover/press for filled brand controls (matches legacy --saas-brand-hover)." },
+      "700": { "$value": "#BF3A00", "$description": "Brand-colored text/links on light surfaces (AA small text)." },
+      "800": { "$value": "#962C00" },
+      "900": { "$value": "#6E2000", "$description": "Brand text on ember-50/100 washes; print fallback." }
+    },
+
+    "obsidiana": {
+      "$description": "Dark surfaces (the 'section-inverse' bands of yachaq.ai / somatech.dev are literal #050505). Named after volcanic glass. This is the DARK THEME surface family and the display-text ink on light.",
+      "50": { "$value": "#F4F6F8" },
+      "100": { "$value": "#E3E8EE" },
+      "200": { "$value": "#C7D0DB" },
+      "300": { "$value": "#9AA7B8" },
+      "400": { "$value": "#6B7A8E" },
+      "500": { "$value": "#4A5768" },
+      "600": { "$value": "#36424F" },
+      "700": { "$value": "#262F39" },
+      "800": { "$value": "#161C23" },
+      "900": { "$value": "#0B1220" }
+    },
+
+    "niebla": {
+      "$description": "Warm neutral family — the 'between' of the two source palettes (their #FAFAFA / #F5F5F5 / #050505 greys, warmed one step for elegance). Light-theme surfaces and text.",
+      "50": { "$value": "#FAFAFA", "$description": "Legacy --saas-bg-hover / page wash." },
+      "100": { "$value": "#F5F5F5", "$description": "Legacy --saas-bg-page." },
+      "200": { "$value": "#ECEBE9", "$description": "Borders/dividers (replaces legacy #E5E7EB)." },
+      "300": { "$value": "#D9D7D4" },
+      "400": { "$value": "#B3B0AC", "$description": "Placeholder text, disabled." },
+      "500": { "$value": "#8A8681", "$description": "Muted text (replaces legacy #9CA3AF)." },
+      "600": { "$value": "#6B6862", "$description": "Secondary text AA on paper (replaces legacy #6B7280)." },
+      "700": { "$value": "#4C4945" },
+      "800": { "$value": "#2E2C29" },
+      "900": { "$value": "#191817" }
+    },
+
+    "latón": {
+      "$description": "Gold accent — highlights, annotations, premium/eval badges. From the gold of Andean craft; the warm complement between ember and teal.",
+      "50": { "$value": "#FFF9EB" },
+      "100": { "$value": "#FFF0CC" },
+      "200": { "$value": "#FFE099" },
+      "300": { "$value": "#F5C15C" },
+      "400": { "$value": "#E0A22E" },
+      "500": { "$value": "#B87A0A" },
+      "600": { "$value": "#94610A" },
+      "700": { "$value": "#754D0C" },
+      "800": { "$value": "#57390D" },
+      "900": { "$value": "#3D280C" }
+    },
+
+    "quebrada": {
+      "$description": "Deep teal — secondary data series, lineage edges, links in dark theme. The 'cool' that balances ember (chosen for CVD-safe pairing with brand).",
+      "50": { "$value": "#E9F7F5" },
+      "100": { "$value": "#CDEDE9" },
+      "200": { "$value": "#9BDAD3" },
+      "300": { "$value": "#63BFB6" },
+      "400": { "$value": "#33A298" },
+      "500": { "$value": "#0E8578" },
+      "600": { "$value": "#0E6B66" },
+      "700": { "$value": "#0D5551" },
+      "800": { "$value": "#0B3E3C" },
+      "900": { "$value": "#082B2A" }
+    },
+
+    "sangre": {
+      "$description": "Terracotta red — danger, destructive, failures. Never used for brand accents; never the only signal (WCAG 1.4.1: pair with icon/label).",
+      "50": { "$value": "#FDECEC" },
+      "100": { "$value": "#FBD6D4" },
+      "200": { "$value": "#F5ADA8" },
+      "300": { "$value": "#EC7A72" },
+      "400": { "$value": "#DC4F45" },
+      "500": { "$value": "#C2352B" },
+      "600": { "$value": "#B3261E", "$description": "Danger text on light (AA)." },
+      "700": { "$value": "#8F201B" },
+      "800": { "$value": "#6B1B17" },
+      "900": { "$value": "#4A1310" }
+    },
+
+    "verde": {
+      "$description": "Success / healthy / running-ok. Calm, non-neon green.",
+      "50": { "$value": "#E9F6EE" },
+      "100": { "$value": "#CDEBDA" },
+      "200": { "$value": "#9CD7B6" },
+      "300": { "$value": "#66BE8E" },
+      "400": { "$value": "#38A268" },
+      "500": { "$value": "#1E7A46" },
+      "600": { "$value": "#186338" },
+      "700": { "$value": "#144E2D" },
+      "800": { "$value": "#0F3922" },
+      "900": { "$value": "#0A2617" }
+    },
+
+    "azul": {
+      "$description": "Info / neutral-informational. Used for links-in-prose, informational badges, selected-neutral states.",
+      "50": { "$value": "#EEF4FE" },
+      "100": { "$value": "#D9E5FC" },
+      "200": { "$value": "#B3CBF8" },
+      "300": { "$value": "#7FA5F1" },
+      "400": { "$value": "#4B7CE6" },
+      "500": { "$value": "#2563EB" },
+      "600": { "$value": "#1D4FD0" },
+      "700": { "$value": "#193FA5" },
+      "800": { "$value": "#152F7A" },
+      "900": { "$value": "#0E1F52" }
+    },
+
+    "ink": {
+      "$description": "Display ink — literal #050505 of both source sites (headline color on light, base of dark theme).",
+      "default": { "$value": "#050505" },
+      "inverse": { "$value": "#FAFAFA" }
+    },
+
+    "paper": {
+      "$description": "Card/panel base on light theme (both source sites: white cards on #F5F5F5).",
+      "default": { "$value": "#FFFFFF" },
+      "washed": { "$value": "#FAFAFA" }
+    }
+  },
+
+  "theme": {
+    "$description": "Semantic theme tokens. Every component consumes ONLY these names (color.* ramps are for these mappings, the viz ramp and exceptional needs). data-theme='dark' is the 'section-inverse' band aesthetic of the source sites, promoted to a full second theme.",
+
+    "light": {
+      "$type": "color",
+      "surface-page": { "$value": "{color.niebla.100}" },
+      "surface-card": { "$value": "{color.paper.default}" },
+      "surface-card-hover": { "$value": "{color.paper.washed}" },
+      "surface-elevated": { "$value": "{color.paper.default}" },
+      "surface-sidebar": { "$value": "{color.paper.default}" },
+      "surface-input": { "$value": "{color.paper.default}" },
+      "surface-inverse": { "$value": "{color.ink.default}", "$description": "Dark impact bands (hero, CTA sections) — the source-sites' .section-dark." },
+      "text-primary": { "$value": "{color.ink.default}" },
+      "text-secondary": { "$value": "{color.niebla.600}" },
+      "text-muted": { "$value": "{color.niebla.500}" },
+      "text-inverse": { "$value": "{color.niebla.50}" },
+      "text-on-brand": { "$value": "#FFFFFF", "$description": "Only on ember-500/600 fills; verified pair in 01-COLOR.md." },
+      "border": { "$value": "{color.niebla.200}" },
+      "border-hover": { "$value": "{color.niebla.300}" },
+      "border-focus": { "$value": "{color.ember.500}" },
+      "brand": { "$value": "{color.ember.500}" },
+      "brand-hover": { "$value": "{color.ember.600}" },
+      "brand-text": { "$value": "{color.ember.700}", "$description": "Brand-colored text/links on light (AA small text)." },
+      "brand-wash": { "$value": "{color.ember.50}" },
+      "selection": { "$value": "{color.ember.500}", "$description": "::selection background — source-sites signature." },
+      "success": { "$value": "{color.verde.500}" },
+      "success-bg": { "$value": "{color.verde.50}" },
+      "warning": { "$value": "{color.latón.500}" },
+      "warning-bg": { "$value": "{color.latón.50}" },
+      "danger": { "$value": "{color.sangre.600}" },
+      "danger-bg": { "$value": "{color.sangre.50}" },
+      "info": { "$value": "{color.azul.500}" },
+      "info-bg": { "$value": "{color.azul.50}" }
+    },
+
+    "dark": {
+      "$type": "color",
+      "surface-page": { "$value": "#0A0B0D" },
+      "surface-card": { "$value": "#121417" },
+      "surface-card-hover": { "$value": "#171A1E" },
+      "surface-elevated": { "$value": "#1B1F24" },
+      "surface-sidebar": { "$value": "#0E1114" },
+      "surface-input": { "$value": "#171A1E" },
+      "surface-inverse": { "$value": "{color.niebla.50}" },
+      "text-primary": { "$value": "#FAFAFA" },
+      "text-secondary": { "$value": "#A8B2BD" },
+      "text-muted": { "$value": "#7C8794" },
+      "text-inverse": { "$value": "{color.ink.default}" },
+      "text-on-brand": { "$value": "#FFFFFF" },
+      "border": { "$value": "#262B31" },
+      "border-hover": { "$value": "#39414A" },
+      "border-focus": { "$value": "{color.ember.400}" },
+      "brand": { "$value": "{color.ember.400}", "$description": "One step lighter than light-theme brand: dark-theme brand-on-dark keeps >=3:1 for UI components (WCAG 1.4.11)." },
+      "brand-hover": { "$value": "{color.ember.300}" },
+      "brand-text": { "$value": "{color.ember.300}", "$description": "Brand-colored text/links on dark (AA small text)." },
+      "brand-wash": { "$value": "#241206" },
+      "selection": { "$value": "{color.ember.500}" },
+      "success": { "$value": "{color.verde.300}" },
+      "success-bg": { "$value": "#0C2318" },
+      "warning": { "$value": "{color.latón.300}" },
+      "warning-bg": { "$value": "#241A05" },
+      "danger": { "$value": "{color.sangre.300}" },
+      "danger-bg": { "$value": "#2A0F0D" },
+      "info": { "$value": "{color.azul.300}" },
+      "info-bg": { "$value": "#0D1730" }
+    }
+  },
+
+  "viz": {
+    "$type": "color",
+    "$description": "Categorical data-visualization ramp (12, color-blind-safe ordering: ember/teal/gold carry the first three series for protan/deutan safety). Ordered: use 1..12 in order. Never encode meaning by color alone (WCAG 1.4.1) — pair with shape/label/pattern.",
+    "1": { "$value": "{color.ember.500}" },
+    "2": { "$value": "{color.quebrada.600}" },
+    "3": { "$value": "{color.latón.500}" },
+    "4": { "$value": "#4B49E6" },
+    "5": { "$value": "#9A4A2F" },
+    "6": { "$value": "#4D7C2F" },
+    "7": { "$value": "#8B3A7E" },
+    "8": { "$value": "#2A7FB8" },
+    "9": { "$value": "#C2955B" },
+    "10": { "$value": "#5B6B7A" },
+    "11": { "$value": "#2F8F5B" },
+    "12": { "$value": "#6B2D5C" }
+  },
+
+  "typography": {
+    "$description": "Font DNA locked to the source sites: Geist Black display (tracking -0.06em), Inter body, JetBrains Mono for data/code, Libre Baskerville ITALIC as editorial 'voice of the platform' (empty states, provenance quotes, annotations).",
+    "family": {
+      "$type": "fontFamily",
+      "display": { "$value": ["Geist", "Inter", "sans-serif"], "$description": "900/700; hero-text clamp from source sites: clamp(2.65rem, 10.5vw, 8.8rem), line-height 0.85, letter-spacing -0.06em." },
+      "body": { "$value": ["Inter", "system-ui", "sans-serif"] },
+      "mono": { "$value": ["JetBrains Mono", "ui-monospace", "monospace"] },
+      "editorial": { "$value": ["Libre Baskerville", "Georgia", "serif"], "$description": "Italics only: quotes, provenance, empty-state voice (somatech.dev accent)." }
+    },
+    "size": {
+      "$type": "dimension",
+      "micro": { "$value": "11px", "$description": "Uppercase micro-labels, letter-spacing 0.2em — the signature editorial move of both source sites." },
+      "caption": { "$value": "12px" },
+      "body-sm": { "$value": "13px", "$description": "Default UI body (legacy spec body 13px)." },
+      "body": { "$value": "14px", "$description": "Card titles 14px/600 (legacy spec)." },
+      "lead": { "$value": "16px" },
+      "h3": { "$value": "20px", "$description": "Section title (legacy spec 20px/700)." },
+      "h2": { "$value": "28px", "$description": "Page title (legacy spec 28px/900)." },
+      "h1": { "$value": "44px" },
+      "display-2": { "$value": "64px" },
+      "display-1": { "$value": "96px", "$description": "Marketing/hero surfaces only." }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": { "$value": 400 },
+      "medium": { "$value": 500 },
+      "semibold": { "$value": 600 },
+      "bold": { "$value": 700 },
+      "black": { "$value": 900, "$description": "Geist Black — display headlines, uppercase tracked labels." }
+    },
+    "lineHeight": {
+      "$type": "number",
+      "display": { "$value": 0.85 },
+      "title": { "$value": 1.2 },
+      "section": { "$value": 1.3 },
+      "caption": { "$value": 1.4 },
+      "body": { "$value": 1.5 },
+      "code": { "$value": 1.6 }
+    },
+    "letterSpacing": {
+      "$type": "dimension",
+      "display": { "$value": "-0.06em", "$description": "Hero/display tight tracking (both source sites)." },
+      "title": { "$value": "-0.02em" },
+      "micro": { "$value": "0.2em", "$description": "Uppercase micro-labels, nav items, badges." },
+      "wide": { "$value": "0.4em", "$description": "CTA underlines / kicker labels (source sites' tracked links)." }
+    }
+  },
+
+  "spacing": {
+    "$type": "dimension",
+    "$description": "4px base grid (legacy --sp-1..12, extended). All margins/paddings/dimensions are multiples of 4.",
+    "1": { "$value": "4px" },
+    "2": { "$value": "8px" },
+    "3": { "$value": "12px" },
+    "4": { "$value": "16px" },
+    "5": { "$value": "20px" },
+    "6": { "$value": "24px" },
+    "7": { "$value": "32px" },
+    "8": { "$value": "40px" },
+    "9": { "$value": "48px" },
+    "10": { "$value": "64px" },
+    "11": { "$value": "80px" },
+    "12": { "$value": "96px" }
+  },
+
+  "radius": {
+    "$type": "dimension",
+    "$description": "Legacy scale 6/8/12/16/9999 preserved + 2xl for the source-sites' rounded-2xl cards (1.25rem = 20px) and pill CTAs.",
+    "sm": { "$value": "6px" },
+    "md": { "$value": "8px" },
+    "lg": { "$value": "12px" },
+    "xl": { "$value": "16px" },
+    "2xl": { "$value": "20px", "$description": "Feature cards, pricing cards (source sites' rounded-2xl)." },
+    "full": { "$value": "9999px", "$description": "Pill buttons and badges (source sites' CTA geometry)." }
+  },
+
+  "shadow": {
+    "$type": "shadow",
+    "xs": { "$value": { "color": "#0505050D", "offsetX": "0px", "offsetY": "1px", "blur": "2px", "spread": "0px" } },
+    "sm": { "$value": { "color": "#05050514", "offsetX": "0px", "offsetY": "2px", "blur": "6px", "spread": "0px" } },
+    "md": { "$value": { "color": "#0505051F", "offsetX": "0px", "offsetY": "4px", "blur": "12px", "spread": "0px" } },
+    "lg": { "$value": { "color": "#05050526", "offsetX": "0px", "offsetY": "12px", "blur": "24px", "spread": "0px" } },
+    "xl": { "$value": { "color": "#05050533", "offsetX": "0px", "offsetY": "24px", "blur": "48px", "spread": "0px" } },
+    "brand": { "$value": { "color": "#FF4D0024", "offsetX": "0px", "offsetY": "18px", "blur": "40px", "spread": "0px" }, "$description": "Featured-card glow (source sites' is-featured shadow)." },
+    "glass": { "$value": { "color": "#05050514", "offsetX": "0px", "offsetY": "8px", "blur": "32px", "spread": "0px" }, "$description": "Backdrop-blur overlays (source sites' nav/modals)." }
+  },
+
+  "motion": {
+    "$description": "Every transition uses these durations/easings. prefers-reduced-motion: reduce → duration 0ms (WCAG 2.3.3 / 2.2.2 posture).",
+    "duration": {
+      "$type": "duration",
+      "fast": { "$value": "120ms" },
+      "normal": { "$value": "200ms" },
+      "slow": { "$value": "300ms" },
+      "deliberate": { "$value": "500ms", "$description": "Large surface transitions (theme flip, panel slide) — source sites use 300-500ms." },
+      "reduced": { "$value": "0ms" }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": { "$value": [0.2, 0, 0, 1] },
+      "emphasized": { "$value": [0.16, 1, 0.3, 1] },
+      "bounce": { "$value": [0.34, 1.56, 0.64, 1] }
+    }
+  },
+
+  "layout": {
+    "$description": "Shell geometry (legacy UIUX spec §4.3 preserved) + source-sites container (1440px) and editorial grid (hairline vertical rules at 25/50/75%).",
+    "$type": "dimension",
+    "sidebar-width": { "$value": "240px" },
+    "sidebar-collapsed": { "$value": "64px" },
+    "content-max": { "$value": "1920px" },
+    "container-max": { "$value": "1440px", "$description": "Marketing/editorial surfaces (source sites' max-w-[1440px])." },
+    "content-padding": { "$value": "32px" },
+    "card-min-width": { "$value": "280px" },
+    "card-gap": { "$value": "16px" },
+    "table-row-height": { "$value": "40px" },
+    "modal-max-width": { "$value": "720px" },
+    "detail-panel-width": { "$value": "400px" },
+    "command-palette-width": { "$value": "640px" },
+    "hairline": { "$value": "1px", "$description": "Editorial hairline rules (source sites' indent-block + grid lines)." }
+  },
+
+  "breakpoint": {
+    "$type": "dimension",
+    "$description": "Mobile-first. Legacy code breakpoints 767/1023/1280 map to the md/lg/xl cuts below (off-by-one: CSS media max-width uses the legacy numbers).",
+    "sm": { "$value": "390px" },
+    "md": { "$value": "768px" },
+    "lg": { "$value": "1024px" },
+    "xl": { "$value": "1280px" },
+    "2xl": { "$value": "1440px" },
+    "3xl": { "$value": "1920px" }
+  },
+
+  "zIndex": {
+    "$type": "number",
+    "base": { "$value": 0 },
+    "sticky": { "$value": 100 },
+    "dropdown": { "$value": 200 },
+    "overlay": { "$value": 300 },
+    "modal": { "$value": 400 },
+    "toast": { "$value": 500 },
+    "tooltip": { "$value": 600 }
+  },
+
+  "border": {
+    "width": {
+      "$type": "dimension",
+      "default": { "$value": "1px" },
+      "strong": { "$value": "2px" },
+      "focus-ring": { "$value": "2px", "$description": "Focus ring: 2px solid theme.border-focus with 2px offset — always visible (WCAG 2.4.7)." }
+    }
+  }
+}

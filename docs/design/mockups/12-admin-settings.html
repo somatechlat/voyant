@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin &amp; Model Ops — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem active"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Admin &amp; Model Ops</div>
+            <div class="mono muted" style="font-size:0.72rem">tenant acme-prod · write:settings · agente solo lectura · llm · configurable en System Settings</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+        <div class="tabs">
+        <div class="t">System Settings</div>
+          <div class="t">Tenancy</div>
+          <div class="t">Quotas</div>
+          <div class="t">Feature Flags</div>
+          <div class="t on">Model &amp; Cost Ops</div>
+          <div class="t">Integrations</div>
+        </div>
+
+        <div class="canvas">
+<!-- ============ model routing ============ -->
+          <div class="eyebrow">Model routing · por propósito · /llm/active</div>
+          <div class="list mt12">
+            <div class="row">
+              <div class="lead"><span class="mi sm">travel_explore</span></div>
+              <div class="body">
+                <div class="t mono" style="font-size:0.82rem">llm.purpose.query → <b class="brand-text">llm · configurable</b></div>
+                <div class="s mono">use_count 12,402 · avg 843ms · p95 1.9s · context 256k · in/out por 1M tok</div>
+              </div>
+              <div class="pill brand" style="height:26px"><span class="dot"></span>DEFAULT</div>
+              <div class="pill ok" style="height:26px"><span class="dot"></span>● healthy</div>
+              <div class="chev"><span class="mi sm">chevron_right</span></div>
+            </div>
+            <div class="row">
+              <div class="lead"><span class="mi sm">edit_note</span></div>
+              <div class="body">
+                <div class="t mono" style="font-size:0.82rem">llm.purpose.write → <b class="brand-text">llm · configurable</b></div>
+                <div class="s mono">use_count 8,214 · avg 1.1s · p95 2.6s · json_mode ✓ · function_calling ✓</div>
+              </div>
+              <div class="pill brand" style="height:26px"><span class="dot"></span>DEFAULT</div>
+              <div class="pill ok" style="height:26px"><span class="dot"></span>● healthy</div>
+              <div class="chev"><span class="mi sm">chevron_right</span></div>
+            </div>
+            <div class="row">
+              <div class="lead"><span class="mi sm">account_tree</span></div>
+              <div class="body">
+                <div class="t mono" style="font-size:0.82rem">llm.purpose.plan → <b class="brand-text">llm · configurable</b></div>
+                <div class="s mono">use_count 2,908 · avg 2.4s · failover chain: reasoning ✓</div>
+              </div>
+              <div class="pill brand" style="height:26px"><span class="dot"></span>DEFAULT</div>
+              <div class="pill warn" style="height:26px"><span class="dot"></span>◔ metrics stale</div>
+              <div class="chev"><span class="mi sm">chevron_right</span></div>
+            </div>
+          </div>
+          <div class="mono muted mt8" style="font-size:0.68rem">contrato §8: un agente nunca cambia su propio ruteo de modelo (el agente no elige quién lo juzga) · api_key solo se renderiza al humano voyant-admin · proveedor: self-hosted EC</div>
+
+          <!-- ============ quota tier cards ============ -->
+          <div class="eyebrow mt28">Quota tiers · /governance/quotas</div>
+          <div class="grid3 mt12">
+            <div class="card">
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="card-heading">BRONZE</div>
+                <div class="pill" style="height:24px;margin-left:auto">sandbox</div>
+              </div>
+              <div class="stat mt8"><div class="n">200</div><div class="l">jobs / día</div></div>
+              <div class="mono muted mt8" style="font-size:0.72rem;line-height:1.9">
+                storage 50 GB · fuentes 3<br>
+                jobs concurrentes 2 · workflows 5<br>
+                3 tenants en este tier
+              </div>
+            </div>
+            <div class="card">
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="card-heading">SILVER</div>
+                <div class="pill" style="height:24px;margin-left:auto">acme-staging</div>
+              </div>
+              <div class="stat mt8"><div class="n">600</div><div class="l">jobs / día</div></div>
+              <div class="mono muted mt8" style="font-size:0.72rem;line-height:1.9">
+                storage 250 GB · fuentes 10<br>
+                jobs concurrentes 5 · workflows 20<br>
+                1 tenant en este tier
+              </div>
+            </div>
+            <div class="card" style="border-color:rgba(255,77,0,0.35)">
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="card-heading brand-text">GOLD</div>
+                <div class="pill brand" style="height:24px;margin-left:auto"><span class="dot"></span>ACTUAL</div>
+              </div>
+              <div class="stat mt8"><div class="n">1,000</div><div class="l">jobs / día</div></div>
+              <div class="mono muted mt8" style="font-size:0.72rem;line-height:1.9">
+                storage 1,000 GB · fuentes 25<br>
+                jobs concurrentes 10 · workflows ilimitados<br>
+                acme-prod · 620/1,000 hoy
+              </div>
+              <button class="btn btn-ghost btn-xs mt8"><span class="mi sm">swap_horiz</span> Change tier ▾</button>
+            </div>
+          </div>
+          <div class="mono muted mt8" style="font-size:0.68rem">todo cambio de tier: POST /governance/quotas/set-tier → receipt + /admin/audit con before/after · el agente puede pedirlo (voyant.quotas.set_tier) pero nunca ejecutarlo</div>
+
+          <!-- ============ spend-by-agent bars ============ -->
+          <div class="eyebrow mt28">Spend by agent ★ spec-only</div>
+          <div class="card mt12">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="card-heading" style="font-size:0.92rem">Token spend · últimos 7 días</div>
+              <div class="pill warn" style="height:26px"><span class="mi sm" style="font-size:13px">experiment</span> spec-only · gap G8</div>
+              <div class="mono muted" style="margin-left:auto;font-size:0.7rem">sin ledger de tokens — estimado desde tamaño de plan, no gasto medido</div>
+            </div>
+            <div class="mt16">
+              <div style="display:flex;align-items:center;gap:12px"><div class="mono" style="width:110px;font-size:0.76rem">explorer-01</div><div class="bar" style="flex:1"><span style="width:68%"></span></div><div class="mono" style="width:80px;text-align:right;font-size:0.76rem">$42.10</div></div>
+              <div style="display:flex;align-items:center;gap:12px;margin-top:10px"><div class="mono" style="width:110px;font-size:0.76rem">analyst-02</div><div class="bar" style="flex:1"><span style="width:51%"></span></div><div class="mono" style="width:80px;text-align:right;font-size:0.76rem">$31.40</div></div>
+              <div style="display:flex;align-items:center;gap:12px;margin-top:10px"><div class="mono" style="width:110px;font-size:0.76rem">watcher-03</div><div class="bar" style="flex:1"><span style="width:31%"></span></div><div class="mono" style="width:80px;text-align:right;font-size:0.76rem">$18.90</div></div>
+              <div style="display:flex;align-items:center;gap:12px;margin-top:10px"><div class="mono" style="width:110px;font-size:0.76rem">scribe-04</div><div class="bar" style="flex:1"><span style="width:15%"></span></div><div class="mono" style="width:80px;text-align:right;font-size:0.76rem">$9.20</div></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap">
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">notifications_active</span> Set budget alarm ★ 80%</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">download</span> Export spend report ★</button>
+              <div class="pill danger" style="height:26px"><span class="mi sm" style="font-size:13px">block</span> agentes no pueden silenciar alarmas</div>
+            </div>
+            <div class="mono muted mt8" style="font-size:0.66rem">las alarmas mapean a POST /alerting/rules (live) pero no bloquean nada aún: los quotas cubren jobs/storage/workflows, no gasto LLM (gap G9)</div>
+          </div>
+
+          <!-- ============ tenants + settings ============ -->
+          <div class="grid2 mt20">
+            <div>
+              <div class="eyebrow">Tenancy · 3 tenants</div>
+              <div class="list mt12" style="padding:2px">
+                <table class="dtable">
+                  <thead><tr><th>Tenant</th><th>Tier</th><th>Miembros</th><th>Jobs/día</th><th>Storage</th><th></th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td><div style="font-weight:600">acme-prod</div><div class="mono muted" style="font-size:0.66rem">realm acme · GOLD</div></td>
+                      <td><span class="pill brand" style="height:24px">GOLD</span></td>
+                      <td class="mono">24</td>
+                      <td class="mono">620 / 1,000</td>
+                      <td><div class="bar" style="width:70px"><span style="width:41%"></span></div><div class="mono muted" style="font-size:0.62rem">41%</div></td>
+                      <td><button class="btn btn-ghost btn-xs"><span class="mi sm">swap_horiz</span> Change tier</button></td>
+                    </tr>
+                    <tr>
+                      <td><div style="font-weight:600">acme-staging</div><div class="mono muted" style="font-size:0.66rem">realm acme · SILVER</div></td>
+                      <td><span class="pill" style="height:24px">SILVER</span></td>
+                      <td class="mono">8</td>
+                      <td class="mono">88 / 600</td>
+                      <td><div class="bar" style="width:70px"><span style="width:12%"></span></div><div class="mono muted" style="font-size:0.62rem">12%</div></td>
+                      <td><button class="btn btn-ghost btn-xs"><span class="mi sm">swap_horiz</span> Change tier</button></td>
+                    </tr>
+                    <tr>
+                      <td><div style="font-weight:600">sandbox</div><div class="mono muted" style="font-size:0.66rem">realm acme-labs · BRONZE</div></td>
+                      <td><span class="pill" style="height:24px">BRONZE</span></td>
+                      <td class="mono">3</td>
+                      <td class="mono">12 / 200</td>
+                      <td><div class="bar" style="width:70px"><span style="width:5%"></span></div><div class="mono muted" style="font-size:0.62rem">5%</div></td>
+                      <td><button class="btn btn-ghost btn-xs"><span class="mi sm">swap_horiz</span> Change tier</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="mono muted mt8" style="font-size:0.66rem">JWT ↔ X-Tenant-ID mismatch → 403 hard denial con motivo · cuotas resueltas al tenant enlazado</div>
+            </div>
+            <div>
+              <div class="eyebrow">System settings · /admin/settings</div>
+              <div class="list mt12">
+                <div class="row">
+                  <div class="lead"><span class="mi sm">language</span></div>
+                  <div class="body"><div class="t mono" style="font-size:0.8rem">system.locale</div><div class="s">etiquetas ES-EC / EN</div></div>
+                  <div class="pill" style="height:26px">ES-EC</div>
+                  <div class="chev"><span class="mi sm">chevron_right</span></div>
+                </div>
+                <div class="row">
+                  <div class="lead"><span class="mi sm">dark_mode</span></div>
+                  <div class="body"><div class="t mono" style="font-size:0.8rem">system.theme</div><div class="s">dark es first-class</div></div>
+                  <div class="pill" style="height:26px">dark</div>
+                  <div class="chev"><span class="mi sm">chevron_right</span></div>
+                </div>
+                <div class="row">
+                  <div class="lead"><span class="mi sm">footprint</span></div>
+                  <div class="body"><div class="t mono" style="font-size:0.8rem">intent.max_steps</div><div class="s">tope de plan por misión</div></div>
+                  <div class="pill" style="height:26px">12</div>
+                  <div class="chev"><span class="mi sm">chevron_right</span></div>
+                </div>
+                <div class="row">
+                  <div class="lead"><span class="mi sm">receipt_long</span></div>
+                  <div class="body"><div class="t mono" style="font-size:0.8rem">receipts.retention</div><div class="s">receipts y audit persisten para siempre</div></div>
+                  <div class="toggle on"></div>
+                </div>
+                <div class="row">
+                  <div class="lead"><span class="mi sm">verified_user</span></div>
+                  <div class="body"><div class="t mono" style="font-size:0.8rem">agent.self_grant</div><div class="s">auto-grant de permisos al agente — prohibido</div></div>
+                  <div class="toggle"></div>
+                  <div class="pill danger" style="height:24px"><span class="dot"></span>DENY</div>
+                </div>
+                <div class="row">
+                  <div class="lead"><span class="mi sm">flag</span></div>
+                  <div class="body"><div class="t mono" style="font-size:0.8rem">feature.agentic_admin</div><div class="s">gate para regiones spec-only</div></div>
+                  <div class="toggle on"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ danger zone + receipts ============ -->
+          <div class="eyebrow mt28">Danger zone · confirmación tecleada</div>
+          <div class="card mt12" style="border-color:rgba(255,59,48,0.35)">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="mono" style="font-size:0.78rem">reset tenant data · acme-prod · cascade: 14 fuentes · 27 tipos · 5 dashboards</div>
+              <button class="kill btn-sm" style="margin-left:auto"><span class="mi sm">emergency_heat</span> Reset tenant data</button>
+            </div>
+            <div class="mono muted mt8" style="font-size:0.66rem">escribe <b>RESET acme-prod</b> para confirmar · acción irreversible con preview de cascada · solo voyant-admin humano · receipts se conservan igual</div>
+          </div>
+          <div class="receipt">
+            <b>⌗ rcp_05d2</b> · write:settings · ALLOW · mari@acme.ec · llm.purpose.query → 14:01:58 UTC · <b>Undo</b> (escritura inversa = nuevo receipt)
+          </div>
+          <!-- ============ budgets · cost controls (Databricks-class) ============ -->
+          <div class="eyebrow mt28">Budgets · cost controls</div>
+          <div class="card mt12">
+            <div class="kv"><span class="k">budget · acme-prod</span><span class="v mono">1,500 USD / month · 412.90 MTD (27%)</span></div>
+            <div class="bar"></div>
+            <div class="kv"><span class="k">alerts</span><span class="v mono">50% inbox · 80% email admin · 100% freeze agentes</span></div>
+            <div class="kv"><span class="k">attribution</span><span class="v mono">por tenant · agente · purpose (query/judge/extract)</span></div>
+            <div class="receipt mt12"><b>RECEIPT</b> cada cambio de presupuesto es un receipt · el freeze automático es reversible y auditable</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">tune</span>
+          <div class="t">Inspector</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+<div class="eyebrow">System detail · cost ops</div>
+        <div class="row">
+          <div class="lead"><span class="mi">payments</span></div>
+          <div class="body">
+            <div class="t">Tenant acme-prod · GOLD tier</div>
+            <div class="s mono">billing cycle dec 2026 · 14d remaining</div>
+          </div>
+          <div class="pill brand" style="height:24px"><span class="dot"></span>ON PLAN</div>
+        </div>
+
+        <div class="eyebrow mt20">Quotas & routing</div>
+        <div class="card">
+          <div class="kv"><span class="k">tokens MTD</span><span class="v mono">128.4M / 250M</span></div>
+          <div class="kv"><span class="k">spend MTD</span><span class="v mono">412.90 USD · ceiling 1,500</span></div>
+          <div class="kv"><span class="k">route</span><span class="v mono">self-hosted</span></div>
+          <div class="kv"><span class="k">judge model</span><span class="v mono">human-pinned</span></div>
+          <div class="kv"><span class="k">agents tier-gated</span><span class="v mono">4 of 6 at GOLD</span></div>
+          <div class="kv"><span class="k">quota breach action</span><span class="v mono">fail-closed · DENY writes</span></div>
+        </div>
+
+        <div class="eyebrow mt20">Guardrails</div>
+        <div class="card">
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">agent may not raise own tier</div><div class="s mono">human-only · audit event on attempt</div></div><div class="indicator ok">ENFORCED</div></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">agent may not switch judge model</div><div class="s mono">human-only · CRUCIBLE pinned</div></div><div class="indicator ok">ENFORCED</div></div>
+          <div class="receipt mt12"><b>RECEIPT</b> pending · Change tier → GOLD · human decision required · agent drafted, human-only final</div>
+        </div>
+
+        <div class="chips mt16">
+          <button class="btn btn-primary btn-sm"><span class="mi sm">task_alt</span> Approve tier</button>
+          <button class="btn btn-sm"><span class="mi sm">description</span> Audit log</button>
+        </div>
+      <button class="pane-collapse js-detail"><span class="mi">chevron_right</span></button>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Admin &amp; Model Ops</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+<button class="btn btn-sm"><span class="mi sm">swap_horiz</span> Change tier</button>
+          <button class="btn btn-sm"><span class="mi sm">payments</span> Set quota</button>
+          <button class="btn btn-sm"><span class="mi sm">key</span> Rotate keys</button>
+          <button class="btn btn-sm"><span class="mi sm">description</span> Audit log</button>
+          <button class="btn btn-sm"><span class="mi sm">download</span> Export usage</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+<div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">Sube mi tier a GOLD.</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">No puedo: <b>cambiar tu tier es solo humano</b> y sería auto-elevación. Registré la solicitud con mi razonamiento y la apruebas tú o un admin desde el inbox.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok" style="font-size:15px">check_circle</span> voyant.quotas.usage <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">spend MTD 412.90 USD · ceiling 1,500 · tokens 128.4M/250M
+self-elevation: IMPOSSIBLE</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> pending · Change tier → GOLD · human decision required</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

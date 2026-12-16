@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auth & Permissions — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem active"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Auth & Permissions</div>
+            <div class="mono muted" style="font-size:0.72rem">Keycloak realm voyant-humans · tenant claim <b class="brand-text">acme-prod</b> · model sesión sess_9f3a</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+        <div class="tabs">
+        <div class="t">Users</div>
+          <div class="t">Tenants</div>
+          <div class="t">Sessions</div>
+          <div class="t on">Check access</div>
+          <div class="t">Binding</div>
+        </div>
+
+        <div class="canvas">
+<!-- login card variant + binding notice -->
+          <div class="grid2" style="grid-template-columns:1.2fr 1fr">
+            <div class="card" style="padding:22px">
+              <div style="display:flex;align-items:center;gap:12px">
+                <div class="lead" style="width:42px;height:42px;flex:0 0 42px;border-radius:12px"><span class="mi md">diamond</span></div>
+                <div>
+                  <div class="card-heading">Voyant</div>
+                  <div class="muted" style="font-size:0.82rem">Sign in to your data platform</div>
+                </div>
+                <div class="pill ok" style="margin-left:auto;height:26px"><span class="mi sm" style="font-size:13px">verified_user</span> JWT + RBAC</div>
+              </div>
+              <div class="grid2 mt16" style="gap:10px">
+                <div class="field"><span class="label">Email</span> anna.mora@acme.ec</div>
+                <div class="field focus"><span class="label">Password</span> ••••••••••</div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:center;margin-top:14px">
+                <button class="btn btn-primary btn-sm" style="flex:1"><span class="mi sm">login</span> Entrar</button>
+                <button class="btn btn-ghost btn-sm" style="flex:1"><span class="mi sm">key</span> Entrar con SSO</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:14px">
+                <div class="mono muted" style="font-size:0.72rem;flex:1">Modo credenciales de agente · POST /auth/token (client credentials)</div>
+                <div class="toggle"></div>
+              </div>
+              <div class="receipt">
+                <b>13.5 · TENANT BINDING</b> — esta sesión vincula el claim del JWT ↔ <b>X-Tenant-ID</b>. Un mismatch es un <b>403 duro</b> (tenant_binding.py) — nunca una tabla vacía. Autenticado vía Keycloak · los secretos jamás se renderizan.
+              </div>
+            </div>
+
+            <div>
+              <div class="eyebrow">Session · scoped clearances</div>
+              <div class="card mt12">
+                <div class="mono" style="font-size:0.74rem;line-height:1.9">
+                  <span class="brand-text">sess_9f3a</span> · subject: anna.mora · tenant acme-prod<br>
+                  clearances: <span class="pill ok" style="height:22px">L1-INTERNAL</span> <span class="pill ok" style="height:22px">L2-CONFIDENTIAL</span> <span class="pill" style="height:22px"><span class="mi sm" style="font-size:12px">block</span> L3-SECRET · not granted</span><br>
+                  effective tools: <b>42 de 80</b> visibles · fail-closed: clearance desconocida nunca se concede
+                </div>
+                <div style="display:flex;gap:8px;margin-top:12px">
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">difference</span> Preview delta</button>
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">stop_circle</span> End session</button>
+                </div>
+              </div>
+              <div class="eyebrow mt20">Binding indicator · shell-level</div>
+              <div class="card mt12" style="display:flex;align-items:center;gap:10px">
+                <div class="pill ok"><span class="dot"></span> JWT ↔ tenant bound</div>
+                <div class="pill danger"><span class="dot"></span> MISMATCH → 403</div>
+                <div class="mono muted" style="font-size:0.68rem;margin-left:auto">chip nunca es la única señal: también banner + role=alert</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- split: users/tenants table | check-access -->
+          <div class="grid2 mt20" style="grid-template-columns:1.25fr 1fr">
+            <div>
+              <div class="eyebrow">Users · tenants · principals</div>
+              <div class="list mt12" style="padding:2px">
+                <table class="dtable">
+                  <thead><tr><th>Principal</th><th>Tenant</th><th>Role</th><th>Realm · última actividad</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td><div style="display:flex;align-items:center;gap:10px"><div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:9px"><span class="mi sm" style="font-size:15px">person</span></div><div><div style="font-weight:600">anna.mora</div><div class="mono muted" style="font-size:0.66rem">human · Keycloak grant</div></div></div></td>
+                      <td class="mono">acme-prod</td>
+                      <td><span class="pill brand" style="height:24px"><span class="mi sm" style="font-size:13px">crown</span> Owner</span></td>
+                      <td class="mono">voyant-humans · 12-15 10:22</td>
+                    </tr>
+                    <tr>
+                      <td><div style="display:flex;align-items:center;gap:10px"><div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:9px"><span class="mi sm" style="font-size:15px">person</span></div><div><div style="font-weight:600">m.ponce</div><div class="mono muted" style="font-size:0.66rem">human · analyst</div></div></div></td>
+                      <td class="mono">acme-prod</td>
+                      <td><span class="pill info" style="height:24px">Editor</span></td>
+                      <td class="mono">voyant-humans · 12-15 09:44</td>
+                    </tr>
+                    <tr>
+                      <td><div style="display:flex;align-items:center;gap:10px"><div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:9px"><span class="mi sm" style="font-size:15px">person</span></div><div><div style="font-weight:600">d.velasco</div><div class="mono muted" style="font-size:0.66rem">human · auditor</div></div></div></td>
+                      <td class="mono">acme-staging</td>
+                      <td><span class="pill" style="height:24px">Viewer</span></td>
+                      <td class="mono">voyant-humans · 12-14 18:02</td>
+                    </tr>
+                    <tr>
+                      <td><div style="display:flex;align-items:center;gap:10px"><div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:9px"><span class="mi sm" style="font-size:15px">smart_toy</span></div><div><div style="font-weight:600">explorer-01</div><div class="mono muted" style="font-size:0.66rem">agent principal · client credentials</div></div></div></td>
+                      <td class="mono">acme-prod</td>
+                      <td><span class="pill warn" style="height:24px">Discoverer</span></td>
+                      <td class="mono">svc-agents · 12-15 10:31</td>
+                    </tr>
+                    <tr>
+                      <td><div style="display:flex;align-items:center;gap:10px"><div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:9px"><span class="mi sm" style="font-size:15px">smart_toy</span></div><div><div style="font-weight:600">svc-ingest</div><div class="mono muted" style="font-size:0.66rem">agent · sess_9f3a · unscoped?</div></div></div></td>
+                      <td class="mono">acme-prod</td>
+                      <td><span class="pill warn" style="height:24px">Discoverer</span></td>
+                      <td class="mono">svc-agents · 12-15 06:12</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="eyebrow mt20">Tenants · GET /v1/admin/tenants</div>
+              <div class="list mt12" style="padding:2px">
+                <table class="dtable">
+                  <thead><tr><th>tenant_id</th><th>realm</th><th>jobs</th><th>sources</th><th>artifacts</th><th>last_activity</th></tr></thead>
+                  <tbody>
+                    <tr><td class="mono">acme-prod</td><td class="mono">voyant-humans</td><td class="mono">128</td><td class="mono">14</td><td class="mono">961</td><td class="mono">2026-12-15 10:31</td></tr>
+                    <tr><td class="mono">acme-staging</td><td class="mono">voyant-humans</td><td class="mono">42</td><td class="mono">9</td><td class="mono">233</td><td class="mono">2026-12-14 18:02</td></tr>
+                    <tr><td class="mono">acme-sandbox</td><td class="mono">voyant-agents</td><td class="mono">7</td><td class="mono">3</td><td class="mono">—</td><td class="mono">—</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="mono muted mt8" style="font-size:0.68rem">403 hard state reemplaza la tabla para no-voyant-admin — nunca una lista vacía · el CRUD de usuarios vive en Keycloak (consola spec-only)</div>
+            </div>
+
+            <!-- check-access panel -->
+            <div>
+              <div class="eyebrow">“Why can’t X see this?” · Check access</div>
+              <div class="card mt12">
+                <div class="segment">
+                  <div class="seg on">user</div>
+                  <div class="seg">agent</div>
+                </div>
+                <div class="field mt12"><span class="label">Principal</span> anna.mora ▾</div>
+                <div class="field mt8"><span class="label">Action</span> read:table:orders</div>
+                <div class="field mt8"><span class="label">Resource</span> orders#1000-1099</div>
+                <button class="btn btn-primary btn-sm mt12" style="width:100%"><span class="mi sm">search_check</span> Check</button>
+                <div class="receipt" style="border-color:rgba(255,59,48,0.35);background:rgba(255,59,48,0.06)">
+                  <b style="color:var(--danger)">✗ DENY</b> · cell policy <b>acme.pii.orders</b><br>
+                  layer: abac → cell · deny-overrides (AEGIS)<br>
+                  request_id: req-77c1 · verdict 2026-12-15 10:34
+                </div>
+                <div class="chips mt12">
+                  <span class="pill ok" style="height:28px"><span class="mi sm" style="font-size:13px">check</span> rbac · read:table:orders</span>
+                  <span class="pill danger" style="height:28px"><span class="mi sm" style="font-size:13px">close</span> abac · deny: acme.pii.orders</span>
+                  <span class="pill danger" style="height:28px"><span class="mi sm" style="font-size:13px">close</span> cell · col email not cleared</span>
+                  <span class="pill warn" style="height:28px"><span class="mi sm" style="font-size:13px">priority_high</span> classif · missing marking</span>
+                </div>
+                <div class="mono mt12" style="font-size:0.72rem;line-height:1.9">
+                  <span class="muted" style="letter-spacing:0.12em;text-transform:uppercase;font-size:0.62rem">Missing-marking explanation</span><br>
+                  hace falta el marking <b class="brand-text">L3-SECRET</b> para leer <b>orders.email</b> ·<br>
+                  la clearance no está concedida → <b>fail-closed</b>: nunca se otorga un nivel desconocido<br>
+                  marcas que tiene: L1-INTERNAL · L2-CONFIDENTIAL
+                </div>
+                <div class="receipt">
+                  <b>AC-13-003</b> · traza ordenada rbac → abac → cell → classification · la razón de denegación es copiable tal cual la vio el agente · el Check acepta un <b>agente</b> como principal — la pregunta que el panel de Palantir no puede hacer
+                </div>
+                <div style="display:flex;gap:8px;margin-top:12px">
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">account_tree</span> Lineage drill</button>
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">download</span> Export trace</button>
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">lock_reset</span> Request access</button>
+                </div>
+              </div>
+
+              <div class="eyebrow mt20">Effective permissions · anna@acme</div>
+              <div class="card mt12">
+                <div class="mono" style="font-size:0.72rem;line-height:2">
+                  roles[Owner] · tenant acme-prod · tools: 42<br>
+                  execute:tool:voyant.profile <span style="color:var(--ok)">✓</span><br>
+                  execute:tool:voyant.quotas.set_tier <span style="color:var(--danger)">✗ (role)</span><br>
+                  execute:tool:voyant.ontology.actions.execute <span style="color:var(--ok)">✓ hasta 2026-12-31</span><br>
+                  read:table:orders.email <span style="color:var(--danger)">✗ (missing marking)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">tune</span>
+          <div class="t">Inspector</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+<div class="eyebrow">Evidence · why can't X see this?</div>
+        <div class="row">
+          <div class="lead"><span class="mi">policy</span></div>
+          <div class="body">
+            <div class="t">analyst-02 → orders.refund_amount</div>
+            <div class="s mono">verdict trace · evaluated at read time</div>
+          </div>
+          <div class="pill danger" style="height:24px"><span class="dot"></span>403</div>
+        </div>
+
+        <div class="eyebrow mt20">Policy verdict · AEGIS</div>
+        <div class="card">
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">role contains finance.analyst</div><div class="s mono">observed: finance.readonly</div></div><div class="indicator danger">DENY</div></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">cell policy: refund_amount masked</div><div class="s mono">pii.finance · mask → null</div></div><div class="indicator warn">MASKED</div></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">tenant scope = acme-prod</div><div class="s mono">subject tenant matches</div></div><div class="indicator ok">PASS</div></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">time-boxed lease</div><div class="s mono">none active for this resource</div></div><div class="indicator info">NONE</div></div>
+        </div>
+
+        <div class="eyebrow mt20">Human-only remedies</div>
+        <div class="card">
+          <div class="kv"><span class="k">clearance upgrade</span><span class="v mono">human grant · lease-bound</span></div>
+          <div class="kv"><span class="k">break-glass</span><span class="v mono">4-eyes · reason required</span></div>
+          <div class="kv"><span class="k">agent self-grant</span><span class="v mono">IMPOSSIBLE · REJECT-SELF</span></div>
+          <div class="receipt mt12"><b>RECEIPT</b> issued for every visibility change · immutable · in ledger</div>
+        </div>
+
+        <div class="chips mt16">
+          <button class="btn btn-primary btn-sm"><span class="mi sm">key</span> Grant lease</button>
+          <button class="btn btn-sm"><span class="mi sm">history</span> Verdict history</button>
+        </div>
+      <button class="pane-collapse js-detail"><span class="mi">chevron_right</span></button>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Auth & Permissions</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+<button class="btn btn-sm"><span class="mi sm">key</span> Grant lease</button>
+          <button class="btn btn-sm"><span class="mi sm">block</span> Revoke</button>
+          <button class="btn btn-sm"><span class="mi sm">emergency_heat</span> Break-glass</button>
+          <button class="btn btn-sm"><span class="mi sm">history</span> Verdict history</button>
+          <button class="btn btn-sm"><span class="mi sm">security</span> Audit</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+<div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">¿Por qué analyst-02 no ve refund_amount?</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Veredicto AEGIS: el rol <b>finance.readonly</b> no contiene finance.analyst → <b>403</b>. La celda está enmascarada por política pii.finance. Un lease temporal lo resuelve — solo humano.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok" style="font-size:15px">check_circle</span> voyant.auth.explain <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">verdict trace: role DENY · cell MASKED · tenant PASS · lease NONE
+self-grant: IMPOSSIBLE</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> visibility trace · sin cambios · decisión humana</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

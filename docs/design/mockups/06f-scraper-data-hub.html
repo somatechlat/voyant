@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Hub — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem active"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Data Hub</div>
+            <div class="mono muted" style="font-size:0.72rem">app-128 · Retail Price Tracker</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+
+        <div class="canvas">
+<!-- data apps marketplace -->
+          <div class="eyebrow">Data apps marketplace</div>
+          <div class="grid2 mt12">
+            <div class="card">
+              <div style="display:flex;align-items:center;gap:11px">
+                <div class="lead"><span class="mi sm">price_change</span></div>
+                <div>
+                  <div class="card-heading">Retail Price Tracker</div>
+                  <div class="mono muted" style="font-size:0.7rem">by Ventas Ops · acme-prod · app-128</div>
+                </div>
+              </div>
+              <div class="muted mt12" style="font-size:0.85rem;line-height:1.6">Tracks daily prices & stock across 18 EC retail sites with change diffs per SKU.</div>
+              <div class="mono muted mt12" style="font-size:0.72rem">refresh · daily 06:00Z · 12k rows/day</div>
+              <div class="chips mt12">
+                <span class="pill">scrape.extract</span>
+                <span class="pill">price diffs</span>
+                <span class="pill">geo EC</span>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:14px">
+                <button class="btn btn-primary btn-sm"><span class="mi sm">add_task</span> Add to agent</button>
+                <button class="btn btn-ghost btn-sm"><span class="mi sm">preview</span> Preview</button>
+              </div>
+            </div>
+            <div class="card">
+              <div style="display:flex;align-items:center;gap:11px">
+                <div class="lead"><span class="mi sm">work</span></div>
+                <div>
+                  <div class="card-heading">Job Posts Monitor</div>
+                  <div class="mono muted" style="font-size:0.7rem">by Talento Ops · acme-prod · app-092</div>
+                </div>
+              </div>
+              <div class="muted mt12" style="font-size:0.85rem;line-height:1.6">Monitors 9 job boards and normalizes role, seniority, location and salary range.</div>
+              <div class="mono muted mt12" style="font-size:0.72rem">refresh · every 30 min · 4.2k rows/day</div>
+              <div class="chips mt12">
+                <span class="pill">scrape.ocr</span>
+                <span class="pill">dedupe</span>
+                <span class="pill">skills taxonomy</span>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:14px">
+                <button class="btn btn-primary btn-sm"><span class="mi sm">add_task</span> Add to agent</button>
+                <button class="btn btn-ghost btn-sm"><span class="mi sm">preview</span> Preview</button>
+              </div>
+            </div>
+            <div class="card">
+              <div style="display:flex;align-items:center;gap:11px">
+                <div class="lead"><span class="mi sm">receipt_long</span></div>
+                <div>
+                  <div class="card-heading">EC Facturas Dataset</div>
+                  <div class="mono muted" style="font-size:0.7rem">by Finance ops · app-101</div>
+                </div>
+              </div>
+              <div class="muted mt12" style="font-size:0.85rem;line-height:1.6">Structured facturas from SRI-authorized sources with RUC-validated rows.</div>
+              <div class="mono muted mt12" style="font-size:0.72rem">refresh · hourly · 21k rows/day</div>
+              <div class="chips mt12">
+                <span class="pill">scrape.extract</span>
+                <span class="pill">ruc validation</span>
+                <span class="pill">parquet export</span>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:14px">
+                <button class="btn btn-primary btn-sm"><span class="mi sm">add_task</span> Add to agent</button>
+                <button class="btn btn-ghost btn-sm"><span class="mi sm">preview</span> Preview</button>
+              </div>
+            </div>
+            <div class="card">
+              <div style="display:flex;align-items:center;gap:11px">
+                <div class="lead"><span class="mi sm">radar</span></div>
+                <div>
+                  <div class="card-heading">SERP Watch</div>
+                  <div class="mono muted" style="font-size:0.7rem">by Growth team · app-115</div>
+                </div>
+              </div>
+              <div class="muted mt12" style="font-size:0.85rem;line-height:1.6">Tracks SERP positions & snippets for 240 queries across locales, with share-of-voice diffs.</div>
+              <div class="mono muted mt12" style="font-size:0.72rem">refresh · every 6h · 58k rows/day</div>
+              <div class="chips mt12">
+                <span class="pill">voyant.scraper.templates.run</span>
+                <span class="pill">serp diff</span>
+                <span class="pill">share of voice</span>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:14px">
+                <button class="btn btn-primary btn-sm"><span class="mi sm">add_task</span> Add to agent</button>
+                <button class="btn btn-ghost btn-sm"><span class="mi sm">preview</span> Preview</button>
+              </div>
+            </div>
+          </div>
+          <div class="mono muted mt12" style="font-size:0.72rem;display:flex;gap:8px;align-items:center;line-height:1.7">
+            <span class="mi sm brand-text" style="font-size:15px">gpp_maybe</span>
+            Install = grant request — a human approves the tool grants before the app can act (like Capsules/UPTP).
+          </div>
+
+          <!-- publish -->
+          <div class="card mt20">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="lead"><span class="mi sm">rocket_launch</span></div>
+              <div style="flex:1">
+                <div class="card-heading">Publish a Data App</div>
+                <div class="muted mt8" style="font-size:0.85rem;line-height:1.6">Turn any dataset or scraper into a versioned Data App your team or agents can consume — agent drafts, human publishes.</div>
+              </div>
+              <button class="btn btn-primary btn-sm"><span class="mi sm">publish</span> Publish</button>
+              <button class="btn btn-ghost btn-sm"><span class="mi sm">history</span> Version history</button>
+            </div>
+          </div>
+
+          <!-- integrations: MCP + REST -->
+          <div class="eyebrow mt20">Integrations · connect your AI agents</div>
+          <div class="grid2 mt12">
+            <div class="card">
+              <div class="card-heading">Connect your AI agents via MCP</div>
+              <div class="list mt12">
+                <div class="row">
+                  <div class="lead" style="background:var(--brand-500);color:var(--on-brand);font-family:var(--display);font-weight:900;font-size:0.85rem">Mi</div>
+                  <div class="body">
+                    <div class="t">LLM-agnostic</div>
+                    <div class="s mono">connected via /mcp-gateway · session s-221</div>
+                  </div>
+                  <div class="chev"><span class="indicator ok"><span class="dot"></span>connected</span></div>
+                </div>
+              </div>
+              <div class="mono muted mt12" style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase">Granted tools</div>
+              <div class="chips mt8">
+                <span class="pill mono">voyant.scraper.templates.run</span>
+                <span class="pill mono">scrape.extract</span>
+                <span class="pill mono">scrape.ocr</span>
+              </div>
+              <div class="mono muted mt12" style="font-size:0.72rem;line-height:1.7">unpermitted tools are invisible to the agent (fail-closed) — denied calls are audited with a receipt.</div>
+              <button class="btn btn-primary btn-sm mt12"><span class="mi sm">link</span> Connect agent</button>
+            </div>
+            <div class="card">
+              <div class="card-heading">REST API</div>
+              <div class="tool mt12">
+                <div class="tool-head"><span class="mi sm ok" style="font-size:15px">terminal</span> curl · start a scrape run</div>
+                <div class="tool-body">curl -X POST /v1/scrape/start \
+  -H "Authorization: Bearer ••••" \
+  -d '{"template_id":"tpl-2f81"}'</div>
+              </div>
+              <div class="chips mt12">
+                <span class="pill ok"><span class="mi sm" style="font-size:13px">check_circle</span> 200 OK</span>
+                <span class="pill"><span class="dot"></span>job_id: j-8f22</span>
+              </div>
+              <div class="mono muted mt12" style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase">Export formats</div>
+              <div class="chips mt8">
+                <span class="pill">CSV</span>
+                <span class="pill">JSON</span>
+                <span class="pill">Excel</span>
+                <span class="pill">Parquet</span>
+              </div>
+              <button class="btn btn-ghost btn-sm mt12"><span class="mi sm">description</span> API reference</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">deployed_code</span>
+          <div class="t">Data app inspector</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+<div class="mono muted" style="font-size:0.72rem">app-128 · Retail Price Tracker</div>
+        <div class="mt12">
+          <div class="kv"><span class="k">id</span><span class="v mono">app-128</span></div>
+          <div class="kv"><span class="k">publisher</span><span class="v mono">Ventas Ops · acme-prod</span></div>
+          <div class="kv"><span class="k">version</span><span class="v mono">2.1</span></div>
+          <div class="kv"><span class="k">cadence</span><span class="v mono">daily 06:00Z</span></div>
+          <div class="kv"><span class="k">grants</span><span class="v mono">3 tools · approved</span></div>
+          <div class="kv"><span class="k">rows</span><span class="v mono">12,431 today</span></div>
+        </div>
+
+        <div class="eyebrow mt20">Schema</div>
+        <div class="list mt12">
+          <div class="row" style="padding:10px 14px"><div class="body"><div class="t mono" style="font-size:0.78rem">name</div><div class="s mono">string · indexed</div></div><div class="chev"><span class="mi sm">key</span></div></div>
+          <div class="row" style="padding:10px 14px"><div class="body"><div class="t mono" style="font-size:0.78rem">price</div><div class="s mono">decimal · diff-tracked</div></div><div class="chev"><span class="mi sm">monitoring</span></div></div>
+          <div class="row" style="padding:10px 14px"><div class="body"><div class="t mono" style="font-size:0.78rem">url</div><div class="s mono">string · source citation</div></div><div class="chev"><span class="mi sm">link</span></div></div>
+          <div class="row" style="padding:10px 14px"><div class="body"><div class="t mono" style="font-size:0.78rem">scraped_at</div><div class="s mono">timestamp · UTC</div></div><div class="chev"><span class="mi sm">schedule</span></div></div>
+        </div>
+
+        <div class="eyebrow mt20">Sample rows</div>
+        <div class="list mt12" style="padding:2px">
+          <table class="dtable">
+            <thead><tr><th>name</th><th>price</th><th>url</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">Arroz 1kg</td><td class="mono">1.05</td><td class="mono">/p/8841</td></tr>
+              <tr><td class="mono">Aceite 1L</td><td class="mono">2.40</td><td class="mono">/p/8842</td></tr>
+              <tr><td class="mono">Café 250g</td><td class="mono">3.75</td><td class="mono">/p/8843</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="receipt">
+          <b>install → grant request → approval receipt</b><br>
+          dataset → lineage edges like any ingestion · receipt r-9013
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Data Hub</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">publish</span> Publicar Data App</button>
+          <button class="btn btn-sm"><span class="mi sm">cable</span> Conectar MCP</button>
+          <button class="btn btn-sm"><span class="mi sm">download</span> Instalar app</button>
+          <button class="btn btn-sm"><span class="mi sm">key</span> Gestionar grants</button>
+          <button class="btn btn-sm"><span class="mi sm">ios_share</span> Exportar datos</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">Conecta mi agente al dataset de precios.</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Panel MCP listo: <b>GET /mcp-gateway/tools/list</b> con el principal atado al tenant. Instalar es grant request — los tools sin permiso son <b>invisibles</b> y cada llamada deja receipt.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.mcp.tools.list <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">tools: 80 · granted: 9 · unpermitted: INVISIBLE · tenant-bound: acme-prod</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> inventario MCP · grants 9/80 · ampliar = aprobación humana</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

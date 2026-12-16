@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shell & Navigation — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem active"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Shell & Navigation</div>
+            <div class="mono muted" style="font-size:0.72rem">governance strip · tenant binding X-Tenant-ID · llm · configurable en System Settings</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+        <div class="tabs">
+        <div class="t on">Frame</div>
+          <div class="t">States</div>
+          <div class="t">Keyboard</div>
+          <div class="t">Locale</div>
+        </div>
+
+        <div class="canvas">
+<!-- theme + language -->
+          <div class="card">
+              <div class="card-heading">Theme & language</div>
+              <div class="list mt12">
+                <div class="row"><div class="lead"><span class="mi sm">dark_mode</span></div><div class="body"><div class="t">Dark theme</div><div class="s mono">data-theme="dark" · tokens voyant-tokens.json</div></div><div class="toggle on"></div></div>
+                <div class="row"><div class="lead"><span class="mi sm">light_mode</span></div><div class="body"><div class="t">Light theme</div><div class="s mono">surface-sidebar · border · brand-text</div></div><div class="toggle"></div></div>
+              </div>
+              <div class="eyebrow mt16">Locale · SR-01</div>
+              <div class="segment mt12">
+                <div class="seg on">ES-EC</div>
+                <div class="seg">EN</div>
+                <div class="seg">Kichwa</div>
+              </div>
+              <div class="receipt">
+                <b>ES-EC</b> source locale · <b>EN</b> full parity · <b>Kichwa</b> = glosario — interfaz en es-EC (no false completeness; fallback lang="es-EC", SR-09).
+              </div>
+              <div class="mono muted mt12" style="font-size:0.72rem;line-height:2">
+                recibo ↔ receipt · concesión ↔ grant<br>
+                deshacer (recibo inverso) ↔ undo (inverse receipt)<br>
+                decisión de política ↔ policy decision · verbatim
+              </div>
+            </div>
+
+          <!-- shell state slots -->
+          <div class="eyebrow mt20">Fail-closed banner slots · state matrix</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead" style="background:rgba(255,59,48,0.12);color:var(--danger)"><span class="mi sm">error</span></div><div class="body"><div class="t">403 hard denial</div><div class="s mono">JWT ↔ X-Tenant-ID mismatch · reason + request id · nunca lista vacía</div></div><div class="pill danger" style="height:24px">role=alert</div></div>
+            <div class="row"><div class="lead" style="background:rgba(255,176,32,0.14);color:var(--warn)"><span class="mi sm">gpp_maybe</span></div><div class="body"><div class="t">Policy-store down — fail-closed</div><div class="s mono">"Governance unavailable — actions are DENIED and audited" · writes deshabilitados</div></div><div class="pill warn" style="height:24px">degraded</div></div>
+            <div class="row"><div class="lead"><span class="mi sm">wifi_off</span></div><div class="body"><div class="t">Offline — read-only</div><div class="s mono">último sync 09:12Z · writes quedan "pending review" · 0 reintentos silenciosos</div></div><div class="pill" style="height:24px">offline</div></div>
+            <div class="row"><div class="lead"><span class="mi sm">notifications</span></div><div class="body"><div class="t">Pending-approval</div><div class="s mono">badge en Approvals · agent sheet "waiting on you" · receipts strip resalta el receipt</div></div><div class="pill brand" style="height:24px">4 pending</div></div>
+          </div>
+
+          <!-- E: receipts strip (last governed action + undo handle) -->
+          <div class="eyebrow mt20">Receipts strip · last governed action</div>
+          <div class="card mt12" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <span class="mi md brand-text">receipt_long</span>
+            <div class="mono" style="font-size:0.78rem">Receipt <b class="brand-text">r-8842</b> · action_execution · policy: <span class="indicator ok"><span class="dot"></span>ALLOW</span> · lineage edge lnk_…41C</div>
+            <div style="margin-left:auto;display:flex;gap:8px">
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">undo</span> Undo</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">open_in_new</span> Open ledger</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">monitor_heart</span>
+          <div class="t">System status</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+<div>
+          <div class="kv"><div class="k">policy store</div><div class="v"><span class="indicator ok"><span class="dot"></span>OK · fail-closed armed</span></div></div>
+          <div class="kv"><div class="k">ws</div><div class="v"><span class="indicator ok"><span class="dot"></span>connected</span></div></div>
+          <div class="kv"><div class="k">tenant</div><div class="v mono">acme-prod · X-Tenant-ID</div></div>
+          <div class="kv"><div class="k">locale</div><div class="v">ES-EC · fallback es-EC</div></div>
+          <div class="kv"><div class="k">theme</div><div class="v">dark · voyant-tokens.json</div></div>
+          <div class="kv"><div class="k">routes</div><div class="v mono">26 · deep-linkable</div></div>
+          <div class="kv"><div class="k">feature flags</div><div class="v mono">streaming.on · scraper.draft · evals.gate</div></div>
+        </div>
+
+        <!-- keyboard map (system-side reference) -->
+        <div class="card mt12">
+          <div class="card-heading">Keyboard map</div>
+          <div class="mono muted" style="font-size:0.68rem;margin-top:4px">hints translatibles · glifos de acordes nunca se traducen (SR-14)</div>
+          <div class="list mt12">
+            <div class="row" style="padding:10px 12px"><div class="body"><div class="t" style="font-size:0.84rem">Command palette</div><div class="s mono">navigate · objects · commands</div></div><div class="pill" style="height:24px">⌘K</div></div>
+            <div class="row" style="padding:10px 12px"><div class="body"><div class="t" style="font-size:0.84rem">Jump to route</div><div class="s mono">⌘1 Mission Control · ⌘2 Sources · ⌘3 SQL · ⌘4 Scraper · ⌘5 Agents</div></div><div class="pill" style="height:24px">⌘1–5</div></div>
+            <div class="row" style="padding:10px 12px"><div class="body"><div class="t" style="font-size:0.84rem">Close modal / palette</div><div class="s mono">dispatches voyant:escape · restaura foco</div></div><div class="pill" style="height:24px">Esc</div></div>
+            <div class="row" style="padding:10px 12px"><div class="body"><div class="t" style="font-size:0.84rem">Shortcut overlay</div><div class="s mono">keyboard.ts · registerDefaultShortcuts</div></div><div class="pill" style="height:24px">?</div></div>
+            <div class="row" style="padding:10px 12px"><div class="body"><div class="t" style="font-size:0.84rem">Focus agent sheet</div><div class="s mono">composer listo para pedir, grant, corregir</div></div><div class="pill" style="height:24px">⌘⇧A</div></div>
+            <div class="row" style="padding:10px 12px"><div class="body"><div class="t" style="font-size:0.84rem">Freeze all agents</div><div class="s mono">typed confirmation — nunca un solo golpe</div></div><div class="pill danger" style="height:24px">⌘⇧F</div></div>
+          </div>
+        </div>
+        <div class="receipt">
+          <b>RECEIPT</b> · shell-state · voyant:escape restaura foco · toda acción del shell se audita en <b>/admin/audit</b>
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Shell & Navigation</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">dark_mode</span> Cambiar tema</button>
+          <button class="btn btn-sm"><span class="mi sm">language</span> Cambiar idioma</button>
+          <button class="btn btn-sm"><span class="mi sm">notifications</span> Abrir inbox</button>
+          <button class="btn btn-sm"><span class="mi sm">monitor_heart</span> Estado del sistema</button>
+          <button class="btn btn-sm"><span class="mi sm">tag</span> Copiar X-Tenant-ID</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">¿Cómo confirma el sistema que una acción falló cerrado?</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">El banner fail-closed muestra el estado exacto (<b>DENY · política faltante</b>) y nunca pinta 'OK' sin evidencia. Toda acción gobernada deja un receipt en la tira inferior — unknown ≠ 0.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.system.status <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">fail-closed: armed · policy store: ok · receipts: 2,481 · unknown != 0</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> estado consultado · solo lectura · sin mutación</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

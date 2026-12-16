@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Console — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem active"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">SQL Console</div>
+            <div class="mono muted" style="font-size:0.72rem">saved: rev-2026q4 · tenant acme-prod · llm · configurable en System Settings</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+        <div class="tabs">
+        <div class="t on">Console</div>
+          <div class="t">Search</div>
+          <div class="t">Explorations</div>
+          <div class="t">History</div>
+        </div>
+
+        <div class="canvas">
+<!-- monaco-style editor -->
+          <div class="card" style="padding:14px 16px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+              <span class="pill brand" style="height:24px;padding:0 10px">language=sql</span>
+              <span class="mono muted" style="font-size:0.68rem">Ctrl+Enter = run · buffer compartido con el agent sheet</span>
+              <span class="mono muted" style="margin-left:auto;font-size:0.68rem">Ln 9, Col 22</span>
+            </div>
+            <div class="mono" style="font-size:0.78rem;line-height:1.9">
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">1</span><span class="muted">-- ventas-2026 · read-only · tenant acme-prod</span></div>
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">2</span><span><span class="brand-text">SELECT</span> c.region,</span></div>
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">3</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="brand-text">COUNT</span>(*) <span class="brand-text">AS</span> ordenes,</span></div>
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">4</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="brand-text">SUM</span>(o.monto) <span class="brand-text">AS</span> ingresos</span></div>
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">5</span><span><span class="brand-text">FROM</span> ventas_2026.public.orden o</span></div>
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">6</span><span><span class="brand-text">JOIN</span> erp_proveedores.public.cliente c <span class="brand-text">ON</span> c.id = o.cliente_id</span></div>
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">7</span><span><span class="brand-text">WHERE</span> o.fecha &gt;= <span class="brand-text">DATE</span> <span class="muted">'2026-10-01'</span></span></div>
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">8</span><span><span class="brand-text">GROUP BY</span> c.region</span></div>
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">9</span><span><span class="brand-text">ORDER BY</span> ingresos <span class="brand-text">DESC</span></span></div>
+              <div style="display:flex;gap:14px"><span class="muted" style="width:14px;text-align:right">10</span><span><span class="brand-text">LIMIT</span> 50</span></div>
+            </div>
+          </div>
+
+          <!-- run bar -->
+          <div class="chips mt12" style="align-items:center">
+            <button class="btn btn-primary btn-xs"><span class="mi sm">play_arrow</span> Run Query</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">save</span> Save</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">share</span> Share…</button>
+            <span class="pill ok"><span class="mi sm" style="font-size:13px">task_alt</span> 42 rows · 118 ms</span>
+            <span class="pill">query_id q-8841</span>
+            <span class="pill warn"><span class="mi sm" style="font-size:13px">warning</span> Result truncated at limit (10,000)</span>
+          </div>
+
+          <!-- results -->
+          <div class="eyebrow mt20">Results · voyant-data-table</div>
+          <div class="list mt12" style="padding:2px">
+            <table class="dtable">
+              <thead><tr><th>region</th><th>ordenes</th><th>ingresos</th><th>Δ QoQ</th><th>Provenance</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>Guayas</td>
+                  <td class="mono">12,847</td>
+                  <td><div class="mono">$ 4.82M</div><span class="pill ok" style="height:20px;padding:0 8px;font-size:0.58rem"><span class="mi sm" style="font-size:11px">verified</span> cita fuentes reales</span></td>
+                  <td><span class="pill ok" style="height:22px;padding:0 8px">▲ 8.4%</span></td>
+                  <td class="mono muted" style="font-size:0.7rem">ventas-2026@snap-8f3a · q-8841</td>
+                </tr>
+                <tr>
+                  <td>Pichincha</td>
+                  <td class="mono">9,214</td>
+                  <td><div class="mono">$ 3.41M</div><span class="pill ok" style="height:20px;padding:0 8px;font-size:0.58rem"><span class="mi sm" style="font-size:11px">verified</span> cita fuentes reales</span></td>
+                  <td><span class="pill ok" style="height:22px;padding:0 8px">▲ 5.1%</span></td>
+                  <td class="mono muted" style="font-size:0.7rem">ventas-2026@snap-8f3a · q-8841</td>
+                </tr>
+                <tr>
+                  <td>Azuay</td>
+                  <td class="mono">4,038</td>
+                  <td><div class="mono">$ 1.27M</div><span class="pill ok" style="height:20px;padding:0 8px;font-size:0.58rem"><span class="mi sm" style="font-size:11px">verified</span> cita fuentes reales</span></td>
+                  <td><span class="pill danger" style="height:22px;padding:0 8px">▼ 1.8%</span></td>
+                  <td class="mono muted" style="font-size:0.7rem">ventas-2026@snap-8f3a · q-8841</td>
+                </tr>
+                <tr>
+                  <td>Manabí</td>
+                  <td class="mono">3,776</td>
+                  <td><div class="mono">$ 1.09M</div><span class="pill ok" style="height:20px;padding:0 8px;font-size:0.58rem"><span class="mi sm" style="font-size:11px">verified</span> cita fuentes reales</span></td>
+                  <td><span class="pill ok" style="height:22px;padding:0 8px">▲ 2.2%</span></td>
+                  <td class="mono muted" style="font-size:0.7rem">ventas-2026@snap-8f3a · q-8841</td>
+                </tr>
+                <tr>
+                  <td>Loja</td>
+                  <td class="mono">1,924</td>
+                  <td><div class="mono">$ 0.61M</div><span class="pill warn" style="height:20px;padding:0 8px;font-size:0.58rem"><span class="mi sm" style="font-size:11px">warning</span> parcial · 1 source stale</span></td>
+                  <td><span class="pill" style="height:22px;padding:0 8px">— 0.0%</span></td>
+                  <td class="mono muted" style="font-size:0.7rem">ventas-2026@snap-8f3a · q-8841</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- saved explorations + compare sets -->
+          <div class="grid2 mt20">
+            <div>
+              <div class="eyebrow">Saved explorations</div>
+              <div class="list mt12">
+                <div class="row"><div class="lead"><span class="mi sm">explore</span></div><div class="body"><div class="t">exp-7f3 · EC churn-risk Q4</div><div class="s mono">by maria · shared · version 3 · re-run live 09:41</div></div><div class="chev"><span class="mi sm">chevron_right</span></div></div>
+                <div class="row"><div class="lead"><span class="mi sm">explore</span></div><div class="body"><div class="t">exp-2a1 · proveedores top-50 por monto</div><div class="s mono">by agent:m-31 · draft · needs human promote</div></div><span class="pill warn" style="height:24px;padding:0 10px">PROMOTE</span></div>
+                <div class="row"><div class="lead"><span class="mi sm">history</span></div><div class="body"><div class="t">rev-2026q4 · revenue por región</div><div class="s mono">saved query ★ · 20 runs · last 14:32</div></div><div class="chev"><span class="mi sm">chevron_right</span></div></div>
+              </div>
+            </div>
+            <div>
+              <div class="eyebrow">Compare sets</div>
+              <div class="card mt12">
+                <div class="chips">
+                  <span class="chip on">set-A · churn-risk (24)</span>
+                  <span class="chip on">set-B · renewed (18)</span>
+                  <span class="chip">+ new set</span>
+                </div>
+                <div class="chips mt12">
+                  <span class="pill danger" style="height:26px;padding:0 10px">9 only-A</span>
+                  <span class="pill ok" style="height:26px;padding:0 10px">3 both</span>
+                  <span class="pill info" style="height:26px;padding:0 10px">6 only-B</span>
+                </div>
+                <div class="mono muted mt12" style="font-size:0.7rem;line-height:1.8">
+                  diff: 9 objetos solo en set-A · 3 en ambos · 6 solo en set-B<br>
+                  ⌘⇧C compare · bulk action · export CSV · pivot to linked
+                </div>
+                <div style="display:flex;gap:8px;margin-top:12px">
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">compare_arrows</span> Compare sets…</button>
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">replay</span> Re-run live</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- ============ system tables · platform telemetry SQL (Databricks-class) ============ -->
+          <div class="eyebrow mt28">System tables · telemetry SQL</div>
+          <div class="card mt12">
+            <div class="receipt"><b>SELECT</b> statement_id, execution_status, total_duration_ms<br>FROM system.query.history<br>WHERE start_time > now() - INTERVAL 7 DAYS<br>ORDER BY total_duration_ms DESC LIMIT 20;</div>
+            <div class="kv"><span class="k">result</span><span class="v mono">20 rows · 84 ms · snapshot s-91a</span></div>
+            <div class="kv"><span class="k">covers</span><span class="v mono">query.history · audit.events · billing.usage</span></div>
+            <div class="receipt mt12"><b>SOURCE</b> system tables son read-only y de plataforma · mismas garantías de provenance</div>
+          </div>
+
+          <!-- ============ ask in natural language → answer + viz (Genie-class) ============ -->
+          <div class="eyebrow mt28">Ask in natural language · answer + viz</div>
+          <div class="card mt12">
+            <div class="field focus"><span class="mi sm">auto_awesome</span><div class="txt">¿Cuáles fueron los 5 productos más vendidos en noviembre?</div></div>
+            <div class="chips mt12">
+              <div class="chip on">respuesta + gráfico</div>
+              <div class="chip">solo tabla</div>
+              <div class="chip">guardar como widget</div>
+            </div>
+            <div class="list mt12">
+              <div class="row"><div class="lead"><span class="mi sm">table_chart</span></div><div class="body"><div class="t">5 rows · generated SQL verificable</div><div class="s mono">cita pg.orders#f2a1 + customers · veredicto AEGIS por columna</div></div><div class="indicator ok">ANSWERED</div></div>
+            </div>
+            <div class="receipt mt12"><b>DUAL-DRIVE</b> · la respuesta cita fuentes reales · el agente puede consultar, el guardado como widget lo confirmas tú</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">travel_explore</span>
+          <div class="t">Provenance · evidence</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+<div>
+          <div class="kv"><div class="k">query_id</div><div class="v mono">q-8841</div></div>
+          <div class="kv"><div class="k">engine</div><div class="v">Trino · read-only</div></div>
+          <div class="kv"><div class="k">snapshot</div><div class="v mono">ventas-2026@snap-8f3a</div></div>
+          <div class="kv"><div class="k">rows · tiempo</div><div class="v mono">42 · 118 ms</div></div>
+          <div class="kv"><div class="k">truncation</div><div class="v"><span class="indicator warn"><span class="dot"></span>cap 10,000</span></div></div>
+          <div class="kv"><div class="k">cost</div><div class="v mono">Σ 0.02</div></div>
+          <div class="kv"><div class="k">tenant</div><div class="v mono">acme-prod</div></div>
+        </div>
+        <div class="card mt12">
+          <div class="card-heading" style="font-size:0.82rem">Query plan</div>
+          <div class="mono muted" style="font-size:0.68rem;line-height:1.9;margin-top:6px">
+            scan ventas_2026.public.orden (214M)<br>
+            → join erp_proveedores.public.cliente ON id<br>
+            → aggregate c.region · SUM(o.monto)<br>
+            → sort ingresos DESC · LIMIT 50
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-heading" style="font-size:0.82rem">Source citations</div>
+          <div class="mono" style="font-size:0.72rem;line-height:1.9;margin-top:6px">
+            ventas-2026.public.orden · 18.4M rows <span class="pill ok" style="height:20px;padding:0 8px;font-size:0.58rem"><span class="mi sm" style="font-size:11px">verified</span> cita real</span><br>
+            erp_proveedores.public.cliente · 41,208 rows <span class="pill ok" style="height:20px;padding:0 8px;font-size:0.58rem"><span class="mi sm" style="font-size:11px">verified</span> cita real</span><br>
+            <span class="muted">1 source stale · Loja parcial (ver warning)</span>
+          </div>
+        </div>
+        <div class="receipt">
+          <b>RECEIPT r-8841</b> · row-count 42 · citations 2/2 reales · lineage edge lnk_…41C · snapshot snap-8f3a · <b>cita fuentes reales ✓</b>
+        </div>
+        <div class="chips mt12">
+          <button class="btn btn-ghost btn-xs"><span class="mi sm">inventory_2</span> Evidence pack</button>
+          <button class="btn btn-ghost btn-xs"><span class="mi sm">receipt_long</span> Open ledger</button>
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · SQL Console</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">play_arrow</span> Ejecutar SQL</button>
+          <button class="btn btn-sm"><span class="mi sm">bookmark</span> Exploración guardada</button>
+          <button class="btn btn-sm"><span class="mi sm">compare</span> Comparar sets</button>
+          <button class="btn btn-sm"><span class="mi sm">monitoring</span> System tables</button>
+          <button class="btn btn-sm"><span class="mi sm">auto_awesome</span> Preguntar en NL</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">¿Cuántas órdenes llegaron ayer por región?</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Sierra <b>4,182</b> · Costa <b>6,913</b> · Oriente <b>814</b> (ayer · tz America/Guayaquil). El gráfico queda en el canvas y la query va a exploraciones guardadas con su evidencia.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.query.run <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">rows: 3 · bytes 12.4MB · qid: q-77af · source: system.query.history</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> query q-77af · evidencia adjunta · Oriente parcial (unknown ≠ 0)</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

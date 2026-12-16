@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspaces &amp; Dashboards — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem active"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Workspaces &amp; Dashboards</div>
+            <div class="mono muted" style="font-size:0.72rem">workspace Ops Core · dashboard "Ops KPIs" · <b class="brand-text">draft</b> · llm · configurable en System Settings</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+        <div class="tabs">
+        <div class="t">Workspaces</div>
+          <div class="t on">Dashboard Builder</div>
+          <div class="t">Widget Library</div>
+        </div>
+
+        <div class="canvas">
+<div style="display:flex;gap:12px;align-items:flex-start">
+            <!-- ============ widget palette sidebar ============ -->
+            <div class="card" style="flex:0 0 232px;padding:14px">
+              <div class="card-heading" style="font-size:0.88rem">Widget palette</div>
+              <div class="mono muted" style="font-size:0.64rem;letter-spacing:0.12em;text-transform:uppercase">10 widgets · depth over breadth</div>
+              <div class="list mt12">
+                <div class="row" style="padding:9px 10px;gap:10px"><div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:8px"><span class="mi sm" style="font-size:16px">table_chart</span></div><div class="body"><div class="t" style="font-size:0.8rem">Object Table</div><div class="s mono" style="font-size:0.62rem">data · export CSV</div></div></div>
+                <div class="row" style="padding:9px 10px;gap:10px"><div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:8px"><span class="mi sm" style="font-size:16px">pivot_table_chart</span></div><div class="body"><div class="t" style="font-size:0.8rem">Pivot Table</div><div class="s mono" style="font-size:0.62rem">data · 7 agrupaciones</div></div></div>
+                <div class="row" style="padding:9px 10px;gap:10px"><div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:8px"><span class="mi sm" style="font-size:16px">show_chart</span></div><div class="body"><div class="t" style="font-size:0.8rem">XY Chart</div><div class="s mono" style="font-size:0.62rem">viz · layers</div></div></div>
+                <div class="row" style="padding:9px 10px;gap:10px;background:rgba(255,77,0,0.08)"><div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:8px"><span class="mi sm" style="font-size:16px">speed</span></div><div class="body"><div class="t brand-text" style="font-size:0.8rem">Metric Card</div><div class="s mono" style="font-size:0.62rem">viz · sparkline</div></div></div>
+                <div class="row" style="padding:9px 10px;gap:10px"><div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:8px"><span class="mi sm" style="font-size:16px">filter_alt</span></div><div class="body"><div class="t" style="font-size:0.8rem">Filter List</div><div class="s mono" style="font-size:0.62rem">input · histogramas</div></div></div>
+                <div class="row" style="padding:9px 10px;gap:10px"><div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:8px"><span class="mi sm" style="font-size:16px">dynamic_form</span></div><div class="body"><div class="t" style="font-size:0.8rem">Inline Action Form</div><div class="s mono" style="font-size:0.62rem">input · write-back</div></div></div>
+                <div class="row" style="padding:9px 10px;gap:10px"><div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:8px"><span class="mi sm" style="font-size:16px">list_alt</span></div><div class="body"><div class="t" style="font-size:0.8rem">Object View</div><div class="s mono" style="font-size:0.62rem">data · 1 objeto</div></div></div>
+                <div class="row" style="padding:9px 10px;gap:10px"><div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:8px"><span class="mi sm" style="font-size:16px">timeline</span></div><div class="body"><div class="t" style="font-size:0.8rem">Timeline</div><div class="s mono" style="font-size:0.62rem">data · audit feed</div></div></div>
+                <div class="row" style="padding:9px 10px;gap:10px"><div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:8px"><span class="mi sm" style="font-size:16px">article</span></div><div class="body"><div class="t" style="font-size:0.8rem">Markdown</div><div class="s mono" style="font-size:0.62rem">text · sin HTML crudo</div></div></div>
+                <div class="row" style="padding:9px 10px;gap:10px"><div class="lead" style="width:30px;height:30px;flex:0 0 30px;border-radius:8px"><span class="mi sm" style="font-size:16px">smart_toy</span></div><div class="body"><div class="t" style="font-size:0.8rem">Embedded agent</div><div class="s mono" style="font-size:0.62rem">agent · citas forzadas</div></div></div>
+              </div>
+              <div class="mono muted mt8" style="font-size:0.62rem">escape hatch: custom / iframe (URL externa = confirmación tecleada, nunca la elige el agente)</div>
+            </div>
+
+            <!-- ============ 12-col grid canvas ============ -->
+            <div style="flex:1 1 auto;min-width:0">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">12-col grid · drag-drop</div>
+                <div style="flex:1;display:flex;gap:4px">
+                  <div style="flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,0.08)"></div>
+                  <div style="flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,0.08)"></div>
+                  <div style="flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,0.08)"></div>
+                  <div style="flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,0.08)"></div>
+                  <div style="flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,0.08)"></div>
+                  <div style="flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,0.08)"></div>
+                  <div style="flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,0.08)"></div>
+                  <div style="flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,0.08)"></div>
+                  <div style="flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,0.08)"></div>
+                  <div style="flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,0.08)"></div>
+                  <div style="flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,0.08)"></div>
+                  <div style="flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,0.08)"></div>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:12px">
+                <!-- Metric Card (span 4) -->
+                <div class="card" style="grid-column:span 4;padding:14px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Metric Card</div>
+                    <div class="pill" style="height:22px;padding:0 8px;font-size:0.6rem;margin-left:auto">span 4</div>
+                  </div>
+                  <div class="stat mt8">
+                    <div class="n">$4.2M</div>
+                    <div class="l">Revenue Q4 · net</div>
+                  </div>
+                  <div class="mono mt8" style="font-size:0.72rem"><span style="color:var(--ok)">▲ 12%</span> vs Q3 · baseline 90d</div>
+                  <div style="display:flex;align-items:flex-end;gap:3px;height:34px;margin-top:10px">
+                    <div style="flex:1;height:30%;background:rgba(255,77,0,0.35);border-radius:3px"></div>
+                    <div style="flex:1;height:55%;background:rgba(255,77,0,0.35);border-radius:3px"></div>
+                    <div style="flex:1;height:42%;background:rgba(255,77,0,0.35);border-radius:3px"></div>
+                    <div style="flex:1;height:70%;background:rgba(255,77,0,0.35);border-radius:3px"></div>
+                    <div style="flex:1;height:60%;background:rgba(255,77,0,0.35);border-radius:3px"></div>
+                    <div style="flex:1;height:88%;background:var(--brand);border-radius:3px"></div>
+                    <div style="flex:1;height:100%;background:var(--brand);border-radius:3px"></div>
+                  </div>
+                  <div class="receipt" style="margin-top:10px"><b>◉ pg.orders#f2a1</b> · sql:4f2a · chain 3 pasos · cita fuentes reales ✓</div>
+                </div>
+                <!-- XY Chart (span 8) -->
+                <div class="card" style="grid-column:span 8;padding:14px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">XY Chart · pedidos por semana</div>
+                    <div class="pill" style="height:22px;padding:0 8px;font-size:0.6rem">series: net</div>
+                    <div class="pill info" style="height:22px;padding:0 8px;font-size:0.6rem">series: target</div>
+                    <div class="pill" style="height:22px;padding:0 8px;font-size:0.6rem;margin-left:auto">span 8</div>
+                  </div>
+                  <div style="position:relative;height:150px;margin-top:12px;border-left:1px solid var(--border);border-bottom:1px solid var(--border)">
+                    <div style="position:absolute;left:0;right:0;top:32%;height:1px;background:var(--border)"></div>
+                    <div style="position:absolute;left:0;right:0;top:64%;height:1px;background:var(--border)"></div>
+                    <div style="position:absolute;left:2%;right:2%;top:26%;height:2px;background:var(--info);transform:rotate(-2.2deg);border-radius:999px"></div>
+                    <div style="position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:8px;height:100%;padding:0 2%">
+                      <div style="flex:1;height:34%;background:rgba(255,77,0,0.4);border-radius:4px 4px 0 0"></div>
+                      <div style="flex:1;height:48%;background:rgba(255,77,0,0.4);border-radius:4px 4px 0 0"></div>
+                      <div style="flex:1;height:40%;background:rgba(255,77,0,0.4);border-radius:4px 4px 0 0"></div>
+                      <div style="flex:1;height:58%;background:rgba(255,77,0,0.4);border-radius:4px 4px 0 0"></div>
+                      <div style="flex:1;height:52%;background:rgba(255,77,0,0.4);border-radius:4px 4px 0 0"></div>
+                      <div style="flex:1;height:66%;background:rgba(255,77,0,0.4);border-radius:4px 4px 0 0"></div>
+                      <div style="flex:1;height:74%;background:var(--brand);border-radius:4px 4px 0 0"></div>
+                      <div style="flex:1;height:62%;background:var(--brand);border-radius:4px 4px 0 0"></div>
+                      <div style="flex:1;height:80%;background:var(--brand);border-radius:4px 4px 0 0"></div>
+                      <div style="flex:1;height:88%;background:var(--brand);border-radius:4px 4px 0 0"></div>
+                      <div style="flex:1;height:96%;background:var(--brand);border-radius:4px 4px 0 0"></div>
+                      <div style="flex:1;height:100%;background:var(--brand);border-radius:4px 4px 0 0"></div>
+                    </div>
+                  </div>
+                  <div class="mono muted mt8" style="font-size:0.66rem">S45 · S46 · … · S52 · S01 · null policy: gaps, no ceros · alternativa de texto: voyant-data-table</div>
+                </div>
+                <!-- Object Table (span 7) -->
+                <div class="card" style="grid-column:span 7;padding:14px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Object Table · orders</div>
+                    <div class="pill" style="height:22px;padding:0 8px;font-size:0.6rem;margin-left:auto">span 7</div>
+                  </div>
+                  <div class="list mt8" style="padding:2px">
+                    <table class="dtable">
+                      <thead><tr><th>ID</th><th>Cliente</th><th>Monto</th><th>Estado</th></tr></thead>
+                      <tbody>
+                        <tr><td class="mono">ord-9f31</td><td>Andes Retail</td><td class="mono">$18,420</td><td><span class="pill ok" style="height:22px;padding:0 8px;font-size:0.6rem"><span class="dot"></span>● pagado</span></td></tr>
+                        <tr><td class="mono">ord-9f30</td><td>Sierra Foods</td><td class="mono">$7,905</td><td><span class="pill warn" style="height:22px;padding:0 8px;font-size:0.6rem"><span class="dot"></span>◔ pendiente</span></td></tr>
+                        <tr><td class="mono">ord-9f29</td><td><span class="pill" style="height:22px;padding:0 8px;font-size:0.6rem"><span class="mi sm" style="font-size:12px">lock</span> dato protegido</span></td><td class="mono">$2,140</td><td><span class="pill" style="height:22px;padding:0 8px;font-size:0.6rem"><span class="dot"></span>■ redacted</span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <!-- Filter List (span 5) -->
+                <div class="card" style="grid-column:span 5;padding:14px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Filter List · región</div>
+                    <div class="pill" style="height:22px;padding:0 8px;font-size:0.6rem;margin-left:auto">span 5</div>
+                  </div>
+                  <div class="chips mt12">
+                    <div class="chip on">Sierra · 1,204</div>
+                    <div class="chip">Costa · 860</div>
+                    <div class="chip">Insular · 44</div>
+                  </div>
+                  <div class="mt12">
+                    <div class="mono muted" style="font-size:0.66rem">histograma · pedidos/mes</div>
+                    <div style="display:flex;align-items:flex-end;gap:4px;height:52px;margin-top:8px">
+                      <div style="flex:1;height:40%;background:rgba(255,77,0,0.35);border-radius:3px"></div>
+                      <div style="flex:1;height:62%;background:rgba(255,77,0,0.35);border-radius:3px"></div>
+                      <div style="flex:1;height:50%;background:rgba(255,77,0,0.35);border-radius:3px"></div>
+                      <div style="flex:1;height:78%;background:rgba(255,77,0,0.35);border-radius:3px"></div>
+                      <div style="flex:1;height:90%;background:var(--brand);border-radius:3px"></div>
+                      <div style="flex:1;height:66%;background:var(--brand);border-radius:3px"></div>
+                    </div>
+                    <div class="mono muted mt8" style="font-size:0.62rem">variable enlazada: $region → 3 widgets · multi-select · type-ahead</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- ============ collaboration · comments & alerts (Databricks-class) ============ -->
+          <div class="eyebrow mt28">Comments & alerts · sobre el dashboard</div>
+          <div class="grid2 mt12">
+            <div class="card">
+              <div class="card-heading">Comment thread · widget "Revenue Q4"</div>
+              <div class="thread mt12">
+                <div class="comment"><div class="avatar">MR</div><div><div class="who">María Ruiz <span class="when">· hace 2 h</span></div><div class="text">¿El net incluye devoluciones? <span class="mention">@diego</span></div></div></div>
+                <div class="comment"><div class="avatar">DV</div><div><div class="who">Diego Vásquez <span class="when">· hace 1 h</span></div><div class="text">Sí — net = gross − refunds, cuadra con orders#f2a1.</div></div></div>
+              </div>
+              <div class="resolve-bar"><button class="btn btn-ghost btn-xs"><span class="mi sm">check</span> Resolve</button><button class="btn btn-ghost btn-xs"><span class="mi sm">reply</span> Reply</button></div>
+            </div>
+            <div class="card">
+              <div class="card-heading">Data alert · umbral</div>
+              <div class="kv"><span class="k">metric</span><span class="v mono">churn > 4.5% · 7d window</span></div>
+              <div class="kv"><span class="k">channel</span><span class="v mono">inbox + correo · rol Operator</span></div>
+              <div class="kv"><span class="k">status</span><span class="v"><span class="indicator ok">ARMED</span></span></div>
+              <div class="receipt mt12"><b>DUAL-DRIVE</b> · el agente puede armar el borrador del alerta · activarlo es decisión humana</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">tune</span>
+          <div class="t">Inspector · widget config</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+<div class="kv"><div class="k">widget</div><div class="v">Metric Card · span 4</div></div>
+        <div class="kv"><div class="k">data source</div><div class="v mono">postgres/analytics · sales_fact</div></div>
+        <div class="kv"><div class="k">query</div><div class="v mono">sum(net) WHERE quarter = 'Q4'</div></div>
+        <div class="kv"><div class="k">refresh</div><div class="v">polling 30s</div></div>
+        <div class="kv"><div class="k">viz</div><div class="v">sparkline · baseline 90d</div></div>
+        <div class="kv"><div class="k">sizing</div><div class="v mono">x:0 y:0 w:4 h:3</div></div>
+        <div class="kv"><div class="k">state</div><div class="v">visible ✓ · draft</div></div>
+        <div class="mt12">
+          <div class="pill warn" style="height:26px"><span class="dot"></span>◔ widget pendiente de aprobación</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-xs"><span class="mi sm">data_object</span> JSON view</button>
+          <button class="btn btn-ghost btn-xs"><span class="mi sm">undo</span> Undo ⌘Z</button>
+          <button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Apply config</button>
+        </div>
+        <div class="receipt">
+          <b>gaps verificados</b> · export PDF/PNG invoca POST /dashboards/{id}/export sin ruta registrada (spec-only) · WS /ws/dashboards no enroutado → auto-refresh degrada a polling 30s con intervalo declarado · publish es transición humana (draft → published vía PUT)
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Workspaces &amp; Dashboards</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">add</span> Nuevo widget</button>
+          <button class="btn btn-sm"><span class="mi sm">forum</span> Comentar</button>
+          <button class="btn btn-sm"><span class="mi sm">notifications_active</span> Crear data alert</button>
+          <button class="btn btn-sm"><span class="mi sm">publish</span> Publicar dashboard</button>
+          <button class="btn btn-sm"><span class="mi sm">share</span> Compartir</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">Comenta en Revenue Q4 que refund está stale.</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Dejé el comentario con mención a <b>@diego</b> y enlace al incidente <b>inc-441</b>. El data alert de umbral queda propuesto; publicar el comentario es tuyo.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.dashboard.comment.draft <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">widget: Revenue Q4 · mention: @diego · links: inc-441 · publish: human</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> comentario borrador · publicar = humano · undo = delete comment</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

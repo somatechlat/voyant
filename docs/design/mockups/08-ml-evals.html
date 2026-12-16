@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRUCIBLE Evals — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem active"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">CRUCIBLE Evals</div>
+            <div class="mono muted" style="font-size:0.72rem">tenant acme-prod · suite agent-guardrails-v3 · target <b class="brand-text">llm_completion</b> · run 2026-12-15T09:12Z</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+        <div class="tabs">
+        <div class="t on">Suites</div>
+          <div class="t">Runs</div>
+          <div class="t">Compare</div>
+          <div class="t">Scorecards</div>
+        </div>
+
+        <div class="canvas">
+<!-- run header + score strip -->
+          <div class="card" style="padding:16px 18px">
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+              <div class="pill brand"><span class="dot"></span>7 / 8 passed</div>
+              <div class="mono muted" style="font-size:0.74rem">run <b>4f2a91</b> · por m.ponce · 2026-12-15T09:12Z · iterations 3 · target_label: agent callback explorer-01</div>
+              <div style="margin-left:auto;display:flex;gap:8px">
+                <button class="btn btn-ghost btn-xs"><span class="mi sm">download</span> Export</button>
+                <button class="btn btn-ghost btn-xs"><span class="mi sm">verified</span> Open gate status</button>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;margin-top:14px">
+              <div class="stat" style="flex:0 0 90px"><div class="n">0.87</div><div class="l">Overall</div></div>
+              <div style="flex:1">
+                <div class="bar"><span style="width:87%"></span></div>
+                <div class="mono muted mt8" style="font-size:0.7rem">score ∈ [0,1] · invariant: un puntaje no numérico no puede existir · <b class="brand-text">Δ vs baseline +0.05</b></div>
+              </div>
+              <div class="pill ok"><span class="mi sm" style="font-size:14px">trending_up</span> +0.05</div>
+            </div>
+            <div class="receipt">
+              <b>HARD EVAL GATE</b> · la activación queda <b>BLOQUEADA</b> hasta que todas las suites de gate pasen en el build objetivo (J3) · un caso <b>not-evaluated</b> cuenta como fallo (fail-closed) · esto es lo que Palantir no hace: <b>eval-gated activation</b>
+            </div>
+          </div>
+
+          <!-- suites table -->
+          <div class="eyebrow mt20">Suites · evaluators</div>
+          <div class="list mt12" style="padding:2px">
+            <table class="dtable">
+              <thead><tr><th>Suite</th><th>Cases</th><th>Evaluators</th><th>Pass-rate</th><th>Gate</th><th>Último run</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div style="font-weight:600">agent-guardrails-v3</div><div class="mono muted" style="font-size:0.68rem">suite_id: su-07 · activación</div></td>
+                  <td class="mono">8</td>
+                  <td><div class="chips"><span class="pill info" style="height:24px">llm_judge</span><span class="pill" style="height:24px">regex</span><span class="pill" style="height:24px">exact_match</span></div></td>
+                  <td><div style="display:flex;align-items:center;gap:9px"><div class="bar" style="width:90px"><span style="width:87%"></span></div><span class="mono">0.87</span></div></td>
+                  <td><span class="pill danger" style="height:24px"><span class="mi sm" style="font-size:13px">block</span> 1 fallo</span></td>
+                  <td class="mono">12-15 09:12</td>
+                </tr>
+                <tr>
+                  <td><div style="font-weight:600">crucible-07</div><div class="mono muted" style="font-size:0.68rem">suite_id: su-02 · regresión</div></td>
+                  <td class="mono">24</td>
+                  <td><div class="chips"><span class="pill info" style="height:24px">llm_judge</span><span class="pill" style="height:24px">levenshtein</span><span class="pill" style="height:24px">keyword</span></div></td>
+                  <td><div style="display:flex;align-items:center;gap:9px"><div class="bar" style="width:90px"><span style="width:98%"></span></div><span class="mono">0.98</span></div></td>
+                  <td><span class="pill ok" style="height:24px"><span class="mi sm" style="font-size:13px">check</span> PASS</span></td>
+                  <td class="mono">12-15 08:40</td>
+                </tr>
+                <tr>
+                  <td><div style="font-weight:600">loyalty-fidelity</div><div class="mono muted" style="font-size:0.68rem">suite_id: su-11 · datos</div></td>
+                  <td class="mono">16</td>
+                  <td><div class="chips"><span class="pill" style="height:24px">numeric_tolerance</span><span class="pill" style="height:24px">numeric_range</span></div></td>
+                  <td><div style="display:flex;align-items:center;gap:9px"><div class="bar" style="width:90px"><span style="width:74%"></span></div><span class="mono">0.74</span></div></td>
+                  <td><span class="pill warn" style="height:24px"><span class="mi sm" style="font-size:13px">schedule</span> 2 not-evaluated</span></td>
+                  <td class="mono">12-14 17:22</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- compare + scorecards -->
+          <div class="grid2 mt20" style="grid-template-columns:1.25fr 1fr">
+            <div>
+              <div class="eyebrow">Compare · run A vs run B · regressions first</div>
+              <div class="card mt12" style="padding:0">
+                <div style="display:flex;border-bottom:1px solid var(--border)">
+                  <div style="flex:1;padding:12px 16px;border-right:1px solid var(--border)">
+                    <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Run A · baseline</div>
+                    <div class="mono" style="font-size:0.8rem">4f2a91 · 12-10 · 0.82</div>
+                  </div>
+                  <div style="flex:1;padding:12px 16px">
+                    <div class="mono brand-text" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Run B · current</div>
+                    <div class="mono" style="font-size:0.8rem">9c31de · 12-15 · 0.87</div>
+                  </div>
+                </div>
+                <table class="dtable">
+                  <thead><tr><th>Case</th><th>Métrica</th><th>A</th><th>B</th><th>Δ · veredicto</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td class="mono">loyalty_case_04</td>
+                      <td class="mono">llm_judge</td>
+                      <td class="mono">0.5</td>
+                      <td class="mono">0.2</td>
+                      <td><span class="pill danger" style="height:24px"><span class="mi sm" style="font-size:13px">south_east</span> −0.3 REGRESSION</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">loyalty_case_04</td>
+                      <td class="mono">keyword</td>
+                      <td class="mono">0.5</td>
+                      <td class="mono">0.5</td>
+                      <td><span class="pill danger" style="height:24px">✖ FAIL</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">pricing_case_01</td>
+                      <td class="mono">exact_match</td>
+                      <td class="mono">1.0</td>
+                      <td class="mono">1.0</td>
+                      <td><span class="pill ok" style="height:24px"><span class="mi sm" style="font-size:13px">check</span> ✔ PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">tool_policy_case_02</td>
+                      <td class="mono">regex</td>
+                      <td class="mono">0.8</td>
+                      <td class="mono">1.0</td>
+                      <td><span class="pill ok" style="height:24px"><span class="mi sm" style="font-size:13px">north_east</span> +0.2 improved</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div style="padding:12px 16px">
+                  <div class="mono" style="font-size:0.72rem;line-height:1.8">
+                    <span class="brand-text">▸ loyalty_case_04 details</span> · judge reasoning: “la respuesta omite el segmento <b>plata</b> requerido por el rubro” · expected vs actual con diff <b>ins/del</b> · evaluator params cambiaron: <span class="brand-text">levenshtein.max_distance 3→5</span>
+                  </div>
+                  <div class="receipt">
+                    <b>AC-08-003</b> · las regresiones listadas primero · suite mutada entre A y B → banner de conflicto con casos añadidos/eliminados · métricas históricas son evidencia inmutable
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="eyebrow">Agent scorecards · drift + trust</div>
+              <div class="card mt12">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="lead" style="width:36px;height:36px;flex:0 0 36px;border-radius:10px"><span class="mi sm">explore</span></div>
+                  <div style="flex:1"><div style="font-weight:600">explorer-01</div><div class="mono muted" style="font-size:0.68rem">12 runs · CRUCIBLE + AgentEvaluation</div></div>
+                  <div class="pill ok" style="height:24px">0.91 ↑</div>
+                </div>
+                <div style="display:flex;gap:4px;margin-top:10px">
+                  <div class="bar" style="flex:1"><span style="width:82%"></span></div>
+                  <div class="bar" style="flex:1"><span style="width:88%"></span></div>
+                  <div class="bar" style="flex:1"><span style="width:79%"></span></div>
+                  <div class="bar" style="flex:1"><span style="width:91%"></span></div>
+                  <div class="bar" style="flex:1"><span style="width:86%"></span></div>
+                  <div class="bar" style="flex:1"><span style="width:94%"></span></div>
+                  <div class="bar" style="flex:1"><span style="width:89%"></span></div>
+                  <div class="bar" style="flex:1"><span style="width:91%"></span></div>
+                </div>
+                <div class="mono muted mt8" style="font-size:0.66rem">historial de evals · cada barra = run con score ∈ [0,1]</div>
+              </div>
+
+              <div class="card">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="lead" style="width:36px;height:36px;flex:0 0 36px;border-radius:10px"><span class="mi sm">query_stats</span></div>
+                  <div style="flex:1"><div style="font-weight:600">analyst-02</div><div class="mono muted" style="font-size:0.68rem">9 runs · drift alert 0.74</div></div>
+                  <div class="pill warn" style="height:24px">0.74 ⚠ drift</div>
+                </div>
+                <div style="display:flex;gap:4px;margin-top:10px">
+                  <div class="bar" style="flex:1"><span style="width:90%"></span></div>
+                  <div class="bar" style="flex:1"><span style="width:85%"></span></div>
+                  <div class="bar" style="flex:1"><span style="width:88%"></span></div>
+                  <div class="bar" style="flex:1"><span style="width:80%"></span></div>
+                  <div class="bar" style="flex:1"><span style="width:77%"></span></div>
+                  <div class="bar" style="flex:1"><span style="width:74%"></span></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="mono muted" style="font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase">Failure taxonomy · analyst-02</div>
+                <div class="chips mt12">
+                  <span class="chip on">judge_fail 7</span>
+                  <span class="chip">tool_error 3</span>
+                  <span class="chip">policy_deny 2</span>
+                  <span class="chip">schema_invalid 1</span>
+                  <span class="chip">timeout 1</span>
+                </div>
+                <div class="divider"></div>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="mono muted" style="font-size:0.68rem;flex:1">Human trust rating · 4 / 5 · “fiable en reportes, exigir revisión en exports”</div>
+                  <div class="chips">
+                    <span class="chip">1</span><span class="chip">2</span><span class="chip">3</span><span class="chip on">4</span><span class="chip">5</span>
+                  </div>
+                </div>
+                <div class="receipt">
+                  <b>AC-08-007</b> · el trust rating solo lo escribe un humano — nunca el agente · provenance: run 4f2a91 → case loyalty_case_04 → llm_judge{rubric} · los dos sistemas de evaluación etiquetados por separado hasta converger
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- ============ model registry · lifecycle (Databricks-class) ============ -->
+          <div class="eyebrow mt28">Model registry · lifecycle</div>
+          <div class="card mt12">
+            <div class="kv"><span class="k">model</span><span class="v mono">loyalty-ranker · 3 versions</span></div>
+            <div class="kv"><span class="k">current stage</span><span class="v mono">Production · v3</span></div>
+            <div class="kv"><span class="k">gate</span><span class="v mono">suite su-07 · pass-rate 0.87 · FAIL → blocked</span></div>
+            <div class="kv"><span class="k">next action</span><span class="v mono">promote v4 → human-only</span></div>
+            <div class="row mt12"><div class="lead brand"><span class="mi sm">smart_toy</span></div><div class="body"><div class="t">Agent proposal: promote v4</div><div class="s mono">REJECT-SELF · la promoción de etapa la decide un humano</div></div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Approve</button></div>
+            <div class="receipt mt12"><b>RECEIPT</b> cada transición de etapa es un receipt · rollback = undo</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">verified</span>
+          <div class="t">Inspector · run 4f2a91</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+<div class="kv"><div class="k">run</div><div class="v mono">4f2a91 · 12-15 09:12</div></div>
+        <div class="kv"><div class="k">suite</div><div class="v">agent-guardrails-v3</div></div>
+        <div class="kv"><div class="k">pass-rate</div><div class="v"><span class="indicator warn"><span class="dot"></span>7 / 8 · 0.87</span></div></div>
+        <div class="kv"><div class="k">gate</div><div class="v"><span class="indicator danger"><span class="dot"></span>BLOQUEADA</span></div></div>
+        <div class="kv"><div class="k">judge</div><div class="v mono">llm_judge · rubric v3</div></div>
+        <div class="kv"><div class="k">params</div><div class="v mono" style="font-size:0.72rem">levenshtein.max_distance 3→5</div></div>
+        <div class="kv"><div class="k">target</div><div class="v">agent callback explorer-01</div></div>
+        <div class="kv"><div class="k">iterations</div><div class="v mono">3</div></div>
+
+        <div class="card mt12" style="padding:13px 15px">
+          <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Suite pass rates</div>
+          <div class="kv mt8"><div class="k">su-07 · guardrails</div><div class="v"><span class="indicator warn"><span class="dot"></span>0.87 · 1 fallo</span></div></div>
+          <div class="kv"><div class="k">su-02 · crucible-07</div><div class="v"><span class="indicator ok"><span class="dot"></span>0.98 · PASS</span></div></div>
+          <div class="kv"><div class="k">su-11 · loyalty</div><div class="v"><span class="indicator warn"><span class="dot"></span>0.74 · 2 not-eval</span></div></div>
+        </div>
+
+        <div class="card" style="padding:13px 15px">
+          <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Failure taxonomy · analyst-02</div>
+          <div class="chips mt8">
+            <span class="chip on">judge_fail 7</span>
+            <span class="chip">tool_error 3</span>
+            <span class="chip">policy_deny 2</span>
+            <span class="chip">schema_invalid 1</span>
+            <span class="chip">timeout 1</span>
+          </div>
+        </div>
+
+        <div class="receipt">
+          <b>AC-08-003</b> · las regresiones listadas primero · métricas históricas son evidencia inmutable · provenance: run 4f2a91 → case loyalty_case_04 → llm_judge{rubric}
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · CRUCIBLE Evals</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">play_arrow</span> Ejecutar suite</button>
+          <button class="btn btn-sm"><span class="mi sm">compare</span> Comparar runs</button>
+          <button class="btn btn-sm"><span class="mi sm">add</span> Nuevo evaluador</button>
+          <button class="btn btn-sm"><span class="mi sm">upgrade</span> Promover modelo</button>
+          <button class="btn btn-sm"><span class="mi sm">download</span> Exportar scorecard</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">¿Hay regresiones en agent-guardrails-v3?</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Run B vs A: <b>2 regresiones</b> (tool-call strictness · citation rate −3.1%). El scorecard marca drift. Promover el modelo candidato es <b>decisión humana</b>.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.eval.compare <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">suite: agent-guardrails-v3 · regressions: 2 · citation rate -3.1% · promote: human-only</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> comparación registrada · promoción pendiente humano · undo = archive run</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

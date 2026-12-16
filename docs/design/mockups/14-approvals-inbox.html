@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approvals Inbox — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem active"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Approvals Inbox</div>
+            <div class="mono muted" style="font-size:0.72rem">trust engine · una sola cola · tenant acme-prod · llm · configurable en System Settings</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+        <div class="tabs">
+        <div class="t on">Queue</div>
+          <div class="t">My requests</div>
+          <div class="t">History</div>
+          <div class="t">Rules</div>
+        </div>
+
+        <div class="canvas">
+<!-- S: summary cards (shipped) -->
+          <div class="kpis">
+            <div class="kpi"><div class="n" style="color:var(--warn)">4</div><div class="l">Pending</div><div class="d muted">ordenado por blast radius · age</div></div>
+            <div class="kpi"><div class="n" style="color:var(--ok)">12</div><div class="l">Approved today</div><div class="d muted">mediana 4m 12s en cola</div></div>
+            <div class="kpi"><div class="n" style="color:var(--danger)">2</div><div class="l">Rejected today</div><div class="d muted">con razón auditada</div></div>
+            <div class="kpi"><div class="n">37</div><div class="l">Auto-allowed · 24h</div><div class="d brand-text">reglas: staging-lowrisk</div></div>
+          </div>
+
+          <!-- C: queue column + D: decision canvas -->
+          <div style="display:grid;grid-template-columns:300px 1fr;gap:12px;margin-top:20px">
+            <!-- queue -->
+            <div>
+              <div class="eyebrow">Queue · 4 pending</div>
+              <div class="chips mt12">
+                <div class="chip on">status: pending</div>
+                <div class="chip">sort: risk</div>
+                <div class="chip">/ filter</div>
+              </div>
+              <div class="list mt12">
+                <div class="row" style="background:rgba(255,77,0,0.10);border-left:2px solid var(--brand);align-items:flex-start">
+                  <div class="lead"><span class="mi sm">bolt</span></div>
+                  <div class="body"><div class="t">orders#1000-1099</div><div class="s mono">action_execution · svc-ingest · 14m</div></div>
+                  <div class="pill warn" style="height:22px;padding:0 9px;font-size:0.62rem">risk 3</div>
+                </div>
+                <div class="row" style="align-items:flex-start">
+                  <div class="lead"><span class="mi sm">key</span></div>
+                  <div class="body"><div class="t">grant · actions.execute</div><div class="s mono">explorer-01 · 2h · requester = agente</div></div>
+                  <div class="pill" style="height:22px;padding:0 9px;font-size:0.62rem">risk 2</div>
+                </div>
+                <div class="row" style="align-items:flex-start">
+                  <div class="lead"><span class="mi sm">cable</span></div>
+                  <div class="body"><div class="t">connector mint · orders</div><div class="s mono">svc-ingest · 3h · acme-pg.public</div></div>
+                  <div class="pill" style="height:22px;padding:0 9px;font-size:0.62rem">risk 2</div>
+                </div>
+                <div class="row" style="align-items:flex-start">
+                  <div class="lead" style="background:rgba(255,59,48,0.12);color:var(--danger)"><span class="mi sm">delete_forever</span></div>
+                  <div class="body"><div class="t">DELETE agent:analyst-02</div><div class="s mono">human:ana.k · 5h · cascade 3+12+2</div></div>
+                  <div class="pill danger" style="height:22px;padding:0 9px;font-size:0.62rem">destructive</div>
+                </div>
+              </div>
+              <div class="mono muted mt8" style="font-size:0.64rem;line-height:1.9">j/k move · a approve · r reject · m amend<br>x select bulk · p policy trace · b blast radius</div>
+
+              <div class="card mt16">
+                <div class="card-heading">Batch rules</div>
+                <div class="mono muted" style="font-size:0.68rem;margin-top:4px">auto-allow X under conditions → se convierte en política</div>
+                <div class="list mt12">
+                  <div class="row" style="padding:11px 12px">
+                    <div class="body"><div class="t" style="font-size:0.82rem">staging-lowrisk</div><div class="s mono">action_execution · max_risk_score ≤ 3 · stage staging · tags [low-risk]</div></div>
+                    <div class="toggle on"></div>
+                  </div>
+                  <div class="row" style="padding:11px 12px">
+                    <div class="body"><div class="t" style="font-size:0.82rem">exports-500</div><div class="s mono">data_export · rows ≤ 500 · stage staging</div></div>
+                    <div class="toggle"></div>
+                  </div>
+                </div>
+                <button class="btn btn-ghost btn-xs mt12"><span class="mi sm">rule</span> Create auto-allow rule from this pattern…</button>
+              </div>
+            </div>
+
+            <!-- decision canvas -->
+            <div>
+              <div class="card">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                  <div class="pill brand" style="height:26px"><span class="mi sm" style="font-size:14px">bolt</span> ACTION_EXECUTION</div>
+                  <div class="mono" style="font-size:0.82rem;font-weight:700">orders#1000-1099</div>
+                  <div class="mono muted" style="font-size:0.7rem">apr_01HQY…8F3A</div>
+                  <div class="pill warn" style="height:24px">risk 3</div>
+                  <div class="pill" style="height:24px"><span class="mi sm" style="font-size:13px">hourglass_top</span> expires in 9h</div>
+                </div>
+                <div class="mono muted mt8" style="font-size:0.72rem">agent:svc-ingest · 14m ago · tenant acme-prod · tool voyant.ontology.actions.execute · requester_id ≠ subject ✓</div>
+
+                <!-- F: diff preview -->
+                <div class="eyebrow mt16">Diff preview · 2 fields changed</div>
+                <div class="card mt12" style="padding:12px">
+                  <div class="mono" style="font-size:0.74rem;line-height:2.1">
+                    <div class="muted">action: cancel_orders · scope: orders#1000-1099 (1,000 rows)</div>
+                    <div style="padding:1px 8px;border-radius:6px;background:rgba(255,77,0,0.10)">~ changed  status:   "open"        → "cancelled"</div>
+                    <div style="padding:1px 8px;border-radius:6px;background:rgba(52,199,123,0.10)">＋ added    refund:   —             → 1240.50 USD</div>
+                    <div class="muted">− removed  (none) · 2 fields changed · simulator: previous_values ✓</div>
+                  </div>
+                  <div class="segment mt12" style="width:190px;padding:3px"><div class="seg on" style="height:30px;font-size:0.72rem">unified</div><div class="seg" style="height:30px;font-size:0.72rem">split</div></div>
+                </div>
+              </div>
+
+              <!-- G + H -->
+              <div class="grid2 mt12">
+                <div class="card">
+                  <div class="card-heading">Blast radius</div>
+                  <div style="display:flex;gap:18px;margin-top:12px">
+                    <div class="stat"><div class="n">1,000</div><div class="l">objects in scope</div></div>
+                    <div class="stat"><div class="n">2</div><div class="l">downstream jobs</div></div>
+                    <div class="stat"><div class="n" style="color:var(--danger)">1</div><div class="l">SLA breach risk</div></div>
+                  </div>
+                  <div class="mono muted" style="font-size:0.68rem;margin-top:10px">GET /v1/lineage/{urn}/impact · 1,000 objects · 2 jobs se ensucian</div>
+                </div>
+                <div class="card">
+                  <div class="card-heading">Lineage impact</div>
+                  <div class="mono mt12" style="font-size:0.74rem;line-height:2">orders#1000-1099 ──▶ invoices#77 ──▶ reports.q3</div>
+                  <div class="mono muted" style="font-size:0.68rem">3 downstream nodes · 1 materialized · edge lnk_01HQY…41C</div>
+                  <button class="btn btn-ghost btn-xs mt12"><span class="mi sm">schema</span> Open lineage graph</button>
+                </div>
+              </div>
+
+              <!-- I: policy trace -->
+              <div class="card mt12">
+                <div class="card-heading">Policy trace · AEGIS (verbatim)</div>
+                <ol class="mono" style="font-size:0.73rem;line-height:2;padding-left:20px;margin-top:8px;color:var(--subtle)">
+                  <li><span style="color:var(--ok)">✓</span> rules — auto-approve "staging-lowrisk" NOT matched (stage=prod)</li>
+                  <li><span style="color:var(--danger)">✗</span> abac — deny: acme.transactions.over-1k (max 1000 USD) → route to approvals</li>
+                  <li><span style="color:var(--ok)">✓</span> cell — column refund unmasked for approver (role voyant-admin)</li>
+                  <li><span style="color:var(--info)">✓</span> approvals — queued: write:approvals · 1 approver required · expires 18:41Z</li>
+                </ol>
+              </div>
+
+              <!-- J: decision bar -->
+              <div class="card mt12">
+                <div style="display:flex;gap:8px">
+                  <button class="btn btn-primary btn-sm"><span class="mi sm">check</span> Approve ⏎</button>
+                  <button class="btn btn-danger btn-sm"><span class="mi sm">close</span> Reject r</button>
+                  <button class="btn btn-ghost btn-sm"><span class="mi sm">edit_note</span> Amend m</button>
+                </div>
+                <div class="field mt12"><span class="mi sm">notes</span><div class="txt">reason — required for reject · maxlength 2,000</div><span class="mono" style="margin-left:auto;font-size:0.68rem">0 / 2000</span></div>
+                <div class="receipt">
+                  <b>REJECT-SELF · AC-AG-003</b> — un agente nunca puede aprobar su propia concesión. Los botones de decisión solo se renderizan cuando <b>requester_id ≠ subject</b> y el sujeto tiene write:approvals; el rail del agente puede explicar el item, nunca decidirlo. Sin diff → chip "diff unavailable" y nota "decided without diff" en el receipt.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">tune</span>
+          <div class="t">Inspector</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+<div class="eyebrow">Case detail</div>
+        <div class="row">
+          <div class="lead"><span class="mi">receipt_long</span></div>
+          <div class="body">
+            <div class="t">apr-3301 · Cancel & refund orders#1000-1099</div>
+            <div class="s mono">requested by agent fleet-ops · age 2h 14m</div>
+          </div>
+          <div class="pill danger" style="height:24px"><span class="dot"></span>BLAST 1k</div>
+        </div>
+
+        <div class="eyebrow mt20">Request</div>
+        <div class="card">
+          <div class="kv"><span class="k">action</span><span class="v mono">orders.cancel + refund.issue</span></div>
+          <div class="kv"><span class="k">objects</span><span class="v mono">1,000 · urn:orders#1000-1099</span></div>
+          <div class="kv"><span class="k">refund total</span><span class="v mono">1,240.50 USD</span></div>
+          <div class="kv"><span class="k">blast radius</span><span class="v mono">2 jobs · 1 SLA · 3 lineage edges</span></div>
+          <div class="kv"><span class="k">policy hit</span><span class="v mono">acme.transactions.over-1k</span></div>
+          <div class="kv"><span class="k">undo handle</span><span class="v mono">v1 · field_revert[status,refund]</span></div>
+        </div>
+
+        <div class="eyebrow mt20">Policy trace · AEGIS</div>
+        <div class="card">
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">amount ≤ 1000 USD</div><div class="s mono">observed 1,240.50 → over ceiling</div></div><div class="indicator danger">DENY</div></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">requester ≠ approver (REJECT-SELF)</div><div class="s mono">agent fleet-ops · approver must be human</div></div><div class="indicator ok">PASS</div></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">sla.break requires reason</div><div class="s mono">reason attached by requester</div></div><div class="indicator ok">PASS</div></div>
+          <div class="receipt mt12"><b>RECEIPT</b> apr-3301 · decision PENDING · human-only · lease grant: approve:transactions (1h)</div>
+        </div>
+
+        <div class="chips mt16">
+          <button class="btn btn-primary btn-sm"><span class="mi sm">task_alt</span> Approve</button>
+          <button class="btn btn-sm"><span class="mi sm">close</span> Reject</button>
+          <button class="btn btn-sm"><span class="mi sm">account_tree</span> Lineage</button>
+        </div>
+      <button class="pane-collapse js-detail"><span class="mi">chevron_right</span></button>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Approvals Inbox</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+<button class="btn btn-sm"><span class="mi sm">task_alt</span> Approve</button>
+          <button class="btn btn-sm"><span class="mi sm">close</span> Reject</button>
+          <button class="btn btn-sm"><span class="mi sm">edit_note</span> Amend</button>
+          <button class="btn btn-sm"><span class="mi sm">hub</span> Blast radius</button>
+          <button class="btn btn-sm"><span class="mi sm">policy</span> Policy trace</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+<div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">Explícame esta aprobación — no la decidas.</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble"><b>orders#1000-1099</b> cancela 1,000 órdenes y añade reembolsos por <b>1,240.50 USD</b>. El radio alcanza 2 jobs downstream y rompe 1 SLA. La política lo frenó por <b>acme.transactions.over-1k</b>.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok" style="font-size:15px">check_circle</span> voyant.lineage <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">urn:orders#1000-1099 · downstream: 3 · impact: 1,000 objects
+grant: read:lineage → ALLOW</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT r-8848</b> · política ALLOW · approver: humano · undo handle v1</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

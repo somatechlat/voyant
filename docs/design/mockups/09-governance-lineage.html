@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Governance &amp; Lineage — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem active"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Governance &amp; Lineage</div>
+            <div class="mono muted" style="font-size:0.72rem">tenant acme-prod · AEGIS fail-closed · missing policy = DENY · llm · configurable en System Settings</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+        <div class="tabs">
+        <div class="t on">Policies</div>
+          <div class="t">Lineage</div>
+          <div class="t">Audit</div>
+          <div class="t">Sovereignty</div>
+        </div>
+
+        <div class="canvas">
+<!-- ============ AEGIS policy lattice ============ -->
+          <div class="eyebrow">Policy lattice · AEGIS · 6 policies</div>
+          <div class="list mt12">
+            <div class="row">
+              <div class="lead"><span class="mi sm">visibility_off</span></div>
+              <div class="body"><div class="t mono" style="font-size:0.82rem">pii-mask-01</div><div class="s mono">MASK · efecto mask · L3-confidencial · 12 cols en 3 tablas · enforce</div></div>
+              <div class="pill ok" style="height:26px"><span class="dot"></span>● ACTIVE</div>
+              <div class="pill" style="height:26px">12 cols</div>
+              <div class="chev"><span class="mi sm">chevron_right</span></div>
+            </div>
+            <div class="row">
+              <div class="lead"><span class="mi sm">gpp_maybe</span></div>
+              <div class="body"><div class="t mono" style="font-size:0.82rem">eu-residency</div><div class="s mono">RLS · efecto deny · 4 tablas · scope tenant acme-prod · enforce</div></div>
+              <div class="pill ok" style="height:26px"><span class="dot"></span>● ACTIVE</div>
+              <div class="pill" style="height:26px">4 tablas</div>
+              <div class="chev"><span class="mi sm">chevron_right</span></div>
+            </div>
+            <div class="row">
+              <div class="lead"><span class="mi sm">policy</span></div>
+              <div class="body"><div class="t mono" style="font-size:0.82rem">abac-agent-scope</div><div class="s mono">ABAC · combiner deny-overrides · sujeto agent:* · recurso voyant.* · monitor</div></div>
+              <div class="pill ok" style="height:26px"><span class="dot"></span>● ACTIVE</div>
+              <div class="pill" style="height:26px">12 grants</div>
+              <div class="chev"><span class="mi sm">chevron_right</span></div>
+            </div>
+            <div class="row">
+              <div class="lead"><span class="mi sm">grid_on</span></div>
+              <div class="body"><div class="t mono" style="font-size:0.82rem">cell-finance-01</div><div class="s mono">CELL · efecto mask · L4-restrictivo · 84 celdas en sales_fact</div></div>
+              <div class="pill warn" style="height:26px"><span class="dot"></span>◌ PAUSED</div>
+              <div class="pill" style="height:26px">84 celdas</div>
+              <div class="chev"><span class="mi sm">chevron_right</span></div>
+            </div>
+            <div class="row">
+              <div class="lead"><span class="mi sm">lock</span></div>
+              <div class="body"><div class="t mono" style="font-size:0.82rem">classification-default</div><div class="s mono">CLASSIFICATION · efecto deny · tenant-wide · enforcement enforce</div></div>
+              <div class="pill info" style="height:26px"><span class="dot"></span>▲ PENDING</div>
+              <div class="pill" style="height:26px">tenant</div>
+              <div class="chev"><span class="mi sm">chevron_right</span></div>
+            </div>
+          </div>
+          <div class="mono muted mt8" style="font-size:0.68rem">legend: ● active · ○ draft · ◌ paused · ▲ pending (glyph + text, nunca color solo) · policy-store health OK · last eval 14:31:02 UTC · DENY 3 / 24h</div>
+
+          <!-- ============ lineage graph ============ -->
+          <div class="eyebrow mt28">Lineage · urn:dataset.sales_fact · depth 3 · computado en write-time</div>
+          <div class="card mt12">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <div class="pill brand" style="height:26px">color-by: health</div>
+              <div class="pill" style="height:26px"><span class="dot" style="background:var(--ok)"></span>● healthy</div>
+              <div class="pill" style="height:26px"><span class="dot" style="background:var(--warn)"></span>▲ stale 3h</div>
+              <div class="pill" style="height:26px"><span class="dot" style="background:var(--danger)"></span>■ sin cobertura</div>
+              <div class="pill" style="height:26px">kinds: ●dataset ◆object ▲action ■app</div>
+              <div class="pill" style="height:26px;margin-left:auto">33 modos de color</div>
+            </div>
+            <!-- CSS graph: nodes + line divs -->
+            <div style="position:relative;height:236px;margin-top:16px;border:1px dashed var(--border);border-radius:12px;background:rgba(255,255,255,0.012)">
+              <!-- edges -->
+              <div style="position:absolute;left:156px;top:42px;width:56px;height:2px;background:var(--border)"></div>
+              <div style="position:absolute;left:360px;top:42px;width:56px;height:2px;background:var(--border)"></div>
+              <div style="position:absolute;left:564px;top:42px;width:36px;height:2px;background:var(--border)"></div>
+              <div style="position:absolute;left:156px;top:166px;width:308px;height:2px;background:var(--border)"></div>
+              <div style="position:absolute;left:360px;top:166px;width:104px;height:2px;background:var(--border)"></div>
+              <div style="position:absolute;left:463px;top:72px;width:2px;height:96px;background:var(--border)"></div>
+              <div class="mono muted" style="position:absolute;left:172px;top:24px;font-size:0.62rem">derives_from</div>
+              <div class="mono muted" style="position:absolute;left:376px;top:24px;font-size:0.62rem">produced_by</div>
+              <div class="mono muted" style="position:absolute;left:196px;top:148px;font-size:0.62rem">consumes</div>
+              <!-- nodes -->
+              <div style="position:absolute;left:8px;top:16px;width:148px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:9px 11px">
+                <div class="mono" style="font-size:0.72rem">raw:pg.orders</div>
+                <div class="pill ok" style="height:22px;padding:0 8px;font-size:0.6rem;margin-top:6px"><span class="dot"></span>● HEALTHY</div>
+              </div>
+              <div style="position:absolute;left:212px;top:16px;width:148px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:9px 11px">
+                <div class="mono" style="font-size:0.72rem">stg_orders</div>
+                <div class="pill ok" style="height:22px;padding:0 8px;font-size:0.6rem;margin-top:6px"><span class="dot"></span>● HEALTHY</div>
+              </div>
+              <div style="position:absolute;left:416px;top:16px;width:148px;background:var(--card);border:1px solid rgba(255,176,32,0.35);border-radius:12px;padding:9px 11px">
+                <div class="mono" style="font-size:0.72rem">sales_fact</div>
+                <div class="pill warn" style="height:22px;padding:0 8px;font-size:0.6rem;margin-top:6px"><span class="dot"></span>▲ STALE 3h</div>
+              </div>
+              <div style="position:absolute;left:600px;top:16px;width:136px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:9px 11px">
+                <div class="mono" style="font-size:0.72rem">bi.exec_kpi</div>
+                <div class="pill ok" style="height:22px;padding:0 8px;font-size:0.6rem;margin-top:6px"><span class="dot"></span>● HEALTHY</div>
+              </div>
+              <div style="position:absolute;left:8px;top:140px;width:148px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:9px 11px">
+                <div class="mono" style="font-size:0.72rem">raw:crm.accounts</div>
+                <div class="pill ok" style="height:22px;padding:0 8px;font-size:0.6rem;margin-top:6px"><span class="dot"></span>● HEALTHY</div>
+              </div>
+              <div style="position:absolute;left:212px;top:140px;width:148px;background:var(--card);border:1px solid rgba(255,59,48,0.35);border-radius:12px;padding:9px 11px">
+                <div class="mono" style="font-size:0.72rem">ref:fx_rates</div>
+                <div class="pill danger" style="height:22px;padding:0 8px;font-size:0.6rem;margin-top:6px"><span class="dot"></span>■ SIN RLS</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">fit_screen</span> Fit</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">arrow_upward</span> Upstream</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">arrow_downward</span> Downstream</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">bolt</span> Impact: 3 roots → 2 terminals</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">push_pin</span> Pin evidence</button>
+            </div>
+          </div>
+
+          <!-- ============ audit explorer ============ -->
+          <div class="eyebrow mt28">Audit explorer · 2,481 events · tz UTC · 100/página</div>
+          <div class="list mt12" style="padding:2px">
+            <table class="dtable">
+              <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Resource</th><th>Outcome</th><th>Receipt</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="mono">14:02:11</td>
+                  <td><div style="font-weight:600">agent:explorer-01</div><div class="mono muted" style="font-size:0.66rem">agent principal · acme-prod</div></td>
+                  <td class="mono">tool:sql.query</td>
+                  <td class="mono">dataset.sales_fact</td>
+                  <td><span class="pill danger" style="height:24px"><span class="dot"></span>◆ denied · pii-mask-01</span></td>
+                  <td class="mono">r-8851</td>
+                </tr>
+                <tr>
+                  <td class="mono">14:01:58</td>
+                  <td><div style="font-weight:600">mari@acme.ec</div><div class="mono muted" style="font-size:0.66rem">humano · voyant-admin</div></td>
+                  <td class="mono">gov.policy.write</td>
+                  <td class="mono">policy.eu-residency</td>
+                  <td><span class="pill ok" style="height:24px"><span class="dot"></span>● success</span></td>
+                  <td class="mono">r-8850</td>
+                </tr>
+                <tr>
+                  <td class="mono">13:58:40</td>
+                  <td><div style="font-weight:600">agent:watcher-03</div><div class="mono muted" style="font-size:0.66rem">agent principal · acme-staging</div></td>
+                  <td class="mono">mcp:voyant.governance.schema</td>
+                  <td class="mono">schema.sales_fact</td>
+                  <td><span class="pill ok" style="height:24px"><span class="dot"></span>● success</span></td>
+                  <td class="mono">r-8849</td>
+                </tr>
+                <tr>
+                  <td class="mono">13:55:02</td>
+                  <td><div style="font-weight:600">svc-alerting</div><div class="mono muted" style="font-size:0.66rem">sistema · tenant acme-prod</div></td>
+                  <td class="mono">rule.fire</td>
+                  <td class="mono">rule.lag-cdc-crit</td>
+                  <td><span class="pill warn" style="height:24px"><span class="dot"></span>▲ error · webhook 500</span></td>
+                  <td class="mono">r-8848</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="receipt">
+            <b>SELF-LOGGED SEARCHES</b> · cada búsqueda sobre el audit escribe su propio evento (auditar la auditoría) · 12 hoy · borrado de eventos: prohibido para todos — receipts persisten para siempre
+          </div>
+
+          <!-- ============ sovereignty ============ -->
+          <div class="eyebrow mt28">Sovereignty · GDPR Ch. III + LOPDP Arts. 16–22 · jurisdicción EC</div>
+          <div class="grid2 mt12">
+            <div class="card">
+              <div class="card-heading">Residency · Ecuador</div>
+              <div class="mono muted mt8" style="font-size:0.72rem;line-height:1.9">
+                almacenamiento: quito-dc-1 · cifrado en reposo AES-256<br>
+                inferencia: LLM self-hosted · <b class="brand-text">sin transferencia transfronteriza por defecto</b><br>
+                excepciones aprobadas: 1 · blast-radius firmado por 2 oficiales
+              </div>
+              <div class="chips mt12">
+                <div class="chip on">datos residentes EC</div>
+                <div class="chip">ROPA 14 actividades</div>
+                <div class="chip">DPIA vigente</div>
+              </div>
+              <div class="divider" style="margin:14px 0"></div>
+              <div class="mono muted" style="font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase">Mask badges · AEGIS</div>
+              <div class="chips mt8">
+                <div class="pill"><span class="mi sm" style="font-size:13px">lock</span> cliente.cedula · dato protegido</div>
+                <div class="pill"><span class="mi sm" style="font-size:13px">lock</span> cliente.email · dato protegido</div>
+                <div class="pill"><span class="mi sm" style="font-size:13px">lock</span> venta.monto · dato protegido</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-heading">ARCO / DSR · relojes estatutarios</div>
+              <div class="list mt12">
+                <div class="row" style="padding:11px 12px">
+                  <div class="lead" style="width:32px;height:32px;flex:0 0 32px;border-radius:9px"><span class="mi sm">schedule</span></div>
+                  <div class="body"><div class="t mono" style="font-size:0.78rem">DSR-0142 · acceso (Art.15)</div><div class="s mono">subject 8f2 · LOPDP art.17 · oficia DPO</div></div>
+                  <div class="pill info" style="height:24px">◔ 05d 22h</div>
+                </div>
+                <div class="row" style="padding:11px 12px">
+                  <div class="lead" style="width:32px;height:32px;flex:0 0 32px;border-radius:9px"><span class="mi sm">delete_forever</span></div>
+                  <div class="body"><div class="t mono" style="font-size:0.78rem">DSR-0141 · borrado (Art.17)</div><div class="s mono">subject 1c9 · workflow wf-77c1 · 3/5 stores</div></div>
+                  <div class="pill warn" style="height:24px">◆ 02d 04h</div>
+                </div>
+                <div class="row" style="padding:11px 12px">
+                  <div class="lead" style="width:32px;height:32px;flex:0 0 32px;border-radius:9px"><span class="mi sm">verified</span></div>
+                  <div class="body"><div class="t mono" style="font-size:0.78rem">DSR-0140 · oposición (Art.21)</div><div class="s mono">subject 77d · certificado emitido</div></div>
+                  <div class="pill ok" style="height:24px"><span class="dot"></span>● cert ✓</div>
+                </div>
+              </div>
+              <div class="mono muted mt8" style="font-size:0.68rem">reloj nunca gauge-only: horas numéricas + glifo + texto · todo cambio de estado escribe /admin/audit</div>
+            </div>
+          </div>
+          <!-- ============ catalog classification · auto-tagging (Databricks-class) ============ -->
+          <div class="eyebrow mt28">Catalog classification · auto-tagging</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead warn"><span class="mi sm">policy</span></div><div class="body"><div class="t">customers.email → pii.email</div><div class="s mono">clasificación automática · confianza 0.94 · máscara por rol</div></div><div class="indicator warn">PII</div></div>
+            <div class="row"><div class="lead warn"><span class="mi sm">policy</span></div><div class="body"><div class="t">orders.refund_amount → finance.sensitive</div><div class="s mono">clasificación automática · regla jurisdicción(EC)</div></div><div class="indicator warn">SENSITIVE</div></div>
+            <div class="row"><div class="lead ok"><span class="mi sm">task_alt</span></div><div class="body"><div class="t">products.* → public</div><div class="s mono">sin PII detectado · 24 columnas escaneadas</div></div><div class="indicator ok">CLEAN</div></div>
+          </div>
+          <div class="receipt mt12"><b>NOTE</b> el agente propone tags · la clasificación final y las exenciones son humanas</div>
+
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">receipt_long</span>
+          <div class="t">Audit evidence · sales_fact</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+<div class="kv"><div class="k">object</div><div class="v mono" style="font-size:0.72rem">urn:dataset.sales_fact</div></div>
+        <div class="kv"><div class="k">kind</div><div class="v mono">●dataset · depth 3</div></div>
+        <div class="kv"><div class="k">health</div><div class="v"><span class="indicator warn"><span class="dot"></span>▲ stale 3h</span></div></div>
+        <div class="kv"><div class="k">policy</div><div class="v mono" style="font-size:0.72rem">eu-residency · RLS deny</div></div>
+        <div class="kv"><div class="k">verdict</div><div class="v"><span class="indicator warn"><span class="dot"></span>MASK 2 cols</span></div></div>
+        <div class="kv"><div class="k">jurisdiction</div><div class="v mono">EC · quito-dc-1</div></div>
+
+        <div class="card mt12" style="padding:13px 15px">
+          <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Consumers · lineage</div>
+          <div class="kv mt8"><div class="k">producers</div><div class="v mono" style="font-size:0.72rem">stg_orders · ref:fx_rates</div></div>
+          <div class="kv"><div class="k">consumers</div><div class="v"><span class="indicator ok"><span class="dot"></span>bi.exec_kpi</span></div></div>
+          <div class="kv"><div class="k">impact</div><div class="v">3 roots → 2 terminals</div></div>
+        </div>
+
+        <div class="card" style="padding:13px 15px">
+          <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Policy verdict trace</div>
+          <div class="mono mt8" style="font-size:0.7rem;line-height:1.9">
+            reason: jurisdiction(EC) ∧ ¬transfer<br>
+            verdict: <b>MASK</b> en 2 columnas · resto ALLOW<br>
+            sovereignty: AES-256 en reposo · LLM self-hosted · <b class="brand-text">sin transferencia por defecto</b>
+          </div>
+        </div>
+
+        <div class="receipt">
+          <b>RECEIPT r-8852</b> · simulación ABAC · política ref: eu-residency<br>
+          reason: jurisdiction(EC) ∧ ¬transfer · audit escrito ✓
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Governance &amp; Lineage</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">gpp_maybe</span> Nueva política</button>
+          <button class="btn btn-sm"><span class="mi sm">account_tree</span> Ver lineage</button>
+          <button class="btn btn-sm"><span class="mi sm">search</span> Buscar auditoría</button>
+          <button class="btn btn-sm"><span class="mi sm">label</span> Clasificar catálogo</button>
+          <button class="btn btn-sm"><span class="mi sm">download</span> Exportar DSR</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">¿Quién tocó sales_fact esta semana?</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">7 eventos: 3 lecturas del agente (ALLOW) · 2 escrituras humanas (Diego V.) · 1 <b>DENY</b> por jurisdicción · 1 export bloqueado. Todo con actor y tz UTC.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.audit.query <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">asset: urn:dataset.sales_fact · events: 7 · denies: 2 · tz: UTC · 100/page</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> auditoría consultada · export de evidencia = humano · sin mutación</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

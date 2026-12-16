@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Builder — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem active"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Builder</div>
+            <div class="mono muted" style="font-size:0.72rem">workflow "precios-ec" · 5 steps · llm · configurable en System Settings</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+        <div class="tabs">
+        <div class="t">Templates</div>
+          <div class="t on">Builder</div>
+          <div class="t">Jobs</div>
+          <div class="t">Results</div>
+        </div>
+
+        <div class="canvas">
+<!-- ============ builder header ============ -->
+          <div class="card" style="padding:12px 16px">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="field" style="width:220px;height:40px"><span class="mi sm">description</span> precios-ec</div>
+              <div class="pill" style="height:28px"><span class="mi sm" style="font-size:13px">rule</span> 5 steps</div>
+              <div class="pill ok" style="height:28px"><span class="dot"></span>validate OK</div>
+              <div class="pill warn" style="height:28px"><span class="dot"></span>unpublished draft</div>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">task_alt</span> Validate workflow</button>
+              <button class="btn btn-primary btn-xs"><span class="mi sm">play_arrow</span> Run draft</button>
+            </div>
+            <div class="mono muted mt8" style="font-size:0.66rem">validate corre contra fixtures · Run draft exige aprobación humana (J4) antes de tocar producción</div>
+          </div>
+
+          <div class="mt16" style="display:grid;grid-template-columns:236px 1fr;gap:14px;align-items:start">
+            <!-- ============ left: step palette ============ -->
+            <div>
+              <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Step palette</div>
+              <div class="list mt8">
+                <div class="row" style="padding:8px 10px;gap:9px"><div class="lead" style="width:28px;height:28px;flex:0 0 28px;border-radius:8px"><span class="mi sm" style="font-size:15px">navigation</span></div><div class="body"><div class="t" style="font-size:0.78rem">Navigate</div></div><button class="btn btn-ghost btn-xs"><span class="mi sm">add</span> Add</button></div>
+                <div class="row" style="padding:8px 10px;gap:9px"><div class="lead" style="width:28px;height:28px;flex:0 0 28px;border-radius:8px"><span class="mi sm" style="font-size:15px">ads_click</span></div><div class="body"><div class="t" style="font-size:0.78rem">Click</div></div><button class="btn btn-ghost btn-xs"><span class="mi sm">add</span> Add</button></div>
+                <div class="row" style="padding:8px 10px;gap:9px"><div class="lead" style="width:28px;height:28px;flex:0 0 28px;border-radius:8px"><span class="mi sm" style="font-size:15px">swap_vert</span></div><div class="body"><div class="t" style="font-size:0.78rem">Scroll</div></div><button class="btn btn-ghost btn-xs"><span class="mi sm">add</span> Add</button></div>
+                <div class="row" style="padding:8px 10px;gap:9px"><div class="lead" style="width:28px;height:28px;flex:0 0 28px;border-radius:8px"><span class="mi sm" style="font-size:15px">timer</span></div><div class="body"><div class="t" style="font-size:0.78rem">Wait</div></div><button class="btn btn-ghost btn-xs"><span class="mi sm">add</span> Add</button></div>
+                <div class="row" style="padding:8px 10px;gap:9px;background:rgba(255,77,0,0.08)"><div class="lead" style="width:28px;height:28px;flex:0 0 28px;border-radius:8px"><span class="mi sm" style="font-size:15px">manage_search</span></div><div class="body"><div class="t brand-text" style="font-size:0.78rem">Extract</div></div><button class="btn btn-primary btn-xs"><span class="mi sm">add</span> Add</button></div>
+                <div class="row" style="padding:8px 10px;gap:9px"><div class="lead" style="width:28px;height:28px;flex:0 0 28px;border-radius:8px"><span class="mi sm" style="font-size:15px">keyboard</span></div><div class="body"><div class="t" style="font-size:0.78rem">Enter text</div></div><button class="btn btn-ghost btn-xs"><span class="mi sm">add</span> Add</button></div>
+                <div class="row" style="padding:8px 10px;gap:9px"><div class="lead" style="width:28px;height:28px;flex:0 0 28px;border-radius:8px"><span class="mi sm" style="font-size:15px">mouse</span></div><div class="body"><div class="t" style="font-size:0.78rem">Hover</div></div><button class="btn btn-ghost btn-xs"><span class="mi sm">add</span> Add</button></div>
+                <div class="row" style="padding:8px 10px;gap:9px"><div class="lead" style="width:28px;height:28px;flex:0 0 28px;border-radius:8px"><span class="mi sm" style="font-size:15px">skip_next</span></div><div class="body"><div class="t" style="font-size:0.78rem">Paginate</div></div><button class="btn btn-ghost btn-xs"><span class="mi sm">add</span> Add</button></div>
+                <div class="row" style="padding:8px 10px;gap:9px"><div class="lead" style="width:28px;height:28px;flex:0 0 28px;border-radius:8px"><span class="mi sm" style="font-size:15px">photo_camera</span></div><div class="body"><div class="t" style="font-size:0.78rem">Screenshot</div></div><button class="btn btn-ghost btn-xs"><span class="mi sm">add</span> Add</button></div>
+                <div class="row" style="padding:8px 10px;gap:9px"><div class="lead" style="width:28px;height:28px;flex:0 0 28px;border-radius:8px"><span class="mi sm" style="font-size:15px">rule</span></div><div class="body"><div class="t" style="font-size:0.78rem">Condition</div></div><button class="btn btn-ghost btn-xs"><span class="mi sm">add</span> Add</button></div>
+                <div class="row" style="padding:8px 10px;gap:9px"><div class="lead" style="width:28px;height:28px;flex:0 0 28px;border-radius:8px"><span class="mi sm" style="font-size:15px">loop</span></div><div class="body"><div class="t" style="font-size:0.78rem">Loop</div></div><button class="btn btn-ghost btn-xs"><span class="mi sm">add</span> Add</button></div>
+              </div>
+              <div class="mono muted mt8" style="font-size:0.66rem;line-height:1.8">click un elemento del canvas → el inspector llena el selector · el paso se inserta en la lista</div>
+              <div class="mono muted mt16" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Workflows · este sitio</div>
+              <div class="list mt8">
+                <div class="row" style="padding:9px 10px;gap:9px;background:rgba(255,77,0,0.08)"><div class="body"><div class="t mono brand-text" style="font-size:0.74rem">precios-ec</div><div class="s mono">5 steps · draft abierto</div></div><span class="indicator info"><span class="dot"></span>editing</span></div>
+                <div class="row" style="padding:9px 10px;gap:9px"><div class="body"><div class="t mono" style="font-size:0.74rem">ofertas-celulares</div><div class="s mono">7 steps · job 8f17</div></div><span class="indicator ok"><span class="dot"></span>saved</span></div>
+                <div class="row" style="padding:9px 10px;gap:9px"><div class="body"><div class="t mono" style="font-size:0.74rem">catalogo-hogar</div><div class="s mono">4 steps · tpl-7c10</div></div><span class="indicator ok"><span class="dot"></span>saved</span></div>
+              </div>
+              <div class="mono muted mt16" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Canvas hints</div>
+              <div class="list mt8">
+                <div class="row" style="padding:8px 10px;gap:9px"><div class="lead" style="width:26px;height:26px;flex:0 0 26px;border-radius:7px"><span class="mi sm" style="font-size:14px">keyboard</span></div><div class="body"><div class="t mono" style="font-size:0.72rem">D</div><div class="s mono">auto-detect campos</div></div></div>
+                <div class="row" style="padding:8px 10px;gap:9px"><div class="lead" style="width:26px;height:26px;flex:0 0 26px;border-radius:7px"><span class="mi sm" style="font-size:14px">touch_app</span></div><div class="body"><div class="t mono" style="font-size:0.72rem">click</div><div class="s mono">pick elemento → selector</div></div></div>
+              </div>
+            </div>
+
+            <!-- ============ center: browser canvas + workflow ============ -->
+            <div>
+              <div class="card" style="padding:12px">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <div class="field" style="flex:1;min-width:220px;height:40px"><span class="mi sm">language</span> https://tienda-ejemplo.ec/ofertas</div>
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">play_arrow</span> Go</button>
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">refresh</span> Reload</button>
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">photo_camera</span> Screenshot</button>
+                  <button class="btn btn-primary btn-xs"><span class="mi sm">center_focus_strong</span> Detect</button>
+                </div>
+
+                <!-- browser mock: mini page + picked element + extract pills -->
+                <div style="position:relative;height:212px;margin-top:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden">
+                  <div style="display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-bottom:1px solid var(--border);background:var(--card)">
+                    <div class="mono muted" style="font-size:0.62rem;flex:1">tienda-ejemplo.ec/ofertas · screenshot stream 14:32:08</div>
+                    <div class="indicator ok" style="font-size:0.62rem"><span class="dot"></span>ws/scraper/visual connected</div>
+                  </div>
+                  <div style="padding:12px">
+                    <div style="width:180px;height:12px;border-radius:6px;background:var(--tint)"></div>
+                    <!-- picked product row: .price highlighted -->
+                    <div style="display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px;border:1px solid var(--border);border-radius:10px;background:rgba(255,77,0,0.06)">
+                      <div style="width:44px;height:34px;border-radius:8px;background:var(--tint);flex:0 0 44px"></div>
+                      <div style="flex:1">
+                        <div class="mono" style="font-size:0.62rem;color:var(--brand-text)">h1 · Zapatillas running</div>
+                        <div style="width:52%;height:7px;border-radius:5px;background:var(--tint);margin-top:6px"></div>
+                      </div>
+                      <div class="mono" style="width:64px;height:24px;border:2px dashed var(--brand-500);border-radius:6px;display:grid;place-items:center;font-size:0.62rem;color:var(--brand-text)">.price</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px;opacity:0.55">
+                      <div style="width:44px;height:34px;border-radius:8px;background:var(--tint);flex:0 0 44px"></div>
+                      <div style="flex:1">
+                        <div style="width:52%;height:9px;border-radius:5px;background:var(--tint)"></div>
+                        <div style="width:34%;height:7px;border-radius:5px;background:var(--tint);margin-top:6px"></div>
+                      </div>
+                      <div style="width:58px;height:22px;border-radius:6px;background:var(--tint)"></div>
+                    </div>
+                  </div>
+                  <!-- floating extract pills + auto-detect hint -->
+                  <div class="pill brand" style="position:absolute;left:150px;top:62px;height:24px;padding:0 9px;font-size:0.62rem"><span class="mi sm" style="font-size:12px">add_box</span> title: h1</div>
+                  <div class="pill brand" style="position:absolute;left:236px;top:62px;height:24px;padding:0 9px;font-size:0.62rem"><span class="mi sm" style="font-size:12px">add_box</span> price: .price</div>
+                  <div class="pill" style="position:absolute;left:12px;bottom:10px;height:24px;padding:0 10px;font-size:0.62rem"><span class="mi sm" style="font-size:12px">auto_awesome</span> D · auto-detect</div>
+                  <div class="pill" style="position:absolute;right:12px;bottom:10px;height:24px;padding:0 10px;font-size:0.62rem">picked: .product-card:nth(1)</div>
+                </div>
+              </div>
+
+              <!-- workflow step list -->
+              <div class="mono muted mt16" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Workflow steps · 5 · precios-ec</div>
+              <div class="list mt8">
+                <div class="row" style="padding:9px 12px;gap:10px">
+                  <div class="mono" style="width:16px;font-size:0.72rem">1</div>
+                  <div class="body"><div class="t mono" style="font-size:0.74rem">navigate · /ofertas</div><div class="s mono">https://tienda-ejemplo.ec/ofertas</div></div>
+                  <button class="btn-icon" aria-label="Move step 1 up"><span class="mi sm">keyboard_arrow_up</span></button>
+                  <button class="btn-icon" aria-label="Move step 1 down"><span class="mi sm">keyboard_arrow_down</span></button>
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">play_arrow</span> Test</button>
+                </div>
+                <div class="row" style="padding:9px 12px;gap:10px">
+                  <div class="mono" style="width:16px;font-size:0.72rem">2</div>
+                  <div class="body"><div class="t mono" style="font-size:0.74rem">click · .product-card a</div><div class="s mono">open detail · 1500ms wait after click</div></div>
+                  <button class="btn-icon" aria-label="Move step 2 up"><span class="mi sm">keyboard_arrow_up</span></button>
+                  <button class="btn-icon" aria-label="Move step 2 down"><span class="mi sm">keyboard_arrow_down</span></button>
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">play_arrow</span> Test</button>
+                </div>
+                <div class="row" style="padding:9px 12px;gap:10px;background:rgba(255,77,0,0.08)">
+                  <div class="mono brand-text" style="width:16px;font-size:0.72rem">3</div>
+                  <div class="body"><div class="t mono brand-text" style="font-size:0.74rem">extract · name: h1, price: .price</div><div class="s mono">selected · wait_ms 1500 · on_missing skip_row</div></div>
+                  <button class="btn-icon" aria-label="Move step 3 up"><span class="mi sm">keyboard_arrow_up</span></button>
+                  <button class="btn-icon" aria-label="Move step 3 down"><span class="mi sm">keyboard_arrow_down</span></button>
+                  <button class="btn btn-primary btn-xs"><span class="mi sm">play_arrow</span> Test</button>
+                </div>
+                <div class="row" style="padding:9px 12px;gap:10px">
+                  <div class="mono" style="width:16px;font-size:0.72rem">4</div>
+                  <div class="body"><div class="t mono" style="font-size:0.74rem">paginate · .next ×5</div><div class="s mono">gap 1500ms · stop en página vacía</div></div>
+                  <button class="btn-icon" aria-label="Move step 4 up"><span class="mi sm">keyboard_arrow_up</span></button>
+                  <button class="btn-icon" aria-label="Move step 4 down"><span class="mi sm">keyboard_arrow_down</span></button>
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">play_arrow</span> Test</button>
+                </div>
+                <div class="row" style="padding:9px 12px;gap:10px">
+                  <div class="mono" style="width:16px;font-size:0.72rem">5</div>
+                  <div class="body"><div class="t mono" style="font-size:0.74rem">wait · 1500ms</div><div class="s mono">throttle · crawl-delay respetado</div></div>
+                  <button class="btn-icon" aria-label="Move step 5 up"><span class="mi sm">keyboard_arrow_up</span></button>
+                  <button class="btn-icon" aria-label="Move step 5 down"><span class="mi sm">keyboard_arrow_down</span></button>
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">play_arrow</span> Test</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:12px">
+                <button class="btn btn-ghost btn-xs"><span class="mi sm">file_download</span> Export JSON</button>
+                <button class="btn btn-ghost btn-xs"><span class="mi sm">file_upload</span> Import JSON</button>
+                <button class="btn btn-primary btn-xs"><span class="mi sm">save</span> Save workflow</button>
+              </div>
+              <div class="mono muted mt8" style="font-size:0.66rem;line-height:1.8">export/import JSON es round-trip (campos shipped) · reorder con ↑↓ y cada step se prueba aislado antes de guardar</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">manage_search</span>
+          <div class="t">Step inspector</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+<div class="mono muted" style="font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase">Selected · step 3</div>
+        <div class="mt8">
+          <div class="kv"><div class="k">action</div><div class="v mono">extract</div></div>
+          <div class="kv"><div class="k">selector</div><div class="v mono brand-text">.price</div></div>
+          <div class="kv"><div class="k">label</div><div class="v">Price</div></div>
+          <div class="kv"><div class="k">wait_ms</div><div class="v mono">1500</div></div>
+          <div class="kv"><div class="k">on_missing</div><div class="v mono">skip_row</div></div>
+          <div class="kv"><div class="k">timeout_ms</div><div class="v mono">8000</div></div>
+          <div class="kv"><div class="k">max_retries</div><div class="v mono">2 · backoff 1.5x</div></div>
+        </div>
+        <div class="mono muted mt16" style="font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase">Selectors · mapeo del paso</div>
+        <div class="list mt8">
+          <div class="row" style="padding:9px 12px;gap:10px"><div class="body"><div class="t mono" style="font-size:0.74rem">title: h1</div><div class="s mono">text · 3/3 páginas con match</div></div><div class="indicator ok"><span class="dot"></span>ok</div></div>
+          <div class="row" style="padding:9px 12px;gap:10px"><div class="body"><div class="t mono brand-text" style="font-size:0.74rem">price: .price</div><div class="s mono">number · picked en canvas</div></div><div class="indicator ok"><span class="dot"></span>ok</div></div>
+          <div class="row" style="padding:9px 12px;gap:10px"><div class="body"><div class="t mono" style="font-size:0.74rem">sku: [data-sku]</div><div class="s mono">text · attr · fallback h2</div></div><div class="indicator warn"><span class="dot"></span>2/3</div></div>
+        </div>
+        <button class="btn btn-ghost btn-sm mt16"><span class="mi sm">play_arrow</span> Test step</button>
+        <div class="mono muted mt16" style="font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase">Last test · step 3</div>
+        <div class="mt8">
+          <div class="kv"><div class="k">ran_at</div><div class="v mono" style="font-size:0.72rem">14:32:08 UTC</div></div>
+          <div class="kv"><div class="k">rows out</div><div class="v mono">24 · 0 missing</div></div>
+          <div class="kv"><div class="k">result</div><div class="v"><span class="indicator ok"><span class="dot"></span>pass · 0.9s</span></div></div>
+        </div>
+        <div class="mono muted mt8" style="font-size:0.66rem;line-height:1.8">test aislado del paso · corre en el browser harness y no escribe en prices_ec</div>
+        <div class="mono muted mt16" style="font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase">Selector guard</div>
+        <div class="mt8">
+          <div class="kv"><div class="k">stability</div><div class="v mono">0.94 · 30 días</div></div>
+          <div class="kv"><div class="k">pages matched</div><div class="v mono">3 / 3</div></div>
+          <div class="kv"><div class="k">fallback</div><div class="v mono">.price-box span</div></div>
+        </div>
+        <div class="receipt">
+          <b>pick overlay → selector guardado</b> · AGENT puede reusar este selector (mismo sitio, paso equivalente)<br>
+          <b>gap honesto</b> · el export es clipboard-only hoy: la UI todavía no persiste en /scraper/v2/workflows
+        </div>
+        <div class="mono muted mt16" style="font-size:0.68rem;line-height:1.8">step 3 seleccionado en la lista · editar aquí refleja el canvas al instante vía ws/scraper/visual</div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Builder</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">add</span> Añadir paso</button>
+          <button class="btn btn-sm"><span class="mi sm">crop</span> Grabar selección</button>
+          <button class="btn btn-sm"><span class="mi sm">task_alt</span> Validar workflow</button>
+          <button class="btn btn-sm"><span class="mi sm">play_arrow</span> Probar paso</button>
+          <button class="btn btn-sm"><span class="mi sm">publish</span> Publicar workflow</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">El selector del precio falla en la página 2.</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">El paso 2 usa el selector CSS <b>.price-final</b> que en la página 2 está dentro de un lazy-load. Propongo scroll-into-view + espera explícita y re-test del paso.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.scraper.step.test <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">step: 2 · selector: .price-final · fails page 2 · cause: lazy-load [inferred] · fix drafted</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> fix propuesto en el paso 2 · publicar workflow = humano · undo = revert step</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

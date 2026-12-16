@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Agent — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem active"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Web Agent</div>
+            <div class="mono muted" style="font-size:0.72rem">draft d-2214 · intent int-4c2f90 · llm · configurable en System Settings</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+
+        <div class="canvas">
+<!-- ============ task statement ============ -->
+          <div class="eyebrow">Task statement · solicitud del usuario</div>
+          <div class="card mt12">
+            <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.14em;text-transform:uppercase">prompt es-EC</div>
+            <div style="font-family:var(--display);font-weight:700;font-size:1.32rem;line-height:1.35;letter-spacing:-0.02em;margin-top:8px">
+              “Collect daily prices from 3 EC e-commerce sites into <span class="brand-text mono">prices_ec</span>”
+            </div>
+            <div class="chips mt16">
+              <div class="chip"><span class="mi sm" style="font-size:15px;margin-right:7px">translate</span> es-EC</div>
+              <div class="chip"><span class="mi sm" style="font-size:15px;margin-right:7px">schedule</span> daily 06:00</div>
+              <div class="chip"><span class="mi sm" style="font-size:15px;margin-right:7px">visibility_off</span> stealth on</div>
+              <div class="chip"><span class="mi sm" style="font-size:15px;margin-right:7px">public</span> 3 sites</div>
+            </div>
+          </div>
+
+          <!-- ============ agent plan ============ -->
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="card-heading">Plan</div>
+              <div class="mono muted" style="font-size:0.68rem">5 pasos · propuesto por agent · reversible</div>
+              <button class="btn btn-ghost btn-xs" style="margin-left:auto"><span class="mi sm">edit</span> Edit plan</button>
+            </div>
+            <div class="list mt12">
+              <div class="row" style="padding:11px 14px;gap:11px"><div class="mono brand-text" style="width:16px;font-size:0.72rem">1</div><div class="body"><div class="t" style="font-size:0.88rem">Navigate product lists</div><div class="s mono">3 sitios · listados de productos · depth 1</div></div></div>
+              <div class="row" style="padding:11px 14px;gap:11px"><div class="mono brand-text" style="width:16px;font-size:0.72rem">2</div><div class="body"><div class="t" style="font-size:0.88rem">Extract name / price / URL</div><div class="s mono">name: h1 · price: .price · url: a.card-link</div></div></div>
+              <div class="row" style="padding:11px 14px;gap:11px"><div class="mono brand-text" style="width:16px;font-size:0.72rem">3</div><div class="body"><div class="t" style="font-size:0.88rem">Paginate ×5</div><div class="s mono">.next · wait 1500ms entre páginas</div></div></div>
+              <div class="row" style="padding:11px 14px;gap:11px"><div class="mono brand-text" style="width:16px;font-size:0.72rem">4</div><div class="body"><div class="t" style="font-size:0.88rem">Dedupe by SKU</div><div class="s mono">[data-sku] · last-write wins</div></div></div>
+              <div class="row" style="padding:11px 14px;gap:11px"><div class="mono brand-text" style="width:16px;font-size:0.72rem">5</div><div class="body"><div class="t" style="font-size:0.88rem">Write dataset prices_ec</div><div class="s mono">append · receipt por lote · undo handle v1</div></div></div>
+            </div>
+          </div>
+
+          <!-- ============ sites in scope ============ -->
+          <!-- ============ Octoparse-class capabilities ============ -->
+          <div class="eyebrow mt28">Capabilities · cobertura tipo Octoparse</div>
+          <div class="grid2 mt12">
+            <div class="card">
+              <div class="kv"><span class="k">task in plain language</span><span class="v"><span class="indicator ok">FULL</span></span></div>
+              <div class="kv"><span class="k">point-and-click builder</span><span class="v"><span class="indicator ok">06D</span></span></div>
+              <div class="kv"><span class="k">template library</span><span class="v"><span class="indicator ok">06B</span></span></div>
+              <div class="kv"><span class="k">pagination · infinite scroll</span><span class="v"><span class="indicator ok">STEP</span></span></div>
+              <div class="kv"><span class="k">lazy-load · AJAX waits</span><span class="v"><span class="indicator ok">STEP</span></span></div>
+            </div>
+            <div class="card">
+              <div class="kv"><span class="k">cloud extraction 24/7</span><span class="v"><span class="indicator ok">06E</span></span></div>
+              <div class="kv"><span class="k">proxy pool · IP rotation</span><span class="v"><span class="indicator ok">06E</span></span></div>
+              <div class="kv"><span class="k">login · session flows</span><span class="v"><span class="indicator warn">HUMAN-SECRETS</span></span></div>
+              <div class="kv"><span class="k">scheduling</span><span class="v"><span class="indicator warn">GAP · STORAGE-ONLY</span></span></div>
+              <div class="kv"><span class="k">export CSV · JSON · API</span><span class="v"><span class="indicator ok">06F</span></span></div>
+            </div>
+          </div>
+
+<div class="eyebrow mt28">Sites in scope · 3 · es-EC e-commerce</div>
+          <div class="list mt12">
+            <div class="row">
+              <div class="lead"><span class="mi sm">public</span></div>
+              <div class="body"><div class="t">tienda-ejemplo.ec</div><div class="s mono">/productos · ~90 páginas/día · crawl-delay 1500ms</div></div>
+              <div class="indicator ok"><span class="dot"></span>robots ok</div>
+            </div>
+            <div class="row">
+              <div class="lead"><span class="mi sm">public</span></div>
+              <div class="body"><div class="t">mercadito-ec.ec</div><div class="s mono">/catalogo · ~140 páginas/día · crawl-delay 1500ms</div></div>
+              <div class="indicator ok"><span class="dot"></span>robots ok</div>
+            </div>
+            <div class="row">
+              <div class="lead"><span class="mi sm">public</span></div>
+              <div class="body"><div class="t">ofertas-andes.ec</div><div class="s mono">/ofertas · ~82 páginas/día · crawl-delay 1500ms</div></div>
+              <div class="indicator ok"><span class="dot"></span>robots ok</div>
+            </div>
+          </div>
+          <div class="mono muted mt8" style="font-size:0.68rem">mismo template base tpl-2f81 en los 3 sitios · selectores divergentes se resuelven en el step inspector (06D)</div>
+
+          <!-- ============ proposed workflow ============ -->
+          <div class="eyebrow mt28">Proposed workflow · steps + selectors</div>
+          <div class="list mt12" style="padding:2px">
+            <table class="dtable">
+              <thead><tr><th>#</th><th>Action</th><th>Selector / params</th><th>Detail</th><th></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="mono">1</td>
+                  <td class="mono">navigate</td>
+                  <td class="mono">https://tienda-ejemplo.ec/productos</td>
+                  <td class="mono muted">3 sites · robots.txt on</td>
+                  <td><button class="btn btn-ghost btn-xs"><span class="mi sm">play_arrow</span> Test</button></td>
+                </tr>
+                <tr>
+                  <td class="mono">2</td>
+                  <td class="mono">extract</td>
+                  <td class="mono">name: h1 · price: .price</td>
+                  <td class="mono muted">wait 1500ms</td>
+                  <td><button class="btn btn-ghost btn-xs"><span class="mi sm">play_arrow</span> Test</button></td>
+                </tr>
+                <tr>
+                  <td class="mono">3</td>
+                  <td class="mono">paginate</td>
+                  <td class="mono">.next</td>
+                  <td class="mono muted">×5 pages · 1500ms gap</td>
+                  <td><button class="btn btn-ghost btn-xs"><span class="mi sm">play_arrow</span> Test</button></td>
+                </tr>
+                <tr>
+                  <td class="mono">4</td>
+                  <td class="mono">dedupe</td>
+                  <td class="mono">sku: [data-sku]</td>
+                  <td class="mono muted">last-write wins</td>
+                  <td><button class="btn btn-ghost btn-xs"><span class="mi sm">play_arrow</span> Test</button></td>
+                </tr>
+                <tr>
+                  <td class="mono">5</td>
+                  <td class="mono">write</td>
+                  <td class="mono">dataset prices_ec</td>
+                  <td class="mono muted">append · receipts on</td>
+                  <td><button class="btn btn-ghost btn-xs"><span class="mi sm">play_arrow</span> Test</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mono muted mt8" style="font-size:0.68rem">cada step se puede probar aislado antes de aprobar · el draft corre contra fixtures, nunca contra producción</div>
+
+          <!-- ============ checks ============ -->
+          <div class="eyebrow mt28">Checks · antes de aprobar</div>
+          <div class="list mt12">
+            <div class="row">
+              <div class="lead"><span class="mi sm">task_alt</span></div>
+              <div class="body"><div class="t">Template validate</div><div class="s mono">GET /scraper/templates/validate → OK · 5/5 steps</div></div>
+              <div class="indicator ok"><span class="dot"></span>ok</div>
+            </div>
+            <div class="row">
+              <div class="lead"><span class="mi sm">policy</span></div>
+              <div class="body"><div class="t">robots.txt respected</div><div class="s mono">3/3 sites · crawl-delay 1500ms · sin rutas bloqueadas</div></div>
+              <div class="indicator ok"><span class="dot"></span>ok</div>
+            </div>
+            <div class="row">
+              <div class="lead"><span class="mi sm">payments</span></div>
+              <div class="body"><div class="t">Cost estimate · $0.42/day</div><div class="s mono">~312 páginas/día · 18.6 MB · tokens 240k</div></div>
+              <div class="indicator ok"><span class="dot"></span>ok</div>
+            </div>
+            <div class="row">
+              <div class="lead"><span class="mi sm">flare</span></div>
+              <div class="body"><div class="t">Blast radius · 1 dataset, 0 jobs</div><div class="s mono">escribe solo prices_ec · no toca pipelines existentes</div></div>
+              <div class="indicator warn"><span class="dot"></span>warn</div>
+            </div>
+            <div class="row">
+              <div class="lead"><span class="mi sm">schedule</span></div>
+              <div class="body">
+                <div class="t">Schedule unattended → APPROVAL REQUIRED</div>
+                <div class="s mono">J4 · agent drafts, human approves, secrets bound human-only</div>
+                <div class="indicator warn" style="margin-top:5px"><span class="dot"></span>warn · gate activo</div>
+              </div>
+              <div class="pill warn" style="height:24px"><span class="dot"></span>pending-approval</div>
+            </div>
+          </div>
+
+          <!-- ============ decision bar ============ -->
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="card-heading">Decision · humano</div>
+              <div class="mono muted" style="font-size:0.68rem">el agente propone — la firma es siempre humana</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:14px">
+              <button class="btn btn-primary btn-sm"><span class="mi sm">check_circle</span> Approve &amp; run</button>
+              <button class="btn btn-ghost btn-sm"><span class="mi sm">edit</span> Amend</button>
+              <button class="btn btn-danger btn-sm"><span class="mi sm">block</span> Reject</button>
+            </div>
+            <div class="receipt">
+              <b>REJECT-SELF · AC-AG-003</b> — an agent never approves its own draft: Approve &amp; run is bound to the human identity, not to the drafting agent.<br>
+              <b>J4</b> · approve → credential binding (human) → schedule registered · cada invocación deja audit_id + lineage edge
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">policy</span>
+          <div class="t">Evidence</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+<div class="mono muted" style="font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase">Draft diff · d-2214</div>
+        <div class="card mt8">
+          <div class="mono" style="font-size:0.68rem;line-height:1.95">
+            <div class="muted">{ "draft": "prices-ec-diario" }</div>
+            <div style="color:var(--ok)">+ steps: 5</div>
+            <div style="color:var(--ok)">+ selector name: h1</div>
+            <div style="color:var(--ok)">+ selector price: .price</div>
+            <div style="color:var(--ok)">+ paginate: .next ×5</div>
+            <div style="color:var(--ok)">+ dataset: prices_ec</div>
+            <div class="muted">~ schedule: 0 6 * * * America/Guayaquil</div>
+          </div>
+        </div>
+        <div class="mono muted mt16" style="font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase">Matched templates</div>
+        <div class="chips mt8">
+          <div class="chip" style="height:30px;font-size:0.72rem">tpl-2f81 · Amazon prices</div>
+          <div class="chip" style="height:30px;font-size:0.72rem">tpl-7c10 · generic list</div>
+        </div>
+        <div class="mono muted mt16" style="font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase">Provenance</div>
+        <div class="mt8">
+          <div class="kv"><div class="k">intent_id</div><div class="v mono" style="font-size:0.72rem">int-4c2f90</div></div>
+          <div class="kv"><div class="k">policy verdict</div><div class="v"><span class="indicator ok"><span class="dot"></span>ALLOW</span></div></div>
+          <div class="kv"><div class="k">proposed_by</div><div class="v mono" style="font-size:0.72rem">agent:web-data-01</div></div>
+          <div class="kv"><div class="k">templates matched</div><div class="v mono">2 · best 0.82</div></div>
+          <div class="kv"><div class="k">secrets</div><div class="v mono">none bound</div></div>
+          <div class="kv"><div class="k">receipt</div><div class="v mono">r-8871 · draft-only</div></div>
+        </div>
+        <div class="receipt">
+          <b>evidencia citada</b> · cada selector del diff viene del pick overlay del builder (06D) · lineage: intent int-4c2f90 → draft d-2214
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Web Agent</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">edit</span> Nuevo task (NL)</button>
+          <button class="btn btn-sm"><span class="mi sm">refresh</span> Regenerar plan</button>
+          <button class="btn btn-sm"><span class="mi sm">task_alt</span> Validar checks</button>
+          <button class="btn btn-sm"><span class="mi sm">how_to_reg</span> Aprobar plan</button>
+          <button class="btn btn-sm"><span class="mi sm">ios_share</span> Exportar workflow</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">Extrae precios de 3 tiendas cada mañana y mándalos al dataset prices_ec.</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Plan: 3 sitios → extracción con paginación → validación de SKU → materializar prices_ec. Checks previos en verde. La aprobación es <b>tuya (REJECT-SELF)</b> y el schedule queda etiquetado gap hasta que exista el scheduler.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.scraper.ai.generate <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">intent: int-4c2f90 · steps: 4 · selectors: 11 · checks: 5/5 · approval: pending human</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> plan d-2214 redactado · aprobación humana pendiente · undo = discard draft</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

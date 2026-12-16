@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compute & Runtime — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem active"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Compute & Runtime</div>
+            <div class="mono muted" style="font-size:0.72rem">pools · warehouses · sandboxes de agentes · costo/hora · apagado humano</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+
+        <div class="canvas">
+<div class="kpis">
+            <div class="kpi"><div class="n">6</div><div class="l">compute targets</div><div class="d">2 warehouses · 3 pools · 1 sandbox</div></div>
+            <div class="kpi"><div class="n">2</div><div class="l">running agents</div><div class="d">sandboxes efímeros · J4 · cuota 2/4</div></div>
+            <div class="kpi"><div class="n">63.80</div><div class="l">USD / día</div><div class="d">atribuible a tenant + purpose</div></div>
+            <div class="kpi"><div class="n">30 min</div><div class="l">idle-terminate</div><div class="d">política · propuesta pendiente</div></div>
+          </div>
+
+          <div class="eyebrow mt28">Compute targets</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead ok"><span class="mi sm">speed</span></div><div class="body"><div class="t">wh-sql-01 · SQL warehouse</div><div class="s mono">2 clusters · auto 2–6 · uptime 4h · 0.42 USD/h</div></div><div class="indicator ok">RUNNING</div><button class="btn btn-danger btn-xs"><span class="mi sm">stop_circle</span> Terminate</button></div>
+            <div class="row"><div class="lead warn"><span class="mi sm">speed</span></div><div class="body"><div class="t">wh-etl-02 · job warehouse</div><div class="s mono">auto 2–8 · idle 7.2h · 0.98 USD/h · ver propuesta</div></div><div class="indicator warn">IDLE-HIGH</div><button class="btn btn-danger btn-xs"><span class="mi sm">stop_circle</span> Terminate</button></div>
+            <div class="row"><div class="lead"><span class="mi sm">inventory_2</span></div><div class="body"><div class="t">pool jobs-s · job pool</div><div class="s mono">warm 2 · max 10 · usado por workflows 19</div></div><div class="indicator info">IDLE</div><button class="btn btn-ghost btn-xs"><span class="mi sm">start</span> Start</button></div>
+            <div class="row"><div class="lead brand"><span class="mi sm">smart_toy</span></div><div class="body"><div class="t">sandbox explorador-01 · agent runtime</div><div class="s mono">efímero · lease 2h · red aislada · tools 9/12 · sin secretos</div></div><div class="indicator ok">RUNNING</div><button class="btn btn-danger btn-xs"><span class="mi sm">block</span> Kill</button></div>
+          </div>
+
+          <div class="eyebrow mt28">Agent runtimes · sandboxes J4</div>
+          <div class="card">
+            <div class="kv"><span class="k">policy</span><span class="v mono">efímeros · lease-bound · red aislada</span></div>
+            <div class="kv"><span class="k">quota</span><span class="v mono">2 / 4 concurrentes por tenant</span></div>
+            <div class="kv"><span class="k">secrets</span><span class="v mono">nunca montados · credential binding es humano</span></div>
+            <div class="kv"><span class="k">kill switch</span><span class="v mono">Freeze all (01/12) · segundos · reversible</span></div>
+            <div class="receipt mt12"><b>DUAL-DRIVE</b> · el agente solicita runtime, jamás se lo auto-concede · matar y topar es humano</div>
+          </div>
+
+          <div class="eyebrow mt28">Cost attribution · hoy</div>
+          <div class="card">
+            <div class="kv"><span class="k">purpose: extract</span><span class="v mono">28.40 USD · web data</span></div>
+            <div class="bar"></div>
+            <div class="kv"><span class="k">purpose: query</span><span class="v mono">19.10 USD · SQL + NL</span></div>
+            <div class="bar"></div>
+            <div class="kv"><span class="k">purpose: agent</span><span class="v mono">16.30 USD · runs J4</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">memory</span>
+          <div class="t">Inspector · compute</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+<div class="eyebrow">wh-etl-02 · job warehouse</div>
+        <div class="card">
+          <div class="kv"><span class="k">state</span><span class="v mono">running · idle 7.2h</span></div>
+          <div class="kv"><span class="k">autoscale</span><span class="v mono">2 → 8 workers</span></div>
+          <div class="kv"><span class="k">cost MTD</span><span class="v mono">41.20 USD · top-1 del tenant</span></div>
+          <div class="kv"><span class="k">attached to</span><span class="v mono">orders-mart · churn-features</span></div>
+          <div class="kv"><span class="k">budget</span><span class="v mono">acme-prod · 27% usado</span></div>
+        </div>
+        <div class="eyebrow mt20">Proposal · agent-drafted</div>
+        <div class="card">
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">idle-terminate 30 min</div><div class="s mono">ahorro estimado 22 USD/mes</div></div><div class="indicator warn">PENDING</div></div>
+          <div class="row"><div class="body"><div class="t mono" style="font-size:0.74rem">max-workers 8 → 4</div><div class="s mono">impacto: +3 min en jobs pesados</div></div><div class="indicator warn">PENDING</div></div>
+          <div class="receipt mt12"><b>RECEIPT</b> propuesta · REJECT-SELF · la política la aplicas tú o un admin</div>
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Compute & Runtime</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">start</span> Start</button>
+          <button class="btn btn-sm"><span class="mi sm">stop_circle</span> Terminate</button>
+          <button class="btn btn-sm"><span class="mi sm">content_copy</span> Clone</button>
+          <button class="btn btn-sm"><span class="mi sm">tune</span> Autoscale policy</button>
+          <button class="btn btn-sm"><span class="mi sm">payments</span> Cost attribution</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">¿Por qué subió tanto el costo de compute?</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">El alza es <b>wh-etl-02</b>: 7 h encendido fuera de horario con autoscale máximo 8 workers (≈41 USD). Propongo <b>idle-terminate 30 min</b> y tope de workers 4. Apagar o topar es <b>solo humano</b> — te dejo el borrador.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.compute.usage <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">wh-etl-02: 7.2h idle-high · 41.20 USD MTD top-1
+proposal: idle-terminate 30m · max-workers 4 · human approve required</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> propuesta de ahorro registrada · decisión humana pendiente · undo = restaurar política</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>

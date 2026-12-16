@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streaming &amp; Alerting — Voyant</title>
+<link rel="stylesheet" href="voyant-mockups.css">
+</head>
+<body>
+<div class="stage">
+  <div class="console">
+    <div class="app">
+      <!-- ================= sidebar ================= -->
+      <div class="sidebar">
+        <div class="brandrow">
+          <div class="logo">V</div>
+          <div class="wordmark">VOYANT<span class="ai">.AI</span></div>
+          <button class="pane-collapse js-side" aria-label="Colapsar menú"><span class="mi">chevron_left</span></button>
+        </div>
+        <div class="navsection">Operations</div>
+        <div class="navitem"><span class="mi">dashboard</span> <span class="lbl">Mission Control</span> <span class="kbd">⌘1</span></div>
+        <div class="navitem"><span class="mi">database</span> <span class="lbl">Sources & Jobs</span> <span class="kbd">⌘2</span></div>
+        <div class="navitem"><span class="mi">terminal</span> <span class="lbl">SQL & Search</span> <span class="kbd">⌘3</span></div>
+        <div class="navitem"><span class="mi">hub</span> <span class="lbl">Ontology</span> <span class="kbd">⌘4</span></div>
+        <div class="navitem"><span class="mi">account_tree</span> <span class="lbl">Pipelines</span></div>
+        <div class="navitem"><span class="mi">travel_explore</span> <span class="lbl">Scraper</span></div>
+        <div class="navitem active"><span class="mi">bolt</span> <span class="lbl">Streaming</span></div>
+        <div class="navsection">Build</div>
+        <div class="navitem"><span class="mi">widgets</span> <span class="lbl">Workspaces</span></div>
+        <div class="navsection">Agents</div>
+        <div class="navitem"><span class="mi">smart_toy</span> <span class="lbl">Agents & MCP</span> <span class="kbd">⌘5</span></div>
+        <div class="navitem"><span class="mi">rule</span> <span class="lbl">Approvals</span> <span class="pill brand" style="height:20px;padding:0 8px;font-size:0.62rem">3</span></div>
+        <div class="navitem"><span class="mi">receipt_long</span> <span class="lbl">Receipts</span></div>
+        <div class="navitem"><span class="mi">verified</span> <span class="lbl">Evals</span></div>
+        <div class="navsection">Govern</div>
+        <div class="navitem"><span class="mi">gpp_maybe</span> <span class="lbl">Governance</span></div>
+        <div class="navitem"><span class="mi">settings</span> <span class="lbl">Admin</span></div>
+        <div class="status">
+          <div class="row" style="padding:10px 12px"><div class="lead"><span class="mi sm">monitor_heart</span></div><div class="body"><div class="t" style="font-size:0.78rem">System healthy</div><div class="s mono">ws ok · policy store ok</div></div><div class="indicator ok">OK</div></div>
+        </div>
+      </div>
+
+      <!-- ================= main ================= -->
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <div class="title">Streaming &amp; Alerting</div>
+            <div class="mono muted" style="font-size:0.72rem">cluster flink-01 · lag as-of 14:32:11 UTC · tenant acme-prod · llm · configurable en System Settings</div>
+          </div>
+          <div class="actions">
+            <button class="pane-toggle"><span class="mi sm">menu</span> Menú</button>
+            <button class="pane-toggle"><span class="mi sm">view_sidebar</span> Inspector</button>
+            <button class="pane-toggle"><span class="mi sm">forum</span> YACHAQ.AI</button>
+            <button class="btn-icon" aria-label="Inbox"><span class="mi sm">notifications</span></button>
+            <div class="userchip"><div class="avatar">MR</div><div><div class="t">María Ruiz</div><div class="s">Admin · acme-prod</div></div><span class="mi sm">expand_more</span></div>
+          </div>
+        </div>
+        <div class="tabs">
+        <div class="t on">Streams</div>
+          <div class="t">Alert Rules</div>
+          <div class="t">Notifications</div>
+          <div class="t">Jobs</div>
+        </div>
+
+        <div class="canvas">
+<!-- ============ KPIs + mTLS posture ============ -->
+          <div class="kpis">
+            <div class="kpi"><div class="n">14</div><div class="l">Topics observados</div><div class="d muted">4 con consumer lag > 0</div></div>
+            <div class="kpi"><div class="n">23</div><div class="l">Consumer groups</div><div class="d muted">grp-cdc-02 es el más atrasado</div></div>
+            <div class="kpi"><div class="n">48.1k</div><div class="l">Lag pico · mensajes</div><div class="d" style="color:var(--warn)">▲ voyant.sensors.readings</div></div>
+            <div class="kpi"><div class="n">7</div><div class="l">Reglas de alerta</div><div class="d" style="color:var(--danger)">■▲ 1 firing · 1 paused</div></div>
+          </div>
+
+          <div class="card mt12">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="card-heading" style="font-size:0.92rem">Kafka mTLS posture</div>
+              <div class="pill ok" style="height:26px"><span class="dot"></span>EXTERNAL SSL</div>
+              <div class="pill ok" style="height:26px"><span class="dot"></span>INTERNAL SSL</div>
+              <div class="pill ok" style="height:26px"><span class="dot"></span>CONTROLLER SSL</div>
+              <div class="pill" style="height:26px">cert expiry 214d</div>
+              <div class="pill warn" style="height:26px;margin-left:auto"><span class="mi sm" style="font-size:13px">warning</span> ▲ k8s EXTERNAL:PLAINTEXT · divergencia</div>
+            </div>
+            <div class="mono muted mt8" style="font-size:0.68rem">transport fail-closed: missing certs = raise · PLAINTEXT es opt-out explícito · la divergencia k8s se muestra siempre, nunca se oculta</div>
+          </div>
+
+          <!-- ============ streams dtable ============ -->
+          <div class="eyebrow mt28">Streams · topics, consumers &amp; lag · worst-first</div>
+          <div class="list mt12" style="padding:2px">
+            <table class="dtable">
+              <thead><tr><th>Topic</th><th>Consumers</th><th>Lag</th><th>State</th><th>Linked job</th><th>As-of</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="mono">voyant.events.orders</td>
+                  <td class="mono">2 · grp-orders-sink, grp-agg-11</td>
+                  <td><span class="pill ok" style="height:24px"><span class="dot"></span>OK ● 0</span></td>
+                  <td class="mono">healthy</td>
+                  <td class="mono">job-6 · cdc-02</td>
+                  <td class="mono">14:32:11</td>
+                </tr>
+                <tr>
+                  <td class="mono">voyant.cdc.changes</td>
+                  <td class="mono">1 · grp-cdc-02</td>
+                  <td><span class="pill warn" style="height:24px"><span class="dot"></span>WARN ▲ 12.4k</span></td>
+                  <td class="mono">backpressure</td>
+                  <td class="mono">job-6 · cdc-02</td>
+                  <td class="mono">14:32:11</td>
+                </tr>
+                <tr>
+                  <td class="mono">voyant.sensors.readings</td>
+                  <td class="mono">3 · grp-etl-07, grp-alert, grp-ml</td>
+                  <td><span class="pill danger" style="height:24px"><span class="dot"></span>CRIT ■ 48.1k</span></td>
+                  <td class="mono">job FAILED ▲</td>
+                  <td class="mono">job-7 · etl-07</td>
+                  <td class="mono">14:31:58</td>
+                </tr>
+                <tr>
+                  <td class="mono">voyant.audit.events</td>
+                  <td class="mono">1 · grp-forensics</td>
+                  <td><span class="pill" style="height:24px"><span class="dot"></span>◆ unknown</span></td>
+                  <td class="mono">feed stale ◔</td>
+                  <td class="mono">—</td>
+                  <td class="mono">14:05:02</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mono muted mt8" style="font-size:0.68rem">unknown ≠ 0 (fail-closed honesty) · sin API de Kafka admin: superficie spec-only salvo anclas vivas · ningún control destructivo de topics existe en UI ni en servidor</div>
+
+          <!-- ============ alert firing card ============ -->
+          <div class="eyebrow mt28">Alert firing · acción requerida</div>
+          <div class="card mt12" style="border-color:rgba(255,59,48,0.35);background:rgba(255,59,48,0.06)">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="pill danger" style="height:28px"><span class="dot"></span>■▲ FIRING</div>
+              <div class="card-heading" style="font-size:0.95rem">lag-cdc-crit sobre voyant.cdc.changes</div>
+              <div class="mono muted" style="margin-left:auto;font-size:0.7rem">fired 09:14:22 UTC · 3 ciclos sin ack</div>
+            </div>
+            <div class="mono mt8" style="font-size:0.76rem;line-height:1.9">
+              condición: <b>lag > 10,000</b> durante 5m · valor observado <b class="brand-text">12,438</b> (as-of 09:14:00)<br>
+              canales: webhook ops-hook (<span style="color:var(--warn)">▲ 500 en intento 2</span>) · email ops@acme.ec · log<br>
+              correlación: job-6 · cdc-02 · checkpoint 3 backpressure · grp-cdc-02
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Acknowledge</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">snooze</span> Silence 1h</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">open_in_new</span> Open job-6</button>
+              <button class="btn btn-danger btn-xs"><span class="mi sm">block</span> Suspend rule</button>
+            </div>
+            <div class="receipt">
+              <b>RECEIPT r-8861</b> · alert.fire · rule.lag-cdc-crit · severity WARNING ▲ · ack pendiente → /admin/audit · el agente solo resume; nunca ack en nombre de humanos
+            </div>
+          </div>
+
+          <!-- ============ alert rules + notifications ============ -->
+          <div class="grid2 mt20">
+            <div>
+              <div class="eyebrow">Alert rules · 7</div>
+              <div class="list mt12">
+                <div class="row">
+                  <div class="lead"><span class="mi sm">speed</span></div>
+                  <div class="body"><div class="t mono" style="font-size:0.8rem">lag-cdc-crit</div><div class="s mono">lag > 10000 · window 5m · webhook+email</div></div>
+                  <div class="pill warn" style="height:24px">▲ warning</div>
+                  <div class="pill ok" style="height:24px"><span class="dot"></span>● active</div>
+                </div>
+                <div class="row">
+                  <div class="lead"><span class="mi sm">trending_down</span></div>
+                  <div class="body"><div class="t mono" style="font-size:0.8rem">rows-fact-drop</div><div class="s mono">row_count &lt; −40% · window 1h · log</div></div>
+                  <div class="pill danger" style="height:24px">■▲ critical</div>
+                  <div class="pill warn" style="height:24px"><span class="dot"></span>◌ paused</div>
+                </div>
+                <div class="row">
+                  <div class="lead"><span class="mi sm">schedule</span></div>
+                  <div class="body"><div class="t mono" style="font-size:0.8rem">freshness-sales</div><div class="s mono">age_min > 45 · window 15m · email</div></div>
+                  <div class="pill info" style="height:24px">○ info</div>
+                  <div class="pill ok" style="height:24px"><span class="dot"></span>● active</div>
+                </div>
+                <div class="row">
+                  <div class="lead"><span class="mi sm">payments</span></div>
+                  <div class="body"><div class="t mono" style="font-size:0.8rem">budget-gold-80</div><div class="s mono">spend > 80% · scope tenant · webhook</div></div>
+                  <div class="pill danger" style="height:24px">■ error</div>
+                  <div class="pill ok" style="height:24px"><span class="dot"></span>● active</div>
+                </div>
+              </div>
+              <div class="mono muted mt8" style="font-size:0.68rem">legend: ●active ◌paused ○disabled · severidades info/warning/error/critical (modelo live) · borrado = confirmación tecleada</div>
+            </div>
+            <div>
+              <div class="eyebrow">Notifications · inbox unificado</div>
+              <div class="list mt12">
+                <div class="row">
+                  <div class="lead" style="background:rgba(255,59,48,0.12);color:var(--danger)"><span class="mi sm">notification_important</span></div>
+                  <div class="body"><div class="t">lag-cdc-crit disparó</div><div class="s mono">09:14:22 · rule.lag-cdc-crit · unread</div></div>
+                  <div class="pill danger" style="height:24px"><span class="dot"></span>firing</div>
+                  <button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Ack</button>
+                </div>
+                <div class="row">
+                  <div class="lead"><span class="mi sm">workspace_premium</span></div>
+                  <div class="body"><div class="t">Quota tier set a GOLD</div><div class="s mono">08:52:10 · mari@acme.ec · rcp_05d2</div></div>
+                  <div class="pill ok" style="height:24px"><span class="dot"></span>ack</div>
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">done_all</span> Leído</button>
+                </div>
+                <div class="row">
+                  <div class="lead" style="background:rgba(255,176,32,0.12);color:var(--warn)"><span class="mi sm">webhook</span></div>
+                  <div class="body"><div class="t">webhook 500 · ops-hook</div><div class="s mono">07:30:44 · 2 intentos · HMAC verify OK</div></div>
+                  <div class="pill warn" style="height:24px"><span class="dot"></span>▲ failed</div>
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">data_object</span> Ver payload</button>
+                </div>
+                <div class="row">
+                  <div class="lead"><span class="mi sm">verified</span></div>
+                  <div class="body"><div class="t">Evals crucible-07 superadas</div><div class="s mono">06:58:03 · 98/100 · gate de activación</div></div>
+                  <div class="pill ok" style="height:24px"><span class="dot"></span>● resolved</div>
+                  <button class="btn btn-ghost btn-xs"><span class="mi sm">done_all</span> Leído</button>
+                </div>
+              </div>
+              <div class="mono muted mt8" style="font-size:0.68rem">empty ≠ no activity: nota de frescura siempre visible · secretos HMAC nunca se renderizan en ningún estado</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= detail panel (inspector) ================= -->
+      <div class="detail">
+        <div class="detail-head">
+          <span class="mi sm">bolt</span>
+          <div class="t">Inspector · voyant.cdc.changes</div>
+          <button class="pane-collapse js-detail" aria-label="Colapsar inspector"><span class="mi">chevron_right</span></button>
+        </div>
+<div class="kv"><div class="k">topic</div><div class="v mono" style="font-size:0.72rem">voyant.cdc.changes</div></div>
+        <div class="kv"><div class="k">consumer group</div><div class="v mono">grp-cdc-02</div></div>
+        <div class="kv"><div class="k">lag</div><div class="v"><span class="indicator warn"><span class="dot"></span>▲ 12.4k</span></div></div>
+        <div class="kv"><div class="k">retention</div><div class="v mono">7d</div></div>
+        <div class="kv"><div class="k">state</div><div class="v"><span class="indicator warn"><span class="dot"></span>backpressure</span></div></div>
+        <div class="kv"><div class="k">linked job</div><div class="v mono" style="font-size:0.72rem">job-6 · cdc-02</div></div>
+        <div class="kv"><div class="k">as-of</div><div class="v mono">14:32:11</div></div>
+
+        <div class="card mt12" style="padding:13px 15px">
+          <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Alert firing · lag-cdc-crit</div>
+          <div class="kv mt8"><div class="k">condition</div><div class="v mono" style="font-size:0.72rem">lag &gt; 10,000 · 5m</div></div>
+          <div class="kv"><div class="k">observed</div><div class="v mono brand-text">12,438</div></div>
+          <div class="kv"><div class="k">ack</div><div class="v"><span class="indicator danger"><span class="dot"></span>3 ciclos sin ack</span></div></div>
+          <div class="kv"><div class="k">silence</div><div class="v"><span class="indicator ok"><span class="dot"></span>off</span></div></div>
+          <div class="kv"><div class="k">channels</div><div class="v mono" style="font-size:0.72rem">webhook · email · log</div></div>
+        </div>
+
+        <div class="receipt">
+          <b>RECEIPT r-8861</b> · alert.fire · rule.lag-cdc-crit · severity WARNING ▲ · ack pendiente → /admin/audit · el agente solo resume; nunca ack en nombre de humanos
+        </div>
+      </div>
+    </div>
+
+<!-- ================= inbox · bell button → full window over the screen ================= -->
+    <div class="agent-overlay inbox-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar"><span class="mi">notifications</span></div>
+          <div>
+            <div class="t">Inbox</div>
+            <div class="s">needs you · updates & receipts · the agent reads the same inbox</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+          <div class="inbox-group">Needs you</div>
+          <div class="inbox-item unread">
+            <div class="lead brand"><span class="mi sm">smart_toy</span></div>
+            <div class="body"><div class="t">Grant request · explorador-01 · 9 → 12 tools</div><div class="s">drafted by agent · REJECT-SELF · expira 2026-12-31</div></div>
+            <div class="age">4 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item unread">
+            <div class="lead warn"><span class="mi sm">person_add</span></div>
+            <div class="body"><div class="t">Invitation · carlos@acme.ec · Analyst · acme-prod</div><div class="s">drafted by agent · aprobación humana requerida</div></div>
+            <div class="age">12 min</div>
+            <button class="btn btn-primary btn-xs act"><span class="mi sm">task_alt</span> Approve</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Reject</button>
+          </div>
+          <div class="inbox-item">
+            <div class="lead info"><span class="mi sm">forum</span></div>
+            <div class="body"><div class="t">Mention · @maria en orders#1000-1099</div><div class="s">Diego Vásquez · comentario en thread de aprobación</div></div>
+            <div class="age">1 h</div>
+            <button class="btn btn-ghost btn-xs act"><span class="mi sm">open_in_new</span> Open</button>
+          </div>
+          <div class="inbox-group">Updates & receipts</div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8847 · agents.list</div><div class="s">solo lectura · política ALLOW · sin mutación</div></div>
+            <div class="age">2 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead ok"><span class="mi sm">receipt_long</span></div>
+            <div class="body"><div class="t">Receipt r-8842 · ingest orders</div><div class="s">undo handle v1 · lineage edge activo</div></div>
+            <div class="age">5 h</div>
+          </div>
+          <div class="inbox-item">
+            <div class="lead danger"><span class="mi sm">report_problem</span></div>
+            <div class="body"><div class="t">Policy stop · explorador-01</div><div class="s">rate-limit de sitio · run detenido · revisa 06E</div></div>
+            <div class="age">1 d</div>
+          </div>
+          <div class="receipt mt12"><b>DUAL-DRIVE</b> · mismo inbox para el agente · voyant.inbox.list · cada decisión humana queda en el ledger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= screen tools · bottom sheet ================= -->
+    <div class="tool-sheet open">
+      <div class="sheet-handle">
+        <div class="grip"></div>
+        <span class="mi">widgets</span>
+        <div class="t">Tools · Streaming &amp; Alerting</div>
+        <div class="s">the controls for this screen · YACHAQ.AI drives the same tools via J4</div>
+        <div class="collapse"><span class="mi">keyboard_arrow_down</span></div>
+      </div>
+      <div class="tool-body">
+          <button class="btn btn-sm"><span class="mi sm">add</span> Nueva regla</button>
+          <button class="btn btn-sm"><span class="mi sm">notifications_off</span> Silenciar alerta</button>
+          <button class="btn btn-sm"><span class="mi sm">play_arrow</span> Reanudar consumer</button>
+          <button class="btn btn-sm"><span class="mi sm">speed</span> Ver lag</button>
+          <button class="btn btn-sm"><span class="mi sm">notifications</span> Notificar inbox</button>
+      </div>
+    </div>
+
+    <!-- ================= agent chat · bubble → big window over the screen ================= -->
+    <div class="agent-overlay hidden">
+      <div class="overlay-panel">
+        <div class="sheet-handle">
+          <div class="avatar yq"></div>
+          <div>
+            <div class="t">YACHAQ.AI</div>
+            <div class="s">chatea aquí · los cambios se ven en la pantalla de fondo</div>
+          </div>
+          <div class="win-controls">
+            <button class="btn-icon js-min"><span class="mi">remove</span></button>
+            <button class="btn-icon js-max"><span class="mi">open_in_full</span></button>
+            <button class="btn-icon js-close"><span class="mi">close</span></button>
+          </div>
+        </div>
+        <div class="sheet-body">
+            <div class="msg me">
+              <div class="avatar">TÚ</div>
+              <div class="bubble">¿Por qué hay lag en voyant.cdc.changes?</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">Lag de 12 min en el consumer <b>c-3</b>: rebalanceo tras caída de un nodo. El alert está <b>FIRING</b> y ya notificó al inbox. Silenciar o cerrar es humano.</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm ok">check_circle</span> voyant.stream.lag <span style="margin-left:auto">0.6s</span></div>
+              <div class="tool-body">topic: voyant.cdc.changes · consumer c-3 · lag 12m · cause: rebalance [inferred] · alert: FIRING</div>
+            </div>
+            <div class="msg ai">
+              <div class="avatar yq"></div>
+              <div class="bubble">
+                <div class="receipt"><b>RECEIPT</b> triage de lag · silenciar/cerrar = humano · undo = reopen alert</div>
+              </div>
+            </div>
+        </div>
+        <div class="composer">
+          <div class="input">
+            <span class="mi sm muted">auto_awesome</span>
+            <div class="txt">Pide, propón o corrige — YACHAQ.AI opera con gobernanza…</div>
+            <div class="send"><span class="mi sm">arrow_upward</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="agent-fab" aria-label="YACHAQ.AI"></button>
+  </div>
+</div>
+<script src="theme-toggle.js"></script>
+<script src="agent-dock.js"></script>
+<script src="panes.js"></script>
+</body>
+</html>
