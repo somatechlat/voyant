@@ -409,7 +409,7 @@ flowchart TD
 **Telemetry & ACs**
 | Event | AC |
 |---|---|
-| `voyant.ui.expedition.plan_approved` | AC-04-012 no tool call executes before plan approval (or auto-allow policy) |
+| `voyant.ui.expedition.plan_approved` | AC-04-012 no tool call executes before plan approval — the ONLY exception is **G-11: auto-allow may skip the plan gate only for tool calls matching a human-authored `14`-rule; the rule write itself is human-only and receipted** |
 | `voyant.ui.expedition.finding` | AC-04-013 every candidate renders an evidence badge with resolvable source link |
 | `voyant.ui.expedition.verdict` | AC-04-014 accept/reject/adjust persists per element and is reversible pre-promotion |
 | `voyant.ui.expedition.partial` | AC-04-015 unreachable sources yield partial banner, mission continues fail-closed on permission errors |
@@ -457,8 +457,7 @@ flowchart TD
 
 **Permission & tenant matrix** — promote: `write:ontology` + human role (never the agent); approve/reject: `write:approvals` holders (`apps/approvals/api.py`); auditors read + export; agents consume outcomes only (`09` §7). Tenant fail-closed per 04-3.
 
-**Agent contract** — Tools: read-only during review (`voyant.ontology.types.get`, `voyant.governance.schema`). Approval: the promotion itself is the approval artifact. Forbidden: agent self-approval (UI hides the affordance; **API-side requester≠approver guard is a
-required fix — not shipped**, see `09` AC-AG-003 + `screens/14` gap register); partial merges that skip rejected elements' audit rows; deleting rejected candidates from the expedition record.
+**Agent contract** — Tools: read-only during review (`voyant.ontology.types.get`, `voyant.governance.schema`). Approval: the promotion itself is the approval artifact. Forbidden: agent self-approval — **G-10: the API-side requester≠approver guard is a REQUIRED implementation item (same class as `14` gap a); specs claim "double enforcement REQUIRED at implementation", never "done"** (see `09` AC-AG-003 + `screens/14` gap register), and regardless of that guard the **promote affordance stays human-only**; partial merges that skip rejected elements' audit rows; deleting rejected candidates from the expedition record.
 
 **API bindings**
 | Endpoint | Use | Status |
@@ -475,6 +474,7 @@ required fix — not shipped**, see `09` AC-AG-003 + `screens/14` gap register);
 
 **Palantir traceability** — `VOY-DESIGN-08` §2 "Ontology Manager — Review ontology proposals" + §3 "Branching & merge — proposals, split diffs, single-rejection block". Must-clone: `08` §8 **#7** Branch→Proposal→Checks→Merge + **#11** Publishing/versioning + changelog diffs.
 **Why we differ:** promotion is **agent-proposed / human-committed** with evidence and eval feedback retained — Palantir has no eval gate and no evidence badges on schema diffs (`08` §9 verified gap).
+**Single-owner consumers (adjudication O-29/O-30):** schema/drift remediation proposals render the ONE shared drift/remediation card (named once; `02` connector-schema drift and `05` run/data drift are its instances) — this screen only consumes it, never a second remediation engine; every blast-radius view links to `09`'s lineage graph (`/v1/lineage/{urn}`, O-30 owner) through one shared blast-radius panel — never a second renderer.
 **Benchmark (Databricks-class)** — `research/leading-systems-benchmark.md` §2 Unity Catalog lineage "impact before change" (§2.2 class "Lineage, impact-before-change") — status `partial` (honesty: blast radius `partial`) — we exceed: REJECT-SELF (AC-AG-003) + eval feedback on rejected candidates (`08` §9: Palantir has no eval gate — verified gap).
 
 **Flows** — `VOY-DESIGN-10` **J6** (the money shot) + J1 tail.
@@ -532,6 +532,15 @@ Flows action map below.
 Ontology / Business Semantics" ("automatically created enterprise context layer… governed truth") —
 status `partial` (04 human-curated ontology + provenance exceeds; the shared semantics layer is the
 gap this panel specs).
+
+---
+
+## 04-7 · Object/action authoring parity + review flags (must-match — Palantir OMA · CR3) — `spec-only · gap`
+
+| ID | Requirement (shall) | AC | Acceptance (testable) |
+|---|---|---|---|
+| VOY-04-904 | Object-type and action authoring (04-1 builders · 04-2 action types) shall match Palantir OMA-class depth (must-match row `research/2026-12-16-exceeds-register.md` §3): typed property/link editors, action-type authoring with parameters + undo semantics, and action-log depth | AC-04-904 | Typed editors + parameter forms + undo semantics + one action-log row per execution render with `spec-only · gap` labels until the authoring UX ships |
+| VOY-04-905 | Promotion Review (04-5) and action types shall carry "Requires AI Review"-class review flags (CR3): every agent-drafted definition/action is flagged for human review before apply — matching Palantir's bar and extending it with REJECT-SELF on every draft/fix/definition | AC-04-905 | Every agent-drafted artifact renders a visible review flag; apply/promote is human-only (REJECT-SELF: hidden affordance + service DENY + denial receipt), never self-applied |
 
 ---
 

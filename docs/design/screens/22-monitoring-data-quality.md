@@ -27,7 +27,8 @@ border, tint, ok, warn, danger, info, mono, display, body) — raw hex is a gate
 
 Data Quality & Monitoring is the **trust-and-truth surface** of the platform: expectations (rules)
 check the data, an anomaly detector watches for drift, and incidents carry a human-confirmed
-lifecycle. The screen holds one non-negotiable semantics rule: **unknown ≠ 0** — a missing or
+lifecycle. The screen enforces one non-negotiable semantics rule — **`unknown ≠ 0` · stale ≠ green** —
+by **citing** invariant **N-02**, owned in `09 §8` (screens cite, never restate): a missing or
 unreachable measurement renders `unknown`/`STALE`, never zero and never `OK`. The agent triages and
 proposes; humans confirm (ack/assign/silence/close) and **sign** trust ratings. Root causes are
 always labeled for what they are (`[inferred]` when reasoned, never presented as fact).
@@ -69,7 +70,7 @@ chips name the *lane* ("agent draft", `[inferred]`), never a vendor.
 | VOY-22-002 | The anomaly panel shall state its method (`z-score + seasonal baseline 30d`), sensitivity (`z ≥ 3`) and window (`3 h`), and shall surface `known unknowns` with the semantics `unknown ≠ 0 · sin datos = STALE, nunca OK` | AC-22-002 |
 | VOY-22-003 | Incidents shall render severity (`HIGH` / `MED`), asset, delta evidence (e.g. `0.4% → 8.9% · z 4.2`), affected-asset count and the lifecycle `ack → assign → silence → close` with a per-incident timeline | AC-22-003 |
 | VOY-22-004 | The incident inspector shall render detection time, asset, root cause (labeled `[inferred]` when reasoned), owner and blast radius resolved through lineage (dashboards and shares affected) | AC-22-004 |
-| VOY-22-005 | Stale-data semantics shall be enforced product-wide on this screen: freshness breach renders `STALE`, missing measurement renders `unknown` — never `0`, never `OK` (N-02 law) | AC-22-005 |
+| VOY-22-005 | Stale/unknown rendering shall follow invariant N-02 (`09 §8` — owned there, **cited here, never restated**): freshness breach renders `STALE` (stale ≠ green), missing measurement renders `unknown` — never `0`, never `OK` | AC-22-005 |
 | VOY-22-006 | Asset trust ratings shall be **human-signed**; an agent may draft evidence for a rating but the signature affordance shall be human-only | AC-22-006 |
 | VOY-22-007 | The agent lane shall triage, propose rules and draft root causes only; `ack`, `assign`, `silence`, `close` and trust-rating signature shall be human-only and REJECT-SELF enforced | AC-22-007 |
 | VOY-22-008 | KPIs (active rules, open incidents, checks passing, median detect→ack) shall be computed only from verified feeds; failing feeds render `unavailable`/`unknown`, never fabricated numbers | AC-22-008 |
@@ -77,6 +78,13 @@ chips name the *lane* ("agent draft", `[inferred]`), never a vendor.
 | VOY-22-010 | A blast radius that includes a `DRAFT` share shall mark it `BLOCK` ("NO publicar hasta resolver") and deep-link screen 21 | AC-22-010 |
 | VOY-22-011 | Expectations, anomaly and incident bindings shall render `spec-only · gap` honesty labels (new surfaces, no verified backend); no affordance may imply a live rules engine | AC-22-011 |
 | VOY-22-012 | The nine-state matrix (§6) shall be honored; `unknown`, `stale` and `optimistic` shall be distinct from `empty` and `complete` | AC-22-012 |
+| VOY-22-013 | A **one-click freshness/completeness anomaly detection** control (Databricks match) shall attach a freshness or completeness monitor to an asset in one action, creating a visible rule instance here — agent-initiated one-click creation is a proposal (never self-activated); while no detector exists the control renders `spec-only · gap`, never a fake monitor | AC-22-013 |
+
+**Single-owner register (overlap adjudication 2026-12-16, `research/2026-12-16-overlap-adjudication.md` §2 — restated here because this screen OWNS these capabilities):**
+- **O-24 expectations/checks + incident lifecycle = THIS SCREEN.** The expectations/checks **object** and the **incident lifecycle** are owned here and the vocabulary is unified here: `PASS` / `FAIL` / `STALE` / `DROP` (VOY-22-001). `05` consumes these rule instances as build gates; `02`'s `Run checks` runs the same rule instances; `10` routes breaches. Never a second engine, never a second vocabulary (WARN/FAIL-style verdict names do not exist here).
+- **O-25 freshness signal = THIS SCREEN** (the freshness expectation). `10`'s alert rules **route its breach only** — one freshness truth source.
+- **O-26 / G-13 (both acks named in both files):** **notification-ack is owned by `10`** — an agent may ack its **OWN** notifications there; **incident** ack/close/sign is owned here and is **human-only** (VOY-22-006/007). The two acks are never conflated.
+- **O-27 incidents from ANY detector:** incidents are created here from any detector — `10` rules · `02` drift · `05` failures — and every detector **deep-links the incident created here**; there is no second incident store.
 
 ## 2. High-fidelity annotated mock (shell nav + canvas + inspector + overlays)
 
@@ -555,7 +563,7 @@ carries tenant, actor (user/agent) and lane; agent events carry `audit_id` (VOY-
 | AC-22-002 | The anomaly panel states `z-score + seasonal baseline 30d`, `z ≥ 3`, window `3 h`, and renders `known unknowns: unknown ≠ 0 · sin datos = STALE, nunca OK`. |
 | AC-22-003 | Incidents render `HIGH`/`MED` severity, delta evidence (`0.4% → 8.9% · z 4.2`), affected counts and the full `ack → assign → silence → close` lifecycle with a timeline; transitions are human-only. |
 | AC-22-004 | The inspector renders detection time, asset, owner, root cause **with its `[inferred]` marker preserved until human confirmation**, and blast radius resolved through lineage (`3 assets · 2 dashboards · 1 share`). |
-| AC-22-005 | Freshness breach renders `STALE`; missing measurements render `unknown` — never `0` and never `OK`; a failing feed renders `unavailable` with last-success time (N-02). |
+| AC-22-005 | Freshness breach renders `STALE` (stale ≠ green); missing measurements render `unknown` — never `0` and never `OK`; a failing feed renders `unavailable` with last-success time (N-02, `09 §8` — cited, never restated). |
 | AC-22-006 | Trust ratings record signer identity and timestamp from the system; the signature control is hidden/disabled for agents and a service-side DENY is enforced (REJECT-SELF). |
 | AC-22-007 | The agent can triage and propose only: `Ack`, `Assign`, `Silence`, `Close` and signature affordances are absent for the agent principal, and any attempt returns a denial receipt (AC-AG-003). |
 | AC-22-008 | KPIs are computed only from verified feeds; `checks passing` and `median detect→ack` render `unknown`/`unavailable` on feed failure — never fabricated numbers. |
@@ -563,3 +571,4 @@ carries tenant, actor (user/agent) and lane; agent events carry `audit_id` (VOY-
 | AC-22-010 | A blast radius touching a `DRAFT` share renders `BLOCK` with "NO publicar hasta resolver" and deep-links screen 21; the block lifts only on resolution evidence. |
 | AC-22-011 | Expectations/anomaly/incident bindings render `spec-only · gap`; no affordance implies a live rules engine; mock KPI exemplars never render as live metrics without a verified feed. |
 | AC-22-012 | All nine states (§6) render per spec; `unknown`, `stale`, `empty` and `complete` are visually and textually distinct; lifecycle changes are never optimistic (2xx + receipt only). |
+| AC-22-013 | The one-click freshness/completeness monitor control creates a visible rule instance + receipt; agent-initiated creation lands as `pending-approval` (never self-activated); with no detector backend the control renders `spec-only · gap` — never a fake monitor (Databricks match row). |

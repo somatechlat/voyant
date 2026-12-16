@@ -15,7 +15,7 @@
 | Agent-driven | Agent rail D acting on whatever is in view (buffer, result set, selection); tools exactly `voyant.sql`, `voyant.tables.list/columns`, `voyant.search`, `voyant.vector.search`, `voyant.ontology.objects.list/get`, `voyant.ontology.traverse`, `voyant.lineage` under grants; runs on the configured LLM (configurable, System Settings) | drafts SQL and restates it into the editor buffer, runs searches, proposes saved explorations from mission findings, pivots within granted scopes, cites deep links in answers and receipts | never executes SQL differing from the buffer the human sees without restating it (AC-03-005); non-SELECT SQL is impossible (read-only engine, server-side); never publishes/shares an exploration or a saved query (REJECT-SELF, AC-AG-003); never reveals masked-object payloads; never fabricates provenance; unpermitted tools stay invisible (fail-closed); never embeds tenant in URLs |
 | Human-driven | Monaco SQL console (`▶ Run Query`, `💾 Save`, `Share…`), Search canvas (index, filter chips, Table/Cards/Chart/Map), Explorations + Compare sets, Pivot tray + `Copy link` | author the same artifacts — run/save/share queries, index docs, save + promote explorations, compare sets, bulk actions, export CSV, create/delete links, copy deep links | `execute:sql` / `write:documents` / `write:ontology` scopes enforced as 403 hard cards; workspace share and exploration promotion pass the approval gate; policy-store down disables Run (fail-closed); tenant never rides in the URL |
 
-**Where the lanes meet:** (1) **buffer restatement gate** — agent-proposed SQL is restated in the editor before any execution; the human runs it or approves the run (`AC-03-005`), so the agent lane is legible by construction; (2) **approval gates** — `share_saved_query` with a workspace, `voyant.vector.index`, bulk actions over result sets and link create/delete all route to `/v1/approvals`, and `Approve` is hidden for the requesting agent principal (REJECT-SELF); (3) **shared receipts** — every run writes a receipt row with `query_id` provenance and agent-pivots must include the deep link in the receipt — one ledger (screen 15), two drivers, identical artifact and receipt shape.
+**Where the lanes meet:** (1) **buffer restatement gate — G-12: this law IS the gate** — agent-proposed SQL is restated in the editor before any execution and the human runs or approves the **exact buffer text** (`AC-03-005`), so the agent lane is legible by construction; when policy `approval_required` is set, a `14` approvals item is opened **for that same text** — two mechanisms, one law, never two gates; (2) **approval gates** — `share_saved_query` with a workspace, `voyant.vector.index`, bulk actions over result sets and link create/delete all route to `/v1/approvals`, and `Approve` is hidden for the requesting agent principal (REJECT-SELF); (3) **shared receipts** — every run writes a receipt row with `query_id` provenance and agent-pivots must include the deep link in the receipt — one ledger (screen 15), two drivers, identical artifact and receipt shape.
 
 ## 03-1 · SQL Console (Monaco) — `VOY-UIUX-F-03-01`
 
@@ -55,7 +55,7 @@
 |---|---|---|
 | [1] Editor card | Monaco SQL, line numbers, gutter errors | `theme.surface-card`, `theme.border`, `typography.family.mono`, `radius.lg`, `shadow.xs` |
 | [2] Results table | sortable/filterable/exportable rows | `layout.table-row-height`, `theme.text-secondary`, `theme.selection` |
-| SAVED/HISTORY rail | saved queries (own/public/shared), 20-run history | `theme.surface-sidebar`, `motion.duration.fast` |
+| SAVED/HISTORY rail | saved queries (own/public/shared) — **O-39: saved queries are owned here** (`32` owns notebook cells, `11` owns the dashboard artifact + publish gate); 20-run history | `theme.surface-sidebar`, `motion.duration.fast` |
 | Run bar | Run/Save, row count, timing, error text | `theme.brand` (Run fill), `theme.danger` (error) |
 
 **Buttons & controls / forms & fields**
@@ -134,7 +134,7 @@ flowchart LR
 | `voyant.ui.sql.save` / `.share` | AC-03-002 saved query persists and re-loads into the editor with active id |
 | `voyant.ui.sql.denied` | AC-03-003 403 renders hard denial card, never an empty result set |
 | `voyant.ui.state.degraded` | AC-03-004 policy-store outage disables Run, shows fail-closed banner |
-| `voyant.ui.sql.agent_proposed` | AC-03-005 agent-proposed SQL is restated in the buffer before any execution |
+| `voyant.ui.sql.agent_proposed` | AC-03-005 agent-proposed SQL is restated in the buffer before any execution, and only the human runs or approves that exact buffer text (G-12); policy `approval_required` adds a `14` item for that same text — never a different text |
 
 ---
 
@@ -180,7 +180,7 @@ flowchart LR
 |---|---|---|
 | Primary | `Search` | semantic + keyword hybrid |
 | Secondary | `Save exploration` | `spec-only` (see 03-3) |
-| Contextual | `Compare selected` · `Bulk action…` · `Export CSV` | ≥2 selections enable compare |
+| Contextual | `Compare selected` · `Bulk action…` · `Export CSV` | ≥2 selections enable compare; **every export routes through `21`'s governed outbound executor** (O-31: masking + expiry + usage audit is the platform export contract; the shared executor is `spec-only · gap`, named once in `21`) |
 | Field | `Search query…` (1–10 000 chars per `SearchQuery`) | Enter submits |
 | Field | `Index document…` + `Index` (today's UI) | POST index, needs `write:documents` |
 
@@ -227,7 +227,7 @@ Tenant binding fail-closed as 03-1. Object visibility obeys AEGIS/markings — r
 
 **Palantir traceability** — `VOY-DESIGN-08` §2 "Object Explorer home" (A global search, B scoped groups, C side nav favorites, E type preview + Start Exploration, F favorites), §3 "Catalog & search (Quicksearch)"; `08-PALANTIR-BENCHMARK.md` §8 must-clone **#1** discover-before-query home and **#18** Audit Explorer self-logged searches (every search is self-logged, US point 5).
 **Why we differ:** the home doubles as the **expedition landing zone** — agent missions (04-4) return their findings here; favorites and saved explorations are agent-writable under review.
-**Benchmark (Databricks-class):** §2.2 peer class "Catalog object pages + AI comments with human review" (Databricks Catalog Explorer · Atlan/Alation-class) → status **`partial`** — agent drafts, human curates; §2.1 register row "Vector search + AI functions" → **MISSING** (`spec-only · gap` — retrieval tools land under AEGIS policy per the RDP). **Where we exceed:** masked rows offer `Request access` and every search is self-logged with fail-closed masking — no silent empty list in any state.
+**Benchmark (Databricks-class):** §2.2 peer class "Catalog object pages + AI comments with human review" (Databricks Catalog Explorer · Atlan/Alation-class) → status **`partial`** — agent drafts, human curates; §2.1 register row "Vector search + AI functions" → **partial** — **one truth statement (O-41, shared with `27`): the search/indexing plane IS live** (`apps/search/api.py`: `POST …/query` → `SemanticSearchResult` + `…/index`); what is `spec-only · gap` is the **managed vector-index/RAG/AI-functions plane**, owned by **`27`** (retrieval tools land under AEGIS policy per the RDP). **Where we exceed:** masked rows offer `Request access` and every search is self-logged with fail-closed masking — no silent empty list in any state.
 
 **Flows** — `VOY-DESIGN-10` **J8** + **J1** entry.
 ```mermaid
@@ -433,6 +433,26 @@ flowchart LR
 | `voyant.ui.pivot.linked` | AC-03-013 pivot resolves linked objects of selected rows within scope |
 | `voyant.ui.deeplink.copy` / `.restore` | AC-03-014 pasted URL restores query, mode, and selection exactly |
 | `voyant.ui.deeplink.denied` | AC-03-015 recipient without access sees masked view + Request access |
+
+---
+
+**Adoption + exceeds requirements (match/exceeds rows — `research/2026-12-16-exceeds-register.md`
+§1.3, §4.1/§4.2):**
+
+| ID | Requirement (shall) | AC |
+|---|---|---|
+| VOY-03-901 | The SQL console shall offer **Instant-SQL as-you-type with CTE click-through** (MotherDuck adoption): result previews stream as the human types from read-only preview execution, and the receipted run remains the exact buffer text the human sees (G-12) | AC-03-901 |
+| VOY-03-902 | Search/exploration results shall render on a **Quiver-class typed card canvas** (Palantir adoption): each row renders as a typed object card (type, provenance, deep link) switchable with the table view — never an untyped text card | AC-03-902 |
+
+| AC | Statement |
+|---|---|
+| AC-03-901 | As-you-type previews render from read-only preview execution only; the executed + receipted query is always the restated buffer text the human approves (G-12), never the preview fragment. |
+| AC-03-902 | Typed cards render type + provenance + deep link per row and switch 1:1 with the table view; a row without a verified type renders `unknown` — never a fabricated card. |
+
+**Exceeds positioning (register §1.3):** saved **Explorations + Compare Sets + pivot-to-linked** persist
+as **governed objects with receipts** — this workbench turns mission findings into reproducible,
+human-promoted artifacts, not chat text (evidence **AC-03-012**: an agent-drafted exploration never
+becomes shared without a human decision; every version carries its changelog).
 
 ---
 

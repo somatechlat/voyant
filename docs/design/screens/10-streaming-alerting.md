@@ -169,7 +169,7 @@ Telemetry: `stream_cluster_health`, `stream_jobs_by_status{status}`, `stream_job
 | empty | "No topics observed yet" + explain that the topic/lag surface is `spec-only` pending a Kafka admin API |
 | loading | skeleton rows |
 | denied 401/403 | hard denial card with reason |
-| degraded (Kafka unreachable) | banner "stream metadata unavailable — lag unknown" with `◆ unknown`, never `0` (fail-closed honesty: unknown ≠ zero) |
+| degraded (Kafka unreachable) | banner "stream metadata unavailable — lag `unavailable`" with `◆ unknown`, never `0` (fail-closed honesty: unknown ≠ zero) — a behind consumer renders `rezago`, an unreachable lag feed renders `unavailable`, never a fabricated lag |
 | partial-data | posture card OK but lag feed stale → `◔ partial` + per-source timestamp |
 | pending-approval | none (read-only screen) |
 | conflict | two lag snapshots at different as-of times → show both timestamps |
@@ -210,7 +210,7 @@ Lag states `OK ● / WARN ▲ / CRITICAL ■ / UNKNOWN ◆` glyph + text (never 
 
 ### 2.13 Telemetry + AC
 Telemetry: `stream_topics_observed`, `stream_consumer_lag{topic,group}`, `stream_lag_snapshot_age`, `kafka_listener_tls{listener}`.
-- **AC-10-005** Lag renders only from an API response with an as-of timestamp; `unknown` never renders as `0`.
+- **AC-10-005** Lag renders only from an API response with an as-of timestamp, using the shared freshness-contract vocabulary `target lag` / `current lag` / `last refresh` (adoption; same vocabulary as `02`/`05`); a behind consumer renders `rezago`, an unreachable feed renders `unavailable` — `unknown` never renders as `0`.
 - **AC-10-006** The mTLS card reports each listener exactly as configured; the k8s `EXTERNAL:PLAINTEXT` divergence is always visible, never hidden.
 - **AC-10-007** No topic/consumer destructive control exists in the UI (none exists server-side).
 
@@ -287,7 +287,7 @@ Tools: `voyant.status`, `voyant.kpi` (metric probes). No MCP wrapper exists for 
 `POST|GET /alerting/rules` · `GET|PUT|DELETE /alerting/rules/{rule_id}` · `POST /alerting/evaluate` · `POST /alerting/check-metric` · supporting reads `GET /sensors`, `GET /sensors/{external_id}/readings|readings/latest` (metric sources), `GET /streaming/jobs/{id}/metrics` (stream metrics), `GET /admin/audit` (fire/pause history). Model truth: `Severity` info/warning/error/critical; `Status` active/paused/disabled (`alerting_models.py`).
 
 ### 3.10 Palantir traceability — `VOY-DESIGN-08 §3` (Data Health / Monitoring row)
-Parity: 30+ checks (Status/Time/Size/Content/Schema) → our metric families `spec-only` breadth; severity + escalation + auto-issues + assignees → severity ✔ live, escalation/assignees `spec-only`; alerts (notifications/email/PagerDuty/Slack/REST) → channels JSON (email/webhook ✔ live); code-level expectations (WARN/FAIL) → comparator/severity ✔. *Differ:* rules can be **proposed by agents but never self-activated** (eval/approval gate), and rule state during outages is fail-closed (stale ≠ green).
+Parity: 30+ checks (Status/Time/Size/Content/Schema) → our metric families `spec-only` breadth; severity + escalation + auto-issues + assignees → severity ✔ live, escalation/assignees `spec-only`; alerts (notifications/email/PagerDuty/Slack/REST) → channels JSON (email/webhook ✔ live); code-level expectations (WARN/FAIL) → comparator/severity ✔. *Differ:* rules can be **proposed by agents but never self-activated** (eval/approval gate), and rule state during outages is fail-closed (stale ≠ green). **O-25/O-27 detector role (single-owner):** the freshness **expectation/signal is owned by `22`** — a freshness rule here only **routes the breach** of that expectation (never a second freshness truth source), and this screen is a **detector**: when a rule fires warranting an incident, **`22` creates the incident** (from ANY detector — `10` rules · `02` drift · `05` failures) and this screen renders the notification **plus a deep link to the incident `22` creates**.
 
 ### 3.11 Flows — `VOY-DESIGN-10 J5` + Mermaid
 ```mermaid
@@ -353,6 +353,8 @@ Telemetry: `alert_rules_total{status,severity}`, `alert_eval_latency`, `alert_fi
 
 ### 4.4 Buttons & controls + forms & fields
 `Acknowledge` (`POST /alerting/notifications/{id}/acknowledge`) · `Mark read` (`PUT /notifications/{id}/read`) · `Mark all read` (`PUT /notifications/read-all`) · `Delete` (`DELETE /notifications/{id}`) · `Preferences` (`GET|PUT /notifications/preferences`: per-channel toggles) · Webhooks tab: `Create/Edit webhook` (URL, event_type, HMAC secret write-only) · `View deliveries` (`GET /webhooks/{webhook_id}/deliveries`).
+
+**O-26 single-owner + G-13 (notification-ack vs incident-ack — both names spec'd in both files):** this screen owns **notification-ack** (`Acknowledge` above) and an **agent may ack its OWN notifications** (and only those); **incident** ack/close/sign is owned by `22` and is **human-only** — never conflated, never a shared state machine.
 
 ### 4.5 State matrix
 | State | Rendering |
@@ -524,5 +526,12 @@ receipt).
 - **AC-10-901** Serving metrics render only from an API response with an as-of timestamp; `unknown` never renders as `0`; consumer names come from the response, never invented.
 - **AC-10-902** A serving SLA breach fires only on the server's evaluate decision — the UI never simulates a breach client-side (parity AC-10-010).
 - **AC-10-903** The proposing agent cannot enable its own SLA rule: affordance hidden + service DENY + denial receipt (REJECT-SELF); a denial never auto-silences other rules.
+
+**Adoption requirements (match rows — `research/2026-12-16-exceeds-register.md` §4.1/§4.2):**
+
+- **VOY-10-904** Widget-level alerts (benchmark "widget alerts" match row): a dashboard widget (screen 11) may carry an alert rule routed through the live alerting pipeline to notifications; agent-proposed widget rules stay `◔ pending` until a human enables them (human-only, REJECT-SELF parity AC-10-011), every create/enable receipted.
+- **VOY-10-905** Kestra/Kafka SLA events → dual-drive inbox (Kestra adoption): SLA events from the adopted Kestra execution plane and Kafka stream SLA breaches shall land in the dual-drive inbox (F-10-04) at parity — both lanes see the same event + delivery record; ack semantics follow O-26/G-13 (agent may ack its OWN notifications only; incident ack/close/sign stays human-only in `22`).
+- **AC-10-904** A widget alert rule renders on its widget with severity + channel and fires only on the server's evaluate decision; enabling is human-only and receipted (undo = new inverse receipt).
+- **AC-10-905** Every SLA event (Kestra or Kafka) renders in the inbox bound to a real notification + delivery record, with the `spec-only · gap` honesty label wherever no SLA-event backend is verified.
 
 **Gaps found while verifying:** (1) `infra/standalone/k8s/voyant-core.yaml` maps `EXTERNAL:PLAINTEXT` while `docker-compose.storage.yml` uses `EXTERNAL:SSL` (mTLS) — fix before any k8s GA; (2) no Kafka admin API → topics/consumer-lag stay `spec-only`; (3) `view-alerting.ts` channel list includes `log` while the model stores channels as free JSON — schema validation `spec-only`; (4) sensors have no MCP tool wrapper (REST-only), so agents read metrics through `voyant.status`/`voyant.kpi`; (5) serving-feed metrics and the `serving_sla_breach` rule type have no verified backend — `spec-only · gap` (§5.3), figures `[unverified]`.

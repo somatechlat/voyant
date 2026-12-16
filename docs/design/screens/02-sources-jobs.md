@@ -47,7 +47,7 @@ Sources & Job Center is where data **enters** the platform and where ingestion b
 │  ◉ kafka-orders    (Streaming)    │  │        Health · Lineage · Compare ★ · Time Travel ★   │ │
 │  ◉ s3-csv-drop     (CSV File)     │  ├──────────────────────────────────────────────────────┤ │
 │  ◉ api-weather     (REST API)     │  │  OVERVIEW: About · schema preview (30 cols) ·        │ │
-│  ┌ filter: [Queryable][Indexable] ┐│  │  last sync 12:04 · next 13:00 · schedule cron ───    │ │
+│  ┌ filter: [Queryable][Indexable] ┐│  │  last sync 12:04 · next — · sched gap 19 ────────    │ │
 │  │ status chips: ●ok ◐running ⚠  ││  │  HISTORY: txn h_99 ● ok 12:04 · h_98 ✖ aborted       │ │
 │  └────────────────────────────────┘│  │  (aborted txn semantics — no partial rows)           │ │
 │                                     │  └──────────────────────────────────────────────────────┘ │
@@ -79,7 +79,7 @@ Sources & Job Center is where data **enters** the platform and where ingestion b
 
 ## 4. Buttons, controls, forms
 
-**Region A/C (labels ours):** `+ Create New Source` (live, `view-sources.ts`) · `+ Create New Job` (live, `view-jobs.ts`: types `Ingest` / `Analyze`) · `Run sync` · `Cancel Job` (live) · `Download` artifact (live) · `Reset job` → `POST /admin/jobs/{id}/reset` · `Run checks` · `Open lineage` · `Delete Source` (typed confirmation `DELETE <source_id>`, destructive — parity `08 §3`) · `Retry` (live, `view-connectors.ts`) · `Save Connection` (live wizard) · `Index Document` (live, `/search/index`).
+**Region A/C (labels ours):** `+ Create New Source` (live, `view-sources.ts`) · `+ Create New Job` (live, `view-jobs.ts`: types `Ingest` / `Analyze`) · `Run sync` · `Cancel Job` (live) · `Download` artifact (live) · `Reset job` → `POST /admin/jobs/{id}/reset` · `Run checks` (**`22` rule instances** — `22` owns the expectations/checks object (O-24); this button runs that screen's rule instances against the dataset and deep-links `22`; never a second checks engine) · `Open lineage` · `Delete Source` (typed confirmation `DELETE <source_id>`, destructive — parity `08 §3`) · `Retry` (live, `view-connectors.ts`) · `Save Connection` (live wizard) · `Index Document` (live, `/search/index` — indexing truth owned by `03`, O-41).
 
 **Connector Studio ★ (labels ours):** `Draft with agent` · `Approve config` · `Reject` · `Amend` · `Bind credentials & register` (human-only) · `View policy trace` · `Preview blast radius` · `Schedule: cron picker` · `Mode: SNAPSHOT | APPEND | UPDATE` (parity `08 §3` batch sync config) · `Schema-change policy: warn | block`.
 
@@ -133,7 +133,7 @@ Sources & Job Center is where data **enters** the platform and where ingestion b
 | Connector Studio: approve config | ✔ | ✖ | ✖ | ✖ | ✖ |
 | **Bind credentials / secrets** | ✔ (human identity, never delegated) | ✖ | ✖ | ✖ | **never — hard rule (`09 §6`)** |
 | Register connector (post-bind) | ✔ | ✔ (if binding done by admin) | ✖ | ✖ | ✖ |
-| Edit schedules (`/scraper/v2/schedules`) | ✔ | ✔ (`write:jobs`) | ✖ | ✖ | `voyant.scraper.*` — approval-routed |
+| Schedule summary (read-only) | ✔ | ✔ | ✔ (read) | ✖ | `voyant.scraper.*` reads — **no second writer on `ScrapeSchedule`** |
 
 Tenant: all sources/jobs are tenant-scoped through the JWT↔`X-Tenant-ID` binding; mismatch renders the hard 403 state (never a silent empty list). A connector bound in tenant A cannot read tenant B datasets.
 
@@ -158,7 +158,7 @@ Tenant: all sources/jobs are tenant-scoped through the JWT↔`X-Tenant-ID` bindi
 | `GET /presets` · `GET /presets/{preset_name}` · `POST /presets/...` · `GET /presets/kpi-templates*` | Preset jobs / KPI templates | live |
 | `GET /discovery/services` · `GET /discovery/services/{name}` · `POST /discovery/scan` | Connector catalog + spec scan (`apps/discovery/api.py`) | live |
 | `POST /ingestion/connect` · `POST /ingestion/provision-destination` · `POST /ingestion/readings/sync` · `GET /ingestion/readings/latest|stats|rollup` | Ingestion + readings (`apps/ingestion/api.py`) | live |
-| `GET/POST/PUT/DELETE /scraper/v2/runs|schedules|exports|workflows|steps|proxies|fingerprints|agent-skills` | Scraper ops CRUD incl. schedules (`apps/scraper/api_*.py`) | live |
+| `GET/POST/PUT/DELETE /scraper/v2/runs|schedules|exports|workflows|steps|proxies|fingerprints|agent-skills` | Scraper ops CRUD incl. schedules (`apps/scraper/api_*.py`) — schedule semantics + gap owned by `19` (O-23) | live (storage) |
 | `GET /scraper/templates…` · `POST /scraper/templates/{template_id}/run` · `GET /scraper/jobs` · `GET /scraper/jobs/{job_id}/results` | Template ingestion runs | live |
 | `GET /lineage` · `GET /lineage/{urn}/upstream|downstream|impact|graph` | Lineage appears after ingestion | live |
 | `GET /versioning/datasets|refs|snapshots|manifests|runs` | Dataset history/snapshots (History tab) | live |
@@ -189,8 +189,11 @@ Tenant: all sources/jobs are tenant-scoped through the JWT↔`X-Tenant-ID` bindi
 **Benchmark (Databricks-class)** — `research/leading-systems-benchmark.md`: §2.2 peer capability
 class "Ingestion connectors, job runs" (Databricks Lakeflow-class) → status **`partial`** with honesty
 note "verified feeds only" — every job/history row must trace to an endpoint in §9 (no synthesized
-runs); §2.1 register rows: "Lakeflow Jobs + Table Update Triggers" → **MISSING** (schedules are
-storage-only, no cron runner — `spec-only · gap`, same honesty as 06e), "System tables (audit ·
+runs); §2.1 register rows: "Lakeflow Jobs + Table Update Triggers" → **MISSING** (scheduler
+storage-only — schedule rows here are **summaries + deep link to `19`**, the sole gap authority and
+`ScrapeSchedule` semantics owner (O-23); the SAME gap string as `19` is displayed verbatim:
+`spec-only · gap: scheduler not implemented (storage-only)`, next-fire `—` — no affordance here may
+imply a cron fires and there is **no second writer on `ScrapeSchedule`**), "System tables (audit ·
 billing · lineage)" → `partial` (History tab is receipts-backed but not SQL-queryable). **Where we
 exceed:** human-only credential binding is the agentic inversion neither benchmark expresses — the
 agent drafts the connector and *a human holds its secrets* (§4 exceed matrix "Agent drafts → human
@@ -348,15 +351,30 @@ sequenceDiagram
 
 **Telemetry:** `voyant.src.create|update|delete` `{source_id, type}` · `voyant.job.create` `{job_type, source_id}` · `voyant.job.cancel|reset` `{job_id}` · `voyant.job.complete` `{job_id, status:'ok'|'aborted', rows}` · `voyant.conn.draft` `{namespace, mode, schedule}` · `voyant.conn.review` `{decision:'approve'|'reject'|'amend'}` · `voyant.conn.secret_bind` `{source_id, human_actor}` (never payload values) · `voyant.conn.register` `{connector_id}` · `voyant.src.denied` `{action, role}`.
 
+**Single-owner notes (overlap adjudication 2026-12-16, `research/2026-12-16-overlap-adjudication.md` §2):**
+- **O-34 credential lifecycle split — this screen owns connector-secret bind** (the human types the
+  secret; hard rule `09 §6`): app service-principals/OIDC/rotation = **28**, credential policy =
+  **09 §6**, and every other screen has **NO credential surface** (no second rotation owner).
+- **O-29 drift/remediation card = ONE shared component** (agent root-cause → plan → human approve →
+  receipt), named once and used by all: this screen renders the **connector-schema drift instance**;
+  `05` renders the run/data-drift instance. Never a second remediation engine or receipt type.
+- **Drift policy + receipted fix restated as ONE owner:** this screen is the sole owner of the
+  connector schema-change/drift policy (`block | warn | auto-apply`) and the receipted fix flow
+  (VOY-02-902/903/904/905 below); other screens cite this owner, never restate it.
+- **O-41 search/indexing truth:** `Index Document` defers to `03` — live `apps/search` semantic +
+  index; the managed vector-index/RAG plane is `spec-only · gap` owned by `27` (one truth statement).
+
 **Wave-2 requirements (managed connector engine `spec-only · gap` — unshipped end-to-end):**
 
 | Req | Requirement (shall) | AC |
 |---|---|---|
 | VOY-02-901 | The managed connector catalog shall list CDC connectors with source class (PostgreSQL/MySQL-class) → target class (Delta-class), sync mode and watermark status, each row carrying the `spec-only · gap` marker while the engine is unshipped | AC-02-901 |
 | VOY-02-902 | Schema evolution shall render as a toggle (`block` \| `warn` \| `auto-apply`) per catalog connector; `auto-apply` is human-only and an agent call attempting it is denied `fail-closed` with a denial receipt (REJECT-SELF) | AC-02-902 |
-| VOY-02-903 | Watermark status shall render freshness/lag per connector honestly (`al día` / `rezago`) or `unavailable` — never a fabricated watermark | AC-02-903 |
-| VOY-02-904 | Feeds shall render a **drift alert** row type on schema drift: the agent proposes the fix with root cause, a human approves or rejects (REJECT-SELF, `human-only` gate), and rejection keeps the alert open | AC-02-904 |
+| VOY-02-903 | Watermark status shall render freshness/lag per connector with the freshness-contract vocabulary `target lag` / `current lag` / `last refresh`, honestly as `al día` / `rezago` or `unavailable` — never a fabricated watermark | AC-02-903 |
+| VOY-02-904 | Feeds shall render a **drift alert** row type on schema drift as the connector-schema drift instance of the ONE shared drift/remediation card (O-29): the agent proposes the fix with root cause, a human approves or rejects (REJECT-SELF, `human-only` gate), and rejection keeps the alert open | AC-02-904 |
 | VOY-02-905 | Every catalog change and drift-fix decision shall write exactly one receipt (actor, lane, before/after, undo handle); undo is a new receipt; an unreachable connector engine disables catalog + fixes `fail-closed` | AC-02-905 |
+| VOY-02-906 | A **pipe-health** panel (Snowflake adoption, `spec-only · gap` until a pipe engine exists) shall render per connector/pipe: copy history, success rates, missed-file reload and stage→pipe→table lineage; unverified feeds render `unavailable`, never fabricated rates | AC-02-906 |
+| VOY-02-907 | Freshness rendering on this screen shall use the shared freshness-contract vocabulary `target lag` / `current lag` / `last refresh` (Snowflake adoption; the same vocabulary serves `05`/`10`), with honest states `al día` / `rezago` / `unavailable` per VOY-02-903 | AC-02-907 |
 
 | AC | Acceptance criterion (testable) |
 |---|---|
@@ -376,9 +394,11 @@ sequenceDiagram
 | AC-02-014 | Keyboard-only walkthrough: create source → create job → open dataset history → open lineage → (spec) draft connector → approve → bind → register. |
 | AC-02-901 | The connector catalog panel renders each CDC connector as source class → target class + sync mode + watermark status, every row marked `spec-only · gap` while no connector engine is mounted. |
 | AC-02-902 | The schema-evolution toggle offers only `block`/`warn`/`auto-apply`; `auto-apply` requires a human decision and an agent attempt is denied `fail-closed` with a denial receipt. |
-| AC-02-903 | Watermark status renders an honest freshness/lag value or `unavailable` with last-success timestamp — never a fabricated watermark. |
+| AC-02-903 | Watermark status renders target lag / current lag / last refresh and an honest freshness state (`al día` / `rezago`) or `unavailable` with last-success timestamp — never a fabricated watermark. |
 | AC-02-904 | A detected schema drift renders a drift-alert row with the agent's proposed fix + root cause; `Approve fix` is human-only (hidden for the requesting agent — REJECT-SELF) and rejection keeps the alert open with a rejection receipt. |
 | AC-02-905 | Every catalog enable/evolution change and drift-fix decision writes exactly one receipt with actor, lane, before/after and undo handle (undo = new receipt); when the connector engine is unreachable the panel fails closed (no fake sync status). |
+| AC-02-906 | The pipe-health panel renders copy history, success rates, missed-file reload and stage→pipe→table lineage per connector/pipe, every row marked `spec-only · gap` while no pipe engine is mounted; failed feeds render `unavailable`, never fabricated rates. |
+| AC-02-907 | Every freshness rendering on this screen uses the freshness-contract vocabulary `target lag` / `current lag` / `last refresh` and honest states `al día` / `rezago` / `unavailable` (VOY-02-903) — no fabricated lag anywhere. |
 
 ---
 

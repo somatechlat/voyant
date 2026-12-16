@@ -77,7 +77,19 @@ always a new receipt — one truth, two drivers (screen 15).
 | Step fields | `step_type`, `name`, `order`, `config` (JSON), `retry_count`, `timeout_seconds` | live schema |
 | Node config | typed board per `transform_type` + `Pseudocode` toggle | `spec-only` (board UI); catalog live |
 
-**Target-state authoring ★ + compiler dry-run (`spec-only · gap`) — VOY-05-901/902:** the editor offers a **target-state** toggle (`Estado objetivo` | `Editar pasos`): a human **or** the agent declares the DESIRED table state (columns, grain, freshness) and the system derives the DAG — the declaration is the artifact, the DAG is derived (parity "agents declare target data states", benchmark row "Spark Declarative Pipelines"). Before any run the **compiler dry-run** renders derived steps, errors and warnings (`5 pasos derivados · 0 errores · 1 advertencia`) and the run stays blocked until a human presses `Ejecutar run` (**human-only gate**). Both lanes declare at parity; every declaration and derived-DAG apply is a receipt (undo = new receipt); a failed compile is `fail-closed` (nothing runs) — VOY-05-905 (receipts + fail-closed + honest `spec-only · gap` labels). Honest: no declarative compiler exists in the verified inventory — the toggle is designed-forward.
+**Target-state authoring ★ + compiler dry-run (`spec-only · gap`) — VOY-05-901/902:** the editor offers a **target-state** toggle (`Estado objetivo` | `Editar pasos`): a human **or** the agent declares the DESIRED table state (columns, grain, freshness) and the system derives the DAG — the declaration is the artifact, the DAG is derived (parity "agents declare target data states", benchmark row "Spark Declarative Pipelines"). The flow is **compile → dry-run → human publish**: the declarative compiler derives the DAG from the declaration; before any run the **compiler dry-run** renders derived steps, errors and warnings (`5 pasos derivados · 0 errores · 1 advertencia`); and the publish/run stays blocked until a human presses `Ejecutar run` (**human publish — human-only gate**; VOY-05-901/902 gate). Both lanes declare at parity; every declaration and derived-DAG apply is a receipt (undo = new receipt); a failed compile is `fail-closed` (nothing runs) — VOY-05-905 (receipts + fail-closed + honest `spec-only · gap` labels). Honest: no declarative compiler exists in the verified inventory — the toggle is designed-forward.
+
+**Adoption requirements (match rows — `research/2026-12-16-exceeds-register.md` §4.1/§4.2):**
+
+| ID | Requirement (shall) | AC |
+|---|---|---|
+| VOY-05-906 | The Pipeline Builder shall carry a **Proposals tab** (Palantir adoption) listing agent-proposed graph changes (steps/edges added, moved or removed) each with a diff and **review-before-apply** — a human applies or rejects every proposal (REJECT-SELF: the proposing agent never applies its own), and every apply is a receipt | AC-05-906 |
+| VOY-05-907 | The canvas and its YAML rendering shall stay in strict parity (edit either side and the other reflects it — never two sources of truth), and run policies (retry, timeout, SLA, admission class) shall be declared at **graph level** and inherited per step (Snowflake/IOMETE adoption) | AC-05-907 |
+
+| AC | Statement |
+|---|---|
+| AC-05-906 | Every agent-proposed graph change renders in the Proposals tab with a diff; apply is human-only and receipted; the proposing agent's apply affordance is hidden and the service DENYs (REJECT-SELF). |
+| AC-05-907 | Canvas ⇄ YAML round-trips without divergence; graph-level run policies render once at graph level with per-step inheritance visible — never silently re-declared per step. |
 
 **State matrix**
 | State | Rendering |
@@ -196,7 +208,9 @@ flowchart TD
 **Buttons & controls / forms & fields** — `Resume run` · `Backfill…` (fields: `input_refs`, `output_refs` per live `BackfillIn`) · `Cancel run` (live `POST /v1/jobs/{job_id}/cancel`) · `Download artifact` · `Create branch from run` (Dataset Preview parity `08` §3 — binds to `/v1/versioning/refs`, UI `spec-only`).
 
 **Drift-remediation card ★ (`spec-only · gap`) — VOY-05-903/904:** when a run fails or drifts, the run
-history renders a remediation card: **root cause proposed by the agent** (evidence via
+history renders the **ONE shared drift/remediation card** (O-29 — named once, used by all; this
+screen is the **run/data-drift instance**, `02` is the connector-schema drift instance): **root cause
+proposed by the agent** (evidence via
 `voyant.jobs.list` + `voyant.sql`) → **remediation plan** (regenerate contract + expectation) →
 **human approves** (`Aprobar plan`, `human-only` gate; REJECT-SELF — the agent never approves its
 own plan) → **receipt** (undo = new receipt; rejection keeps the failure open and writes a rejection
@@ -225,6 +239,7 @@ nothing auto-remediates. Honest: no remediation engine exists — `spec-only · 
 
 **Palantir traceability** — `VOY-DESIGN-08` §3 "Pipeline Builder — Deploy → Build details (Gantt progress, schedules, replay guards)" + "Dataset Preview History (per-job logs, Create branch from txn)". Must-clone: `08` §8 **#5** Dataset object page (History / Compare / Time Travel).
 **Why we differ:** replay guards are **server-enforced snapshot bindings** (`apps/versioning/runner.py`: "resume and backfill replay those bindings, not whatever the refs point at later") — Palantir documents replay guards as a builder setting; ours is a versioning invariant with UI proof.
+**Single-owner (O-28, run record/replay):** this sub-screen is the sole owner of run record/replay semantics — the snapshot-pinned `POST /v1/versioning/runs` contract (refs resolved to snapshots at trigger) is the ONE replay semantic; `19`'s `Re-run` wording aligns to pin semantics and `02`/`10` deep-link here. There is no second replay semantic (never "reuse failed inputs").
 **Benchmark (Databricks-class)** — `research/leading-systems-benchmark.md` §2.2 class "Pipeline canvas, DAG/version history (Airflow/Dagster-class)" — status `partial` (honesty: Gantt + per-node preview `spec-only`) — we exceed: replay guards are server-enforced snapshot bindings, not a builder setting.
 
 **Flows** — `VOY-DESIGN-10` **J7** tail (build) + J2 receipts.
@@ -344,7 +359,8 @@ flowchart TD
 **Compliance:** as file header. **Status:** `spec-only (enforcement UI)` — read-only contract inventory is live (`GET /v1/admin/governance/contracts`, `apps/admin_panel/api_governance.py`; expectation fields modeled in `apps/core/lib/contracts.py` ColumnContract "quality expectations"). Expectation editor + build-failing enforcement are forward (Palantir parity: "data expectations (6 types, build-failing)", `08` §3).
 
 **Purpose & user stories**
-1. As a data engineer I declare expectations per step/column (freshness, size, schema, nulls, ranges, custom) with severity WARN or FAIL.
+0. **O-24 consumer rule (single owner):** the expectations/checks **object** and the incident lifecycle are owned by **`22`** (expectations + incident lifecycle owner). This panel consumes `22`'s rule instances as **build gates**; `02`'s `Run checks` is the same rule instances; `10` routes breaches. Verdicts render `22`'s unified vocabulary `PASS` / `FAIL` / `STALE` / `DROP` (never a second verdict vocabulary) — `WARN`/`FAIL` below are the rule's **severity on breach** (`22` severity scale), not verdicts.
+1. As a data engineer I declare expectations per step/column (freshness, size, schema, nulls, ranges, custom) with severity WARN or FAIL — persisted as `22` rule instances.
 2. As a reviewer I see which expectations a proposal's checks evaluated and their verdicts.
 3. As an operator a FAIL blocks the build and explains which expectation and dataset failed.
 4. As an agent I can draft expectations from profiled data (`voyant.quality`) — human accepts.
@@ -412,7 +428,7 @@ flowchart LR
 | Event | AC |
 |---|---|
 | `voyant.ui.expectation.save` | AC-05-015 expectation persists with type/severity/target and shows last verdict |
-| `voyant.ui.expectation.evaluate` | AC-05-016 evaluation renders pass/fail/not-evaluated distinctly |
+| `voyant.ui.expectation.evaluate` | AC-05-016 evaluation renders the unified verdict vocabulary `PASS`/`FAIL`/`STALE`/`DROP` (`22`, O-24) plus `not-evaluated` distinctly |
 | `voyant.ui.expectation.block` | AC-05-017 a FAIL disables merge/build until resolved or approved downgrade |
 | `voyant.ui.expectation.agent_draft` | AC-05-018 agent-drafted expectations never auto-activate |
 
