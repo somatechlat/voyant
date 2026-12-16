@@ -149,9 +149,11 @@ until then; the `?` keyboard-help overlay lists whichever map is active (never b
 |---|---|---|
 | `⌘K` | Command palette (Navigate · Objects · Commands) | VOY-UIUX-F-00-04 |
 | `⌘⇧A` | Focus agent rail composer | VOY-UIUX-F-00-05 |
-| `⌘⇧F` | Global Freeze → **launcher of the ONE freeze command id owned by `01`** (O-01: 00 holds no freeze state machine) → typed confirmation `FREEZE <tenant-id>` — never one-stroke destructive | VOY-UIUX-F-00-06 |
-| `⌘⇧P` | Pause live streams on canvas (read-loud screens) | VOY-UIUX-F-00-07 |
-| `g` then `m` / `j` / `a` | Go to Mission Control / Jobs / Approvals (vim-style, input-safe) | VOY-UIUX-F-00-08 |
+| `⌘⇧F` | Global Freeze → **launcher of the ONE freeze command id owned by `01`** (O-01: 00 holds no freeze state machine) → typed confirmation `FREEZE <tenant-id>` — never one-stroke destructive | VOY-UIUX-F-00-04 |
+| `⌘⇧P` | Pause live streams on canvas (read-loud screens) | VOY-UIUX-F-00-05 |
+| `g` then `m` / `j` / `a` | Go to Mission Control / Jobs / Approvals (vim-style, input-safe) | VOY-UIUX-F-00-05 |
+
+**Keyboard-map ID binding (lead adjudication 2026-12-16):** the ID column binds each chord row to the requirement slot whose AC carries the obligation — `⌘K` + `⌘⇧F` (palette + freeze launcher → typed `FREEZE`) → `F-00-04`/`AC-00-004`; `⌘⇧A`/`⌘⇧P`/`g`-sequences (keymap behavior) → `F-00-05`/`AC-00-005`. `F-00-06/07/08` stay bound to `AC-00-006/007/008` (tool parity · audit · tokens) per the §13 AC table — the only complete 12↔12 map. (Earlier drafts of this table pointed `⌘⇧F`/`⌘⇧P`/`g` at `F-00-06/07/08`, colliding with the AC scheme; corrected, never renumbered.)
 
 **Pointer & focus:** every hover affordance has focus + keyboard equivalent (WCAG 2.1.1); focus ring uses `theme.light.border-focus` ≥ 2 px with 3:1 contrast (WCAG 2.4.11/1.4.11); drag is never the only path for rail reorder or table columns.
 

@@ -524,3 +524,9 @@
 
 ## 2026-12-16 — implementation plan v1 (ISO-compliant) — lead
 - docs/plans/2026-12-16-IMPLEMENTATION-PLAN.md created: WBS (16 packages), progressive+parallel dependency model (mermaid), milestones M0-M7 with PLAN-*-nn exit shalls, V&V strategy (ACs as tests), traceability (milestone -> screens -> AC ranges -> benchmark rows), honest risk register, change control + status board. Gates: ≤650, 0 model strings, 0 hex, mermaid labels clean.
+
+## 2026-12-16 — RFP screen chapters complete 36/36 + lead annex adjudication — opencode-mimo-lead
+- RA batch S00–S05 landed (116 rows); full-repo re-audit: 550 §2 rows across 36 chapters, semantic bindings verified against annex registers (word-overlap + AC-text pairing for scheme-range annexes).
+- Lead rulings on three annex defects (no IDs invented, nothing renumbered): 00 keyboard-map cells re-pointed (AC table = single binding truth); 01 slot F-01-16 retired with explicit marker; 02 wave-2 scheme line corrected to 901…-907. S00 row 004 stale dual-bind removed in the same ruling.
+- Artifact classes documented for the audit tooling: scheme-range IDs (00/01/02/12), 4-column registers where col-1 is a surface label (06/07/08/13/14/15), escaped-pipe rows breaking naive cell splits (02-016), VOY-05-901/902 combined shorthand.
+- Gates green: check_doc_truth 40/40 · verify_doc_counts OK · ≤650 lines · zero raw hex / model brands / TODOs. Implementation plan M0–M7 now active (user go-ahead 2026-12-16).

@@ -3,7 +3,7 @@
 **Compliance:** ISO/IEC/IEEE 29148:2018 · ISO 9241-11 · ISO 9241-210 · ISO/IEC 25010:2023 · WCAG 2.2 AA
 **Status:** `spec-only` as a composed screen (Mission Control does not exist in `dashboard/src` today) — **every widget binds to verified live endpoints**, and the shipped primitives it aggregates are live (`dashboard/src/views/view-agents.ts` + `view-agents-tabs.ts` fleet/latency cards + `WS /ws/agents`; `view-dashboard.ts` service health). Kill & Forensics internals (session snapshot, context-window replay, evidence pack) are **`spec-only`** and tagged per row; live kill paths (`/capsules/{id}/suspend|archive`) are called out where they exist. No endpoint in this file is invented — each was verified against the route registry mounted in `apps/core/api.py` (introspected 2026-12-15).
 **Parent docs:** `docs/design/08-PALANTIR-BENCHMARK.md` (§5 Agent Stack, §7 Audit Explorer/Control Panel, §10) · `docs/design/09-AGENTIC-ADMIN.md` (§1, §4, §8) · `docs/design/10-FLOWS.md` (J5, J1).
-**ID scheme:** requirements `VOY-UIUX-F-01-01…-18`; acceptance criteria `AC-01-001…-17`.
+**ID scheme:** requirements `VOY-UIUX-F-01-01…-15, -17, -18` (slot `-16` **retired 2026-12-16** — it had no obligation text and no AC; never renumbered); acceptance criteria `AC-01-001…-17`. Tail pairing is explicit, not parallel: `F-01-17 ↔ AC-01-016` (spend tiles read `24`/`20`, never composed here) and `F-01-18 ↔ AC-01-017` (`awaiting signal` durable suspension).
 
 ---
 

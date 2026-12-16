@@ -3,7 +3,7 @@
 **Compliance:** ISO/IEC/IEEE 29148:2018 · ISO 9241-11 · ISO 9241-210 · ISO/IEC 25010:2023 · WCAG 2.2 AA
 **Status:** `live` for Sources (`dashboard/src/views/view-sources.ts`), Job Center (`view-jobs.ts`), Connector wizard (`view-connectors.ts`) and Scraper (`view-scraper.ts`) — all backed by verified endpoints below. **Connector Studio (agent-drafted connectors, §6) is `spec-only` (forward screen)** and tagged per row. Dataset-history parity widgets (Compare, Time Travel) are `spec-only`. All endpoints verified against the route registry mounted in `apps/core/api.py` (introspected 2026-12-15).
 **Parent docs:** `docs/design/08-PALANTIR-BENCHMARK.md` (§3 Data integration, §10) · `docs/design/09-AGENTIC-ADMIN.md` (§6, §8) · `docs/design/10-FLOWS.md` (J4, J7).
-**ID scheme:** requirements `VOY-UIUX-F-02-01…-14` (wave 2: `VOY-02-901…-905`); acceptance criteria `AC-02-001…-14` (wave 2: `AC-02-901…-905`).
+**ID scheme:** requirements `VOY-UIUX-F-02-01…-14` (wave 2: `VOY-02-901…-907`); acceptance criteria `AC-02-001…-14` (wave 2: `AC-02-901…-907`). (Scheme line corrected 2026-12-16 — it read `-901…-905` while the register below instantiates `VOY-02-906/907` ↔ `AC-02-906/907`; the register was always 7 rows.)
 
 ---
 
