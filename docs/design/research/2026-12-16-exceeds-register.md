@@ -4,8 +4,8 @@ Status: `active · RFP-phase input` · Purpose: the single inventory of **where 
 than each best-in-class competitor, where it must still MATCH, and the honesty corrections where
 our own earlier claims were wrong. Compiled from the competitive studies of 2026-12-16
 (`research/competitive/CR2…CR7` + `research/leading-systems-benchmark.md` + `08-PALANTIR-BENCHMARK.md`);
-vendor deep-dives (Palantir ×2 · Databricks ×2 · Kestra · Snowflake · MotherDuck) append to §4/§1
-as they land.
+the vendor deep-dive wave (Palantir ×2 · Databricks ×2 · Kestra · Snowflake · MotherDuck/DuckDB ·
+IOMETE — 15 studies total, 250+ screenshots viewed) is consolidated in §4 (all COMPLETE).
 
 ## 0. LAW — features are copied, CODE is never copied
 
@@ -108,19 +108,64 @@ Format: capability | the vendor best we measured | why Voyant is better | eviden
 | Palantir OMA object-type admin + Action Log depth | Palantir | match object/action authoring UX in 04 | CR3 |
 | Identity provenance UX (per-identifier, link provenance, consolidation KPI) | Segment/Adobe/Salesforce | match in 30 inspector | CR7 delta 5 |
 
-## 4. PENDING study slots (append rows as studies land — nothing here is claimed yet)
+## 4. Study wave results — 15 of 15 COMPLETE (2026-12-16)
 
-| Study | Scope | Status |
+| Study | Screens | Shots viewed | One-line verdict | Doc |
+|---|---|---|---|---|
+| CR1 agent & mission | 00/01/07/08/24 | 25 | eval-gated activation = confirmed exceed (zero vendor gates on eval); budget enforcement = must-match | competitive/CR1 |
+| CR2 governance & admin | 09/12–18 | 28 | both vendors HAVE approval inboxes — our delta is ONE queue for all decisions + receipts | competitive/CR2 |
+| CR3 data ops | 02–05/10/19/20/22 | 13 | remediation cards = open water; Palantir "Requires AI Review" is the bar we beat | competitive/CR3 |
+| CR4 web data suite | 06 suite | 5 | Octoparse HAS agent lanes (zero HITL) — our gates are the delta | competitive/CR4 |
+| CR5 expansion | 23/25–28 | 18 | no vendor eval-gates deploys — CRUCIBLE unique; Lakebase raw features = must-match | competitive/CR5 |
+| CR6 collab & security | 11/21/29/30/31/32 | 24 | Databricks clean rooms gate CODE not OUTPUT — k-anonymity release wins | competitive/CR6 |
+| CR7 CDP market | 30 | 10 | no CDP has merge approval, DSR clocks, or per-cell consent | competitive/CR7 |
+| V1 Palantir Foundry core | 02/03/05/09/11/15/19/21/22/32 | 20 | Quiver card canvas · Pipeline Proposals tab · live workflow debugger = best authoring UX seen | vendor/palantir-foundry-core |
+| V2 Palantir AIP + Gotham | 01/07/08/14/24/28/29 | 18 | staged actions · proposal-review screen · trace→lineage = adopt; our 14/15/29 have NO Palantir equivalent | vendor/palantir-aip-gotham |
+| V3 Databricks platform core | 02/03/05/09–12/19–23/31/32 | 18 | RBAC-not-HITL except clean-room approval runs + listing requests; undo = snapshot/git never receipts | vendor/databricks-platform-core |
+| V4 Databricks AI stack | 03/07/08/24–27 | 20 | ASK guardrail verdict · scorer UI · trace waterfall · budgets block-usage = adopt; HITL opt-in vs our constitutional | vendor/databricks-ai-stack |
+| Kestra adoption | 19/06e/10/20 | 10 | **ADOPTED** — 10 ADOPT / 11 ADAPT / 4 BUILD; Apache-2.0 core verified | vendor/kestra-adoption-study |
+| Snowflake platform | 02/05/19/21/25/31 | 20 | IS_AGENT_ACTIVATED agent-aware policy + freshness contracts + Pareto eval UI = adopt | vendor/snowflake-platform |
+| MotherDuck + DuckDB | 03/11/19/20/23/27 | 16 | Flights scheduler that FIRES · Instant SQL · hypertenancy cost isolation; RBAC-lite gap register | vendor/motherduck-duckdb |
+| IOMETE K8s lakehouse | 05/09/19/20/22 | 12 | admission-controlled scheduling · pre-flight risk rating · plan-level policy enforcement | vendor/iomete-k8s-lakehouse |
+
+### 4.1 Adoption decisions (features, NEVER code — VOY-EXC-LAW-01/02)
+
+| Decision | Source | Effect on the build |
 |---|---|---|
-| CR1 agent & mission cluster (00/01/07/08/24) | Agent Bricks · Unity AI Gateway vs AIP Agent Studio | in flight |
-| CR6 collaboration & security (11/21/29/30/31/32) | Clean Rooms · Delta Sharing · Gotham SIEM | in flight |
-| V1 Palantir Foundry core deep-dive | full Foundry surface, ≥15 screenshots | in flight |
-| V2 Palantir AIP + Gotham deep-dive | full agentic stack, ≥15 screenshots | in flight |
-| V3 Databricks platform core deep-dive | full console surface, ≥15 screenshots | in flight |
-| V4 Databricks AI stack deep-dive | Agent Bricks · Gateway · MLflow · Serving | in flight |
-| Kestra adoption study | ADOPT/ADAPT/BUILD matrix (scheduler gap!) | in flight |
-| Snowflake study | full platform + adoption ideas | in flight |
-| MotherDuck + DuckDB study | hybrid execution + DuckDB adoption ideas | in flight |
+| **Kestra Apache-2.0 execution plane ADOPTED as a Voyant dependency** | Kestra study | PKG-W1 becomes an adapter package; 19/06e schedules become REAL; trigger-enable = approval item; Vault-only secrets; Kestra UI never embedded (D-02) |
+| DuckDB embedded engine for the Tauri desktop + dual-execution local/cloud routing | MotherDuck/DuckDB | 20/23 |
+| Lane-aware AEGIS policy class (Snowflake `IS_AGENT_ACTIVATED` pattern) | Snowflake | 09 · makes D-01 enforceable at policy level |
+| Admission-controlled scheduling + pre-flight risk rating + plan-level policy enforcement | IOMETE | 19/07/09 |
+| In-flight agent interrupt on `ASK`-style guardrail verdict | V4 | 07/24 |
+| Proposal-review screen + staged-by-default actions + graduated auto-close | V2 | 14/01 target shape |
+| Quiver-style typed card canvas + Pipeline Proposals tab + workflow live debugger | V1 | 03/11 · 05 · 07/24 |
+| `llms.txt` + `.md` screen-spec mirrors for agent-readable docs | Snowflake | docs |
+
+### 4.2 Consolidated best-of-each picks (RFP must-match rows added to §3)
+
+| Pick | Source | Target |
+|---|---|---|
+| Real firing-scheduler semantics: next-fire, runs history, version-pinned runs | Kestra + Snowflake Tasks + Flights + IOMETE (4 vendors agree) | 19/06e |
+| Runs matrix + Gantt + error taxonomy + repair semantics | Databricks + Kestra | 19 |
+| Budget enforcement: block-usage, per-user/agent thresholds, webhooks | Databricks + MotherDuck | 12/24 |
+| Column-level lineage + permission-filtered audit views | Databricks + Palantir | 09/15 |
+| Auto-classification scan → tags → policy loop | Databricks + Snowflake + IOMETE | 09 |
+| Plan-before-execute agent contract w/ risk rating | IOMETE + Databricks ASK | 07 |
+| Scorer dialog + built-in judges + pass/fail scorecards + Pareto cost-vs-quality | Databricks + Snowflake | 08/26 |
+| Trace waterfall + feedback column + trace→data-version lineage | Databricks + Palantir | 24 |
+| IDP side-by-side + per-field citations + Generate Schema + review tables | Databricks + Snowflake | 25 |
+| Registry alias chips + deploy approval w/ activity log + named versions | Databricks + Snowflake | 26 |
+| Retrieval-quality eval loop | Databricks | 27 |
+| Marketplace packaging: versioned products, drafts, install counts, multi-store | Palantir Foundry | 21/06f |
+| Export semantic modes: mirror / incremental / truncate-on-snapshot | Palantir Foundry | 02/21 |
+| Freshness-contract vocabulary: target lag / current lag / last refresh | Snowflake | 05/10 |
+| Pipe health page: copy history, success rates, missed-file reload | Snowflake | 02 |
+| Instant SQL as-you-type w/ CTE click-through | MotherDuck | 03/32 |
+| Per-principal isolated compute + agent cost isolation | MotherDuck | 20/24 |
+| Snapshot / PITR / UNDROP taxonomy | MotherDuck + Databricks Lakebase | 23 |
+| Clean-room policy vocabulary: DP budgets, template security scans | Snowflake | 31 (keep raw-rows-never-leave) |
+| Env-separated release mgmt: dev→test→prod promotion | Palantir Foundry | 05/21 |
+| Live workflow debugger: preview on a real object, watch its path | Palantir Foundry | 07/19/24 |
 
 ## 5. Screen-prune note (user mandate: screens are PRUNED after the study)
 
@@ -132,6 +177,10 @@ in the docs only, before the RFP is finalized. **No code.**
 
 ## 6. Changelog
 
+- 2026-12-16 · v2 · CONSOLIDATED: all 15 studies complete. §4 rewritten as the study-wave results
+  (15 rows), §4.1 adoption decisions (Kestra execution plane ADOPTED per user mandate "use what
+  they already built"), §4.2 consolidated best-of-each picks (21 must-match rows). Benchmark §2.1
+  dead-path sync recorded (6 paths → live replacements).
 - 2026-12-16 · v1 · created (sources: CR2/CR3/CR4/CR5/CR7 + benchmark §2.1/§2.1a/§2.2 + Palantir
   §8 + Audits A–D). 30 exceeds rows · 6 honesty corrections · 10 must-match rows · 9 pending
   studies. Law §0 recorded per user mandate ("we copy the FEATURES, we do not copy the CODE").

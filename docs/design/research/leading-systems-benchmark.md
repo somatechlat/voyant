@@ -67,6 +67,12 @@ governs it.
 
 ### 2.1 Databricks missing-features register (2026 surface, [verified] via docs fetch 2026-12)
 
+> **2026-12-16 sync:** six docs paths cited below are dead (404/moved): `/en/mlflow3/index.html`,
+> `/aws/en/agents/evaluate-improve.html`, `/aws/en/mlflow/genai/eval-monitor/evaluate-app.html`,
+> `/aws/en/document-ai`, `/aws/en/document-intelligence`, `/aws/en/machine-learning/feature-serving`.
+> Live replacements: `/aws/en/mlflow3/genai/*`, `/aws/en/agents/*`, `/aws/en/generative-ai/agent-bricks/*`.
+> Full correction log: `competitive/vendor/databricks-ai-stack.md` (D24 + Corrections section).
+
 What Databricks ships that Voyant does **not** have today. Statuses: `live` · `partial` ·
 `spec-only` · `MISSING` (decided, unshipped). This is the honest gap list behind the "exceeds"
 claim — the RFP must close the `MISSING` rows. *Wave 2 (2026-12-16): screens **23–32** issued
