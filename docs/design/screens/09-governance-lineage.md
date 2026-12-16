@@ -16,7 +16,9 @@
 | Agent-driven | Agent rail on every sub-screen + governed tools (`voyant.governance.schema`, `voyant.quotas.tiers\|usage\|limits`, `voyant.tables.list\|columns`, `voyant.status`, `voyant.lineage`, `voyant.search`, `voyant.sql`) via `POST /v1/mcp-gateway/tools/call`; discovery `GET /v1/mcp-gateway/tools/list` — unpermitted invisible | drafts policy/quota changes; simulates its own scope (`/abac/evaluate`, `/rls/check`, `/cell-security/check` self-scope only); explains lineage paths (J8); drafts DSR reply packages; pins evidence figures | never approves its own policy/grant — REJECT-SELF (AC-AG-003); never flips `enforce` on its own scope; never executes erasure; never mutates/truncates audit; never fabricates edges, figures or badges; audit-log reads consume outcomes only (F-09-02) |
 | Human-driven | Policy lattice + Simulate · Audit Explorer · Lineage ops console · Sovereignty Console · Provenance ledger | authors the same policies/quota changes; deletes policies (typed confirm); sets quota tier; exports evidence packs; starts erasure (`write:governance`, DPO); approves transfer exceptions; saves/shares graph views; pins/challenges figures | same artifacts and the same receipts at parity; secrets/credentials human-only; legal wording never silently truncated; receipts are append-only for everyone |
 
-**Where the lanes meet:** (1) **approval gates** — policy writes, `voyant.quotas.set_tier`, grant changes and transfer-exception requests arrive `pending-approval` in Approvals Inbox (screen 14); DSR replies are agent-drafted but a human approves the send; erasure execution is human-only (DPO). (2) **shared receipts** — both lanes write the same receipts (`audit_id`, before/after, lineage edges) into the one ledger (screen 15); the emitter records what actually ran, including failed calls. Agent analysis runs on **LLM (configurable, System Settings)** — no model branding anywhere (VOY-UIUX-D-02).
+**Where the lanes meet:** (1) **approval gates** — policy writes, `voyant.quotas.set_tier`, grant changes and transfer-exception requests arrive `pending-approval` in Approvals Inbox (screen 14); DSR replies are agent-drafted but a human approves the send — routed through 14 as a `data_export`-class item (G-09); erasure execution is human-only (DPO). (2) **shared receipts** — both lanes write the same receipts (`audit_id`, before/after, lineage edges) into the one ledger (screen 15); the emitter records what actually ran, including failed calls. Agent analysis runs on **LLM (configurable, System Settings)** — no model branding anywhere (VOY-UIUX-D-02).
+
+**Ownership (adjudication 2026-12-16):** **policy authoring / ABAC builder is owned here (O-16)** — screen 13 is verdict-only ("why can't X see this") and screen 14's rule-promotion writes *this hub's* policy artifact; **quota tier renders read-only here (O-10)** — the sole write is screen 12 (`POST /governance/quotas/set-tier`); **evidence-pack export is owned by screen 15 (O-15)** — the export affordances in F-09-02/03/05 are request entry points.
 
 ### 1.1 Purpose + user stories
 1. Tenant admin: see every governance layer (RBAC, ABAC, RLS, masks, cell security, classifications, quotas) in one hub — "who can see what, and why" answered in one place.
@@ -52,7 +54,7 @@
 | C Agent rail | plan preview, tool calls, approvals | `layout.detail-panel-width`, `shadow.glass` |
 
 ### 1.4 Buttons & controls + forms & fields
-`New policy` (layer ∈ {RLS, mask, cell, ABAC, classification}, effect ∈ {allow, deny, mask}, scope table/column/group, level, enforcement ∈ {monitor, enforce}) · `Simulate` (→ `POST /governance/abac/evaluate` or `rls/check` / `cell-security/check`) · per-row `Edit` / `Delete` (typed confirm `DELETE <policy-id>`) · `Set quota tier` (`POST /governance/quotas/set-tier`) · `Browse` (Catalog → `GET /sql/tables` + columns) · raw policy JSON in `<voyant-monaco-editor>`.
+`New policy` (layer ∈ {RLS, mask, cell, ABAC, classification}, effect ∈ {allow, deny, mask}, scope table/column/group, level, enforcement ∈ {monitor, enforce}) · `Simulate` (→ `POST /governance/abac/evaluate` or `rls/check` / `cell-security/check`) · per-row `Edit` / `Delete` (typed confirm `DELETE <policy-id>`) · Quota tier renders **read-only** here with `Edit tier` deep link → screen **12** (sole write owner, O-10) · `Browse` (Catalog → `GET /sql/tables` + columns) · raw policy JSON in `<voyant-monaco-editor>`.
 
 ### 1.5 State matrix (all 9 states, fail-closed)
 | State | Rendering |
@@ -76,7 +78,7 @@ Row click → detail drawer · `Enter` open · `Esc` close (`voyant:escape`, rea
 | Read lattice | ✔ | own charter scope | ✔ | own effective policies only |
 | Create/update policy | ✔ `write:governance` | request only | ✖ | request only (never self-grant, `09 AC-AG-003`) |
 | Delete policy | ✔ + typed confirm | ✖ | ✖ | ✖ |
-| Set quota tier | ✔ | ✖ | ✖ | ✖ |
+| Set quota tier | read-only here — `Edit tier` deep link → 12 (O-10) | ✖ | ✖ | ✖ |
 | Simulate | ✔ | ✔ own scope | ✔ | ✔ self-scope only |
 
 Tenant binding: every route resolves `tenant_id` (`apps/core/middleware.get_tenant_id`); JWT ↔ `X-Tenant-ID` mismatch → 403 hard denial.
@@ -84,7 +86,7 @@ Tenant binding: every route resolves `tenant_id` (`apps/core/middleware.get_tena
 ### 1.8 AGENT CONTRACT
 - **Tools (verified names in `apps/mcp`):** `voyant.governance.schema`, `voyant.quotas.tiers`,
   `voyant.quotas.usage`, `voyant.quotas.limits`, `voyant.tables.list`, `voyant.tables.columns`, `voyant.status`. Discovery is permission-filtered: `GET /v1/mcp-gateway/tools/list` returns only executable tools; unpermitted tools are **not rendered**.
-- **Approval-required:** policy writes, `voyant.quotas.set_tier`, grant changes (→ Approvals Inbox, `09 §3`).
+- **Approval-required:** policy writes, `voyant.quotas.set_tier` (executed on screen 12, O-10), grant changes (→ Approvals Inbox, `09 §3`).
 - **Forbidden:** agent approving its own policy/grant; flipping `enforce` on its own scope; silencing
   audit; rendering a tool the gateway would deny.
 
@@ -112,7 +114,22 @@ Telemetry: `gov_policy_view{layer}`, `gov_policy_write{effect,outcome}`, `gov_si
 - **AC-09-002** Policy-store outage renders the degraded banner + DENY chips within one request; no optimistic rows.
 - **AC-09-003** Every write produces a matching `/admin/audit` entry within 1 request; the toast cites the audit action string.
 - **AC-09-004** `Simulate` returns the engine verdict with policy reference and reason.
-- **AC-09-005** Quota tier change is blocked for non-admins at API and the affordance is hidden.
+- **AC-09-005** Quota tier renders read-only in this hub (O-10); the write affordance and `POST /governance/quotas/set-tier` live in screen 12 (deep-linked), where the change is blocked for non-admins at API and the affordance is hidden.
+
+**Requirements added (adjudication 2026-12-16 · must-match `research/2026-12-16-exceeds-register.md` §4.2):**
+- **VOY-UIUX-F-09-06** — *Lane-aware AEGIS policy class:* every policy SHALL branch on human vs agent
+  execution (Snowflake `IS_AGENT_ACTIVATED` (SYS_CONTEXT) pattern,
+  `research/competitive/vendor/snowflake-platform.md` §12): the decision input carries the execution
+  lane, so a policy may allow a human while denying, masking or escalating the same call from an
+  agent. → **AC-09-022** Every `/abac/evaluate` · `/rls/check` · `/cell-security/check` verdict
+  rendered here shows the lane (human/agent) it was computed for, and a lane-aware policy renders its
+  branch; an agent-lane verdict is never inferred from a human-lane simulation (N-02 parity).
+- **VOY-UIUX-F-09-07** — *Auto-classification scan (must-match):* a scheduled scan SHALL propose
+  classifications with explicit auto-tag states (`proposed`/`confirmed`/`rejected`) and per-class
+  exposure counts bound to this hub's `VOY-UIUX-F-09-01` classifications; auto-tags never silently
+  override a human classification and every scan writes a receipt. → **AC-09-023** The
+  classifications tab renders auto-tag state + per-class exposure counts per scan; a scan result is
+  never shown as a confirmed classification without a human confirmation receipt.
 
 
 ## 2. VOY-UIUX-F-09-02 — Audit Explorer
@@ -124,7 +141,7 @@ Telemetry: `gov_policy_view{layer}`, `gov_policy_write{effect,outcome}`, `gov_si
 2. Auditor: open one event → before/after details, IP, tenant, policy trace.
 3. Compliance officer: prove agent actions were audited with receipts (J5 forensics).
 4. Privacy officer: prove DSR/erasure actions are themselves auditable.
-5. Any user: trust "empty ≠ no activity" — freshness stated next to empty results.
+5. Any user: empty-result honesty — freshness stated next to empty results (invariant **N-02** `02 §5`, cited here — never restated).
 
 ### 2.2 Annotated mock — canvas: filtered log
 ```
@@ -144,14 +161,14 @@ Telemetry: `gov_policy_view{layer}`, `gov_policy_write{effect,outcome}`, `gov_si
 ### 2.3 Layout regions (→ tokens)
 | Region | Content | Tokens |
 |---|---|---|
-| A Header + freshness note | count, "data as of …" (empty ≠ no activity) | `typography.size.caption`, `theme.light.text-muted` |
+| A Header + freshness note | count, "data as of …" (empty-result honesty — cites **N-02** `02 §5`) | `typography.size.caption`, `theme.light.text-muted` |
 | B Filter sidebar | action/actor/resource/outcome/time (live params) | `theme.light.surface-card`, `layout.sidebar-collapsed` ≤`breakpoint.lg` |
 | C Charts (spec-only) | log frequency + outcome split | `viz.1`…`viz.12`, `voyant-chart` |
 | D Logs table | 100 rows/page (Palantir parity) | `layout.table-row-height`, `typography.family.mono` |
 | E Detail drawer | JSON + policy trace + lineage deep-link | `layout.detail-panel-width`, `zIndex.overlay` |
 
 ### 2.4 Buttons & controls + forms & fields
-`Refresh` · `Export evidence pack` (`spec-only`; J5) · `Reset filters` · `Copy event ID` · right-click include/exclude value, pivot by actor (`08 §7` parity). Filters map 1:1 to live params: `action`, `actor`, `resource_type`, `tenant_id`, `limit`.
+`Refresh` · `Export evidence pack` (request entry point → screen **15** owns the pack: receipt + policy trace + lineage subgraph — O-15; `spec-only` until 15's pack ships) · `Reset filters` · `Copy event ID` · right-click include/exclude value, pivot by actor (`08 §7` parity). Filters map 1:1 to live params: `action`, `actor`, `resource_type`, `tenant_id`, `limit`. Receipt-diff/undo rendering for a row is screen **15**'s on this same feed (O-14) — deep link, never a second renderer here.
 
 ### 2.5 State matrix
 | State | Rendering |
@@ -180,7 +197,7 @@ Telemetry: `gov_policy_view{layer}`, `gov_policy_write{effect,outcome}`, `gov_si
 Tools: `voyant.status`, `voyant.lineage` (jump to lineage of a resource). Approval-required: none (read-only). Forbidden: mutating or truncating audit; the rail here is read-only-summarize; any write attempt is denied by `require_permission`.
 
 ### 2.9 API bindings (verified)
-`GET /admin/audit?limit&action&actor&resource_type&tenant_id` → `AuditLogItem[]` (`apps/admin_panel/api_ontology.py`, reads `apps.core.models.AuditLog`) · deep-links to `GET /lineage/{urn}/upstream|downstream|graph` and `GET /approvals` · `spec-only`: audit charts (counts derived client-side), sessions tab, evidence-pack export (J5).
+`GET /admin/audit?limit&action&actor&resource_type&tenant_id` → `AuditLogItem[]` (`apps/admin_panel/api_ontology.py`, reads `apps.core.models.AuditLog`) · deep-links to `GET /lineage/{urn}/upstream|downstream|graph` and `GET /approvals` · `spec-only`: audit charts (counts derived client-side), sessions tab, evidence-pack export (J5 — owned by **15**, O-15; entry point here).
 
 ### 2.10 Palantir traceability — `VOY-DESIGN-08 §7`
 Audit Explorer [Beta]: filter sidebar ✔ (live); charts + detail + sessions + self-logged searches `spec-only`; 100 rows/page ✔ (live `limit`); empty≠no activity ✔ specified. *Differ:* every agent tool call is audited at the gateway (`_record_attempt`, `_emit_invocation_lineage` in `apps/mcp/gateway.py`) — we audit the operator (the agent) as a first-class actor.
@@ -282,7 +299,7 @@ Shift+drag select · `f` fit · `+/-` zoom · `u`/`d` walk upstream/downstream �
 |---|---|---|---|---|
 | Read graph/traversal/impact | ✔ | ✔ | ✔ | ✔ read tools |
 | Save/share views | ✔ | ✔ | ✔ | ✖ |
-| Export evidence | ✔ | ✔ | ✔ | request-only |
+| Export evidence | ✔ | ✔ | ✔ entry point → 15 (O-15) | request-only |
 | Mutate lineage | only via emitting subsystems (writes create edges) — no direct edit UI | — | — | via governed tools only |
 
 ### 3.9 AGENT CONTRACT
@@ -353,7 +370,7 @@ Telemetry: `lineage_graph_load_ms`, `lineage_nodes_rendered`, `lineage_color_mod
 | C Agent rail | drafts only; human approves sends | `shadow.glass` |
 
 ### 4.4 Buttons & controls + forms & fields
-`New request` (right ∈ {access, rectification, erasure, portability, objection, restriction, suspension}, subject ref, jurisdiction) · `Start erasure` (**live** → `POST /governance/gdpr/delete {user_id}`, `write:governance`) · `Track workflow` (**live** → `GET /governance/gdpr/status/ {workflow_id}`) · `Approve send` / `Request info` (spec-only mailbox) · Consent tab: lawful-basis picker per activity (contract/legal obligation/consent/legitimate interest) · Retention tab: TTL editor (basis: `retention_days` exists on the governance classification model) · Transfers tab: `Request exception` (never auto-approved).
+`New request` (right ∈ {access, rectification, erasure, portability, objection, restriction, suspension}, subject ref, jurisdiction) · `Start erasure` (**live** → `POST /governance/gdpr/delete {user_id}`, `write:governance`) · `Track workflow` (**live** → `GET /governance/gdpr/status/ {workflow_id}`) · `Approve send` (routes the reply package through Approvals Inbox as a **`data_export`-class item** — G-09, the reply contains subject data; screen 14 owns the queue) / `Request info` (spec-only mailbox) · Consent tab: lawful-basis picker per activity (contract/legal obligation/consent/legitimate interest) · Retention tab: TTL editor (basis: `retention_days` exists on the governance classification model) · Transfers tab: `Request exception` (never auto-approved).
 
 ### 4.5 State matrix
 | State | Rendering |
@@ -377,11 +394,11 @@ Telemetry: `lineage_graph_load_ms`, `lineage_nodes_rendered`, `lineage_color_mod
 | Create DSR ticket | ✔ | ✔ | ✖ | draft only |
 | Start erasure (`/governance/gdpr/delete`) | ✔ `write:governance` | ✖ | ✖ | ✖ (approval-required) |
 | View certificates/reports | ✔ | ✔ | ✔ | ✖ |
-| Approve transfer exception | ✔ (+ second approver, spec-only) | ✖ | ✖ | ✖ never |
+| Approve transfer exception | ✔ (single approver — no co-approval display, G-04) | ✖ | ✖ | ✖ never |
 | Edit retention clocks | ✔ | request | ✖ | request |
 
 ### 4.8 AGENT CONTRACT
-Tools: `voyant.status` (workflow/job status), `voyant.search` (locate subject data), `voyant.lineage` (which stores hold subject data). Approval-required: erasure execution, response send, transfer exception. **Forbidden:** executing erasure; seeing secrets; approving its own draft; claiming a request complete without the workflow certificate.
+Tools: `voyant.status` (workflow/job status), `voyant.search` (locate subject data), `voyant.lineage` (which stores hold subject data). Approval-required: erasure execution, response send (**`data_export`-class item in 14**, G-09), transfer exception. **Forbidden:** executing erasure; seeing secrets; approving its own draft; claiming a request complete without the workflow certificate.
 
 ### 4.9 API bindings
 Live: `POST /governance/gdpr/delete` (Temporal `GDPRDeletionWorkflow`, returns `workflow_id`) · `GET /governance/gdpr/status/{workflow_id}` (status + deletion report incl. certificate path) · supporting reads `GET /lineage/{urn}/upstream` (data-location mapping), `GET /admin/audit`, `GET /governance/classifications`. `spec-only (M3)`: DSR ticket store/queue, consent ledger, retention-clock scheduler, transfer register/ROPA/DPIA, residency map — verified absent today.
@@ -450,7 +467,7 @@ Telemetry: `dsr_open_count{right}`, `dsr_sla_remaining_hours`, `gdpr_workflow_du
 | C Agent rail | answer composition + challenge actions | `shadow.glass` |
 
 ### 5.4 Buttons & controls + forms & fields
-`Copy citation` (structured: record id, query hash, timestamp) · `Open raw source` (deep link to `/sql` or source detail) · `Walk upstream` (→ F-09-03) · `Export pack` (`spec-only`) · `Challenge` (`trust`, `recompute`, `report issue`) · badge filter by evidence class (record · query · transform · agent step).
+`Copy citation` (structured: record id, query hash, timestamp) · `Open raw source` (deep link to `/sql` or source detail) · `Walk upstream` (→ F-09-03) · `Export pack` (request entry point → screen **15** owns the evidence pack, O-15; `spec-only`) · `Challenge` (`trust`, `recompute`, `report issue`) · badge filter by evidence class (record · query · transform · agent step).
 
 ### 5.5 State matrix
 | State | Rendering |
@@ -480,7 +497,7 @@ Telemetry: `dsr_open_count{right}`, `dsr_sla_remaining_hours`, `gdpr_workflow_du
 Tools: `voyant.sql`, `voyant.search`, `voyant.kpi`, `voyant.kpi_templates.render`, `voyant.lineage`, `voyant.artifact`. Approval-required: evidence export; publishing a sourced figure to a shared dashboard. Forbidden: asserting a number without resolvable badges; editing/removing badges; citing a record the caller cannot read (render `redacted` instead — do not leak existence).
 
 ### 5.9 API bindings (verified live)
-Evidence reads: `POST /sql/query` (executed SQL text = query proof) · `GET /sql/tables`, `GET /sql/tables/{table}/columns` · `GET /lineage/{urn}/upstream|downstream|graph|impact` (derivation chain) · `GET /governance/schema/{urn}` · `GET /search` · `POST /presets/kpi-templates/{template_name}/render` (KPI derivation) · `GET /admin/audit` (actor + policy decision per step) · `GET /approvals`. `spec-only (M3)`: the badge store/ledger itself, recompute engine, export pack.
+Evidence reads: `POST /sql/query` (executed SQL text = query proof) · `GET /sql/tables`, `GET /sql/tables/{table}/columns` · `GET /lineage/{urn}/upstream|downstream|graph|impact` (derivation chain) · `GET /governance/schema/{urn}` · `GET /search` · `POST /presets/kpi-templates/{template_name}/render` (KPI derivation) · `GET /admin/audit` (actor + policy decision per step) · `GET /approvals`. `spec-only (M3)`: the badge store/ledger itself, recompute engine; the export pack itself is **15-owned** (O-15) — this screen is a request entry point.
 
 ### 5.10 Palantir traceability — `VOY-DESIGN-08 §5` (citations) + why-we-differ
 AIP Chatbot Studio has a citations subsystem (typed citation tags, Sources dropdown — `08 §5`). Parity: typed source badges + click-through. *Differ:* ours is a **platform-wide contract** — every number in every surface, not a chatbot feature — and each badge resolves to the lineage graph (computed at write time), so derivation chains cannot drift from what actually ran.
@@ -526,7 +543,7 @@ Telemetry: `prov_badges_per_answer`, `prov_chain_resolve_ms`, `prov_challenge_ra
 ### 6.1 Benchmark citations (module)
 
 - **(a) `08-PALANTIR-BENCHMARK.md` §8 must-clone features implemented here:** **#16** markings w/ propagation visibility (`stop_propagating`, simulation, security diffs) → F-09-01 Coverage column + Simulate — full propagation visibility stays a tracked never-cut gap; **#17** check-access panel + access graph — "why can't they see it" → F-09-01 `/governance/abac/evaluate` + `/rls/check` + `/cell-security/check` and F-09-03 security-coverage coloring; **#18** audit explorer w/ self-logged searches → F-09-02; **#6** lineage graph as ops console (30+ color modes) → F-09-03 (33-mode set).
-- **(b) `research/leading-systems-benchmark.md` register:** §2.1 "Unity Catalog grants/tags/classification — `partial` — AEGIS policies + clearances live; no auto-classification scan" → tag propagation is 09's RFP action; §2.2 "Lineage, impact-before-change — Databricks Unity lineage · Palantir — 09 governance-lineage — `partial` — blast radius `partial`" and "Access audit / policy masking trace — 09 + 21 + 15 — `partial` — policy engine `live`; trace feed `[inferred]`". **Where we exceed:** deny-overrides AEGIS with `missing policy = DENY` and store-failure = DENY (exceed-matrix "Fail-closed policy engine"), REJECT-SELF on every decision, lineage computed at write time (the emitter records what actually ran), and DSR statutory clocks (LOPDP/GDPR). **Honesty:** sovereignty queue / consent ledger / retention clocks / transfer register and the provenance badge store are `spec-only · gap` (verified absent); blast radius is `partial`; auto-classification scan is missing.
+- **(b) `research/leading-systems-benchmark.md` register:** §2.1 "Unity Catalog grants/tags/classification — `partial` — AEGIS policies + clearances live; no auto-classification scan" → tag propagation is 09's RFP action; §2.2 "Lineage, impact-before-change — Databricks Unity lineage · Palantir — 09 governance-lineage — `partial` — blast radius `partial`" and "Access audit / policy masking trace — 09 + 21 + 15 — `partial` — policy engine `live`; trace feed `[inferred]`". **Where we exceed:** deny-overrides AEGIS with `missing policy = DENY` and store-failure = DENY (exceed-matrix "Fail-closed policy engine"), REJECT-SELF on every decision, lineage computed at write time (the emitter records what actually ran), and DSR statutory clocks (LOPDP/GDPR). **Honesty:** sovereignty queue / consent ledger / retention clocks / transfer register and the provenance badge store are `spec-only · gap` (verified absent); blast radius is `partial`; auto-classification scan is missing (specified forward as **VOY-UIUX-F-09-07**, never claimed shipped).
 
 ### 6.2 Flows — complete module action map (dual-drive) + dual-lane sequences
 
@@ -537,7 +554,7 @@ gates, fail-closed branches, receipt writes:
 flowchart TD
   B1[New policy / Edit policy] --> W[Policy write - write governance permission]
   B2[Simulate] --> SIM[Engine verdict + policy refs - read-only]
-  B3[Set quota tier] --> W
+  B3[Set quota tier - read only here - deep link 12] --> W
   B4[Delete policy] --> TC[Typed confirm DELETE policy-id - human-only]
   B5[Audit filters / Export evidence pack] --> AF[Filtered log + evidence pack]
   B6[Impact analysis / Pin evidence] --> IM[Impact roots to terminals + provenance pin]

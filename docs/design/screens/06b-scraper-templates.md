@@ -153,8 +153,9 @@ selectors execute today; click/scroll/pagination stored but not executed — §1
 (tenant). **Review decision form:** decision (approve/amend/reject), note; amend re-enters the flow
 as a new draft revision with full trace. **Schedule attach** (`spec-only · gap`): cron/interval,
 export target — screen `19` is the **sole scheduler authority** (O-23) and this form carries the
-shared gap string: `spec-only · gap: scheduler Kestra-backed (adoption decision) — trigger-enable =
-approval item; agents create flows disabled:true; adapter PKG-W1 not shipped`. **Export target**
+shared gap string: `spec-only · gap: scheduler not implemented (storage-only)` + standard clause
+`target: Kestra via PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable =
+approval item`. **Export target**
 options route through `21`'s export contract + the `06` Runs evidence surface (O-31).
 
 ## 6. State matrix (all nine states, per `09 §8`)
@@ -219,7 +220,8 @@ Tenant rule: every route is tenant-scoped (`X-Tenant-ID` bound to JWT; mismatch 
   (Temporal dispatch) or `POST /v1/scrape/start`.
 - **Approval-required:** every agent-drafted template before catalog publication; any attach of a
   schedule/export to a template (and note those schedules carry the shared O-23 gap string —
-  `spec-only · gap: scheduler Kestra-backed (adoption decision) — trigger-enable = approval item; agents create flows disabled:true; adapter PKG-W1 not shipped`;
+  `spec-only · gap: scheduler not implemented (storage-only)` + standard clause `target: Kestra via
+  PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable = approval item`;
   screen `19` is the sole scheduler authority).
 - **Forbidden moves:** agents never approve their own drafts (AC-AG-003 affordance hidden + service
   rule per `09 §9`); never bypass `GET /v1/scraper/templates/validate`; never see/echo secrets;
@@ -262,8 +264,8 @@ Mount note: **all scraper routers mount under the `/v1/` prefix** (`GET /v1/scra
 - **Schedule attach:** `ScrapeSchedule` (cron_expr, timezone, enabled) + `/v1/scraper/v2/schedules`
   CRUD exist but **no scheduler executes cron** (O-23: screen `19` is the sole scheduler authority —
   scheduler is Kestra-backed per the adoption decision; shared suite gap string `spec-only · gap:
-  scheduler Kestra-backed (adoption decision) — trigger-enable = approval item; agents create flows
-  disabled:true; adapter PKG-W1 not shipped`).
+  scheduler not implemented (storage-only)` + standard clause `target: Kestra via PKG-W1 adapter
+  (not shipped) · flows created disabled: true · trigger-enable = approval item`).
 
 ## 11. Benchmark traceability (`research/leading-systems-benchmark.md` · `08-PALANTIR-BENCHMARK.md` §8) + why-we-differ
 

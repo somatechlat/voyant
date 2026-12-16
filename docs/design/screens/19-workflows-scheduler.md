@@ -12,8 +12,8 @@ API/CI today. Every firing affordance on this screen is designed forward and lab
 Appendix B).
 **Visual contract:** `docs/design/mockups/19-workflows-scheduler.html` (token-locked mockup presented
 for approval before build).
-**Parent docs:** `screens/06e-scraper-cloud.md` (§10 gap register — scheduler storage-only, runs
-bookkeeping-only) · `screens/06b-scraper-templates.md` (06B validation gate) ·
+**Parent docs:** `screens/06-scraper.md` (Runs/Schedules tabs, ex-06e — §10 gap register; scheduler
+was storage-only, runs bookkeeping-only) · `screens/06b-scraper-templates.md` (06B validation gate) ·
 `research/leading-systems-benchmark.md` (§0 dual-drive law, §2 Databricks, §2.1 missing-features
 register) · `research/dashboard-ux-best-practices.md` (§4 shell, §5 inbox discipline) ·
 `09-AGENTIC-ADMIN.md` (§8 states, AC-AG-003 REJECT-SELF) · `10-FLOWS.md` (J4) ·
@@ -63,8 +63,11 @@ write the same receipts (`audit_id`, per-step events, before/after, undo handle)
 ledger (screen 15). VOY-UIUX-D-02 (LLM-agnostic law) applies: the agent's plan provenance is labeled
 (`agent-drafted` vs `human-authored`), never a model name; any LLM-dependent step label reads
 "LLM (configurable, System Settings)" (`18`). Schedule-related surfaces are additionally labeled
-`spec-only · gap: scheduler not implemented (storage-only)` — see §10; no affordance may imply a
-cron will fire.
+`spec-only · gap: scheduler not implemented (storage-only)` — see §10; **no affordance anywhere may
+imply a cron fires** (T-03). **O-23 — this screen is the sole scheduler authority of record:** 02/05/
+27/06e render schedule summaries only and quote the same canonical gap string; the firing target is
+Kestra-backed (adoption decision, §10), with trigger-enable a human approval item and flows created
+`disabled: true`.
 
 ### 1.2 Requirement register (shall)
 
@@ -73,7 +76,7 @@ cron will fire.
 | VOY-19-001 | The screen shall render the selected workflow as a DAG card with ordered steps extract (06E) → validate (06B gate) → materialize dataset → notify inbox, each step carrying status, duration and per-step detail | AC-19-001 |
 | VOY-19-002 | Retry state shall render as `attempt x/2` with backoff (e.g. `backoff 60s`) per step, and terminal failure after the final attempt with the failure reason | AC-19-002 |
 | VOY-19-003 | SLA policies shall render threshold (e.g. 90 min), breach state and the breach alert routed to the shared inbox | AC-19-003 |
-| VOY-19-004 | Triggers shall be typed `cron` / `API` / `manual` and sourced only from verified run records; while the scheduler gap is open, next-fire renders `—` and every firing affordance is labeled `spec-only · gap` | AC-19-004 |
+| VOY-19-004 | Triggers shall be typed `cron` / `API` / `manual` and sourced only from verified run records (verified runs fire via API/CI today — never via cron); **no affordance anywhere may imply a cron fires** (T-03): while the scheduler gap is open, next-fire renders `—` and every firing affordance is labeled `spec-only · gap` | AC-19-004 |
 | VOY-19-005 | The runs history table shall render run id, workflow, trigger, status (`SUCCESS` / `RETRY` / `FAILED`), duration, a Receipt action and a Re-run action, computed only from verified feeds | AC-19-005 |
 | VOY-19-006 | The run inspector shall render a per-step timeline with timestamps, compute reference, cost attribution and receipt link | AC-19-006 |
 | VOY-19-007 | Undo of a materialize step shall be **re-materialize previous snapshot**, executed as a new receipt — never a silent revert | AC-19-007 |
@@ -82,6 +85,7 @@ cron will fire.
 | VOY-19-010 | The screen shall enforce tenant binding (`X-Tenant-ID` ↔ JWT) and fail-closed states per §6 with no optimistic rows | AC-19-010 |
 | VOY-19-011 | KPI tiles (workflows · running now · SLA breach · success 30d) shall be computed only from verified feeds; failed feeds render `unavailable`, never fabricated numbers | AC-19-011 |
 | VOY-19-012 | No surface shall carry a model-branding string; LLM-dependent labels shall read "LLM (configurable, System Settings)" (VOY-UIUX-D-02) | AC-19-012 |
+| VOY-19-013 | Trigger-enable shall be a human approval item: flows are created `disabled: true` and enabling is `human-only` (REJECT-SELF ×2, `/approvals` + inbox); agents hold no scheduler credentials; the PKG-W1 Kestra adapter that realizes firing is `spec-only · gap` until shipped | AC-19-015 |
 
 ## 2. High-fidelity annotated mock (shell nav + canvas + inspector + overlays)
 
@@ -92,10 +96,10 @@ cron will fire.
 ├───────────────┬──────────────────────────────────────────────────────────────┬─────────────────┤
 │ B  SHELL NAV  │ C  KPI STRIP                                                 │ D  INSPECTOR ·  │
 │  Operations   │  12 workflows (9 activos · 3 pausados) · 3 running now       │  run            │
-│  Mission Ctrl │  (trigger: API · cron · manual) · 1 SLA breach               │                 │
+│  Mission Ctrl │  (trigger: API · manual) · 1 SLA breach                     │                 │
 │  Sources/Jobs │  (daily-prices · +22 min tarde) · 98.4% success 30d          │ Run · run-8f21  │
 │  SQL & Search │  [feed-unavailable tiles say so — never fake numbers]        │  workflow    daily-prices v3
-│  Ontology     │──────────────────────────────────────────────────────────────│  trigger     cron 0 6 * * *
+│  Ontology     │──────────────────────────────────────────────────────────────│  trigger     api · schedule 0 6 * * * (almacenado · no dispara)
 │  Pipelines ◄  │ E  WORKFLOW · daily-prices · DAG                             │  attempt     2 / 2 · step 3
 │  Scraper      │  4 steps · retry ×2 · SLA 90 min · publicado v3 ·             │  compute     pool jobs-s · ver 20
 │  Streaming    │  merge solo humano              [▶ Run now]                  │  cost        0.38 USD · budget acme-prod
@@ -112,7 +116,7 @@ cron will fire.
 │               │──────────────────────────────────────────────────────────────│ · cada step evento│
 │               │ F  RUNS · últimas 24 h                                       │ · undo = re-    │
 │               │  Run      Workflow      Trigger  Status  Duration  (actions)│  materializar   │
-│               │  run-8f21 daily-prices   cron     RETRY   22m  [Receipt]     │  snapshot previo│
+│               │  run-8f21 daily-prices   api      RETRY   22m  [Receipt]     │  snapshot previo│
 │               │  run-8f20 orders-mart    API      SUCCESS  4m  [Receipt]     │                 │
 │               │  run-8f19 churn-features manual   FAILED   1m  [Re-run]      │                 │
 │               │──────────────────────────────────────────────────────────────│                 │
@@ -154,7 +158,7 @@ change · permission · receipt written · undo behavior.
 | `New workflow` | `playlist_add` | enabled Admin/Operator; hidden (never disabled) Analyst/Viewer; disabled in `degraded` | Opens the New-workflow form (§5) over a blank DAG; on save a draft workflow v1 exists as `pending-approval` if agent-drafted, or `draft` if human-authored | `write:workflows` | `workflow.created` (+ `audit_id`) | `Undo = delete draft` (new receipt) |
 | `Validate DAG` | `task_alt` | enabled when a workflow/DAG is selected; disabled with no selection | Runs structural validation (§5 rules); result panel lists pass/fail per rule; a failing DAG cannot be published or run (fail-closed gate, parity `06 §5`) | `read:workflows` + `write:workflows` for save | `workflow.validated` (verdict + rule list) | read-only — no undo needed |
 | `Run now` | `play_arrow` | enabled for published workflows on Operator+; disabled while a run of the same workflow is `RETRY` (unless forced); hidden for Viewer | Starts a manual run (`trigger: manual`); row appears in runs table as `QUEUED`→`SUCCESS`/`RETRY`/`FAILED`; optimistic row never shows a final status before the service verdict (N-02) | `write:runs` | `run.triggered` + per-step events | `Undo = kill run` (new receipt) |
-| `Schedules` | `schedule` | enabled (opens the surface); firing toggles inside are `spec-only · gap` | Opens the Schedules list/form (§5) over `live` CRUD storage; the surface carries the standing gap label `spec-only · gap: scheduler not implemented (storage-only)` and next-fire renders `—` | `read:schedules`, `write:schedules` for drafts | `schedule.drafted` / `schedule.stored` | `undo = delete schedule` (new receipt; parity mock transcript) |
+| `Schedules` | `schedule` | enabled (opens the surface); firing toggles inside are `spec-only · gap` | Opens the Schedules list/form (§5) over `live` CRUD storage; the surface carries the standing gap label `spec-only · gap: scheduler not implemented (storage-only)` and next-fire renders `—`; trigger-enable is a human approval item (flows created `disabled: true`, VOY-19-013) | `read:schedules`, `write:schedules` for drafts | `schedule.drafted` / `schedule.stored` | `undo = delete schedule` (new receipt; parity mock transcript) |
 | `SLA policies` | `notifications_active` | enabled Admin/Operator | Opens the SLA policy form (§5); applying a policy writes before/after and posts breach alerts to the shared inbox when a run exceeds the threshold | `write:policies` | `sla_policy.applied` | `Undo = restore previous policy` (new receipt) |
 | sheet collapse | `keyboard_arrow_down` | always enabled | Collapses the tool-sheet to its handle; state persists per user session | any | none | n/a |
 
@@ -218,8 +222,11 @@ names an existing dataset; (4) notify names at least one role; (5) every step ha
 within range; (6) workflow version increments on publish (mock shows `publicado v3`). No cron-parser
 exists in the verified product to validate `cron_expr` against — the schedule form validates shape
 only and states so in its error copy (`[unverified]` parser pinned at implementation, parity `06e §5`).
-**Schedule form (`spec-only · gap` UI over `live` CRUD):** `workflow` · `cron_expr` (`mono`) ·
-`timezone` (mock: `America/Guayaquil`) · `trigger_type: cron` · `enabled` · retry/SLA inherited.
+**Schedule form (`spec-only · gap` UI over `live` CRUD):** `workflow` · `cron_expr` (`mono`, stored
+config — never a firing claim) ·
+`timezone` (mock: `America/Guayaquil`) · `trigger_type: cron` · `enabled` · retry/SLA inherited. The
+`enabled` flag is **stored config only**; turning a trigger on is a human approval item and flows are
+created `disabled: true` (VOY-19-013).
 Honest banner inside the form: "records are stored; no scheduler fires them yet (gap)".
 **SLA policy form:** `workflow` (or `*` per tenant) · `threshold_minutes` · `alert_channel: inbox`
 (10) · `severity` (`warn`/`danger`). Breach posts a needs-you item and a KPI increment.
@@ -323,11 +330,23 @@ under `/v1/`):
 | Governance feeds | `/approvals` `/audit` `/alerting` (per `09`/`10`) | `[inferred]` — feed route pinned at implementation | Inbox grouping, SLA breach alerts |
 | Run execution engine, SLA policy API, cost-attribution API, cron parser | — | **`[unverified] · pinned at implementation`** — no verified route exists | `Run now`, SLA apply, inspector cost, cron validation |
 
-**Gap register (honest, per inventory 2026-12-15):**
+**Gap register (honest, per inventory 2026-12-15 + adoption decision 2026-12-16):**
 - **Scheduler not implemented (storage-only):** `ScrapeSchedule` + full CRUD are `live`, but **no
   scheduler parses cron or fires jobs** — dead config (06e §10). Real firing today is **API/CI**.
   Every schedule/firing affordance on this screen is `spec-only · gap: scheduler not implemented
-  (storage-only)`; next-fire renders `—`; the gap note (region G) is standing until the gap closes.
+  (storage-only)` — the canonical gap string, quoted verbatim by 02/05/27/06e (O-23: this screen is
+  the **sole scheduler authority** of record; those screens show summaries only); next-fire renders
+  `—`; the gap note (region G) is standing until the gap closes.
+- **Kestra-backed target (adoption decision; `research/competitive/vendor/kestra-adoption-study.md`
+  PKG-W1):** firing will be realized by the `kestra-adapter` (REST adapter + receipt bridge +
+  trigger-sync from `ScrapeSchedule`) — the adapter itself is `spec-only · gap` until shipped. The
+  **standard clause** quoted by non-owner screens after the canonical gap label is exactly
+  `target: Kestra via PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable
+  = approval item`. Under
+  that model flows are created **`disabled: true`**; `Enable schedule` / `publish version` are
+  **human-only approval items** in `/approvals` + inbox (`PUT /api/v1/{tenant}/triggers/set-disabled`),
+  REJECT-SELF ×2; **agents get no Kestra credentials**. Next-fire renders `—` today and only shows a
+  real value after the adapter lands.
 - **Runs are bookkeeping:** `ScrapeRun` rows are records, not engine state (06e gap) — the target run
   engine (durable execution, per-step events) is RFP behavior specified in §1/§5/§12 and marked
   `spec-only · gap` wherever it is displayed.
@@ -503,7 +522,7 @@ events. No model names in telemetry labels (VOY-UIUX-D-02).
 | AC-19-001 | The DAG card renders ordered steps extract (06E) → validate (06B gate) → materialize dataset → notify inbox with per-step status, duration and detail; a missing step type blocks publish. |
 | AC-19-002 | Retry renders `attempt x/2` with backoff per step; the final failed attempt renders terminal `FAILED` with its reason — never a silent stop. |
 | AC-19-003 | SLA policy renders threshold (90 min default), breach state and an inbox breach alert; the `SLA breach` KPI increments only from verified run records. |
-| AC-19-004 | Triggers render as `cron`/`API`/`manual` from verified run records; next-fire renders `—` and every firing affordance carries `spec-only · gap: scheduler not implemented (storage-only)` while the gap is open. |
+| AC-19-004 | Triggers render as `cron`/`API`/`manual` from verified run records (verified runs fire via API/CI); next-fire renders `—` and every firing affordance carries `spec-only · gap: scheduler not implemented (storage-only)` while the gap is open — no affordance anywhere implies a cron fires (T-03). |
 | AC-19-005 | The runs table renders run id, workflow, trigger, status (`SUCCESS`/`RETRY`/`FAILED`), duration, Receipt and Re-run; unverified feeds render `unavailable` — never fabricated rows (N-02). |
 | AC-19-006 | The run inspector renders the per-step timeline (timestamp · event · status), compute reference, cost (or `unavailable`) and the receipt link. |
 | AC-19-007 | Undo of a materialize step executes re-materialize previous snapshot as a **new** receipt referencing the original — never a silent revert. |
@@ -514,3 +533,4 @@ events. No model names in telemetry labels (VOY-UIUX-D-02).
 | AC-19-012 | No surface (UI, transcript, telemetry) carries a model-branding string; LLM-dependent labels read "LLM (configurable, System Settings)" (VOY-UIUX-D-02). |
 | AC-19-013 | Every mutating action (draft, publish, pause, run, re-run, kill, approve, reject, SLA apply, undo) writes exactly one receipt into the shared ledger with actor and lane; undo-of-undo is a new receipt. |
 | AC-19-014 | The standing gap note region renders whenever a schedule/firing surface is visible, and the schedule form states "records are stored; no scheduler fires them yet (gap)". |
+| AC-19-015 | Flows render created `disabled: true`; the `Enable schedule` affordance opens a `human-only` approval item in `/approvals` + inbox (REJECT-SELF hidden + service DENY) and no agent holds scheduler/adapter credentials; until the PKG-W1 Kestra adapter ships, every firing claim carries `spec-only · gap` and next-fire renders `—`. |

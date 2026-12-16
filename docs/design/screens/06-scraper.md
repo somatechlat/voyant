@@ -48,9 +48,10 @@ human's needs-you item; the human runs, decides and administers stealth assets (
 
 **Scheduler seam (O-23 — normative):** screen `19` is the **sole scheduler authority**; the
 Schedules tab is a summary + deep link only. Every schedule surface in this suite carries the
-shared gap string — `spec-only · gap: scheduler Kestra-backed (adoption decision) — trigger-enable
-= approval item; agents create flows disabled:true; adapter PKG-W1 not shipped` — identical to
-`19`'s string, until the PKG-W1 adapter ships; next-fire renders `—` and no affordance may imply a
+canonical gap string — `spec-only · gap: scheduler not implemented (storage-only)` — identical to
+`19`'s string (owner-defined), plus the standard clause `target: Kestra via PKG-W1 adapter
+(not shipped) · flows created disabled: true · trigger-enable = approval item` until the PKG-W1
+adapter ships; next-fire renders `—` and no affordance may imply a
 cron fires. Trigger-enable is an **approval item** (14, J4): agents may only create flows
 `disabled: true`.
 
@@ -268,8 +269,10 @@ install (design target = curated gallery + EC bundle); (b) `ScrapeWorkflow` exec
 URL(s) + selectors — click/scroll/pagination steps are stored but **not executed**; (c) `ScrapeSchedule`
 cron fields + `/v2/schedules` CRUD exist but **no scheduler fires them** (storage-only; unattended
 approval gates (J4) designed for when the scheduler lands) — **O-23 update (2026-12-16):** scheduler
-is **Kestra-backed per the adoption decision**; shared suite gap string (identical to `19`):
-`spec-only · gap: scheduler Kestra-backed (adoption decision) — trigger-enable = approval item; agents create flows disabled:true; adapter PKG-W1 not shipped`; (d) stealth is real **only** in Octopus
+is **Kestra-backed per the adoption decision**; canonical gap string (identical to `19`):
+`spec-only · gap: scheduler not implemented (storage-only)` + standard clause `target: Kestra via
+PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable = approval item`;
+(d) stealth is real **only** in Octopus
 ARM-2/3 (playwright-stealth · curl-cffi · camoufox) — `ProxyManager` + `BrowserFingerprint` are
 implemented but **unwired** in fetch paths, and **CAPTCHA solving does not exist** (deliberately
 removed per v4.0 spec); (e) `ScrapeExport` destinations/auto-export are CRUD-only (nothing executes
@@ -400,7 +403,7 @@ Telemetry (to `/alerting` + audit): `scraper.run.started|succeeded|failed`, `scr
 | AC-06A-003 | Policy-store outage renders the degraded fail-closed banner and disables `+ New Run` and quick-start runs; no optimistic job/KPI rows (parity `06 AC-06-006`). |
 | AC-06A-004 | Every INBOX item lands in exactly one group (needs-you or receipts & updates) and deep-links to its decision surface (14) or evidence surface (15). |
 | AC-06A-005 | Agent-authored INBOX items show actor label + provenance lane + receipt link; an ack writes a receipt — no silent state change. |
-| AC-06A-006 | Stealth and Cloud-Scaling pillar surfaces render `spec-only · gap` labels (O-23: scheduler Kestra-backed, adapter PKG-W1 not shipped; proxy/fingerprint unwired; no CAPTCHA) and expose no run CTA. |
+| AC-06A-006 | Stealth and Cloud-Scaling pillar surfaces render `spec-only · gap` labels (O-23: `spec-only · gap: scheduler not implemented (storage-only)` + standard clause — adapter PKG-W1 not shipped; proxy/fingerprint unwired; no CAPTCHA) and expose no run CTA. |
 | AC-06A-007 | JWT↔`X-Tenant-ID` mismatch renders the hard denial state (403 card with reason) — no empty lists (parity `06 AC-06-005`). |
 | AC-06A-008 | A quick-start or intent submission reaches 06b or 06c prefilled within ≤3 interactions (U-05) with the intent text preserved verbatim. |
 | AC-06A-009 | Offline state disables all mutating controls within `motion.duration.slow` and preserves last KPI values labeled with capture time. |
@@ -414,7 +417,7 @@ Telemetry (to `/alerting` + audit): `scraper.run.started|succeeded|failed`, `scr
 | AC-06E-002 | The inspector's live audit updates from `GET /v1/scraper/jobs/{job_id}/audit/live`; a stale feed renders the `stale` badge + last-sync time (partial-data), never silently frozen numbers. |
 | AC-06E-003 | `POST /v1/scrape/cancel` on a running run flips the row to CANCELLED within one refresh and writes an audit record (parity `06 AC-06-004`). |
 | AC-06E-004 | KPI tiles are computed only from verified feeds (`/v1/scraper/jobs`, `/v1/scrape/metrics/{job_id}`); the stealth pass-rate tile renders `spec-only · gap` with no live-source claim — never a fabricated % (N-02). |
-| AC-06E-005 | The schedules list and form carry the shared O-23 gap string (§1.1 — scheduler Kestra-backed, trigger-enable = approval item, flows `disabled: true`, adapter PKG-W1 not shipped); "next run" renders `—`, and no affordance implies a cron fires. |
+| AC-06E-005 | The schedules list and form carry the shared O-23 gap string (§1.1 — canonical label `spec-only · gap: scheduler not implemented (storage-only)` + standard clause); "next run" renders `—`, and no affordance implies a cron fires. |
 | AC-06E-006 | Stealth posture assets (proxy pool, fingerprints, CAPTCHA state) are invisible to agent principals and never rendered in agent context; human-only admin is labeled (`06 §8`); CAPTCHA shows "not implemented", never a solve rate. |
 | AC-06E-007 | An agent-drafted unattended schedule/run renders `pending-approval` until a human decision lands in `/approvals`; an agent principal cannot approve its own request (AC-AG-003 — affordance hidden + service-enforced). |
 | AC-06E-008 | Cancel and retry each write a new receipt into screen 15; the ledger is forward-only (no silent revert) and both lanes produce identical receipt shapes. |

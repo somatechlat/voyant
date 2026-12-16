@@ -148,7 +148,7 @@ is not rendered.
 | `Amend` | secondary | Opens diff editor; amended draft re-enters CHECKS with full trace (new revision, no silent overwrite) |
 | `Reject` | danger-outline | Terminal decision with reason; draft retained as evidence (learning loop, `10 §6` semantics) |
 | `Bind credentials` | secondary (human-only) | Secret binding per `09 §6`; masked fields, values never echoed (AC parity `06 AC-06-007`) |
-| `Register schedule` | secondary, labeled | `/v1/scraper/v2/schedules` CRUD (`live` storage) — button carries the shared O-23 gap string: `spec-only · gap: scheduler Kestra-backed (adoption decision) — trigger-enable = approval item; agents create flows disabled:true; adapter PKG-W1 not shipped` (screen `19` = sole scheduler authority) |
+| `Register schedule` | secondary, labeled | `/v1/scraper/v2/schedules` CRUD (`live` storage) — button carries the shared O-23 gap string: `spec-only · gap: scheduler not implemented (storage-only)` + standard clause (screen `19` = sole scheduler authority) |
 | `Cancel run` | danger-outline | `POST /v1/scrape/cancel` (`live`; parity `06 AC-06-004`) |
 
 ## 5. Forms & fields
@@ -164,9 +164,10 @@ stored-only — §10). **CHECKS inputs:** cost-estimate window, blast-radius hor
 expiry — writes through the human's own session; agents never receive the values.
 **Schedule form** (`spec-only · gap` execution): cron_expr + timezone + enabled (`ScrapeSchedule`
 fields), export destination from `/v1/scraper/v2/exports` — screen `19` is the **sole scheduler
-authority** (O-23); the form carries the shared gap string (`spec-only · gap: scheduler Kestra-backed
-(adoption decision) — trigger-enable = approval item; agents create flows disabled:true; adapter
-PKG-W1 not shipped`) and no affordance may imply a cron fires. Export destinations route through
+authority** (O-23); the form carries the shared gap string (`spec-only · gap: scheduler not
+implemented (storage-only)` + standard clause `target: Kestra via PKG-W1 adapter (not shipped) ·
+flows created disabled: true · trigger-enable = approval item`) and no affordance may imply a
+cron fires. Export destinations route through
 `21`'s export contract + the `06` Runs evidence surface (O-31); `/v1/scraper/v2/exports` is
 CRUD-only. **Suite ownership (O-35/36/37/38):** any run dialog embeds THE shared run form defined in
 `06 §5` (O-35 — no second run form); the validation run-gate semantics are owned by `06d` (O-36);
@@ -276,8 +277,9 @@ Mount note: **all scraper routers mount under the `/v1/` prefix** (`GET /v1/scra
 - **Scheduler gap (O-23 — screen `19` sole scheduler authority):** `ScrapeSchedule` (cron_expr,
   timezone, enabled) + `/v1/scraper/v2/schedules` CRUD are storage-only; the scheduler is
   **Kestra-backed per the adoption decision** but the adapter (**PKG-W1**) is not shipped. Shared
-  suite gap string: `spec-only · gap: scheduler Kestra-backed (adoption decision) — trigger-enable =
-  approval item; agents create flows disabled:true; adapter PKG-W1 not shipped`. "Weekly" in a task
+  suite gap string: `spec-only · gap: scheduler not implemented (storage-only)` + standard clause
+  `target: Kestra via PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable =
+  approval item`. "Weekly" in a task
   statement therefore yields a **registered-but-dormant** schedule with that on-screen gap label.
 - **robots.txt check & cost estimate:** robots.txt respect is a design-behavior check `[inferred]` —
   mechanism pinned at implementation from `GET /mcp-gateway/tools/list`; cost estimate derives from
@@ -425,5 +427,5 @@ Telemetry (to `/alerting` + audit): `scraper.webagent.task_submitted`, `scraper.
 | AC-06C-006 | The evidence panel shows draft diff, matched templates, provenance lane, checks verdicts, decision actor, and links to the run's step audit and receipts ledger (15). |
 | AC-06C-007 | Judge/plan failure, validation failure, two-human edit conflict, and approval timeout each render a distinct recoverable state: timeout returns the item to draft with an `expired` receipt and never auto-approves. |
 | AC-06C-008 | An approved run executes only via `POST /v1/scraper/templates/{id}/run` or `POST /v1/scrape/start` (Temporal); the resulting job row links a live step audit (`/v1/scraper/jobs/{job_id}/audit/live`) with per-step errors inline — never a bare "failed" (parity `06 AC-06-001`). |
-| AC-06C-009 | Schedule registration renders the shared O-23 gap string (`spec-only · gap: scheduler Kestra-backed (adoption decision) — trigger-enable = approval item; agents create flows disabled:true; adapter PKG-W1 not shipped`, screen `19` sole scheduler authority) and a registered-but-dormant schedule never claims or implies a firing cron. |
+| AC-06C-009 | Schedule registration renders the shared O-23 gap string (`spec-only · gap: scheduler not implemented (storage-only)` + standard clause, screen `19` sole scheduler authority) and a registered-but-dormant schedule never claims or implies a firing cron. |
 | AC-06C-010 | Policy-store outage renders the degraded fail-closed banner and disables Approve & run; JWT↔`X-Tenant-ID` mismatch renders the hard 403 denial card — no optimistic drafts (parity `06 AC-06-005/006`). |

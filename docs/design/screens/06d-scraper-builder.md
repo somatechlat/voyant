@@ -188,7 +188,8 @@ goes through 06b's publish flow (`Use template → 06b` is the suite's one catal
 exports** route through `21`'s export contract + the `06` Runs evidence surface (O-31) — workflow
 JSON export above is an authoring artifact, not a data export. **Schedules** are not authored here;
 screen `19` is the sole scheduler authority (O-23) with the shared gap string:
-`spec-only · gap: scheduler Kestra-backed (adoption decision) — trigger-enable = approval item; agents create flows disabled:true; adapter PKG-W1 not shipped`.
+`spec-only · gap: scheduler not implemented (storage-only)` + standard clause `target: Kestra via
+PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable = approval item`.
 
 ## 6. State matrix (all nine states per `09 §8` + flow states)
 

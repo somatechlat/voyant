@@ -3,7 +3,7 @@
 **Compliance:** ISO/IEC/IEEE 29148:2018 · ISO 9241-11 · ISO 9241-210 · ISO/IEC 25010:2023 · WCAG 2.2 AA
 **Status:** `live` for System Settings (`dashboard/src/views/view-settings.ts`), Tenants (`view-tenants.ts`), Model Serving (`view-models.ts`), quotas and LLM provider routing (endpoints verified below). **Model & Cost Ops (token spend per agent/tenant/mission, budget alarms, routing policy editor) is `spec-only` (forward screen)** — model *routing visibility* is live; *spend aggregation* is not (gap G8). Every endpoint cited is verified against the mounted routers in `apps/core/api.py` (registry introspected 2026-12-15).
 **Parent docs:** `docs/design/08-PALANTIR-BENCHMARK.md` (§5 Model Catalog, §7 Administration, §10) · `docs/design/09-AGENTIC-ADMIN.md` (§1, §8) · `docs/design/10-FLOWS.md` (§10, J3).
-**ID scheme:** requirements `VOY-UIUX-F-12-01…-12`; acceptance criteria `AC-12-001…-12`.
+**ID scheme:** requirements `VOY-UIUX-F-12-01…-15`; acceptance criteria `AC-12-001…-15`.
 
 ---
 
@@ -23,14 +23,17 @@ Admin & Settings is the **power surface of the principal**: tenancy, quotas, fea
 
 | Lane | Surface on this screen | Powers | Limits |
 |---|---|---|---|
-| Agent-driven | Agent sheet via `/mcp-gateway` — LLM (configurable, System Settings): read tools `voyant.quotas.usage`, `voyant.quotas.limits`, `voyant.quotas.tiers`, `voyant.status`, `voyant.governance.schema` | answers quota/usage/tier questions from live reads; may *request* a tier change (`voyant.quotas.set_tier`) which lands as an approval item | never executes `voyant.quotas.set_tier`; never edits settings, providers, flags or alarms; never sees `api_key`/tokens; never raises its own quotas; never mutes budget alarms; **never changes its own model routing** (an agent may not choose the model that judges it); **REJECT-SELF** — its tier request is only ever executed by a human (AC-AG-003) |
-| Human-driven | Tool-sheet + settings rows `Edit`/`Save`, Tenancy `Change tier`, Model & Cost Ops ★, provider forms, Danger zone | author every write directly: settings with reason, tier changes with policy trace, provider/model CRUD, default model per purpose, budget alarms, feature flags, danger-zone resets | destructive actions require typed confirmations; provider secrets are human-entered only (`09 §6`); every write is receipted and undo = inverse write + new receipt |
+| Agent-driven | Agent sheet via `/mcp-gateway` — LLM (configurable, System Settings): read tools `voyant.quotas.usage`, `voyant.quotas.limits`, `voyant.quotas.tiers`, `voyant.status`, `voyant.governance.schema` | answers quota/usage/tier questions from live reads; may *request* a tier change (`voyant.quotas.set_tier`) which lands as an approval item | never executes `voyant.quotas.set_tier`; never edits settings, providers, flags or alarms; never sees `api_key`/tokens; never raises its own quotas; **never mutes budget alarms — mute is `human-only` (G-14); an agent may only REQUEST a mute as a 14 `policy_change` item**; **never changes its own model routing** (an agent may not choose the model that judges it); **REJECT-SELF** — its tier request is only ever executed by a human (AC-AG-003) |
+| Human-driven | Tool-sheet + settings rows `Edit`/`Save`, Tenancy `Change tier`, Model & Cost Ops ★, Danger zone | author every write directly: settings with reason, tier changes with policy trace (this screen is the **sole quota-tier write owner**, O-10), budgets/alarms/quotas policy (O-09), feature flags, danger-zone resets; provider/model/keys config writes live in **18** (O-18) — this screen deep-links there | destructive actions require typed confirmations; provider secrets are human-entered only in 18 (`09 §6`); every write is receipted and undo = inverse write + new receipt |
 
 **Where the lanes meet:** (1) **approval gate** — an agent tier-change request lands in the Approvals Inbox
 (screen 14); only a human decision runs `POST /governance/quotas/set-tier`; (2) **shared receipts** — both
 lanes leave the same receipts-strip entry (audit row + before/after + Undo handle) in the one ledger
 (screen 15). Editing LLM (configurable, System Settings) routing is strictly human-only: the agent reads
-non-secret config and never writes it (`VOY-UIUX-D-02`).
+non-secret config and never writes it (`VOY-UIUX-D-02`). **O-18:** provider/model/keys config —
+incl. `Test provider` and `Set default model` — has ONE write surface and secret custodian: screen
+**18**; this screen renders read-only routing metrics, prices and cost ops, deep-linking to 18 for
+every write.
 
 ## 2. High-fidelity annotated ASCII mock
 
@@ -77,7 +80,7 @@ Quota meter colors: ≤70% `theme.light.success`, 70–90% `theme.light.warning`
 
 **Live (labels match shipped `view-settings.ts`):** `Edit` · `Save` · `Cancel` on system settings rows; `Refresh`.
 
-**Labels ours, spec-defined:** `Change tier ▾` · `View policy trace` · `Set budget alarm ★` · `Mute alarm (human) ★` · `Export spend report ★` · `Rotate token` (→ `POST /sensors/{external_id}/rotate-token`, live) · `Test provider` (→ `POST /llm/test`, live) · `Set default model` (→ `PUT /llm/active/{purpose}`, live) · Danger zone `Reset tenant data` / `Revoke API tokens` (typed confirmations).
+**Labels ours, spec-defined:** `Change tier ▾` · `View policy trace` · `Set budget alarm ★` · `Mute alarm (human) ★` · `Export spend report ★` · `Rotate token` (→ `POST /sensors/{external_id}/rotate-token`, live) · `Open provider settings` (deep link → screen **18** — the ONE provider/model/keys write surface incl. `Test provider` and `Set default model`, O-18) · Danger zone `Reset tenant data` / `Revoke API tokens` (typed confirmations).
 
 **Forms & fields**
 
@@ -85,10 +88,18 @@ Quota meter colors: ≤70% `theme.light.success`, 70–90% `theme.light.warning`
 |---|---|---|
 | System setting edit | `key (read-only)`, `value (type per setting)`, `reason (≤ 200 chars, required)` | live (value/reason: reason `spec-only` field addition) |
 | Change quota tier | `tier: GOLD|SILVER|BRONZE (from GET /governance/quotas/tiers)`, `effective_from`, `reason` | live (API) / `spec-only` (form UX) |
-| Provider config | `name`, `slug`, `base_url`, `api_key (password — human-only)`, `models[]` | live (API) — secret field human-only per `09 §6` |
-| Model row | `name`, `context_window`, `max_output_tokens`, `input_price`, `output_price`, `supports_vision|function_calling|json_mode|reasoning`, `is_default` | live (`POST /llm/providers/{id}/models`) |
-| Budget alarm ★ | `scope: agent|tenant|mission`, `period: day|week|month`, `threshold_pct (50–100)`, `channels[]` (→ `/alerting/rules`, live) | `spec-only` form over live alerting |
+| Provider config | `name`, `slug`, `base_url`, `api_key (password — human-only)`, `models[]` | **18-owned write form** (O-18) — 12 renders read-only provider rows; the secret field exists only in 18 (`09 §6`) |
+| Model row | `name`, `context_window`, `max_output_tokens`, `input_price`, `output_price`, `supports_vision|function_calling|json_mode|reasoning`, `is_default` | **18-owned write form** (O-18) — 12 renders read-only routing metrics + prices |
+| Budget alarm ★ | `scope: agent|tenant|mission`, `period: day|week|month`, **thresholds[]** (`threshold_pct (50–100)`, each with its own `recipients[]`/`channels[]`), `on_breach: block-usage|alert-only`, `webhook` (→ `/alerting/rules`, live) | `spec-only` form over live alerting (VOY-UIUX-F-12-13…-15) |
 | Danger zone | `typed confirmation string`, `cascade preview` | `spec-only` UI (destructive backends partial) |
+
+**Budget requirements (must-match register `research/2026-12-16-exceeds-register.md` §4.2 — adopted as requirements, O-09):**
+
+| ID | Requirement (shall) | AC |
+|---|---|---|
+| VOY-UIUX-F-12-13 | Budget enforcement shall **block usage** at threshold (not merely alert) and fire a **webhook** notification; 24 enforces per-agent limits from this screen's policy — an alarm that blocks nothing is never labeled "protected" (gap G9 honesty until it ships) | AC-12-013 |
+| VOY-UIUX-F-12-14 | A budget shall support **multiple thresholds**, each with its **own recipient set/channels** (per-threshold recipients) — rendered as threshold rows, never one slider | AC-12-014 |
+| VOY-UIUX-F-12-15 | Budgets shall be settable **per agent** as well as per tenant and per mission (per-user/agent thresholds), with spend attributed per agent/tenant/mission once G8 lands | AC-12-015 |
 
 ## 5. State matrix (all 9 states)
 
@@ -97,9 +108,9 @@ Quota meter colors: ≤70% `theme.light.success`, 70–90% `theme.light.warning`
 | **empty** | "No system settings" (live empty text) / "No tenants found" (live) / "No models registered" (live) with `Register provider` CTA. |
 | **loading** | Skeleton rows for key list and tenant list (`surface-card-hover`, `motion.duration.slow`); quota meters render as neutral bars, never fake percentages. |
 | **denied (403/401)** | Hard card: "Setting `llm.purpose.write` requires `write:settings` (role `voyant-engineer`)" or tenant-mismatch 403 with request id; `Save` hidden for non-admins; provider `api_key` field never rendered to unauthorized roles. |
-| **degraded (policy-store down)** | Fail-closed banner (shell F): `Save`, `Change tier`, `Set default model`, `Set budget alarm` disabled; values read-only marked "unverified"; quota writes DENY + audit (`09 §8`, `apps/core/lib/duckdb_governance.py` policy-store fail-closed). |
+| **degraded (policy-store down)** | Fail-closed banner (shell F): `Save`, `Change tier`, `Set budget alarm`, `Mute alarm` disabled; values read-only marked "unverified"; quota writes DENY + audit (`09 §8`, `apps/core/lib/duckdb_governance.py` policy-store fail-closed); 18-owned provider writes surface their own disabled state on 18. |
 | **partial-data** | Quota meter `partial` (usage collector lag); spend chart ★ shows "up to 15 min lag" watermark; model table pill `metrics stale`. |
-| **pending-approval** | Setting changes that need second approval show `◐ awaiting co-approval` (batch rule from `/approvals/rules`) with inline `Review`. |
+| **pending-approval** | Setting changes awaiting approval show a single-approver `pending` chip with inline `Review` deep-linking to the item in screen 14 (sole queue, O-11). **No "awaiting co-approval" display anywhere** (G-04): `required_approvers_count` is enforced as 1 today — all multi-approver UI is removed until the API enforces >1. |
 | **conflict** | "Value changed by mari@ 2 min ago" → before/after diff + `Reload` / `Overwrite (reason required)`; undo-vs-later-edit conflict lands in the receipts strip with `Resolve`. |
 | **offline** | Read-only; Save disabled; forms keep typed values with `pending` marker. |
 | **long-text / i18n** | Setting keys/values wrap in mono with copy buttons; tier names + ES-EC labels fit `layout.card-min-width` (WCAG 1.4.10); alarm names truncate middle with full value in `title`. |
@@ -122,9 +133,9 @@ Quota meter colors: ≤70% `theme.light.success`, 70–90% `theme.light.warning`
 | View settings/tenants/quotas | ✔ | ✔ | ✔ (`read:*`) | limited | `voyant.quotas.usage/limits/tiers` (read) |
 | Edit system settings (`write:settings`) | ✔ | ✖ 403 | ✖ | ✖ | ✖ (never) |
 | Change quota tier | ✔ | ✖ | ✖ | ✖ | `voyant.quotas.set_tier` exists in catalog but is **admin-gated + approval-required** — agent may request, never execute |
-| LLM provider/model CRUD (`write:settings`) | ✔ | ✖ | ✖ | ✖ | ✖ (never sees `api_key`) |
-| Set default model per purpose | ✔ | ✖ | ✖ | ✖ | ✖ |
-| Set budget alarm ★ | ✔ | ✔ (own missions) | ✖ | ✖ | ✖ (may not silence alarms) |
+| LLM provider/model CRUD (`write:settings`) — **18-owned write surface** (O-18); 12 renders read-only routing metrics/prices | deep link 18 | ✖ | ✖ | ✖ | ✖ (never sees `api_key`) |
+| Set default model per purpose — **18-owned** (O-18) | deep link 18 | ✖ | ✖ | ✖ | ✖ |
+| Set budget alarm ★ | ✔ | ✔ (own missions) | ✖ | ✖ | ✖ — **mute is `human-only`** (G-14): an agent may REQUEST a mute as a 14 `policy_change` item, never execute it |
 | Feature flags (`write:features`) | ✔ | ✖ | ✖ | ✖ | ✖ |
 | Danger-zone destructive | ✔ + typed confirm | ✖ | ✖ | ✖ | ✖ |
 | Rotate sensor token | ✔ | ✔ (`write:sources`) | ✖ | ✖ | ✖ (never a credential) |
@@ -137,10 +148,16 @@ Tenant rule (shipped): JWT ↔ `X-Tenant-ID` mismatch → **403 hard denial** wi
 |---|---|
 | **May invoke** | Read-only: `voyant.quotas.usage`, `voyant.quotas.limits`, `voyant.quotas.tiers`, `voyant.status`, `voyant.governance.schema`. Request-only: `voyant.quotas.set_tier` (lands as an approval item — never self-executed). |
 | **Human approval required** | Every setting write, tier change, provider/model change, feature-flag flip, danger-zone action; provider secrets are entered by a human and never appear in any agent payload. |
-| **May never** | Read or set `api_key`/tokens; change its own model routing (an agent may not choose the model that judges it); raise its own quotas; mute budget alarms; edit `/admin/audit`; flip feature flags; use `voyant.quotas.set_tier` as an executed action (only as a request). |
+| **May never** | Read or set `api_key`/tokens; change its own model routing (an agent may not choose the model that judges it); raise its own quotas; **mute budget alarms — mute is `human-only` (G-14); request-only via a 14 `policy_change` item**; edit `/admin/audit`; flip feature flags; use `voyant.quotas.set_tier` as an executed action (only as a request). |
 | **Fail-closed** | During policy-store outage the agent's admin-adjacent calls are DENY + audit, and the screen mirrors that posture (no optimistic rendering). |
 
 ## 9. API bindings (verified — `apps/core/api.py` registry, prefix `/v1`)
+
+**Ownership (adjudication 2026-12-16):** quota-tier writes are owned by this screen (**O-10** —
+`POST /governance/quotas/set-tier`; 09 renders a read-only tab, 18 shows default quota rows only);
+budgets / alarms / quotas policy is owned here (**O-09** — 20 never sets cost-caps; 24 enforces
+per-agent limits from this screen's policy); LLM provider/model/keys config is owned by **18**
+(**O-18**) and this screen renders read-only routing metrics, prices and cost ops.
 
 | Endpoint (method · path) | Use | Status |
 |---|---|---|
@@ -148,9 +165,9 @@ Tenant rule (shipped): JWT ↔ `X-Tenant-ID` mismatch → **403 hard denial** wi
 | `GET /admin/tenants` | Tenancy list (realm, jobs, sources, artifacts, last activity) | live |
 | `GET /admin/governance/quotas` · `GET /admin/governance/policies` · `GET /admin/governance/contracts` | Admin quota/policy/contract panels (`apps/admin_panel/api_governance.py`) | live |
 | `GET /governance/quotas/tiers` · `GET /governance/quotas/usage` · `GET /governance/quotas/limits` · `POST /governance/quotas/set-tier` | Quota tiers + per-tenant usage/limits + tier change (`apps/governance/api.py`) | live |
-| `GET /llm/providers` · `POST /llm/providers` · `PUT/DELETE /llm/providers/{provider_id}` | Provider config (`apps/llm_providers/api.py`) | live |
-| `GET /llm/models` · `POST /llm/providers/{provider_id}/models` | Model catalog incl. `input_price`, `output_price`, `use_count`, `avg_latency_ms`, `context_window`, `is_default` | live |
-| `GET /llm/active` · `PUT /llm/active/{purpose}` · `POST /llm/test` | **Model routing visibility + control** (per-purpose active model, failover chain per `apps/intent/engine.py`) | live |
+| `GET /llm/providers` · `POST /llm/providers` · `PUT/DELETE /llm/providers/{provider_id}` | Provider config (`apps/llm_providers/api.py`) | live — GET read-only here; writes **18-owned** (O-18) |
+| `GET /llm/models` · `POST /llm/providers/{provider_id}/models` | Model catalog incl. `input_price`, `output_price`, `use_count`, `avg_latency_ms`, `context_window`, `is_default` | live — GET read-only here (metrics/prices); POST **18-owned** (O-18) |
+| `GET /llm/active` · `PUT /llm/active/{purpose}` · `POST /llm/test` | **Model routing visibility** (per-purpose active model, failover chain per `apps/intent/engine.py`) | live — GET read-only here; `PUT`/`POST` **18-owned** (O-18) |
 | `GET /ml/models` · `POST /ml/models` · `GET/PUT /ml/models/{model_id}` · `POST /ml/models/{model_id}/versions` · `PUT /ml/model-versions/{version_id}/stage` · `POST /ml/models/{model_id}/deploy` · `POST /ml/deployments/{id}/rollback` · `GET /ml/endpoints` · `GET /ml/deployments/{id}/metrics` | Model Serving panel (`view-models.ts`) | live |
 | `GET /features/groups` · `POST/PUT/DELETE /features/groups…` · `GET/POST /features…` | Feature flags | live |
 | `GET/PUT /notifications/preferences` | Notification channels for alarms | live |
@@ -173,7 +190,7 @@ Tenant rule (shipped): JWT ↔ `X-Tenant-ID` mismatch → **403 hard denial** wi
 | This spec | `VOY-DESIGN-08` | Decision | Why we differ |
 |---|---|---|---|
 | System settings + tenants + quota meters | §7 Control Panel + Resource Management (Budgets, Monitors, usage & limits) | `SIMPLIFY` | One admin surface; quotas are tenant-tier policies with receipts, not resource-queue engineering |
-| Model routing table + test provider | §5 Model Catalog (lifecycle, comparison, Control Panel enable/disable) | `CLONE` | Routing is per-purpose with visible failover chain (our `/llm/active/{purpose}`) |
+| Model routing table (read-only metrics/prices; provider writes incl. `Test provider` are 18-owned, O-18) | §5 Model Catalog (lifecycle, comparison, Control Panel enable/disable) | `CLONE` | Routing is per-purpose with visible failover chain (our `/llm/active/{purpose}`), read-only here |
 | Model & Cost Ops ★ | §7 Budgets / anomaly detection; §5 Model Catalog pricing | `SPEC-ONLY` | Honest delta: Palantir shows usage & limits; our per-mission token ledger needs G8 before we can claim parity |
 | Danger zone + typed confirmations | §7 Users/Groups/Tokens "Danger zone" | `CLONE` | Parity; ours adds cascade preview + receipts-retained-forever |
 | Policy trace on quota/tier changes | §7 Check access / granular policy builder | `CLONE+AGENTIC` | Every admin change shows the governance trace an agent would have been judged by |
@@ -192,8 +209,8 @@ flowchart LR
   B --> C[Receipt + audit row + Undo handle - ledger 15]
   C --> D{Later review}
   D -->|Undo| E[Inverse write + new receipt - forward-only]
-  M[Provider or model or flag edit - human-only] --> B
-  TP[Test provider or set default model - human-only] --> B
+  M[Feature flag edit - human-only] --> B
+  TP[Provider and default-model writes live in 18 - deep link human-only]
   T[Danger zone reset - typed confirm human-only] --> B
   S[Set budget alarm via alerting rules] --> B
   AG[Agent reads quotas or status via gateway] --> Q{Write needed}
@@ -202,7 +219,7 @@ flowchart LR
   R --> H{Human decision}
   H -->|approve - not the requester| B
   H -->|reject| Z[Rejection receipt]
-  U[Agent tries mute alarm or change own routing] --> V[DENY + audit - REJECT-SELF]
+  U[Agent tries mute alarm or change own routing] --> V[DENY + audit - mute is request-only via 14 policy_change]
   G[Policy store down] --> W[writes disabled + DENY + audit - fail-closed]
   C -.->|spend feeds| M2[Model and Cost Ops spend - spec-only gap G8]
 ```
@@ -266,14 +283,17 @@ sequenceDiagram
 | AC-12-002 | Tenancy panel renders realm, tier, member count, jobs/sources/artifacts from `GET /admin/tenants` and quota meters from `GET /governance/quotas/usage`. |
 | AC-12-003 | `Change tier` writes via `POST /governance/quotas/set-tier` and the change appears in `GET /admin/audit` within 1 request with before/after tier. |
 | AC-12-004 | Model routing tab shows the per-purpose active model from `GET /llm/active` with `use_count`, `avg_latency_ms`, and prices from `GET /llm/models` — no invented metrics. |
-| AC-12-005 | `Test provider` (`POST /llm/test`) failure renders provider-side error verbatim; success never logs the `api_key`. |
+| AC-12-005 | Provider testing (`Test provider`, `POST /llm/test`) lives in screen **18** (O-18 — the ONE write surface + secret custodian); 12 deep-links to it and never renders `api_key` or token material in any state. |
 | AC-12-006 | `api_key`/token fields render only to `voyant-admin` humans and are excluded from every agent-readable payload and telemetry event. |
-| AC-12-007 | Denied (403/401) shows reason + request id; `Save`/`Change tier`/`Set default model` are hidden for non-admin roles (no affordance leakage). |
+| AC-12-007 | Denied (403/401) shows reason + request id; `Save`/`Change tier`/`Mute alarm` are hidden for non-admin roles and provider/default-model writes appear only as an 18 deep link (no affordance leakage). |
 | AC-12-008 | Policy-store outage disables all writes with the fail-closed banner and DENY+audit behavior (no optimistic saving). |
 | AC-12-009 | Conflict state (concurrent edit) renders before/after diff and requires `Overwrite` + reason. |
 | AC-12-010 | Spend charts are labeled `spec-only`/not shipped until G8 lands; the UI must never display estimated numbers as measured spend. |
 | AC-12-011 | Budget alarms created here map to `POST /alerting/rules`; an agent call to mute/raise them is denied server-side and shows the audit trace. |
 | AC-12-012 | Keyboard-only walkthrough: edit setting → save → change tier → view policy trace → open Model & Cost Ops; every step focus-visible. |
+| AC-12-013 | A budget at threshold blocks usage (fail-closed) and fires a webhook; while gap G9 is open the UI never labels an alert-only alarm "protected". |
+| AC-12-014 | Each budget threshold row renders its own recipients/channels; adding, editing or removing a threshold is one receipted write each (undo = new receipt). |
+| AC-12-015 | Budgets render and edit per agent as well as per tenant/mission; 24's per-agent enforcement consumes the same policy object (O-09) — never a divergent copy. |
 
 ---
 

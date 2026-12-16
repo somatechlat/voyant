@@ -3,12 +3,17 @@
 **Compliance:** ISO/IEC/IEEE 29148:2018 · ISO 9241-11 · ISO 9241-210 · ISO/IEC 25010:2023 · WCAG 2.2 AA · EN 301 549
 **Status:** Screen specification of record (forward screen — UI `spec-only · gap` end-to-end). Honesty
 markers used throughout: `live` / `partial` / `spec-only · gap` / `[inferred]` / `[unverified]`, bound
-to the code inventory of 2026-12-15. **CRITICAL HONESTY:** no model-registry, serving or
-feature-store route is mounted in the verified product (§10 gap register) — every endpoint below is
-a **proposed contract** carrying `spec-only · gap`. The verified spine that *does* exist is the
-CRUCIBLE evals surface of screen 08 (`live` `partial`); registry and serving are the
-`research/leading-systems-benchmark.md` §2.1 **MLflow** row gap (`partial` — "CRUCIBLE evals live;
-experiments/feature-store/serving MISSING") that this screen closes.
+to the code inventory of 2026-12-15. **CRITICAL HONESTY (T-01, code-checked 2026-12-16):** the
+model-registry, serving and feature-store routes **ARE mounted and `live`** — `/ml` and `/features`
+(`api.add_router("/ml", …)` `("/features", …)`, `apps/core/api.py:80,91`) — so this screen **binds to
+those routers** (§9) and proposes **no duplicate `/v1/models` route**. What stays `spec-only · gap`
+is the **governed serving plane**: typed-confirm `human-only` deploy-gate enforcement at the service,
+the REJECT-SELF service-side compare, canary/traffic-split semantics and the gate→deploy-block wiring
+(plus the training plane). The verified spine is the CRUCIBLE evals surface of screen 08 (`live`
+`partial`) plus the `/ml` + `/features` routers; the
+`research/leading-systems-benchmark.md` §2.1 **MLflow** row (`partial` — "CRUCIBLE evals live;
+experiments/feature-store/serving MISSING") is the register gap this screen closes, and the register
+wording never overrides the code truth above.
 **ID scheme:** requirements `VOY-26-<nnn>`; acceptance `AC-26-<nnn>`.
 **Visual contract:** `docs/design/mockups/26-models-serving.html` (source of truth for the UI — every
 button, pill and Spanish copy string in this spec is quoted from it).
@@ -78,6 +83,7 @@ never model labels.
 | VOY-26-010 | REJECT-SELF shall be enforced twice for deploy proposals: affordance hidden for the requester (AC-AG-003) and service DENY `fail-closed` | AC-26-010 |
 | VOY-26-011 | Every mutating action shall write exactly one receipt (actor, lane, before/after, undo handle); undo is a new receipt (forward-only) | AC-26-011 |
 | VOY-26-012 | The screen shall enforce tenant binding, label every unverified claim (`spec-only · gap` / `[inferred]` / `[unverified]`) and carry no model-branding string (VOY-UIUX-D-02) | AC-26-012 |
+| VOY-26-013 | The typed-confirm `human-only` deploy gate (VOY-26-005) shall be THE canonical deploy gate of record — consumed by 08, with no second deploy gate specified anywhere; the gate→deploy-block enforcement is `spec-only · gap` until the service wiring ships | AC-26-013 |
 | VOY-26-901 | A **Training runs** panel shall list fine-tune jobs (base version, dataset ref, status, metrics → candidate version) — `spec-only · gap` while no training backend is mounted | AC-26-901 |
 | VOY-26-902 | Candidate versions produced by training runs shall flow into the registry with the CRUCIBLE gate **pending** — never auto-pass, never auto-promote | AC-26-902 |
 | VOY-26-903 | **Start-training is a proposal → human approves** (`human-only` gate, typed confirm); the agent's equivalent is a proposal only | AC-26-903 |
@@ -269,30 +275,42 @@ disabled**. A `FAIL` eval gate is enforced at the service (`fail-closed`) regard
 
 ## 9. API bindings + GAP REGISTER (do NOT invent verified endpoints)
 
-**No route below exists in the mounted routers (inventory 2026-12-15). All rows are the proposed
-contract, `spec-only · gap`:**
+**Registry, serving and feature-store routes ARE mounted and `live` (T-01, code-checked 2026-12-16):**
+`api.add_router("/ml", ml_router)` and `api.add_router("/features", features_router)`
+(`apps/core/api.py:80,91`). This screen **binds to those routers** and proposes **no duplicate
+`/v1/models` mount**. Only the governed-plane semantics without a route remain proposed rows,
+`spec-only · gap`:
 
-| Proposed mount | Proposed routes | Status | Used by |
+| Mount | Routes | Status | Used by |
 |---|---|---|---|
-| `/v1/models` | GET `/` `/{id}/versions`; POST `/versions`; GET `/versions/{id}` (metrics · artifacts · lineage) | `spec-only · gap` | Registry table, `Registrar versión`, inspector |
-| `/v1/models/endpoints` | GET `/`; POST `/{id}/deploy`; POST `/{id}/rollback`; POST `/{id}/retire`; POST `/{id}/traffic` | `spec-only · gap` (all four mutating routes **human-only**) | Endpoints list, deploy wizard, `Rollback`, traffic split |
-| `/v1/models/predict` | POST `/{endpoint}/predict` (read-only) | `spec-only · gap` | `Predicción`, agent predictions |
-| `/v1/feature-store` | GET `/tables`; GET `/tables/{id}/freshness`; POST `/tables/{id}/owner` | `spec-only · gap` | Feature store table |
-| `/v1/models/cost` | GET `/by-endpoint` | `spec-only · gap` | Cost per endpoint card |
+| `/ml` (registry) | GET `/models` `/models/{id}` `/models/{id}/versions`; POST `/models` `/models/{id}/versions`; POST `/model-versions/{vid}/stage` | `live` | Registry table, `Registrar versión`, stage moves, inspector |
+| `/ml` (serving) | GET `/endpoints` `/endpoints/{id}/metrics` `/deployments/{id}/metrics`; POST `/models/{id}/deploy` `/deployments/{id}/rollback` `/predict/{endpoint}` `/predict-batch/{endpoint}` | `live` routes — governed enforcement `spec-only · gap` (gap register) | Endpoints list, deploy wizard, `Rollback`, `Predicción`, agent predictions |
+| `/features` (feature store) | GET `/groups` `/groups/{id}` `/groups/{id}/statistics` `/query` `/online/{key}`; POST `/groups` `/compute` `/sensor-readings` | `live` | Feature store table, group statistics |
+| traffic split · retire | POST `/endpoints/{id}/traffic`; POST `/endpoints/{id}/retire` | `spec-only · gap` (both **human-only** when proposed) | Traffic split, `Retirar` |
+| cost per endpoint | GET cost-by-endpoint feed | `spec-only · gap` | Cost per endpoint card |
+| training runs | GET/POST `/models/training/runs` (§4.4 proposed mount) | `spec-only · gap` | Training runs panel |
 | MCP gateway | `voyant.model.*` (§8) | `[unverified] · pinned at implementation` | Agent lane tool-calls (`voyant.model.eval.gate` in the mockup) |
 | Governance | `/approvals` `/audit` `/v1/auth` `/governance/quotas*` | `live` (governance spine) | Approval gate, receipts, REJECT-SELF actor compare, budget links |
 | Evals | `08-evals` CRUCIBLE runs (screen 08) | `live` `partial` (evals surface) | Gate status + lineage anchor — the one verified spine on this screen |
 
 **Gap register (honest):**
-- **No registry/serving runtime verified:** the §2.1 MLflow row records "experiments/feature-store/
-  serving MISSING" and this module is its RFP closure; every endpoint above is `spec-only · gap`.
-  Mockup figures (142.00 USD/día · p95 118ms · err 0.2% · auc 0.88) are **illustrative** and must
-  render `unavailable`/`unknown` from a verified feed (AC-26-003/008).
+- **Registry/serving/feature-store routes are `live` (T-01)** — the gap is the **governed serving
+  plane**, not the mounts: typed-confirm `human-only` deploy-gate enforcement at the service, the
+  REJECT-SELF service-side compare, traffic-split/retire routes and the gate→deploy-block wiring are
+  `spec-only · gap`. Mockup figures (142.00 USD/día · p95 118ms · err 0.2% · auc 0.88) are
+  **illustrative** and must render `unavailable`/`unknown` from a verified feed (AC-26-003/008). The
+  §2.1 MLflow register row ("experiments/feature-store/serving MISSING") predates the mounted
+  routers and never overrides the code truth above.
 - **Traffic split / A/B `spec-only · gap`:** `08-PALANTIR-BENCHMARK.md` §9 records "Model Serving
   A/B & traffic split" as `[unverified]` there with the instruction "Do not clone blind" — we spec
   our own canary contract and mark enforcement `spec-only · gap`.
 - **CRUCIBLE gate thresholds** (`PASS 0.88 ≥ 0.85`) `[inferred]` — threshold configuration lives in
-  08; the binding of gate → deploy-block is `spec-only · gap` until the serving plane exists.
+  08; the binding of gate → deploy-block is `spec-only · gap` until the governed serving plane
+  ships.
+- **Canonical deploy gate (T-01):** the typed-confirm `human-only` deploy gate of VOY-26-005 is THE
+  canonical deploy gate of record — screen 08 consumes it and no second deploy gate is specified
+  anywhere (VOY-26-013). Until the service-side enforcement ships, any claim that the gate is
+  "enforced API-side" is false and must carry `spec-only · gap`.
 - **Feature store freshness/owners** are contract rendering `spec-only · gap`; `STALE` thresholds
   `[inferred]` (26 h vs 24 h window shown illustratively).
 - **Latency/error sparkline** rendering `[inferred]`; the mockup shows bars + numeric text (no
@@ -308,13 +326,13 @@ contract, `spec-only · gap`:**
 
 | Claim in UI/spec | Marker | Note |
 |---|---|---|
-| Registry rows, versions, stages | `spec-only · gap` | no verified registry feed — render `unavailable` at runtime |
+| Registry rows, versions, stages | routes `live` (`/ml/models*`) · unverified feed values `spec-only · gap` | bind to the mounted registry router; render `unavailable` at runtime when a feed is dark |
 | Metrics (auc 0.88 · f1 0.81) + artifacts | `spec-only · gap` | illustrative; real values only from verified runs |
 | CRUCIBLE `PASS 0.88 ≥ 0.85` | gate surface `live` `partial` (08) · threshold binding `[inferred]` | evals exist; deploy-block wiring is proposed |
-| Endpoint state/split/replicas/p95/err | `spec-only · gap` | no serving plane verified |
+| Endpoint state/split/replicas/p95/err | routes `live` (`/ml/endpoints*`) · split/replicas semantics `spec-only · gap` | traffic split + governed plane not shipped; honest `unavailable` when dark |
 | Traffic split A/B semantics | `spec-only · gap` | Palantir §9 "do not clone blind" `[unverified]` — our contract is ours |
 | Cost per endpoint (84.20 USD/día …) | `spec-only · gap` | illustrative; feed failure → `unavailable` (N-02) |
-| Feature store freshness/owners | `spec-only · gap` | contract rendering |
+| Feature store freshness/owners | routes `live` (`/features/groups*`) · freshness/owner contract `spec-only · gap` | statistics render from live routes; freshness/owner rendering is contract |
 | Deploy/rollback/retire enforcement | `spec-only · gap` (service) + `human-only` (design) | designed gate; runtime wiring pinned at implementation |
 | "entrenado por agente draft · entrenamiento humano" | `[inferred]` | provenance design; never a model brand (VOY-UIUX-D-02) |
 | Training runs panel (ft-310 · base version · dataset ref · metrics → candidata) | `spec-only · gap` | no training backend verified; mockup figures illustrative |
@@ -335,7 +353,7 @@ contract, `spec-only · gap`:**
 
 **Where Voyant exceeds:** eval-gated promotion (recorded as a verified absence in the benchmark),
 REJECT-SELF on deploy proposals, human-only traffic moves with typed confirm, forward-only receipts
-with undo-by-new-receipt, and honest `spec-only · gap` labels on the entire serving plane. MLflow
+with undo-by-new-receipt, and honest `spec-only · gap` labels on the governed serving plane. MLflow
 registers and serves; Voyant gates who may promote what, and proves it.
 
 ## 12. Flows — `VOY-DESIGN-10` J4 dual-drive + Mermaid
@@ -497,7 +515,7 @@ sequenceDiagram
 - Parity rule: both lanes produce identical artifact schemas (version, deploy proposal) and
   identical receipt shapes (AC-26-011); the asymmetry is the human-only power set (deploy, rollback,
   retire, traffic split) and the double-enforced REJECT-SELF guard. Honest edges: every
-  `deploy → running` and metrics edge is `spec-only · gap` until the serving plane exists (§9); a
+  `deploy → running` and metrics edge is `spec-only · gap` until the governed serving plane ships (§9); a
   `FAIL` gate blocks both lanes `fail-closed`. J1/J8 coupling: spend and deploys surface in Mission
   Control (01)/Compute (20) and the audit trail (09/15); CRUCIBLE vs `AgentEvaluation` stay labeled
   distinctly (`08` AC-08-008).
@@ -552,6 +570,7 @@ strings in telemetry labels (VOY-UIUX-D-02) — registry artifact names are data
 | AC-26-010 | REJECT-SELF is enforced twice: `Aplicar`/`Approve` affordances (incl. keyboard shortcuts) are hidden for the requesting principal (AC-AG-003) and the service refuses `fail-closed`. |
 | AC-26-011 | Every mutating action (register, deploy, traffic change, rollback, retire, proposal approve/reject) writes exactly one receipt with actor, lane, before/after and undo handle; undo is a new receipt (e.g. rollback as inverse receipt). |
 | AC-26-012 | JWT↔`X-Tenant-ID` mismatch renders the hard 403 card; policy-store outage renders the degraded fail-closed banner disabling deploy/rollback/retire/traffic; every unverified claim carries `spec-only · gap` / `[inferred]` / `[unverified]`; no surface carries a model-branding string (VOY-UIUX-D-02). |
+| AC-26-013 | The deploy wizard's typed-confirm `human-only` gate is the single canonical deploy gate consumed by 08; no other surface specifies a deploy gate, and until service-side enforcement ships every enforcement claim carries `spec-only · gap` — never "enforced API-side" as current fact. |
 | AC-26-901 | The Training runs panel lists fine-tune jobs with base version, dataset ref, status and metrics → candidate version, every row marked `spec-only · gap` while unshipped; feed failures render `unavailable`, never fabricated training metrics. |
 | AC-26-902 | Candidate versions enter the registry with the CRUCIBLE gate `pending` — never auto-pass and never auto-promote; a `FAIL` gate freezes the candidate `fail-closed`. |
 | AC-26-903 | `Proponer entrenamiento` lands as `pending-approval`; execution happens only after a human typed confirm (`human-only` gate) and an agent execution attempt is refused `fail-closed` with a denial receipt. |

@@ -31,9 +31,17 @@ This is the trust engine of the agentic console: agents propose, policy routes, 
 **Where the lanes meet:** this screen **is** the meeting point — one queue where agent-drafted and
 human-drafted items converge on the identical item payload (diff + blast radius + lineage + policy trace).
 (1) **approval gate** — the human decision is the only path to execution, and REJECT-SELF is enforced twice
-over: the affordance is hidden when `requester_id == subject` **and** the API must refuse (gap register a —
-`spec-only · gap` API guard, listed as a required fix); (2) **shared receipts** — both lanes' decisions
+over: the affordance is hidden when `requester_id == subject` **and** the API must refuse — a **REQUIRED
+implementation item (T-05, G-10 class):** the service-side guard is absent today
+(`apps/approvals/services.py:109-166` compares no requester) and is **never claimed "enforced API-side"
+as current fact**; (2) **shared receipts** — both lanes' decisions
 write the same receipt shape (decision + reason + before/after + trace) into the one ledger (screen 15).
+
+**Ownership (adjudication 2026-12-16):** **O-11 — this screen is the sole approvals queue of record.**
+`Approve`/`Reject`/`Amend` live here and nowhere else; screens 16/17 render read-only `pending` chips with
+deep links to the same item, and the 00 rail is an in-context view of the SAME item id — never a second
+decision surface. **O-12 — `Amend` semantics are owned here:** composite = reject-with-reason + re-request
+(one receipt pair), and 02/04/05/19 present the same composite.
 
 ## 3. High-fidelity annotated ASCII mock
 
@@ -92,7 +100,7 @@ Annotations: **A** shell nav (token-mapped, §4) · **B** agent rail may *explai
 |---|---|---|---|
 | VOY-UIUX-F-14-01 | `Approve` | `PUT /v1/approvals/{id}/approve {reason}` (`view-approvals.ts:133-135`) → item exits queue, receipt event `approval.approved` published (channel layer → `voyant-admin`, `services.py:348-369`) | **live** |
 | VOY-UIUX-F-14-02 | `Reject` | `PUT /v1/approvals/{id}/reject {reason}` — reason **required** by UI policy (recommended in API docstring) → audited rejection receipt (J2) | **live** |
-| VOY-UIUX-F-14-03 | `Amend` | Returns item to the requester with modified parameters; re-enters queue with full trace (`09` AC-AG-006). No amend endpoint exists — `spec-only`, blocked on API | `spec-only` |
+| VOY-UIUX-F-14-03 | `Amend` | **Composite = reject-with-reason + re-request** (G-05/O-12, as `03` already describes): one receipt pair closes the original item and re-enters the amended one with full trace (`09` AC-AG-006). No amend endpoint exists — `spec-only`, blocked on API | `spec-only` |
 | VOY-UIUX-F-14-04 | `Request changes` | Comment-only amend variant | `spec-only` |
 | VOY-UIUX-F-14-05 | `View policy trace` | Renders the ordered AEGIS layer verdicts (`rbac → abac → cell → classification` per `enforcement_decision.py`) via `/governance/abac/evaluate` + `/governance/cell-security/check` | `spec-only` composition (parts **live**) |
 | VOY-UIUX-F-14-06 | `Preview blast radius` | `GET /v1/lineage/{urn}/impact` (`apps/lineage/api.py:132`) + object counts from the target resource | `spec-only` composition (impact API **live**) |
@@ -101,8 +109,10 @@ Annotations: **A** shell nav (token-mapped, §4) · **B** agent rail may *explai
 | VOY-UIUX-F-14-09 | "Create auto-allow rule from this pattern" | Prefills `auto_approve_conditions` (e.g. `{"max_risk_score": 3, "allowed_stages": ["staging"], "tags": ["low-risk"]}` — the shipped model vocabulary, `models.py:154-160`) and creates via `POST /approvals/rules`; then "becomes policy" = writes the matching `/governance` record | `spec-only` UI (API field **live** but **not exposed** in the shipped modal) |
 | VOY-UIUX-F-14-10 | Batch select + bulk approve | Same `PUT .../approve` per item, one reason; blocked when rule demands `required_approvers_count > 1` | `spec-only` |
 | VOY-UIUX-F-14-11 | `View policy trace` for destructive delete | Typed confirmation `DELETE <agent-id>` + cascade preview (sessions/grants/capsules; receipts retained — `09` §4) | `spec-only` composition (capsule delete **live**: `DELETE` route in `apps/capsules/api.py:144`) |
+| VOY-UIUX-F-14-12 | `request_type` enum extension | The queue SHALL accept nine new types routed from their owner screens: `grant_change` (07 · 09/13 · 06f/21) · `connector_credential` (02 · 10) · `schedule_registration` (19/06c/06e unattended firing) · `identity_merge` (30) · `data_release` (31 · 25) · `training_run` (26) · `config_change` (18 · 12) · `user_admin` (17) · `session_mint` (13, G-06). Each type is `spec-only · gap` until `apps/approvals/models.py` ships it. **Interim rule (binding until then):** an unmatched item renders `action_execution` + a visible `tipo pendiente` honesty chip — never silently mis-typed | `spec-only · gap` until the model ships |
+| VOY-UIUX-F-14-13 | Proposal review (Palantir `v2f_13` shape) | Proposal-class items SHALL render: per-proposal **KPI delta cards** (metric → proposed delta), a machine **verdict chip + confidence** (High/Medium/Low — always labeled machine-generated, never a human verdict), the **proposal change diff**, and a `Resume with Feedback` action returning the proposal to the loop with the human feedback thread attached (one receipt pair, forward-only) | `spec-only` composition over live parts |
 
-**Forms.** Decision reason: textarea, optional-for-approve / required-for-reject (UI-enforced), maxlength 2,000 with counter. Rule modal (shipped fields): `Name*`, `Request Type*` (select of the four `ApprovalRequest.RequestType` values), `Required Approvers` (≥1), `Timeout (hours)` (≥1), `Enabled` switch. Spec additions: `auto_approve_conditions` JSON builder (max_risk_score / allowed_stages / tags chips), expiry preview ("pending requests auto-expire at now + timeout" — `services.py:79-91`), and multi-approver semantics banner (see gap register).
+**Forms.** Decision reason: textarea, optional-for-approve / required-for-reject (UI-enforced), maxlength 2,000 with counter. Rule modal (shipped fields): `Name*`, `Request Type*` (select of the four live `ApprovalRequest.RequestType` values; the enum extension of VOY-UIUX-F-14-12 adds nine more, each `spec-only · gap`), `Required Approvers` (≥1), `Timeout (hours)` (≥1), `Enabled` switch. Spec additions: `auto_approve_conditions` JSON builder (max_risk_score / allowed_stages / tags chips), expiry preview ("pending requests auto-expire at now + timeout" — `services.py:79-91`), and multi-approver semantics banner (see gap register).
 
 ## 6. State matrix
 
@@ -153,7 +163,7 @@ Interaction rules: every decision is explicit and attributable — no swipe-to-a
 ## 9. AGENT CONTRACT
 
 - **Tools invocable (real names):** `voyant.ontology.actions.execute` is the canonical *transaction* that may land here — the executor records `ActionExecution` (params + `previous_values`) and honors `ActionType.undoable`/`undo_rules` (`apps/ontology/action_executor.py`); proposal tools: `voyant.ontology.objects.update`, `voyant.ontology.links.create|delete`, `voyant.quotas.set_tier`, `voyant.discovery.services.register` (connector mint drafts). Read aids for the rail: `voyant.lineage`, `voyant.governance.schema`.
-- **Approval-required actions:** any tool whose policy decision is `approval_required` — the gateway routes to `ApprovalService.create_request` (`request_type` ∈ {`action_execution`, `model_deployment`, `policy_change`, `data_export`}, `apps/approvals/models.py:25-30`).
+- **Approval-required actions:** any tool whose policy decision is `approval_required` — the gateway routes to `ApprovalService.create_request` (`request_type` ∈ {`action_execution`, `model_deployment`, `policy_change`, `data_export`}, `apps/approvals/models.py:25-30`; the nine extension types of VOY-UIUX-F-14-12 are `spec-only · gap` until the model ships them, and unmatched items render `action_execution` + a visible `tipo pendiente` chip).
 - **Forbidden moves:** invoking Approve/Reject/Amend at all (the approval tools are not in the gateway catalog and must never be added); editing its own pending item's metadata; creating `auto_approve_conditions` rules (policy authoring is human); approving any request where `requester_id` equals the agent's own subject — the UI hides the affordance and the API must refuse (gap register).
 - **Realtime:** agents receive `approval.created|approved|rejected` events through the channel-layer publish (`services.py:348-369`, targeted at `voyant-admin`) and act on outcomes only.
 
@@ -172,7 +182,7 @@ Interaction rules: every decision is explicit and attributable — no swipe-to-a
 | `POST /v1/governance/abac/evaluate` · `POST /v1/governance/cell-security/check` · `POST /v1/governance/rls/check` (trace layers) | `apps/governance/api_abac.py:132`, `api_cell_security.py:138`, `api_rls.py:62` | **live** |
 | `DELETE` installed capsule (destructive cascade source) | `apps/capsules/api.py:144` | **live** |
 | `POST /v1/intent/execute` (agent transaction proposals) | `apps/intent/api.py:261` | **live** |
-| Amend / request-changes endpoint | — | `spec-only` (AC-AG-006 requires it) |
+| Amend / request-changes endpoint | — | `spec-only` (AC-AG-006 requires it) — semantics per G-05/O-12: composite = reject-with-reason + re-request (one receipt pair), owned here; 02/04/05/19 present the same composite |
 | Rule update/delete (`PUT/DELETE /approvals/rules/{id}`) | — | `spec-only` (create+list only today) |
 | Per-item diff endpoint | — | `spec-only` composition over `ActionExecution.previous_values` |
 | "Rule becomes `/governance` policy" write | — | `spec-only` (rule lives only in `approval_rule` today) |
@@ -199,7 +209,7 @@ flowchart TD
   B -->|approval required| C[Queue item - diff + blast radius + lineage + policy trace]
   C --> D{Human decision}
   D -->|Approve| E
-  D -->|Amend| A
+  D -->|Amend - composite reject with reason plus re-request| A
   D -->|Reject with reason| Z[Rejection receipt - audited]
   D -->|requester is self| S[REJECT-SELF - button hidden + API refuses]
   E --> F[Receipt before/after + policy trace + lineage - ledger 15]
@@ -268,12 +278,14 @@ Telemetry: `approval.queued` (type, risk, age), `approval.decided` (decision, re
 |---|---|---|
 | AC-14-001 | VOY-UIUX-F-14-01/02 | Approve/Reject persist via `PUT /v1/approvals/{id}/approve|reject` and the item moves to History with approver + reason (shipped serializer fields). |
 | AC-14-002 | `09` §4 item payload | Every decision surface renders all four payloads — diff, blast radius, lineage impact, policy trace — each with its own "unavailable + reason" fallback; never a bare Approve button. |
-| AC-14-003 | `09` AC-AG-003 | **An agent can never approve its own grant**: UI hides decision affordances when `requester_id == subject`, and the API refuses (see gap register — API guard is a required fix, absent today). |
+| AC-14-003 | `09` AC-AG-003 | **An agent can never approve its own grant**: UI hides decision affordances when `requester_id == subject`, and the API-side refusal is a **REQUIRED implementation item** (T-05, G-10 class) — absent today (see gap register a) and never claimed "enforced API-side" as current fact. |
 | AC-14-004 | `09` AC-AG-005 | With policy store down: degraded banner on affected items, Approve disabled, no optimistic queue rendering. |
-| AC-14-005 | `09` AC-AG-006 | Amend re-enqueues with full trace continuity (parent id + diff of the amendment) — `spec-only` until endpoint ships; spec keeps the requirement binding. |
+| AC-14-005 | `09` AC-AG-006 | `Amend` is the G-05/O-12 composite — reject-with-reason + re-request as one receipt pair (original item closed with its rejection receipt, amended item re-queued with parent id + diff of the amendment) — `spec-only` until the endpoint ships; spec keeps the requirement binding. |
 | AC-14-006 | VOY-UIUX-F-14-09 | "Auto-allow under conditions" writes an `ApprovalRule` with `auto_approve_conditions` matching the model vocabulary; subsequent matching requests are created already-approved with `approver_id="system-auto-approve"` and remain visible in History (`services.py:70-91`). |
 | AC-14-007 | VOY-UIUX-F-14-11 | Destructive delete shows typed-confirmation + cascade preview (sessions/grants/capsules) and states "receipts are retained"; cascade effects land in `screens/15`. |
 | AC-14-008 | VOY-UIUX-F-14-10 | Concurrent double-decision yields the 400 conflict card ("Only pending requests can be approved") and never double-executes. |
 | AC-14-009 | keyboard map | Full triage (move/approve/reject/amend) completable keyboard-only; each decision audited with input method telemetry. |
+| AC-14-010 | VOY-UIUX-F-14-12 | The type select accepts the nine extension types once the model ships them (each `spec-only · gap` until then); an unmatched item renders `action_execution` with a visible `tipo pendiente` chip and never silently mis-types. |
+| AC-14-011 | VOY-UIUX-F-14-13 | A proposal-class item renders KPI delta cards, a machine verdict chip + confidence (labeled machine-generated), the change diff, and `Resume with Feedback`; the feedback thread rides the one receipt pair and the proposal re-enters the loop unchanged in identity. |
 
-**Gaps register (honest).** (a) **Self-approval guard missing at API level**: `ApprovalService.approve` (`apps/approvals/services.py:109-166`) validates only status/tenant — it does not compare `requester_id` to `approver_id`; AC-AG-003's "enforced API-side" is therefore aspirational in shipped code and is listed here as a required fix, not claimed as done. (b) `required_approvers_count` is stored but "currently only 1 is enforced" (model help_text, `models.py:164-168`) — the spec must not display multi-approver as functional. (c) No amend, no rule update/delete endpoints. (d) The shipped rule modal does not expose `auto_approve_conditions`; the four request types are the only queue categories today — "grants, connector mints, destructive" map onto `action_execution`/`policy_change` types or need new types (`spec-only`). (e) Blast radius/lineage/trace are composition specs over live endpoints; no single "decision payload" endpoint exists.
+**Gaps register (honest).** (a) **Self-approval guard missing at API level — REQUIRED implementation item (T-05, G-10 class):** `ApprovalService.approve` (`apps/approvals/services.py:109-166`) validates only status/tenant — it does not compare `requester_id` to `approver_id`; AC-AG-003's "enforced API-side" is therefore aspirational in shipped code, listed here as a required fix and never cited as a current fact. (b) `required_approvers_count` is stored but "currently only 1 is enforced" (model help_text, `models.py:164-168`) — the spec must not display multi-approver as functional (G-04: all "awaiting co-approval" UI removed until the API enforces >1). (c) No amend, no rule update/delete endpoints (Amend semantics fixed by G-05/O-12: composite reject-with-reason + re-request, one receipt pair). (d) The shipped rule modal does not expose `auto_approve_conditions`; the four request types are the only queue categories today — the enum extension of VOY-UIUX-F-14-12 (`grant_change`, `connector_credential`, `schedule_registration`, `identity_merge`, `data_release`, `training_run`, `config_change`, `user_admin`, `session_mint`) is `spec-only · gap` until the model ships, and until then unmatched items render `action_execution` + a visible `tipo pendiente` chip (never silently mis-typed). (e) Blast radius/lineage/trace are composition specs over live endpoints; no single "decision payload" endpoint exists.

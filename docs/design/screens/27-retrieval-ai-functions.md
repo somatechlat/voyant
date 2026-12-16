@@ -3,16 +3,21 @@
 **Compliance:** ISO/IEC/IEEE 29148:2018 · ISO 9241-11 · ISO 9241-210 · ISO/IEC 25010:2023 · WCAG 2.2 AA
 **Status:** **Screen specification of record (this document)** for `27-retrieval-ai-functions`.
 Honesty markers used throughout: `live` / `partial` / `spec-only · gap` / `[inferred]` /
-`[unverified]`. **There is no backend API for this module today** (§9): vector indexes, RAG, AI
-functions and embedding pipelines are `spec-only · gap` — the benchmark register records this class
-as **MISSING** ("RAG inside the lakehouse", §11). Nothing here is claimed verified except the cited
-governance spine.
+`[unverified]`. **Semantic search + index ARE live (T-02, code-checked 2026-12-16):** `POST /search/query`
+(`SemanticSearchResult`) · `POST /search/index` · `GET|DELETE /search/{item_id}`
+(`apps/search/api.py`, mounted `api.add_router("/search", …)`, `apps/core/api.py:70`) — **one truth
+with screen 03 (O-41)**. What is `spec-only · gap` is the **managed vector-index / RAG / AI-functions
+plane** only (§9): managed vector indexes, RAG answer composition, the AI function catalog and
+embedding pipelines — the benchmark register records *that* class as **MISSING** ("RAG inside the
+lakehouse", §11). Nothing here is claimed verified except the cited governance spine and the mounted
+search routes.
 **ID scheme:** requirements `VOY-27-<nnn>`; acceptance `AC-27-<nnn>`.
 **Visual contract:** `docs/design/mockups/27-retrieval-ai-functions.html` (source of truth for the
 UI — every button, pill and Spanish copy string in this spec is quoted from it).
 **Parent docs:** `screens/07-agents-mcp-capsules.md` (verified MCP spine) · `screens/09-governance-lineage.md`
 (AEGIS policy classes) · `screens/15-receipts-ledger.md` · `screens/19-workflows-scheduler.md`
-(schedule honesty — storage-only, runner `spec-only · gap`) · `09-AGENTIC-ADMIN.md` (§8 states,
+(schedule honesty — O-23 sole scheduler authority; canonical gap string
+`spec-only · gap: scheduler not implemented (storage-only)`) · `09-AGENTIC-ADMIN.md` (§8 states,
 AC-AG-003 REJECT-SELF) · `02-UIUX-SPEC.md` (VOY-UIUX-D-01/02) · `08-PALANTIR-BENCHMARK.md` (§8
 must-clone #5, #12) · `research/leading-systems-benchmark.md` (§2.1 vector row, §2.1a deltas).
 **Tokens:** `docs/design/tokens/voyant-tokens.json` referenced **by name only** — raw hex is a gate
@@ -27,7 +32,8 @@ embedding pipeline), **index detail + rebuild jobs**, a **RAG playground** (quer
 with citations → answer under AEGIS policy with masked fields visibly masked), an **AI function
 catalog** (AI · geospatial · forecasting, each with a policy class), **function detail** (signature,
 examples, usage receipts) and **embedding pipelines** (source → chunk → embed → index) whose
-schedule is honestly storage-only (`spec-only · gap`, parity 19).
+schedule is honestly storage-only (`spec-only · gap: scheduler not implemented (storage-only)` —
+19's canonical gap string; O-23).
 
 - **US-27-A** *Data engineer:* "As an engineer, I rebuild `idx-docs-legal` after a stale signal, and
   the rebuild job shows duration and result — I never guess freshness; `unknown ≠ 0`."
@@ -63,7 +69,7 @@ masked fields never unmask in either.
 | VOY-27-003 | The RAG playground shall render query → retrieved chunks with per-chunk citations + scores → an answer rendered under AEGIS policy with masked fields visibly `[MASKED]` | AC-27-003 |
 | VOY-27-004 | The AI function catalog shall list AI · geospatial · forecasting functions, each with a policy class shown as text | AC-27-004 |
 | VOY-27-005 | Function detail shall render signature, examples and usage receipts with ledger links | AC-27-005 |
-| VOY-27-006 | Embedding pipelines shall render source → chunk → embed → index stages and shall disclose the schedule gap: runner `spec-only · gap` (parity 19) | AC-27-006 |
+| VOY-27-006 | Embedding pipelines shall render source → chunk → embed → index stages and shall disclose the schedule gap with 19's canonical gap string `spec-only · gap: scheduler not implemented (storage-only)` (O-23 — 19 is sole scheduler authority; 27 is a non-owner) | AC-27-006 |
 | VOY-27-007 | `Publish function`, index delete and policy-class change shall be **human-only**; the agent lane proposes only (AC-AG-003 REJECT-SELF) | AC-27-007 |
 | VOY-27-008 | The agent lane shall build/rebuild indexes, run retrieval and propose functions via granted tools, with receipts per call | AC-27-008 |
 | VOY-27-009 | Every RAG answer shall carry its grounding chunks (id + source + score) and shall never answer without retrievable citations | AC-27-009 |
@@ -116,7 +122,7 @@ masked fields never unmask in either.
 | `Rebuild` (index row ×3) | ghost xs | Queue a rebuild of `idx-orders-emb` / `idx-docs-legal` / `idx-prices-ec` → rebuild job row (time · result · duration) + receipt |
 | `Rebuild index` (inspector) | ghost sm | Same action scoped to the inspected index (`idx-docs-legal`) |
 | `Run RAG query` (tool-sheet) | sm | Run the playground query → retrieved chunks + citations + AEGIS-filtered answer; receipt per run |
-| `New pipeline` (tool-sheet) | sm | Draft an embedding pipeline (source → chunk → embed → index); schedule stored honestly as runner-less (`spec-only · gap`, parity 19) |
+| `New pipeline` (tool-sheet) | sm | Draft an embedding pipeline (source → chunk → embed → index); schedule stored honestly as runner-less (`spec-only · gap: scheduler not implemented (storage-only)`, parity 19 · O-23) |
 | `Propose function` (tool-sheet) | sm | Draft a function + policy class → `pending-approval` (agent may also propose; both lanes REJECT-SELF on publish) |
 | `Usage receipts` (tool-sheet) | sm | Open usage receipts for the inspected function (1,204 invocaciones · `r-8855 → ledger 15`) |
 | `Publish function` (tool-sheet) | sm | Publish the drafted function to the catalog — **human-only**; hidden + refused fail-closed for the proposing agent (AC-AG-003) |
@@ -146,7 +152,8 @@ garantías` · `usage receipts` `1,204 invocaciones · r-8855 → ledger 15`. Ca
 
 **Embedding pipeline fields:** `emb-orders` `orders-mart → chunk 512 → embed → idx-orders-emb ·
 diario 02:00` · `emb-docs` `docs/contratos → chunk 1K → embed → idx-docs-legal · semanal` ·
-`schedule` `almacenado · runner spec-only · gap (paridad 19)`.
+`schedule` `almacenado · runner spec-only · gap (paridad 19)` (chip; the schedule detail carries 19's
+canonical gap string `spec-only · gap: scheduler not implemented (storage-only)` — O-23).
 **Receipt note (quoted):** "retrieval con citas · AEGIS aplicado · campos enmascarados jamás se
 revelan · undo = nuevo recibo".
 
@@ -206,35 +213,37 @@ index ids → 404/403, never a leak.
   publish writes a receipt + lineage edge (`action:mcp-tool.<name>` → `app:mcp-session.<session>`);
   denied calls emit no lineage. Undo = a **new** receipt (forward-only).
 
-## 9. API bindings (honest — no module API exists today)
+## 9. API bindings (honest — semantic search `live`; managed vector-index/RAG/AI-functions plane `spec-only · gap`)
 
 | Mount | Routes | Status | Used by |
 |---|---|---|---|
+| `/search` | POST `/query` (`SemanticSearchResult`) · POST `/index` · GET/DELETE `/{item_id}` | `live` (`apps/search/api.py`, `apps/core/api.py:70`) — one truth with 03 (O-41) | Semantic search + index feed underpinning Regions D–F |
 | `/mcp-gateway` | GET `/tools/list` · POST `/tools/call` | `live` (`07 §10`) | All agent-lane retrievals/builds/proposals |
 | `/governance` | `masks`/`column-masks` · `abac/evaluate` · `classifications` | `live` (`07 §10`) | AEGIS masking + policy-class decisions behind every answer |
 | `/approvals` | GET `""`; PUT `/{id}/approve|reject` | `live` (`07 §10`) | Publish gate for agent-drafted functions (REJECT-SELF enforced here) |
-| Vector index module (list, detail, rebuild jobs, freshness) | — | **`spec-only · gap` — no backend API for this module** | Regions D + I |
+| Managed vector index module (list, detail, rebuild jobs, freshness) | — | **`spec-only · gap` — managed plane not mounted** (live `/search` is the semantic index, not a managed vector-index service) | Regions D + I |
 | RAG module (chunk retrieval, citations, answer composition) | — | **`spec-only · gap`** | Region E; the benchmark register records this class **MISSING** |
 | AI function catalog + invocation + usage receipts | — | **`spec-only · gap`** | Regions F + I |
-| Embedding pipelines + schedule runner | — | **`spec-only · gap`** — schedules storage-only, no cron runner (parity 19) | Region G |
+| Embedding pipelines + schedule runner | — | **`spec-only · gap: scheduler not implemented (storage-only)`** — canonical gap string of 19 (O-23 sole scheduler authority; this screen is a non-owner) | Region G |
 
-**Gap register (honest):** the whole retrieval/AI-function class is **MISSING** in the register
+**Gap register (honest):** semantic search + index are `live` under `/search` (T-02, one truth with
+03 — O-41); what remains **MISSING** in the register is the **managed** retrieval/AI-function class
 ("Vector search + AI functions | RAG inside the lakehouse | **MISSING** | RDP: retrieval tools under
 AEGIS policy"); the Geospatial/`ai_query()` row is **MISSING** too ("RFP: function catalog"). The
-pipeline schedule is stored but nothing fires it ("schedules are storage-only, no cron runner",
-§2.1). Example function names/signatures in this spec are `[inferred]` placeholders pinned at
-implementation.
+pipeline schedule is stored but nothing fires it — canonical gap string of 19 (O-23):
+`spec-only · gap: scheduler not implemented (storage-only)`. Example function names/signatures in
+this spec are `[inferred]` placeholders pinned at implementation.
 
 ## 10. Honesty register
 
 | Claim | Marker | Truth |
 |---|---|---|
-| Vector indexes, dims, chunks, freshness values | `spec-only · gap` | No vector engine exists in the repo; mock values are illustrative |
-| RAG answers + citations + scores | `spec-only · gap` | Retrieval stack is **MISSING** (register); the answer block is a design contract, not shipped behavior |
+| Vector indexes, dims, chunks, freshness values | semantic index `live` (`/search`, T-02) · managed vector-index plane `spec-only · gap` | `/search/query|index` are mounted; the managed index service is not — mock values are illustrative |
+| RAG answers + citations + scores | `spec-only · gap` | Managed RAG stack is **MISSING** (register); the answer block is a design contract, not shipped behavior |
 | `[MASKED]` fields | `spec-only · gap` over live masking | AEGIS masking (`/governance/masks`, `result_masking`) is live; RAG-side enforcement is spec'd |
 | AI function catalog names/signatures | `[inferred]` | Placeholders; policy classes map to live AEGIS classes |
 | `ai_answer(query, max_tokens)` | `[inferred]` | Not a shipped signature — pinned at implementation |
-| Pipeline schedule "diario 02:00" | `spec-only · gap` | Storage-only schedules; no runner fires them (parity 19) |
+| Pipeline schedule "diario 02:00" | `spec-only · gap: scheduler not implemented (storage-only)` | 19's canonical gap string (O-23 sole scheduler authority); no runner fires them |
 | Usage receipts counts (1,204) | `spec-only · gap` | Illustrative; receipts ledger (15) is the intended sink and is live for other modules |
 
 ## 11. Benchmark traceability + why-we-differ
@@ -244,7 +253,7 @@ implementation.
 | VOY-27-001/002 | Vector indexes + index detail | `research/leading-systems-benchmark.md` §2.1 row: "Vector search + AI functions | RAG inside the lakehouse" — **MISSING**, action "RDP: retrieval tools under AEGIS policy"; §2.1a delta "confirmed (`ai_query()`, SQL forecasting over model endpoints); MISSING stands" | Our indexes are AEGIS-governed objects: freshness honest (`unknown ≠ 0`), rebuild jobs receipted, no index deleted without a human |
 | VOY-27-003/009 | RAG playground + citations | `08-PALANTIR-BENCHMARK.md` §8 must-clone **#12** typed agent tool picker + confirm-before-write + citations — CLONE+AGENTIC | Answers without retrievable citations are refused; masked fields render `[MASKED]` and stay masked in both lanes |
 | VOY-27-004/005 | AI function catalog + detail | §2.1a "Geospatial SQL functions" — "built-in SQL geospatial + `ai_query()`" — **MISSING**, action "RFP: function catalog" | Every function carries a policy class as data; publishing is human-only with REJECT-SELF |
-| VOY-27-006 | Embedding pipelines + schedule honesty | §2.1 "Lakeflow Jobs + Table Update Triggers" — **MISSING** — "schedules are storage-only, no cron runner" | We render the gap on the screen itself ("runner spec-only · gap") instead of implying a live scheduler |
+| VOY-27-006 | Embedding pipelines + schedule honesty | §2.1 "Lakeflow Jobs + Table Update Triggers" — **MISSING** — "schedules are storage-only, no cron runner" | We render the gap on the screen itself using 19's canonical gap string (`spec-only · gap: scheduler not implemented (storage-only)`, O-23) instead of implying a live scheduler |
 | VOY-27-002 | Index detail tabs analogue | `08-PALANTIR-BENCHMARK.md` §8 must-clone **#5** dataset object page (About/Columns/Schedules/History/Health) — CLONE | Index detail = dims/chunks + rebuild history + freshness health in one honest panel |
 
 **Where Voyant exceeds:** retrieval under AEGIS with terminal `[MASKED]` fields · citations-or-refuse
@@ -366,7 +375,7 @@ Telemetry (to `/alerting` + audit): `retrieval.index.viewed`, `retrieval.index.r
 | AC-27-003 | The RAG playground renders query → retrieved chunks with per-chunk ids + scores → an answer under AEGIS with masked fields literally `[MASKED]` in the client payload. |
 | AC-27-004 | The catalog lists `ai_answer(query)` AI · `ai_extract(doc)` AI · `geo_within(point, region)` geospatial · `forecast(series, horizon)` forecasting, each with its policy class as text. |
 | AC-27-005 | Function detail renders `signature`, `examples` and `usage receipts` (`1,204 invocaciones · r-8855 → ledger 15`) with working ledger links. |
-| AC-27-006 | Embedding pipelines render source → chunk → embed → index stages and render `schedule · almacenado · runner spec-only · gap (paridad 19)` — the UI never implies a live scheduler. |
+| AC-27-006 | Embedding pipelines render source → chunk → embed → index stages and render `schedule · almacenado · runner spec-only · gap (paridad 19)` with the schedule detail carrying 19's canonical gap string `spec-only · gap: scheduler not implemented (storage-only)` (O-23) — the UI never implies a live scheduler. |
 | AC-27-007 | `Publish function`, index delete and policy-class change are human-only; the proposing agent sees no publish affordance and the service refuses fail-closed with a denial receipt (AC-AG-003 REJECT-SELF). |
 | AC-27-008 | The agent lane may build/rebuild indexes, run retrieval and propose functions via granted `voyant.retrieval.*` tools, each call returning `audit_id` and writing a receipt. |
 | AC-27-009 | No RAG answer renders without retrievable citations (chunk id + source + score); a zero-chunk retrieval renders "sin chunks recuperados · reindexar" and refuses to answer. |
