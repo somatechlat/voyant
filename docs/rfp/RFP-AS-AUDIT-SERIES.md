@@ -1,4 +1,4 @@
-# RFP-04 — AUDIT SERIES & MILESTONE EXIT CRITERIA (M0–M7) (2026-12-16)
+# RFP-AS — AUDIT SERIES & MILESTONE EXIT CRITERIA (M0–M7) (2026-12-16)
 
 **Document ID:** VOYANT-RFP-AS-AUDIT-SERIES-2026-12-16
 **Status:** `draft · pending user approval gate` — docs only, NO CODE (`2026-12-16-RFP-00-MASTER.md` §7).

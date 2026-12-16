@@ -1,4 +1,4 @@
-# RFP-02 — DATA & MODELS LAYER (2026-12-16)
+# RFP-DM — DATA & MODELS LAYER (2026-12-16)
 
 **Document ID:** VOYANT-RFP-DM-DATA-MODELS-2026-12-16
 **Status:** `draft · pending user approval gate` — docs only, NO CODE (`2026-12-16-RFP-00-MASTER.md` §7).
@@ -191,13 +191,13 @@ Verified in `apps/versioning/models.py` + `api.py`:
 | RFP-DM-006 | The receipts ledger shall be the only mutation history of record; every other feed (engine history, audit rows) shall be rendered behind or composed into receipts | O-13 · `15-receipts-ledger.md` §1 | A1 audit + AC-15-* sweep |
 | RFP-DM-007 | Every data class shall declare exactly one system of record; derived stores shall be labeled derived/cache in code and docs | this doc §1 | A2 doc-truth audit |
 | RFP-DM-008 | Every mutation shall write a forward-only receipt carrying before/after, policy trace, lineage impact, lane and undo handle | RFP-NF-002 · VOY-15-* · `apps/approvals/` + `apps/versioning/` (write law) | A3 gate sweep + AC-15-* |
-| RFP-DM-009 | Undo shall be an inverse receipt referencing its parent; no gateway catalog entry shall ever be an undo tool | O-13 · `15-receipts-ledger.md` | A3 new-gate sweep "undo-tool absence" (§5, RFP-04) |
+| RFP-DM-009 | Undo shall be an inverse receipt referencing its parent; no gateway catalog entry shall ever be an undo tool | O-13 · `15-receipts-ledger.md` | A3 new-gate sweep "undo-tool absence" (§5, RFP-AS) |
 | RFP-DM-010 | Receipt rows shall be immutable for everyone; destructive deletes shall keep receipts | `15-receipts-ledger.md` receipt law · 09 §1/§4 | AC-15-* + A3 |
 | RFP-DM-011 | The single-action undo engine shall remain the only inverse executor; its route/tool surface shall exist only as specified in 15 | `apps/ontology/action_executor.py:356` (verified) · 15 §1 gaps | A4 honesty audit (engine live vs surface `spec-only`) |
 | RFP-DM-012 | `ApprovalRequest.request_type` shall carry exactly the 4 live values until the enum extension ships; the 9 extension types shall stay `spec-only · gap` | `apps/approvals/models.py` (verified 4 values) · VOY-UIUX-F-14-12 | A2 doc-truth + A4 |
 | RFP-DM-013 | Until the enum ships, an unmatched approval item shall render `action_execution` plus a visible `tipo pendiente` chip — never silently mis-typed | AC-14-010 · 14 §5 | Playwright HITL sweep + AC-14-010 |
 | RFP-DM-014 | Multi-approver shall never be displayed or claimed as functional while `required_approvers_count` = 1 is the enforced ceiling | G-04 · O-43 · 14 gap b | A3 honesty/string sweep across 12/09/14 |
-| RFP-DM-015 | The self-approval guard (requester ≠ approver) shall be implemented service-side fail-closed with a denial receipt before M1 exits | **T-05 REQUIRED fix** · `apps/approvals/services.py` (guard verified MISSING 2026-12-16) · AC-AG-003 | M1 exit gate + denial-receipt test (RFP-04 §4) |
+| RFP-DM-015 | The self-approval guard (requester ≠ approver) shall be implemented service-side fail-closed with a denial receipt before M1 exits | **T-05 REQUIRED fix** · `apps/approvals/services.py` (guard verified MISSING 2026-12-16) · AC-AG-003 | M1 exit gate + denial-receipt test (RFP-AS §4) |
 | RFP-DM-016 | Every policy decision shall be stored with a re-resolvable trace (verdict, rules, lane) and shall fail closed to DENY on store outage | RFP-NF-001 · `apps/governance/enforcement*.py` | AC-09-* + `verify_circuit_breakers.py` (CI) |
 | RFP-DM-017 | AEGIS shall evaluate a lane-aware policy class branching on human vs agent execution | VOY-UIUX-F-09-06/AC-09-022 · Snowflake-pattern adoption | AC-09-022 + A1 |
 | RFP-DM-018 | Data execution shall enforce masks/RLS/policy at plan compile time, unbeatable by client code | RFP-NF-004 · IOMETE adoption | A3 security sweep (RLS/masking wired on all data paths) |
@@ -209,7 +209,7 @@ Verified in `apps/versioning/models.py` + `api.py`:
 | RFP-DM-024 | A release manifest shall be immutable once released | `apps/versioning/models_release.py` · 05 spec | AC-05-* |
 | RFP-DM-025 | Agent session/grant records shall carry principal, tenant, tool set with expiry + justification and lane label; unpermitted tools shall be invisible | AC-AG-004 · 07/13/24 specs · `apps/mcp/gateway.py` | AC-07/13/24-* + tool-catalog sweep |
 | RFP-DM-026 | Install-as-grant-request shall route through 21's dialog over 07's flow — one flow, one approval queue | O-32 · `POST /capsules/install` | A1 audit + AC-21-* |
-| RFP-DM-027 | `ScrapeSchedule` shall remain storage-only with 19 as the sole scheduling/gap authority; no affordance may imply a cron fires until end-to-end firing is proven | O-23 · T-03 · `apps/scraper/models.py:291` (verified) | A1 + A3 affordance sweep; firing proof per RFP-04 AS-022 |
+| RFP-DM-027 | `ScrapeSchedule` shall remain storage-only with 19 as the sole scheduling/gap authority; no affordance may imply a cron fires until end-to-end firing is proven | O-23 · T-03 · `apps/scraper/models.py:291` (verified) | A1 + A3 affordance sweep; firing proof per RFP-AS AS-022 |
 | RFP-DM-028 | DSR requests shall start statutory clocks (LOPDP 15 d / GDPR 30 d — `[inferred]`) with human-only erasure and per-destination erasure receipts; the clock model stays `spec-only · gap` until shipped | PLAN-M1-04 · VOY-30-008 · `apps/governance/api_gdpr.py` (erasure live, verified) | AC-30/09-* + A4 |
 | RFP-DM-029 | Per-cell consent sovereignty, identity-merge approval and unmerge-as-inverse-receipt shall hold on the CDP plane — `spec-only · gap` until that plane lands | VOY-30-001…003 · 30 §10 gap | A4 honesty audit (see §5) |
 | RFP-DM-030 | CRUCIBLE eval verdicts shall have ONE truth owner (08) with `not-evaluated` = deny; activation decisions stay with 07; tune runs and outcomes shall be immutable | O-03 · O-04 · `apps/evals/registry.py:54` (verified) | AC-08-* + M3 exit gate |
@@ -218,7 +218,7 @@ Verified in `apps/versioning/models.py` + `api.py`:
 
 ## 5. Honesty register — model planes that are `spec-only · gap`
 
-Per `2026-12-16-RFP-SCOPE-APPROVED.md` §3 and RFP-00 §6; every marker stays until the RFP-04
+Per `2026-12-16-RFP-SCOPE-APPROVED.md` §3 and RFP-00 §6; every marker stays until the RFP-AS
 honesty audit (A4) clears it against a landed backend (RFP-NF-012):
 
 - **CDP serving layer** (30 §10) — identity/consent/audience serving models are not built.
@@ -256,7 +256,7 @@ honesty audit (A4) clears it against a landed backend (RFP-NF-012):
 
 ## 7. Traceability completeness + changelog
 
-- Data-object coverage check: §2 covers the object classes enumerated in the RFP-02 brief
+- Data-object coverage check: §2 covers the object classes enumerated in the RFP-DM brief
   (receipts · approvals · policy decisions · lineage · datasets/versions · agent sessions/grants ·
   schedules · DSR clocks · identity/consent · eval outcomes) — **10/10 covered**, each with a code
   anchor or an explicit `spec-only · gap`.

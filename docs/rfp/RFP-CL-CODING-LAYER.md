@@ -1,4 +1,4 @@
-# RFP-03 — CODING LAYER & MODULAR CODING LAW (2026-12-16)
+# RFP-CL — CODING LAYER & MODULAR CODING LAW (2026-12-16)
 
 **Document ID:** VOYANT-RFP-CL-CODING-LAYER-2026-12-16
 **Status:** `draft · pending user approval gate` — docs only, NO CODE (`2026-12-16-RFP-00-MASTER.md` §7).
@@ -81,13 +81,13 @@ re-measured green 2026-12-16 — the live count is whatever CI measures).
 | RFP-CL-001 | Every feature shall live in exactly one module with the fixed anatomy: app (models·services·api.py·tasks) + tests + screen spec + module reference | `12-ENGINEERING-STACK.md` §2.1 | A1 overlap audit (one owner per capability, 46 O-rows) |
 | RFP-CL-002 | A module shall expose only its Ninja router(s) and its registered MCP tools; cross-module writes shall go through typed service functions — never another module's models | §2.1 API boundary | A3 import-boundary sweep + code review gate |
 | RFP-CL-003 | Every mutating endpoint shall write a receipt and, where a gate applies, an approvals item BEFORE the mutation executes — via the centralized PKG-G plumbing (`apps/approvals/`, `apps/versioning/`) | §2.1 write law · RFP-NF-002 | AC sweep + A3 |
-| RFP-CL-004 | REJECT-SELF shall be enforced ONLY by the PKG-G approval service (affordance hidden + service DENY fail-closed + denial receipt); no module may implement its own gate; the T-05 requester ≠ approver guard shall ship before M1 exits | §2.1 REJECT-SELF law · AC-AG-003 · T-05 (verified gap) | REJECT-SELF ×2-site sweep + denial-receipt tests (RFP-04) |
+| RFP-CL-004 | REJECT-SELF shall be enforced ONLY by the PKG-G approval service (affordance hidden + service DENY fail-closed + denial receipt); no module may implement its own gate; the T-05 requester ≠ approver guard shall ship before M1 exits | §2.1 REJECT-SELF law · AC-AG-003 · T-05 (verified gap) | REJECT-SELF ×2-site sweep + denial-receipt tests (RFP-AS) |
 | RFP-CL-005 | No module shall claim more than its code does: gaps carry `spec-only · gap`; no TODOs, stubs, fakes or placeholder returns shall exist in product paths | §2.1 honesty law · RULES §2/§5/§6/§14 | A4 honesty audit + fake-scan of every diff (RULES §16) |
 | RFP-CL-006 | "Works" shall mean exactly: route/tool registered + behavior implemented + automated test passing + doc claim measured by `scripts/verification/` — per the features-in-code registry milestones (`12-ENGINEERING-STACK.md` §3) | VOY-ENG-LAW-03 · §3 registry | A2 doc-truth + per-milestone AC sweep counts |
 | RFP-CL-007 | Every console action shall exist as REST + MCP tool + CLI verb (dual-drive parity at API level); the typed SDK shall be the only client path for the frontend | RFP-NF-009 · §1.1 CLI/SDK rows · PLAN-GOV | parity sweep: console action ↔ REST ↔ MCP ↔ CLI registry diff |
 | RFP-CL-008 | Both lanes shall produce the same artifact and the same receipt shape (dual-lane parity test) | PLAN §3 definitions · D-01 | dual-lane parity tests per screen (A3) |
 | RFP-CL-009 | Every AC-* shall exist as at least one automated test in the harness (3,583 functions measured 2026-12-16 via `verify_doc_counts.py`; live count = CI) | §1.3 · PLAN-VV-01 · `tests/<module>/` (verified layout) | AC↔test coverage sweep + `verify_doc_counts.py` |
-| RFP-CL-010 | Every HITL gate shall be exercised end-to-end by Playwright (the `dashboard/e2e` pattern → Vue app `e2e/`) | §1.3 · PLAN-VV-02 | Playwright HITL sweep per milestone (RFP-04) |
+| RFP-CL-010 | Every HITL gate shall be exercised end-to-end by Playwright (the `dashboard/e2e` pattern → Vue app `e2e/`) | §1.3 · PLAN-VV-02 | Playwright HITL sweep per milestone (RFP-AS) |
 | RFP-CL-011 | Every component state declared in a screen spec shall have a frontend unit test (Vitest + Vue Test Utils) | §1.3 | frontend unit counts in the audit record |
 | RFP-CL-012 | Every adopted engine shall ship with its license recorded and its boundary written down before adoption (ADOPT/ADAPT/BUILD recorded); plugin licenses shall be checked per repo | VOY-EXC-LAW-02 · kestra study §3/§5 matrix | A2: license/boundary record exists per adopted dependency |
 | RFP-CL-013 | Competitor code shall never be copied, transpiled or adapted; only feature-level clean-room reimplementation from our own specs | VOY-EXC-LAW-01 · §0 law | A4 + code review gate |
@@ -98,7 +98,7 @@ re-measured green 2026-12-16 — the live count is whatever CI measures).
 | RFP-CL-018 | Styling shall reference tokens from `docs/design/tokens/voyant-tokens.json` only (no raw hex); diagrams shall obey the mermaid label law (node labels free of `( ) : " ' §`) | §1.2 · RFP-00 §2 mermaid rule | hex sweep + mermaid label sweep (A3) |
 | RFP-CL-019 | UI copy shall be Spanish-canonical (es-ES in mocks/specs); English shall exist only as i18n keys | RFP-00 §2 · §1.2 | i18n sweep + two-party QC |
 | RFP-CL-020 | UI shall mirror its screen spec §4 button register 1:1; drift is a defect | PLAN-GOV-05 · PLAN-VV-03 | mechanical UI↔spec parity check per merge |
-| RFP-CL-021 | A change is complete only after an independent QC pass verifies it (author ≠ verifier); verdicts PASS / FAIL / BLOCKED, and FAIL is not negotiable | RULES §16 · §1.3 | two-party QC record per milestone (RFP-04) |
+| RFP-CL-021 | A change is complete only after an independent QC pass verifies it (author ≠ verifier); verdicts PASS / FAIL / BLOCKED, and FAIL is not negotiable | RULES §16 · §1.3 | two-party QC record per milestone (RFP-AS) |
 | RFP-CL-022 | Commits shall carry zero AI attribution and shall use the project owner's git identity only | PLAN-GOV-08 · global rule | commit-scan at milestone audit |
 | RFP-CL-023 | Work shall respect A2A claims (`docs/plans/a2a/CLAIMS.md`) and log commits in `docs/plans/a2a/LEDGER.md` (append-only) | PLAN-GOV-07 | A2A ledger review |
 | RFP-CL-024 | Any deviation from the normative stack annex shall require a recorded ADR + lead approval before code lands | `12-ENGINEERING-STACK.md` status block | ADR record check at milestone audit |
@@ -126,12 +126,11 @@ not duplicated here**. Binding delivery references:
 - **Delivery law inherited here:** every package delivers its ACs as automated tests
   (PLAN-GOV-01) · every write path emits a receipt (PLAN-GOV-02) · every agent capability ships
   REJECT-SELF enforcement with a denial-receipt test (PLAN-GOV-03) · milestone exit only through
-  the RFP-04 audit series (RFP-00 §5 last row).
-- **Honest flag (not resolved here):** RFP-00 §5 places PKG-X admin/distribution screens
-  (11·12·16·17·18·21) in **M5**, while the implementation plan §7/§9 schedules PKG-X at **M7**.
-  This discrepancy is recorded, not silently reconciled — the delivery authority is the
-  implementation plan per PLAN-CC-01; the reconciliation is a lead decision flagged in
-  `RFP-AS-AUDIT-SERIES.md` §4.
+  the RFP-AS audit series (RFP-00 §5 last row).
+- **RESOLVED 2026-12-16 (lead ruling):** PKG-X (admin/distribution screens 11·12·16·17·18·21)
+  ships at **M7** — the implementation plan §7/§9 is the delivery authority per PLAN-CC-01, and
+  RFP-00 §5 was corrected to match (ruling recorded in RFP-00 §8 v1.1 +
+  `RFP-AS-AUDIT-SERIES.md` §6).
 
 ---
 
