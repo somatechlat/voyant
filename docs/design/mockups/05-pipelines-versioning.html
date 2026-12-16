@@ -229,6 +229,43 @@
             </div>
             <div class="mono muted mt12" style="font-size:0.68rem">replay guard: inputs pinned al trigger · resume ▸ replays snap-8f3a · backfill ▸ new runs bound to the same snapshots</div>
           </div>
+
+          <!-- ===== wave-2 · estado objetivo + drift remediation · spec-only · gap ===== -->
+          <div class="eyebrow mt20">Estado objetivo · authoring declarativo · drift remediation · spec-only · gap</div>
+          <div class="card mt12">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Declarar estado objetivo</div>
+              <div class="segment" style="margin-left:auto;width:250px">
+                <div class="seg on">Estado objetivo</div>
+                <div class="seg">Editar pasos</div>
+              </div>
+            </div>
+            <div class="kv mt8"><div class="k">tabla objetivo</div><div class="v mono">ds.orders_clean</div></div>
+            <div class="kv"><div class="k">columnas declaradas</div><div class="v mono" style="font-size:0.72rem">order_id · monto · región</div></div>
+            <div class="kv"><div class="k">derivación</div><div class="v">el sistema deriva el DAG · 5 pasos · agente o humano declaran a la par</div></div>
+            <div class="mono muted mt8" style="font-size:0.68rem">dry-run del compilador · 5 pasos derivados · 0 errores · 1 advertencia (freshness) · sin ejecutar</div>
+            <div class="chips mt8">
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">account_tree</span> Ver DAG derivado</button>
+              <button class="btn btn-primary btn-xs"><span class="mi sm">play_arrow</span> Ejecutar run</button>
+              <span class="pill warn" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">verified_user</span> HUMAN-ONLY run</span>
+            </div>
+          </div>
+          <div class="card mt12">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="lead" style="width:38px;height:38px;flex:0 0 38px;border-radius:11px"><span class="mi sm">healing</span></div>
+              <div style="flex:1">
+                <div style="font-weight:700">Drift remediation · run-9081</div>
+                <div class="mono muted" style="font-size:0.68rem">root cause propuesto por agente:m-31 · plan: regenerar contrato + expectation schema · aprueba un humano</div>
+              </div>
+              <span class="pill warn" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">hourglass_top</span> PENDING</span>
+            </div>
+            <div class="chips mt8">
+              <button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Aprobar plan</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Rechazar</button>
+              <button class="btn btn-ghost btn-xs"><span class="mi sm">policy</span> View policy trace</button>
+            </div>
+            <div class="receipt mt8"><b>RECEIPT</b> remediación aprobada por humano · REJECT-SELF · el agente nunca aprueba su propio plan · undo = nuevo receipt · spec-only · gap — fail-closed si el motor no responde</div>
+          </div>
         </div>
       </div>
 

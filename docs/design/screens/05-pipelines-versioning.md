@@ -77,6 +77,8 @@ always a new receipt — one truth, two drivers (screen 15).
 | Step fields | `step_type`, `name`, `order`, `config` (JSON), `retry_count`, `timeout_seconds` | live schema |
 | Node config | typed board per `transform_type` + `Pseudocode` toggle | `spec-only` (board UI); catalog live |
 
+**Target-state authoring ★ + compiler dry-run (`spec-only · gap`) — VOY-05-901/902:** the editor offers a **target-state** toggle (`Estado objetivo` | `Editar pasos`): a human **or** the agent declares the DESIRED table state (columns, grain, freshness) and the system derives the DAG — the declaration is the artifact, the DAG is derived (parity "agents declare target data states", benchmark row "Spark Declarative Pipelines"). Before any run the **compiler dry-run** renders derived steps, errors and warnings (`5 pasos derivados · 0 errores · 1 advertencia`) and the run stays blocked until a human presses `Ejecutar run` (**human-only gate**). Both lanes declare at parity; every declaration and derived-DAG apply is a receipt (undo = new receipt); a failed compile is `fail-closed` (nothing runs) — VOY-05-905 (receipts + fail-closed + honest `spec-only · gap` labels). Honest: no declarative compiler exists in the verified inventory — the toggle is designed-forward.
+
 **State matrix**
 | State | Rendering |
 |---|---|
@@ -117,6 +119,11 @@ always a new receipt — one truth, two drivers (screen 15).
 **Palantir traceability** — `VOY-DESIGN-08` §3 "Pipeline Builder" (toolbar undo/redo/branch/save/proposals/deploy, graph canvas, transform picker w/ typed boards + pseudocode toggle, per-node preview, outputs sidebar, hotkeys). Must-clone: `08` §8 **#4** Pipeline Builder typed transforms + per-node preview + expectations that fail builds.
 **Why we differ:** Foundry's builder is a human authoring tool; ours treats the DAG as an **agent-addressable artifact** — the rail drafts steps with receipts and a human holds Save/Deploy (J7: "agent may draft + explain; merge approval is human").
 **Benchmark (Databricks-class)** — `research/leading-systems-benchmark.md` §2 Lakeflow Designer (canvas center, collapsible panes — CLONE) + §2.1 register row "Lakeflow Jobs + Table Update Triggers" — status `partial` (honesty: `schedule` fields live but no cron runner — scheduler `spec-only · gap`) — we exceed: the DAG is agent-addressable while Save/Deploy stay human, every draft receipted.
+**Wave-2 cite (`research/leading-systems-benchmark.md` §2.1a rows):** "Spark Declarative Pipelines" —
+"agents declare target data states"; compiler dry runs; Expectations — and "Lakeflow Connect ·
+Designer · ZeroOps" — "drift remediation, root causes" — both status **partial**; our target-state
+authoring lane (VOY-05-901/902) and drift-remediation card (VOY-05-903/904) close them as
+`spec-only · gap` (no declarative compiler and no remediation engine in the verified inventory).
 
 **Flows** — `VOY-DESIGN-10` **J7** (change → proposal → merge → build).
 ```mermaid
@@ -142,6 +149,9 @@ flowchart TD
 | `voyant.ui.pipeline.import` | AC-05-003 import of an invalid DAG is rejected 400 with the validator's message |
 | `voyant.ui.pipeline.denied` | AC-05-004 user without `write:pipelines` gets hard 403 card, canvas read-only |
 | `voyant.ui.pipeline.agent_draft` | AC-05-005 agent-drafted steps appear as unsaved draft with human Save required |
+| `voyant.ui.pipeline.target_state` | AC-05-901 a target-state declaration (agent or human, at parity) derives the DAG and the derived steps render before anything runs |
+| `voyant.ui.pipeline.compiler_dryrun` | AC-05-902 dry-run renders derived steps + errors + warnings and blocks `Ejecutar run` while errors exist; the run starts only from the human lane with a receipt |
+| `voyant.ui.pipeline.target_state_receipt` | AC-05-905 every declaration/apply writes one receipt (actor, lane, before/after, undo handle); a failed compile renders `fail-closed`, never a half-derived DAG |
 
 ---
 
@@ -184,6 +194,14 @@ flowchart TD
 | [4] Artifacts | downloadable artifact list | links `theme.brand-text` |
 
 **Buttons & controls / forms & fields** — `Resume run` · `Backfill…` (fields: `input_refs`, `output_refs` per live `BackfillIn`) · `Cancel run` (live `POST /v1/jobs/{job_id}/cancel`) · `Download artifact` · `Create branch from run` (Dataset Preview parity `08` §3 — binds to `/v1/versioning/refs`, UI `spec-only`).
+
+**Drift-remediation card ★ (`spec-only · gap`) — VOY-05-903/904:** when a run fails or drifts, the run
+history renders a remediation card: **root cause proposed by the agent** (evidence via
+`voyant.jobs.list` + `voyant.sql`) → **remediation plan** (regenerate contract + expectation) →
+**human approves** (`Aprobar plan`, `human-only` gate; REJECT-SELF — the agent never approves its
+own plan) → **receipt** (undo = new receipt; rejection keeps the failure open and writes a rejection
+receipt — never a silent auto-fix). Fail-closed: no policy grant → the card renders read-only and
+nothing auto-remediates. Honest: no remediation engine exists — `spec-only · gap`.
 
 **State matrix** — standard 9; notable: **conflict** = resume after refs moved → API replays pinned bindings anyway; UI shows "replaying snap-8f3a (refs now at snap-91c2)" with `Use current refs instead` requiring explicit new run; **partial-data** = artifact listing incomplete → per-item retry; **degraded** = snapshot store down (`StoreRootMissing`/`SnapshotCorruptError` surfaced from `apps/versioning/errors.py`) → replay actions disabled fail-closed.
 
@@ -230,6 +248,8 @@ flowchart TD
 | `voyant.ui.run.resume` | AC-05-007 resume replays the original bindings even after refs moved (assert hash equality) |
 | `voyant.ui.run.backfill` | AC-05-008 backfill creates runs whose `backfill_of` points at the parent run |
 | `voyant.ui.run.artifact_download` | AC-05-009 artifacts download for permitted roles only |
+| `voyant.ui.run.drift_remediation` | AC-05-903 the remediation card shows root cause + plan and writes a receipt only after human approval (REJECT-SELF enforced) |
+| `voyant.ui.run.drift_rejected` | AC-05-904 rejection keeps the failure open and writes a rejection receipt — never a silent auto-fix |
 
 ---
 
@@ -438,6 +458,16 @@ flowchart TD
   AG[Agent drafts] -.-> EX[Add expectation - pending-approval]
   EX -.-> EV[Evaluate now - pass fail not-evaluated]
   EV -.-> DD[Delete expectation - typed confirm]
+  AS --> TS[Target-state toggle - declare desired table state]
+  TS --> CD[Compiler dry-run - derived steps + errors + warnings]
+  CD -->|errors| TS
+  CD -->|valid| HN2{Ejecutar run - human-only gate}
+  HN2 -->|approve| RN2[Run - target-state receipt - undo = new receipt]
+  RH --> DRF[Drift remediation card - root cause + plan]
+  DRF --> DRC{Aprobar plan - human - REJECT-SELF}
+  DRC -->|approve| DRR[Remediation receipt - undo = new receipt]
+  DRC -->|reject| DRJ[Rejection receipt - failure stays open]
+  CMP2[Compiler unreachable] -.-> RX2[Target-state apply disabled - fail-closed]
   PO[Policy store outage] -.-> MX[Merge + deploy disabled - fail-closed]
   SS[Snapshot store down] -.-> RX[Resume + backfill disabled - fail-closed]
 ```
@@ -484,10 +514,31 @@ sequenceDiagram
   G-->>L: receipt + lineage edge + manifest
 ```
 
+Wave-2 lane (target-state authoring + drift remediation — both drivers at parity):
+
+```mermaid
+sequenceDiagram
+  actor H as Human - data engineer
+  participant AG as Agent - rail
+  participant UI as Pipeline editor + run history
+  participant L as Receipts ledger
+  AG->>UI: declare target state for ds.orders_clean
+  H->>UI: declare the same artifact at parity
+  UI->>UI: compiler dry-run - 5 derived steps - 0 errors - 1 warning
+  Note over AG,H: the run gate is human-only - the agent never starts it
+  H->>UI: Ejecutar run
+  UI->>L: target-state receipt - undo = new receipt
+  UI->>AG: run-9081 failed - drift evidence
+  AG->>UI: root cause + remediation plan proposal
+  Note over AG,H: REJECT-SELF - agent never approves its own plan
+  H->>UI: Aprobar plan
+  UI->>L: remediation receipt - undo = new receipt
+```
+
 ---
 
 ## Evidence index & known gaps (doc-truth)
 
 - Verified mounts: `apps/core/api.py` (`/pipelines`, `/jobs`, `/artifacts`, `/presets`, `/versioning`, `/approvals`, `/governance`, `/admin`) · schemas confirmed in `apps/pipelines/api.py`, `apps/workflows/api.py`, `apps/versioning/api.py`, `apps/versioning/runner.py`, `apps/core/lib/contracts.py`.
 - UI evidence: `dashboard/src/views/view-pipelines.ts` (DAG editor, validation panel, pan/zoom/connect, create dialog), `view-pipelines-base.ts`, `view-pipelines-types.ts`, `view-jobs.ts`.
-- **Gaps found:** (1) typed transform boards + pseudocode + 500-row per-node preview have no UI/API — `spec-only`; (2) proposal object (split diffs, review marks, partial-failure report, cycle view) has no backend resource — `spec-only` (diff/merge for schema branches is live; pipeline proposals compose from `/v1/versioning` + `/v1/approvals`); (3) data-expectation CRUD/evaluation has no endpoint (only the contract model + read inventory) — `spec-only`; (4) Gantt build details view `spec-only` (run records + artifacts live); (5) `PipelineOut.version` exists for optimistic concurrency but the UI does not yet surface conflict handling — AC-05-004/05 depend on it.
+- **Gaps found:** (1) typed transform boards + pseudocode + 500-row per-node preview have no UI/API — `spec-only`; (2) proposal object (split diffs, review marks, partial-failure report, cycle view) has no backend resource — `spec-only` (diff/merge for schema branches is live; pipeline proposals compose from `/v1/versioning` + `/v1/approvals`); (3) data-expectation CRUD/evaluation has no endpoint (only the contract model + read inventory) — `spec-only`; (4) Gantt build details view `spec-only` (run records + artifacts live); (5) `PipelineOut.version` exists for optimistic concurrency but the UI does not yet surface conflict handling — AC-05-004/05 depend on it; (6) **wave-2 `spec-only · gap`:** the target-state declarative compiler (derived DAG + dry-run) and the drift-remediation engine have no backend — VOY-05-901…-905 are designed-forward and must render honest `unavailable`/empty until built (never a fabricated derived DAG or a fake remediation).

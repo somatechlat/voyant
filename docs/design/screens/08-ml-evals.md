@@ -19,6 +19,8 @@ evals exercise.
 - **US-08-C** *ML engineer:* "As an ML engineer, I register models/versions, deploy to an endpoint, watch latency percentiles, and roll back a bad deployment."
 - **US-08-D** *Data scientist:* "As a data scientist, I query feature values per entity, inspect feature-group statistics, and recompute a group's features."
 - **US-08-E** *Auditor:* "As an auditor, I trace any score to its run, case, evaluator params and target config; nothing is anonymous."
+- **US-08-F** *Agent owner:* "When cases fail, I open the **Tune** panel — synthetic-data generation for failing cases, proposed prompt/config adjustments, and tuning runs that PRODUCE a new eval run; the gate is always human-activated and never auto-passes (`spec-only · gap`)."
+- **US-08-G** *Stakeholder:* "I rate agent outputs 1–5 with a comment and turn rated outputs into regression cases — my feedback feeds the suite, never the agent's self-rating."
 
 ### 1.1 DUAL-DRIVE (VOY-UIUX-D-01) — agent lane / human lane / meeting points
 
@@ -89,6 +91,10 @@ table + predict panel + metrics drawer; groups table + entity query + statistics
 | `Add regression case` (rail proposal) | Turns a failing output into a new case (input/expected prefilled) | `spec-only` → `POST /evals/suites/{id}/cases` |
 | `Record trust rating` (Scorecards) | Human 1–5 rating with comment | `spec-only` (no API yet) |
 | `Set drift threshold` (Scorecards) | Per-agent regression alerting into `/alerting` | `spec-only` (no API yet) |
+| `Generar datos sintéticos` (Tune ★) | Generates synthetic variants of failing cases (labelled `datos sintéticos` · shape `[inferred]`) | `spec-only · gap` → folds into `POST /evals/suites/{id}/cases` |
+| `Proponer ajuste` (Tune ★) | Agent-proposed prompt/config adjustment (rubric v3→v4, evaluator params) for human review | `spec-only · gap` |
+| `Ejecutar tuning` (Tune ★) | Runs the tuning loop → **produces a new eval run** (never auto-passes; the gate is human-activated — REJECT-SELF) | `spec-only · gap` |
+| `Rate output 1–5` + `Convertir en caso de regresión` (feedback ★) | Stakeholder rating + comment → derived regression case (input/expected prefilled) | `spec-only · gap` |
 
 ## 5. Forms & fields
 
@@ -162,7 +168,7 @@ cross-tenant suite/run/metric returns **404, never a leak**. Fail-closed: no pol
 
 **Verified evaluator set (7 built-ins + plugin registry):** `exact_match`, `regex`, `numeric_range`, `numeric_tolerance`, `keyword`, `levenshtein`, `llm_judge` — custom keys register via `register_evaluator` (function-backed, Palantir "custom fns" parity). **Verified target:** `llm_completion`; agent targets (e.g. capsule callbacks) plug in via `register_target` — none registered in shipped code (gap).
 
-**Verified gaps:** no `/evals/runs/compare` endpoint — compare+diff is a UI composition over two runs' `/metrics` (and is tagged `spec-only`); no scorecard/trust-rating/drift API; the Agents → Evaluations tab runs a *different* evaluation object (`AgentEvaluation`, `/ml/agents/{id}/evaluations`) than CRUCIBLE suites — the scorecard screen must converge both (§14 AC-08-008).
+**Verified gaps:** no `/evals/runs/compare` endpoint — compare+diff is a UI composition over two runs' `/metrics` (and is tagged `spec-only`); no scorecard/trust-rating/drift API; the Agents → Evaluations tab runs a *different* evaluation object (`AgentEvaluation`, `/ml/agents/{id}/evaluations`) than CRUCIBLE suites — the scorecard screen must converge both (§14 AC-08-008). **Wave-2 gaps (`spec-only · gap`):** no tune/feedback API — synthetic-data generation, adjustment proposals, tuning runs and stakeholder ratings have no endpoint; a tuning run must produce a new eval run through the live `POST /evals/suites/{id}/runs` path once built, and can never mark it passing.
 
 ## 11. Palantir traceability (`VOY-DESIGN-08`) + why-we-differ
 
@@ -180,6 +186,7 @@ cross-tenant suite/run/metric returns **404, never a leak**. Fail-closed: no pol
 
 - **(a) `08-PALANTIR-BENCHMARK.md` §8 must-clone features implemented here:** **#13** evals suites w/ LLM-judge, thresholds, multi-target compare + diff → F-08-03/04 (7 built-in evaluators incl. `llm_judge` with rubric + strict verdict JSON, per-case thresholds, two-run compare+diff with regressions first); **#14** session debugging timeline → F-08-04 case details (judge reasoning, expected vs actual, diff).
 - **(b) `research/leading-systems-benchmark.md` register:** §2.1 "MLflow experiments · model serving · feature store — `partial` — CRUCIBLE evals live; experiments/feature-store/serving MISSING" and §2.2 "Experiments / evals before deploy — MLflow-class (partial) — 08 ml-evals — `partial` — registry/serving MISSING". **Where we exceed:** hard eval-gated activation (exceed-matrix row "Eval-gated agent deployment") and constructed score invariant (`EvalOutcome` rejects out-of-range/non-numeric scores). **Honesty (kept honest):** model registry / serving / feature-store depth is `partial` with serving MISSING — `/ml` and `/features` routes are live but no full MLOps lifecycle ships; compare+diff, scorecards, trust ratings and drift alerts are `spec-only · gap` (§10).
+- **(c) `research/leading-systems-benchmark.md` §2.1a row "Agent Bricks" — "synthetic data, custom evaluation, and automated tuning" (+RLHF) — status `partial` ("CRUCIBLE gate ships; no continuous tuning loop").** Wave 2 adds the **Tune** panel (synthetic-data generation for failing cases, proposed prompt/config adjustments, automated tuning runs) plus the human-feedback block (stakeholder rating → regression cases) as `spec-only · gap`. Honest loop law: a tuning run PRODUCES a new eval run and can never mark it passing — the gate is always human-activated (REJECT-SELF, AC-AG-003), and the agent never rates its own outputs.
 
 ## 12. Flows — `VOY-DESIGN-10` J3 (eval gate) + J5 (drift → incident), Mermaid
 
@@ -227,6 +234,16 @@ flowchart TD
   LIVE2 --> LED
   CMP --> LED
   TR --> LED
+  A9[Tune panel - synthetic data + adjustments] --> TG[Proposed adjustment - human review]
+  TG --> TH{Ejecutar tuning - human-activated}
+  TH -->|approve| TR3[Tuning run produces new eval run]
+  TR3 --> R2
+  TH -->|reject| TN2[Adjustment kept as draft - no run]
+  A10[Rate output 1-5 - stakeholder] --> FB[Feedback record - never agent self-rating]
+  FB --> RC[Convertir en caso de regresión - human]
+  RC --> C2
+  TR3 --> LED
+  FB --> LED
 ```
 
 - J3 anchor: the eval gate is flow node `EV` in `10 §4`; J5 anchor: scorecard drift feeds the incident lane (`10 §6`).
@@ -272,6 +289,26 @@ sequenceDiagram
   UI->>LED: model_deployment approval + deployment record
 ```
 
+Wave-2 tune loop (eval → tune → new run; gate stays human-activated):
+
+```mermaid
+sequenceDiagram
+  actor HU as Human - owner and stakeholders
+  actor AG as Agent - API principal
+  participant UI as Tune panel - screen 08
+  participant GW as evals API
+  participant LED as Receipts ledger 15
+  UI->>AG: failing cases of run 4f2a91
+  AG->>UI: synthetic-data proposal + prompt and config adjustments
+  Note over AG,HU: REJECT-SELF - a tuning run never auto-passes its own gate
+  HU->>UI: Ejecutar tuning - human-activated
+  UI->>GW: tuning run - produces new eval run
+  GW-->>UI: new run 9c31de - gate still BLOCKED until human activation
+  UI->>LED: tune proposal + run receipts - undo = new receipt
+  HU->>UI: stakeholder rates output 1-5 + converts it to a regression case
+  UI->>LED: feedback receipt + case receipt - agent never self-rates
+```
+
 ## 13. Accessibility (WCAG 2.2 AA)
 
 - Matrix is a grid/table with row + column headers; every cell states verdict in text (`PASS`/`FAIL`/`not-evaluated`) plus icon — never color alone (1.4.1). Score bars expose numeric value via `aria-valuenow`.
@@ -283,7 +320,18 @@ sequenceDiagram
 
 ## 14. Telemetry + acceptance criteria
 
-Telemetry: `evals.suite.run_started|finished|failed`, `evals.case.scored` (evaluator_key, score, passed), `evals.judge.timeout`, `evals.gate.passed|failed` (agent_id, suite_ids), `ml.model.deployed|rolled_back`, `ml.endpoint.latency_sample`, `features.group.computed`, `scorecard.drift_detected`, `scorecard.trust_rated`. All tenant-scoped, actor-typed.
+Telemetry: `evals.suite.run_started|finished|failed`, `evals.case.scored` (evaluator_key, score, passed), `evals.judge.timeout`, `evals.gate.passed|failed` (agent_id, suite_ids), `ml.model.deployed|rolled_back`, `ml.endpoint.latency_sample`, `features.group.computed`, `scorecard.drift_detected`, `scorecard.trust_rated`. All tenant-scoped, actor-typed. Wave 2 adds
+`evals.tune.proposed|run_started|finished`, `feedback.rated`, `feedback.case_created` (all `spec-only · gap`).
+
+**Wave-2 requirement register (Tune + feedback — `spec-only · gap` end-to-end):**
+
+| Req | Requirement (shall) | AC |
+|---|---|---|
+| VOY-08-901 | The Tune panel shall show failing cases with synthetic-data generation (labelled `datos sintéticos`, shape `[inferred]`) and agent-proposed prompt/config adjustments for human review | AC-08-901 |
+| VOY-08-902 | `Ejecutar tuning` shall PRODUCE a new eval run (distinct run id + `triggered_by`) — never mutate the failed run and never mark any case passing | AC-08-902 |
+| VOY-08-903 | The gate shall remain human-activated: a tuning run can never flip gate status; activation stays `pending-approval` (REJECT-SELF, AC-AG-003) | AC-08-903 |
+| VOY-08-904 | The human-feedback block shall render a 1–5 stakeholder rating + comment and convert a rated output into a regression case; the agent can never write its own rating | AC-08-904 |
+| VOY-08-905 | Every tuning proposal, tuning run, rating and derived case shall write exactly one receipt (actor, lane, before/after, undo handle); undo is a new receipt; policy-store outage disables tuning + feedback writes `fail-closed` | AC-08-905 |
 
 | AC | Statement |
 |---|---|
@@ -296,3 +344,8 @@ Telemetry: `evals.suite.run_started|finished|failed`, `evals.case.scored` (evalu
 | AC-08-007 | The agent scorecard shows per-agent eval history (CRUCIBLE runs + `/ml/agents/{id}/evaluations`), failure taxonomy buckets, drift alerts and human trust ratings — with trust ratings never writable by an agent. |
 | AC-08-008 | Scorecard provenance links each score to run id, case id, evaluator key + params and target label; the two evaluation systems (CRUCIBLE runs vs `AgentEvaluation`) are labeled distinctly until converged. |
 | AC-08-009 | Policy-store outage disables gated actions and renders the degraded banner; no run/pass status is optimistically rendered (`09 AC-AG-005` posture). |
+| AC-08-901 | The Tune panel renders failing cases with synthetic-data generation and proposed prompt/config adjustments, every element marked `spec-only · gap` until the tuning backend exists. |
+| AC-08-902 | `Ejecutar tuning` produces a NEW eval run record (distinct run id, `triggered_by`) — it never mutates the failed run and a fabricated score cannot exist (constructed invariant). |
+| AC-08-903 | A tuning run can never flip gate status: activation stays `pending-approval` for a human (REJECT-SELF, AC-AG-003) and an unactivated run renders `gate BLOQUEADO`. |
+| AC-08-904 | Stakeholder feedback renders a 1–5 rating + comment and converts a rated output into a regression case (input/expected prefilled); agent writes to the rating surface are hidden and denied `fail-closed`. |
+| AC-08-905 | Every tuning proposal, tuning run, rating and derived case writes exactly one receipt (actor, lane, before/after, undo handle); undo is a new receipt; policy-store outage disables tuning + feedback writes with the degraded banner. |

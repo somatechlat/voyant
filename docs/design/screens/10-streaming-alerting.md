@@ -216,7 +216,7 @@ Telemetry: `stream_topics_observed`, `stream_consumer_lag{topic,group}`, `stream
 
 ## 3. VOY-UIUX-F-10-03 — Alert Rules
 
-**Status:** live UI (`view-alerting.ts`: rules table + notifications table + create modal) bound to verified `/alerting/*` routes. Rule-type breadth (sensor/threshold/composite) is `spec-only` extension over live `check-metric` + sensors readings.
+**Status:** live UI (`view-alerting.ts`: rules table + notifications table + create modal) bound to verified `/alerting/*` routes. Rule-type breadth (sensor/threshold/composite + `serving_sla_breach`, VOY-10-902) is `spec-only` extension over live `check-metric` + sensors readings.
 **Compliance:** ISO/IEC/IEEE 29148:2018 · ISO 9241-11 · ISO 9241-210 · ISO/IEC 25010:2023 · WCAG 2.2 AA
 
 ### 3.1 Purpose + user stories
@@ -423,11 +423,13 @@ Telemetry: `notif_unread_total`, `notif_ack_latency`, `notif_delivery_failures{c
 | Webhooks + HMAC + deliveries | `/v1/webhooks/*` | live API |
 | Sensors readings (metric sources) | `/v1/sensors/*` (verified) | live API |
 | PagerDuty/Slack channels, escalation/assignees, 30+ check families | none | spec-only |
+| Serving feed telemetry (p99 · freshness · consumers) + `serving_sla_breach` rule type | none (verified absent) | spec-only · gap (§5.3) |
 
 ### 5.1 Benchmark citations (module)
 
 - **(a) `08-PALANTIR-BENCHMARK.md` §8 must-clone features implemented here:** **#8** health checks w/ severity escalation, auto-issues, dynamic-scope monitoring → F-10-03 (severity ✔ live per `alerting_models.Severity` — info/warning/error/critical; escalation, auto-issues and assignees `spec-only · gap`) + F-10-04 delivery failures as first-class rows.
 - **(b) `research/leading-systems-benchmark.md` register:** §2.2 "Alert rules, severity, ack — Monte Carlo-class · Grafana — 10 streaming-alerting — `partial` — stale ≠ green (AC-10-009)"; §2.1 "Lakehouse Monitoring (data quality/health) — `partial` — freshness indicators + 05 checks; no drift monitors → Quality monitors → 05/10" and "Dashboards: comments, alerts, schedules — widget alerts MISSING → Widget-level alerting → 10 topics". **Where we exceed:** dual-drive alerting — agents propose rules and job actions, humans activate/approve (exceed-matrix "Agent drafts → human approves") with REJECT-SELF visible as a policy verdict; fail-closed staleness (stale ≠ green, no rule auto-silenced during outage); the Kafka mTLS posture card is a first-class surface no peer ships. **Honesty:** topics/consumer-lag is `spec-only · gap` (no Kafka admin API — verified absent); PagerDuty/Slack channel types and escalation/assignees `spec-only`; the k8s `EXTERNAL:PLAINTEXT` divergence is a tracked hardening gap, always visible.
+- **(c) `research/leading-systems-benchmark.md` §2.1a (additive 2026-12-16):** "Lakehouse//RT" — "millisecond performance at massive scale… operational analytics and BI serving" — `partial` (10 streaming; no serving layer) → the **Serving feed** panel + `serving_sla_breach` rule type (§5.3) close the serving-telemetry gap. **Honesty:** no serving-metrics backend is verified — the whole feed is `spec-only · gap`, mockup figures `[unverified]`.
 
 ### 5.2 Flows — complete module action map (dual-drive) + dual-lane sequences
 
@@ -463,6 +465,10 @@ flowchart TD
   DL --> LED
   RJ --> LED
   ST --> LED
+  SF[Serving feed - p99 freshness consumers] --> SFB{Serving SLA breach}
+  SFB -->|yes| SFP[Serving SLA rule proposed by agent - pending]
+  SFP --> AP
+  SFB -->|no| HST
 ```
 
 Dual-lane sequences — agent lane (flagship rule proposal) then human lane at parity (same rule
@@ -502,4 +508,21 @@ sequenceDiagram
   UI->>LED: rule + fire + ack receipts - parity with the agent lane
 ```
 
-**Gaps found while verifying:** (1) `infra/standalone/k8s/voyant-core.yaml` maps `EXTERNAL:PLAINTEXT` while `docker-compose.storage.yml` uses `EXTERNAL:SSL` (mTLS) — fix before any k8s GA; (2) no Kafka admin API → topics/consumer-lag stay `spec-only`; (3) `view-alerting.ts` channel list includes `log` while the model stores channels as free JSON — schema validation `spec-only`; (4) sensors have no MCP tool wrapper (REST-only), so agents read metrics through `voyant.status`/`voyant.kpi`.
+### 5.3 Serving feed — real-time serving telemetry (additive 2026-12-16 · `spec-only · gap`)
+
+Panel in `10-streaming-alerting.html` (canvas, after Notifications). Real-time serving metrics —
+p99 latency, freshness, consumer list (serving endpoints of screen 26 + Profile API of screen 30) —
+feeding a `serving_sla_breach` alert rule type routed through the live alerting pipeline (topic →
+notification, F-10-03/04). DUAL-DRIVE: the agent proposes the SLA rule from observed metrics and
+both lanes read the same feed; **enabling the rule is human-only** — REJECT-SELF: never its own
+proposed rule (parity AC-10-011), and every rule create/enable writes a receipt (undo = new inverse
+receipt).
+
+- **VOY-10-901** The Serving feed panel shall render p99 latency, feed freshness and the consumer list with an as-of timestamp; missing metrics render `unknown` — never `0` (fail-closed honesty, parity AC-10-005).
+- **VOY-10-902** A `serving_sla_breach` alert rule type shall route serving-SLA breaches through the live alerting pipeline to notifications; agent-proposed rules stay `◔ pending` until a human enables them (human-only).
+- **VOY-10-903** Every serving rule create/enable shall write a receipt (undo = new inverse receipt); all serving-feed bindings shall render `spec-only · gap` and mockup figures `[unverified]`.
+- **AC-10-901** Serving metrics render only from an API response with an as-of timestamp; `unknown` never renders as `0`; consumer names come from the response, never invented.
+- **AC-10-902** A serving SLA breach fires only on the server's evaluate decision — the UI never simulates a breach client-side (parity AC-10-010).
+- **AC-10-903** The proposing agent cannot enable its own SLA rule: affordance hidden + service DENY + denial receipt (REJECT-SELF); a denial never auto-silences other rules.
+
+**Gaps found while verifying:** (1) `infra/standalone/k8s/voyant-core.yaml` maps `EXTERNAL:PLAINTEXT` while `docker-compose.storage.yml` uses `EXTERNAL:SSL` (mTLS) — fix before any k8s GA; (2) no Kafka admin API → topics/consumer-lag stay `spec-only`; (3) `view-alerting.ts` channel list includes `log` while the model stores channels as free JSON — schema validation `spec-only`; (4) sensors have no MCP tool wrapper (REST-only), so agents read metrics through `voyant.status`/`voyant.kpi`; (5) serving-feed metrics and the `serving_sla_breach` rule type have no verified backend — `spec-only · gap` (§5.3), figures `[unverified]`.

@@ -213,6 +213,31 @@
               <div class="mono muted mt8" style="font-size:0.68rem">empty ≠ no activity: nota de frescura siempre visible · secretos HMAC nunca se renderizan en ningún estado</div>
             </div>
           </div>
+
+          <!-- ============ serving feed · real-time serving telemetry (additive) ============ -->
+          <div class="eyebrow mt28">Serving feed · telemetría de serving en tiempo real</div>
+          <div class="card mt12">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="card-heading" style="font-size:0.92rem">serving feed · p99 y frescura</div>
+              <div class="pill ok" style="height:26px"><span class="dot"></span>p99 142 ms</div>
+              <div class="pill ok" style="height:26px"><span class="dot"></span>frescura 2.1 s</div>
+              <div class="pill warn" style="height:26px;margin-left:auto">▲ SLA breach · objetivo p99 120 ms</div>
+            </div>
+            <div class="list mt12">
+              <div class="row">
+                <div class="lead"><span class="mi sm">speed</span></div>
+                <div class="body"><div class="t mono" style="font-size:0.8rem">serving-sla-p99</div><div class="s mono">regla tipo serving SLA breach · umbral p99 120 ms · ventana 5m</div></div>
+                <div class="pill warn" style="height:24px">◔ pending · activación humana</div>
+              </div>
+              <div class="row">
+                <div class="lead"><span class="mi sm">monitoring</span></div>
+                <div class="body"><div class="t">consumidores del feed</div><div class="s mono">endpoints de serving (26) · Profile API (30) · as-of 14:32:11</div></div>
+              </div>
+            </div>
+            <div class="receipt">
+              <b>NOTE</b> · el agente propone la regla SLA · habilitarla es human-only (REJECT-SELF) · telemetría de serving = spec-only · gap · cifras ilustrativas [unverified]
+            </div>
+          </div>
         </div>
       </div>
 

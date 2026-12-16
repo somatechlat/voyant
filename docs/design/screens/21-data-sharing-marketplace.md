@@ -76,6 +76,9 @@ composer and provenance chips name the *lane*, never a vendor.
 | VOY-21-010 | KPIs and usage counts shall be computed only from verified feeds; missing data renders `unknown` — never `0` and never a fabricated number | AC-21-010 |
 | VOY-21-011 | REJECT-SELF shall be enforced twice for share publish/revoke/install approvals: affordance hidden for the requesting principal and the service refuses fail-closed with a denial receipt | AC-21-011 |
 | VOY-21-012 | The nine-state matrix (§6) shall be honored; `unknown` and `stale` states shall be visually distinct from `empty` and from `complete` | AC-21-012 |
+| VOY-21-901 | The Open protocol interop panel shall render the recorded open-protocol decision, the recipient connect string and the recipient usage audit; share exports shall be consumable without a Voyant account, both lanes may request them (agent tool + human control, same receipt shape) and every export shall write a receipt | AC-21-901 |
+| VOY-21-902 | The open-protocol decision (adopt open protocol vs receipt-only export) shall be recorded as a human-only, receipted decision — agents may propose it, never record it (REJECT-SELF) — and the whole interop engine shall render `spec-only · gap` | AC-21-902 |
+| VOY-21-903 | Partner Connect shall offer one-click integration setup that auto-provisions tokens/connections under a **human-only provisioning gate** (REJECT-SELF enforced twice) with one receipt per provisioned resource; undo = new inverse receipt | AC-21-903 |
 
 ## 2. High-fidelity annotated mock (shell nav + canvas + inspector + overlays)
 
@@ -197,6 +200,8 @@ INBOX (Inbox 🔔 → window)                    ASSISTANT (fab auto_awesome →
 | `Assistant` (auto_awesome) · agent-fab | primary (round) | Always | Opens the Assistant overlay (agent lane at parity) | any | per tool invocation | — |
 | Tool-sheet collapse (keyboard_arrow_down) | icon handle | Always | Collapses/expands the tool-sheet | any | none | — |
 | KPI tile (stat link, not a button in the mock) | link | Always | Drills to the filtered list (shares / capsules) | `read:shares` | read-only | — |
+| `Exportar share` (share) · interop panel | ghost xs | Enabled with `write:shares` only when the open-protocol decision is recorded; else disabled fail-closed | Exports the share in open protocol — consumable without a Voyant account; connect string issued + usage audit on | `write:shares` + recorded decision | `interop-export` receipt | undo = inverse receipt |
+| `Conectar partner` (link) · Partner Connect mini-panel | ghost xs | **human-only** (Admin); hidden/disabled for the agent principal | One-click integration setup — auto-provisions tokens/connections via the human-only provisioning gate | Admin (human-only, REJECT-SELF) | `partner-provisioned` receipt per token/connection | Revoke connection = new receipt |
 
 **Mock button inventory (verbatim render strings from the HTML, HTML order — one row per `<button>`;
 icon token + label as rendered): `chevron_left` (aria `Colapsar menú`) · `menu Menú` ·
@@ -209,7 +214,8 @@ icon token + label as rendered): `chevron_left` (aria `Colapsar menú`) · `menu
 `Minimize`) · `open_in_full` (assistant `Maximize`) · `close` (assistant `Close`) · `auto_awesome`
 (aria `YACHAQ.AI`). Non-button interactive nodes rendered by the mock (composer `Send` = icon
 `arrow_upward`, tool-sheet collapse = icon `keyboard_arrow_down`, userchip `expand_more`) are
-specified in the register above for behavior parity.
+specified in the register above for behavior parity. Additive 2026-12-16 (open protocol interop
+panel + Partner Connect mini-panel): `share Exportar share` · `link Conectar partner`.
 
 ## 5. Forms & fields
 
@@ -327,6 +333,8 @@ is `spec-only · gap` unless a verified anchor is named.
 | Clean rooms | `POST /v1/cleanrooms…` `[unverified]` | **`spec-only · gap` — no verified backend** | Clean-room card/dialog |
 | Marketplace catalog | `GET /v1/marketplace/capsules` `[unverified]` | **`spec-only · gap`** | Marketplace list |
 | Capsule install (grant request) | `POST /capsules/install` (permission `install:capsule`) | `live` **anchor per `07 §4`**; approval wiring `spec-only` | `Install` row action |
+| Open-protocol interop engine (export + connect string) | `POST /v1/shares/{id}/interop-export` `[unverified]` | **`spec-only · gap` — no verified backend**; the decision record is human-only + receipted (VOY-21-902) | `Exportar share` panel |
+| Partner Connect auto-provisioning | `POST /v1/partners/connect` `[unverified]` | **`spec-only · gap`**; provisioning gate human-only + receipted (VOY-21-903) | `Conectar partner` mini-panel |
 | UPTP schema validation | `/uptp` spine (per `07`) | `live` spine `[unverified]` route spellings pinned at implementation | `uptp schema OK` badge |
 | Governance / approvals / audit | `/governance`, `/approvals`, `/audit` (per `09`/`14`/`15`) | `[inferred]` — feed routes pinned at implementation | Inbox grouping, policy verdicts, receipts |
 | Agent tool gateway | `GET /mcp-gateway/tools/list`, `POST /mcp-gateway/tools/call` | `live` | Agent lane (§9) |
@@ -334,7 +342,8 @@ is `spec-only · gap` unless a verified anchor is named.
 Additional honesty rules: no affordance on this screen may imply an executing share pipeline; the
 `breaches 90d` KPI is computed from policy-feed events `[inferred]` and renders `unknown` when that
 feed fails; "instalar = solicitud" is rendered in the subtitle so the grant semantics are visible at
-all times.
+all times. The interop engine and Partner Connect provisioning are `spec-only · gap` end-to-end
+(VOY-21-901…903) and their mockup figures are illustrative `[unverified]`.
 
 ## 11. Benchmark traceability (`08-PALANTIR-BENCHMARK.md` §8 · `research/leading-systems-benchmark.md` §2, §2.1, §2.2)
 
@@ -356,6 +365,8 @@ grant/approval spine is cloned; the agent draft lane and the receipts law are Vo
 | VOY-21-005 | Usage auditing | §2.1 System tables (audit) — `partial` | Per-consumer reads are first-class audited events, reachable from the share row |
 | VOY-21-006 | Human-only revoke/publish/credentials | §0 dual-drive law (secrets/irreversible = human-only) | The screen *labels* the human-only transitions instead of hiding the asymmetry |
 | VOY-21-007 | Agent drafts (masking + expiry mandatory) | §0 dual-drive + `17` invite-draft pattern | Same artifact schema in both lanes; a draft without masking/expiry is rejected at draft time |
+| VOY-21-901 | Open protocol interop panel | §2.1a "OpenSharing interop (Linux Foundation)" row — `gap`: share "data, models, agents"; "No Databricks account or license is required to consume"; decision "adopt open protocol vs receipt-only export" — `spec-only · gap` end-to-end (§10) | Receipt governance stays: consumption without an account never bypasses masking, expiry or the usage audit |
+| VOY-21-903 | Partner Connect mini-panel | §2.1 "Marketplace / Partner Connect" row (`spec-only`; RFP: "marketplace, install = grant request") | One-click setup never auto-grants: provisioning is human-only + receipted and install stays a grant request |
 
 **Where we exceed:** no benchmark peer pairs an open share surface with forward-only receipts,
 REJECT-SELF enforcement, statutory-jurisdiction policy traces (`jurisdiction(EC)` no cross-border)
@@ -517,6 +528,26 @@ flowchart TD
   R2 -.-> UNDO
   R3 -.-> UNDO
   R8 -.-> UNDO
+  E11[Entry - tool-sheet Exportar share]
+  E12[Entry - tool-sheet Conectar partner]
+  D14{Open-protocol decision recorded}
+  F10[fail-closed - export disabled until the decision is recorded]
+  XI[Open-protocol export - connect string issued - consumable without Voyant account]
+  R10[Write interop-export receipt - usage audit on]
+  D15{Provisioning gate is human-only}
+  F11[fail-closed - REJECT-SELF - agent cannot provision tokens or connections]
+  PC[Partner Connect auto-provision - tokens and connections created]
+  R11[Write partner-provisioned receipt - one per resource]
+  E11 --> D14
+  D14 --> F10
+  D14 --> XI
+  XI --> R10
+  E12 --> D15
+  D15 --> F11
+  D15 --> PC
+  PC --> R11
+  R10 -.-> UNDO
+  R11 -.-> UNDO
 ```
 
 Every `human-only` node above is unreachable by the agent principal (AC-21-006/011) and every
@@ -561,3 +592,6 @@ lane; agent events carry `audit_id` (VOY-UIUX-D-01 receipts law).
 | AC-21-010 | KPIs render `unknown` (never `0`, never `OK`) when their feed is missing or fails; `breaches 90d` follows the same rule. |
 | AC-21-011 | REJECT-SELF is enforced twice on share publish/revoke/install approvals: the affordance is hidden for the requesting principal and the service refuses fail-closed with a denial receipt (parity `17 AC-17-002/003`). |
 | AC-21-012 | All nine states (§6) render per spec; `unknown`, `stale`, `empty` and `complete` are visually and textually distinct; no share transition renders optimistically. |
+| AC-21-901 | The interop panel renders decision, connect string and usage audit exactly as recorded; an export without a recorded decision is disabled fail-closed; every export writes an `interop-export` receipt and the recipient's reads land in the usage audit. |
+| AC-21-902 | The open-protocol decision gate is human-only (agent affordance hidden + service DENY + denial receipt) and the interop engine renders `spec-only · gap` everywhere — no affordance implies live open-protocol delivery. |
+| AC-21-903 | Partner Connect provisioning is human-only: the agent prepares the integration but cannot provision tokens/connections (REJECT-SELF enforced twice); each provisioned resource writes a receipt and undo is a new inverse receipt. |

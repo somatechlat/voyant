@@ -506,6 +506,35 @@ flowchart TD
 
 ---
 
+## 04-6 · Business semantics — shared metric & dimension definitions (additive 2026-12-16)
+
+**Status:** `spec-only · gap` — no semantics-layer backend exists (honesty). The Business semantics
+panel (`docs/design/mockups/04-ontology.html`, canvas after Promotion) renders shared metric and
+dimension definitions with **owner + approval state** (draft / approved / superseded) as the
+governed truth both lanes read. DUAL-DRIVE: the agent drafts definitions; **approve semantics =
+human-only** — REJECT-SELF: the drafting agent never approves its own definition (hidden affordance
++ fail-closed service DENY + denial receipt). Flow: the approve-semantics gate is a node of the
+Flows action map below.
+
+| ID | Requirement (shall) | AC |
+|---|---|---|
+| VOY-04-901 | The Business semantics panel shall render shared metric/dimension definitions with named owner and approval state as governed truth readable by humans and agents alike | AC-04-901 |
+| VOY-04-902 | Definition approval shall be a human-only gate — agents may draft but never approve their own definition (REJECT-SELF: hidden affordance + fail-closed DENY + denial receipt) | AC-04-902 |
+| VOY-04-903 | Every definition write and approval shall write a receipt (undo = new inverse receipt); an unapproved draft shall never render as approved in either lane | AC-04-903 |
+
+| Telemetry | Acceptance |
+|---|---|
+| `voyant.ui.semantics.definition_view` | AC-04-901 every definition renders owner + approval state; unapproved drafts labeled in both lanes |
+| `voyant.ui.semantics.approve` | AC-04-902 approval affordance hidden for the drafting agent + service DENY + denial receipt |
+| `voyant.ui.semantics.write` | AC-04-903 definition write/approval writes a receipt; undo = new inverse receipt |
+
+**Benchmark (Databricks-class)** — `research/leading-systems-benchmark.md` §2.1a row "Genie
+Ontology / Business Semantics" ("automatically created enterprise context layer… governed truth") —
+status `partial` (04 human-curated ontology + provenance exceeds; the shared semantics layer is the
+gap this panel specs).
+
+---
+
 ## Flows — complete action map + dual-lane sequences (04-1…04-5)
 
 Every tool-sheet action of the module, decision points, human-only gates (labeled), fail-closed
@@ -546,6 +575,10 @@ flowchart TD
   TC -->|Promote| MT[Branch merge + semver + manifest + ODL - receipt]
   AG[Agent rail proposals] -.-> RS2[REJECT-SELF - agent cannot approve or promote]
   RS2 -.-> TC
+  SM[Business semantics panel 04-6] --> SD[Agent drafts metric or dimension definition]
+  SD --> SG{Approve semantics - human-only}
+  SG -->|REJECT-SELF| RS3[Denial receipt - fail-closed]
+  SG -->|human approves| SR[Semantics approved - receipt - undo = inverse receipt]
 ```
 
 Flagship agent lane (Expedition → Promotion, `10-FLOWS.md` J1/J6):
@@ -597,4 +630,4 @@ sequenceDiagram
 
 - Verified mounts: `apps/core/api.py` (`/ontology`, `/export/ontology`, `/versioning`, `/intent`, `/discovery`, `/sources`, `/jobs`, `/approvals`, `/evals`, `/mcp-gateway`, `/search`) · schemas confirmed in `apps/ontology/branching_api.py`, `apps/versioning/api.py`, `apps/ontology/odl/api_portable.py`, `apps/intent/api.py`.
 - UI evidence: `dashboard/src/views/view-ontology.ts` (modes table/grid/graph/builders), `view-ontology-detail.ts`, `view-ontology-views.ts`, `view-ontology-modals.ts`, `view-ontology-types.ts`; graph components `voyant-graph-view*.ts`.
-- **Gaps found:** (1) code/schema modes and the export/versioning panel have **no dedicated UI today** (API live) — `spec-only`; (2) Configured Object Views (Workshop-built) are M3.b per `08` §2 — `spec-only`; (3) expedition records (findings/verdicts/rejected sets) have **no backend resource** — `spec-only`, promoted via live branch/manifest APIs; (4) comments-on-objects (`08` §2) have no endpoint — `spec-only`; (5) verdict persistence in 04-4/04-5 requires the expedition record resource before e2e (AC-04-014/020 depend on it).
+- **Gaps found:** (1) code/schema modes and the export/versioning panel have **no dedicated UI today** (API live) — `spec-only`; (2) Configured Object Views (Workshop-built) are M3.b per `08` §2 — `spec-only`; (3) expedition records (findings/verdicts/rejected sets) have **no backend resource** — `spec-only`, promoted via live branch/manifest APIs; (4) comments-on-objects (`08` §2) have no endpoint — `spec-only`; (5) verdict persistence in 04-4/04-5 requires the expedition record resource before e2e (AC-04-014/020 depend on it); (6) the shared semantics layer (04-6) is `spec-only · gap` — no backend; owner/approval state is spec-rendered only (AC-04-902/903 unverified end-to-end).

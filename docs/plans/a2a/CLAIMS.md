@@ -56,3 +56,4 @@ No other ACTIVE claims existed when this file was created.
 
 ## 2026-12-16 — wave 2 addition: screen 32-notebooks (decision reversal: "notebooks out" → in) — lead + builder D
 - CLAIMED (builder D): docs/design/mockups/32-notebooks.html + docs/design/screens/32-notebooks.md. Disjoint (new files). Active.
+| 2026-12-16 | opencode-mimo-subagent | docs/design/mockups/{04-ontology,10-streaming-alerting,11-workspaces-dashboards,21-data-sharing-marketplace}.html + docs/design/screens/{04-ontology,10-streaming-alerting,11-workspaces-dashboards,21-data-sharing-marketplace}.md | DONE (uncommitted) | Benchmark-gap additive panels (business semantics 04 · serving feed 10 · widget alerts + notebook binding 11 · open-protocol interop + Partner Connect 21); targeted edits only, ASCII mocks untouched; overlap with lead's docs/design/** claim authorized by parent brief; no excluded file edited |

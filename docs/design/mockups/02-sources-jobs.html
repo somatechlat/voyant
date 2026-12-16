@@ -166,6 +166,42 @@
             <button class="btn btn-primary mt12 btn-sm"><span class="mi sm">lock</span> Bind credentials &amp; register</button>
             <div class="mono muted center mt8" style="font-size:0.68rem">tras el bind: ingestion transaccional → lineage aparece + health checks armed automáticamente</div>
           </div>
+
+          <!-- ===== wave-2 · catálogo de conectores gestionados + drift alert · spec-only · gap ===== -->
+          <div class="eyebrow mt20">Catálogo de conectores gestionados · CDC · spec-only · gap</div>
+          <div class="list mt12" style="padding:2px">
+            <table class="dtable">
+              <thead><tr><th>Conector</th><th>Origen → destino</th><th>Modo</th><th>Watermark</th><th>Evolución de esquema</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div style="font-weight:600">cdc-proveedores</div><div class="mono muted" style="font-size:0.68rem">catálogo gestionado · spec-only · gap</div></td>
+                  <td class="mono">clase PostgreSQL/MySQL → clase Delta</td>
+                  <td class="mono">CDC · UPDATE</td>
+                  <td><span class="pill ok" style="height:24px;padding:0 10px"><span class="dot"></span>al día · 12:04</span></td>
+                  <td><span class="toggle on"></span> <span class="mono" style="font-size:0.66rem">auto-apply · humano</span></td>
+                </tr>
+                <tr>
+                  <td><div style="font-weight:600">cdc-ordenes</div><div class="mono muted" style="font-size:0.68rem">umbral [inferred] · spec-only · gap</div></td>
+                  <td class="mono">clase PostgreSQL/MySQL → clase Delta</td>
+                  <td class="mono">CDC · APPEND</td>
+                  <td><span class="pill warn" style="height:24px;padding:0 10px"><span class="dot"></span>rezago 2h</span></td>
+                  <td><span class="toggle"></span> <span class="mono" style="font-size:0.66rem">block · agente propone</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mono muted mt8" style="font-size:0.7rem">dual-drive: el agente propone conectores y cambios de watermark · habilitar conector y evolución de esquema los decide un humano · cada cambio = receipt</div>
+
+          <div class="eyebrow mt20">Drift alert · tipo de fila en feeds · spec-only · gap</div>
+          <div class="list mt12">
+            <div class="row"><div class="lead"><span class="mi sm">warning</span></div><div class="body"><div class="t">Schema drift detectado · public.orders · +3 columnas sin contrato</div><div class="s mono">root cause propuesto por agente:m-31 · fix: regenerar contrato + expectation schema · aprueba un humano</div></div><span class="pill danger" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">track_changes</span> DRIFT</span><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Aprobar fix</button><button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Rechazar</button></div>
+          </div>
+          <div class="chips mt8">
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">rule</span> Ver fix propuesto</button>
+            <button class="btn btn-ghost btn-xs"><span class="mi sm">policy</span> View policy trace</button>
+            <span class="pill danger" style="height:26px;padding:0 10px"><span class="mi sm" style="font-size:13px">verified_user</span> HUMAN-ONLY</span>
+          </div>
+          <div class="receipt mt12"><b>RECEIPT</b> fix de drift aprobado por humano · REJECT-SELF · el agente nunca aprueba su propio fix · undo = nuevo receipt · motor de conectores spec-only · gap — si no responde, queda denegado fail-closed sin excepciones</div>
         </div>
       </div>
 

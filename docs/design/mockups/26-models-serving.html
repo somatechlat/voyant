@@ -118,6 +118,22 @@
             <div class="bar"></div>
             <div class="kv"><span class="k">ep-churn-canary</span><span class="v mono">16.70 USD/día · 1 réplica · 12%</span></div>
           </div>
+
+          <!-- ===== wave-2 · training runs · fine-tune · spec-only · gap ===== -->
+          <div class="eyebrow mt28">Training runs · fine-tune · spec-only · gap</div>
+          <div class="card" style="padding:6px 10px">
+            <table class="dtable">
+              <tr><th>Job</th><th>Versión base</th><th>Dataset</th><th>Estado</th><th>Métricas → candidata</th></tr>
+              <tr><td class="mono">ft-310</td><td class="mono">churn-features v7</td><td class="mono">facturas_ec</td><td><span class="indicator ok">COMPLETED</span></td><td class="mono">auc +0.02 · f1 +0.01 → v9 candidata</td></tr>
+              <tr><td class="mono">ft-311</td><td class="mono">doc-extract v1</td><td class="mono">docs_ocr</td><td><span class="indicator warn">RUNNING</span></td><td class="mono">— · sin métricas aún</td></tr>
+              <tr><td class="mono">ft-312</td><td class="mono">prices-forecast v2</td><td class="mono">precios_ec</td><td><span class="indicator danger">FAILED</span></td><td class="mono">error de memoria · sin candidata</td></tr>
+            </table>
+          </div>
+          <div class="card mt12">
+            <div class="kv"><span class="k">próximo</span><span class="v mono">iniciar entrenamiento = propuesta · lo aprueba un humano</span></div>
+            <div class="row"><div class="lead warn"><span class="mi sm">model_training</span></div><div class="body"><div class="t mono" style="font-size:0.74rem">propuesta · fine-tune churn-features v8 → v9</div><div class="s mono">dataset facturas_ec · presupuesto 4h · REJECT-SELF · la candidata entra al registro con gate CRUCIBLE pendiente</div></div><div class="indicator warn">PENDING</div><button class="btn btn-primary btn-xs"><span class="mi sm">task_alt</span> Aprobar</button><button class="btn btn-ghost btn-xs"><span class="mi sm">close</span> Rechazar</button></div>
+            <div class="receipt mt12"><b>RECEIPT</b> run de entrenamiento aprobado por humano · la versión candidata nunca auto-promueve · undo = nuevo receipt · spec-only · gap</div>
+          </div>
         </div>
       </div>
 

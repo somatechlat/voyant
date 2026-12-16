@@ -237,6 +237,13 @@ flowchart LR
   E{Export requested} -->|route missing| X[Export unavailable - honest error - fail-closed]
   E -->|route present| X2[PDF or PNG export + receipt]
   Y[Query engine down] --> F[Widget data unavailable - fail-closed - no fabricated data]
+  WA[Widget alert - metric threshold + window] --> WAP[Agent proposes alert - pending]
+  WAP --> WAG{Human enable - human-only}
+  WAG -->|enable| WAT[Armed - breach routes to topic 10 then notification - receipt]
+  WAG -->|reject| WAZ[Proposal kept in record]
+  NB[Notebook cells published 32] --> NBB{Live binding to dashboard 11}
+  NBB -->|engine missing - fail-closed| NBS[Binding note - spec-only gap]
+  NBB -->|bound| NBW[Cells render as widgets]
 ```
 
 **Dual-lane sequence diagrams (parity — same artifact, same receipt shape):**
@@ -435,5 +442,22 @@ Telemetry: `widget_inserts{type}`, `widget_render_latency{type}`, `widget_action
 | 10-widget Workshop-parity set + render hints | maps onto live types; filter/action/object-view/timeline/embed spec-only | spec-only (M3) |
 | Cross-filter + parameters (Contour parity) | none | spec-only |
 | Provenance badges on figures | evidence APIs live (F-09-05) | spec-only contract |
+| Widget-level alerts (metric threshold → topic 10 → notification) | none (widget alerts MISSING per §2.1 register row) | spec-only · gap (§4.1) |
+| Notebook→dashboard live binding (32 → 11) | none (binding engine unverified) | spec-only · gap (§4.1) |
 
-**Gaps found while verifying:** (1) `POST /dashboards/{id}/export` is referenced in `view-dashboards-editor.ts` but absent from `apps/dashboard_builder/api.py` — implementation must register it or drop the call; (2) `/ws/dashboards` is not in `apps/core/routing.py` despite the editor's WS auto-refresh; (3) palette/backend type-count mismatch (5 vs 13); (4) the master plan's line-282 widget list differs from the brief-mandated 10 (recorded in §3 cross-reference, brief set is authoritative for M3.b).
+### 4.1 Widget alerts + notebook→dashboard binding (additive 2026-12-16)
+
+- **VOY-11-901** A widget-level alert shall carry metric + threshold + window bound to its widget and route a breach to topic 10 → notification; the agent may draft it, but **enabling is human-only** (REJECT-SELF — hidden affordance + fail-closed DENY, parity AC-11-004).
+- **VOY-11-902** Every widget-alert create/enable/edit shall write a receipt (undo = new inverse receipt); a draft alert never renders as `ARMED`.
+- **VOY-11-903** The notebook→dashboard binding note (32 → 11 live-binding) shall render on bound widgets and the binding engine shall be labeled `spec-only · gap` end-to-end — no affordance may imply a live binding engine; both lanes may propose a binding, but **committing it is human-only** (REJECT-SELF).
+- **AC-11-901** The widget-alert config renders metric, threshold, window and route (topic 10 → notification) exactly as recorded; the agent proposal state `◔ pending` never renders as enabled.
+- **AC-11-902** Enable is human-only: the proposing agent's affordance is hidden and the service refuses fail-closed with a denial receipt (REJECT-SELF enforced twice).
+- **AC-11-903** Bound-notebook widgets state the source notebook + binding id and label the binding engine `spec-only · gap`; a missing binding feed renders `unknown`, never a fake live binding.
+
+**Benchmark cite** — `research/leading-systems-benchmark.md` §2.1 row "Dashboards: comments, alerts,
+schedules" — `partial` ("widget alerts MISSING → Widget-level alerting → 10 topics") — this block is
+its spec of record; alerts flow through the screen-10 topics pipeline (dual-drive: agent proposes,
+human enables). **Honesty:** widget alerts and the notebook binding engine have **no verified
+backend** — both `spec-only · gap`; mockup figures `[unverified]`.
+
+**Gaps found while verifying:** (1) `POST /dashboards/{id}/export` is referenced in `view-dashboards-editor.ts` but absent from `apps/dashboard_builder/api.py` — implementation must register it or drop the call; (2) `/ws/dashboards` is not in `apps/core/routing.py` despite the editor's WS auto-refresh; (3) palette/backend type-count mismatch (5 vs 13); (4) the master plan's line-282 widget list differs from the brief-mandated 10 (recorded in §3 cross-reference, brief set is authoritative for M3.b); (5) widget-level alerts and the notebook→dashboard binding engine have no verified backend — `spec-only · gap` (§4.1).

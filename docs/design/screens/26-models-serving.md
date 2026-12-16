@@ -78,6 +78,11 @@ never model labels.
 | VOY-26-010 | REJECT-SELF shall be enforced twice for deploy proposals: affordance hidden for the requester (AC-AG-003) and service DENY `fail-closed` | AC-26-010 |
 | VOY-26-011 | Every mutating action shall write exactly one receipt (actor, lane, before/after, undo handle); undo is a new receipt (forward-only) | AC-26-011 |
 | VOY-26-012 | The screen shall enforce tenant binding, label every unverified claim (`spec-only · gap` / `[inferred]` / `[unverified]`) and carry no model-branding string (VOY-UIUX-D-02) | AC-26-012 |
+| VOY-26-901 | A **Training runs** panel shall list fine-tune jobs (base version, dataset ref, status, metrics → candidate version) — `spec-only · gap` while no training backend is mounted | AC-26-901 |
+| VOY-26-902 | Candidate versions produced by training runs shall flow into the registry with the CRUCIBLE gate **pending** — never auto-pass, never auto-promote | AC-26-902 |
+| VOY-26-903 | **Start-training is a proposal → human approves** (`human-only` gate, typed confirm); the agent's equivalent is a proposal only | AC-26-903 |
+| VOY-26-904 | REJECT-SELF shall apply to training runs: the agent never approves its own training proposal (affordance hidden + service DENY `fail-closed`) | AC-26-904 |
+| VOY-26-905 | Every training proposal, approval and run completion shall write exactly one receipt (actor, lane, before/after, undo handle); undo is a new receipt | AC-26-905 |
 
 ## 2. High-fidelity annotated mock (from `26-models-serving.html`)
 
@@ -169,6 +174,15 @@ permission · receipt · undo.
 | `Open` (inbox mention) | `open_in_new` | always enabled | Deep-links the version thread; no mutation | any | none | n/a |
 | Inbox minimize / close · chat minimize / maximize / close · `Menú` · `Inspector` · `YACHAQ.AI` · bell · userchip · `Colapsar menú` · send · `agent-fab` | shell chrome | always enabled | Shell law `00`: panes toggle, overlays open/close, composer sends prompt (tool calls grant-gated) | any | per action | per action |
 
+### 4.4 Training runs panel ★ (`spec-only · gap`)
+
+| Label | Icon | States | Click behavior → state change | Permission | Receipt | Undo |
+|---|---|---|---|---|---|---|
+| `Proponer entrenamiento` | `model_training` | enabled for both lanes; the agent's press lands as a **proposal**, never a launch | Fills the training proposal (base version · dataset ref · budget) and emits a `pending-approval` request | proposal (any lane) | `model.training.proposed` | `Undo = withdraw proposal` (new receipt) |
+| `Aprobar` (training proposal) | `task_alt` | **human-only**; typed confirm; **hidden** when actor == requester (REJECT-SELF) | Launches the fine-tune job after the human gate; the run row renders status + metrics → candidate version | **human-only** (`write:models`) | `model.training.approved` + `model.training.completed` | `Undo = cancel run` (new receipt) |
+| `Rechazar` (training proposal) | `close` | enabled for deciders; hidden for the proposing agent | Marks the proposal `REJECTED` with reason; drafts are never deleted silently | human Admin/ML engineer | `model.training.rejected` | `Undo = re-open draft` (new receipt) |
+| `Ver métricas` | `query_stats` | enabled on completed runs | Opens run metrics + candidate version (gate `pending`) in the inspector — read-only | `read:models` | none (read) | n/a |
+
 ## 5. Forms & inspector fields
 
 **Version form (`Registrar versión`):** `model` (`churn-features`) · `version` (`v8`) · `stage`
@@ -189,7 +203,11 @@ table:** `Tabla` (`fs.customer_30d` · `fs.price_ec_daily` · `fs.doc_entities`)
 `deploy v8 canary 10%` (impact `ventana 24h · rollback listo`) · `rollback canary a v7` (condition
 `si err supera 0.5% en 24h`). **Receipt strip (quoted):** "propuesta de deploy · REJECT-SELF ·
 deploy, rollback y retire son typed-confirm human-only". Model names here are **data artifacts**
-(our registry entries), never LLM brands (VOY-UIUX-D-02).
+(our registry entries), never LLM brands (VOY-UIUX-D-02). **Training run row ★ (`spec-only · gap`):**
+job id (`ft-310`) · base version (`churn-features v7`) · dataset ref (`facturas_ec`) · status
+(`QUEUED`/`RUNNING`/`COMPLETED`/`FAILED`) · metrics → candidate version (`auc +0.02 → v9 candidata`,
+gate **pending`)**. `Ejecutar`/`Aprobar entrenamiento` proposal fields: base version, dataset ref,
+budget (`4h`), expected metrics `[inferred]`.
 
 ## 6. State matrix (all nine states per `09 §8`)
 
@@ -281,6 +299,10 @@ contract, `spec-only · gap`:**
   fabricated series).
 - **Who-trained provenance** (`agente draft · entrenado humano`) is designed-forward `[inferred]`;
   the verified product records receipts, not training runs.
+- **Training runs panel `spec-only · gap`:** fine-tune jobs have no mounted route — the whole panel is
+  a proposed contract (proposed mount `/v1/models/training`: GET `/runs`, POST `/runs` proposal,
+  POST `/runs/{id}/approve|reject` human-gated); mockup figures (`ft-310` · `auc +0.02`) are
+  **illustrative** and must render `unavailable`/`unknown` from a verified feed (AC-26-901).
 
 ## 10. Honesty register
 
@@ -295,6 +317,8 @@ contract, `spec-only · gap`:**
 | Feature store freshness/owners | `spec-only · gap` | contract rendering |
 | Deploy/rollback/retire enforcement | `spec-only · gap` (service) + `human-only` (design) | designed gate; runtime wiring pinned at implementation |
 | "entrenado por agente draft · entrenamiento humano" | `[inferred]` | provenance design; never a model brand (VOY-UIUX-D-02) |
+| Training runs panel (ft-310 · base version · dataset ref · metrics → candidata) | `spec-only · gap` | no training backend verified; mockup figures illustrative |
+| Candidate version auto-promotion | never — designed prohibition | candidates enter the registry with gate `pending`; nothing auto-promotes (fail-closed) |
 
 ## 11. Benchmark traceability + why-we-differ
 
@@ -307,6 +331,7 @@ contract, `spec-only · gap`:**
 | VOY-26-006 | Traffic split / canary | `08-PALANTIR-BENCHMARK.md` §9 "Model Serving A/B & traffic split `[unverified]` — Do not clone blind" | We spec our own canary contract, `human-only`, and honestly mark enforcement `spec-only · gap` |
 | VOY-26-007/008 | Feature store freshness + cost per endpoint | §2.1 "MLflow … feature store" (MISSING) + §2.1 "Budgets & cluster policies" (`partial`) — CLONE | `STALE` never renders green; cost rows fail honest (`unavailable`) and link to budgets (12) |
 | VOY-26-011 | Receipts + undo = new receipt | `08-PALANTIR-BENCHMARK.md` §8 **#3** action types spine (undo + action log) + §4 exceed matrix — EXCEED | Every deploy/rollback/retire/traffic change is a forward-only receipt; rollback is recorded as an inverse receipt, never a rewrite |
+| VOY-26-901/902 | Training runs panel + candidate versions into the registry | `research/leading-systems-benchmark.md` §2.1 **"MLflow experiments · model serving · feature store"** — the full-MLOps-lifecycle **Model Training** class (`partial` — "CRUCIBLE evals live; experiments/feature-store/serving MISSING") + §2.1a **Agent Bricks** row ("registry/training panels `spec-only`") — CLONE target | Training starts as a proposal behind a **human-only** gate (REJECT-SELF); candidates land in the registry with the CRUCIBLE gate **pending** — training evidence is receipted, never auto-promoted (VOY-26-903/904/905) |
 
 **Where Voyant exceeds:** eval-gated promotion (recorded as a verified absence in the benchmark),
 REJECT-SELF on deploy proposals, human-only traffic moves with typed confirm, forward-only receipts
@@ -369,6 +394,21 @@ flowchart TD
   IV -->|Approve| PDE
   IV -->|Reject| PDJ
   IV -->|Open| MS
+  MS --> TR[Training runs panel - spec-only gap]
+  TR --> TRP[Proponer entrenamiento - base version + dataset ref]
+  TRP --> TRQ[Proposal pending-approval - receipt model.training.proposed]
+  TRQ --> TRA{Actor == requester}
+  TRA -->|yes| TRH[Approve hidden - REJECT-SELF - service DENY fail-closed]
+  TRA -->|no| TRD{HUMAN ONLY typed confirm}
+  TRD -->|confirm| TRR[Training run started - receipt model.training.approved]
+  TRD -->|cancel| MS
+  TRR --> TRC{Run completes}
+  TRC -->|FAILED| TRF[Failure receipt - no candidate version]
+  TRC -->|COMPLETED| TRV[Candidate version - registry - gate pending]
+  TRV --> RVV
+  TRQ --> L
+  TRR --> L
+  TRF --> L
   PGP --> L[Shared ledger 15]
   RVR --> L
   PDX --> L
@@ -432,6 +472,28 @@ sequenceDiagram
   UI->>LED: model.retired
 ```
 
+**(d) TRAINING LANE** (wave 2 — proposal → human approves → candidate with gate pending):
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor AG as Agent - granted tools
+  actor HU as Human - Admin or ML engineer
+  participant UI as Screen 26
+  participant TR as Training plane - spec-only · gap
+  participant EV as CRUCIBLE evals (08)
+  participant LED as Receipts ledger (15)
+  AG->>UI: proposal - fine-tune churn-features v8 on facturas_ec
+  Note over AG,HU: REJECT-SELF - the agent never approves its own training run
+  AG->>UI: approve attempt
+  UI-->>AG: DENY fail-closed - approval is human-only
+  HU->>UI: Aprobar + typed confirm
+  UI->>TR: training run ft-310 started
+  TR-->>UI: COMPLETED - auc +0.02 - candidate v9
+  UI->>EV: gate check requested - status pending until a run passes
+  UI->>LED: model.training.proposed + approved + completed receipts
+```
+
 - Parity rule: both lanes produce identical artifact schemas (version, deploy proposal) and
   identical receipt shapes (AC-26-011); the asymmetry is the human-only power set (deploy, rollback,
   retire, traffic split) and the double-enforced REJECT-SELF guard. Honest edges: every
@@ -470,7 +532,9 @@ sequenceDiagram
 Telemetry (to `/alerting` + audit): `model.registered`, `model.version.viewed`, `model.gate.checked`,
 `model.deploy.proposed`, `model.deploy.approved`, `model.deploy.rejected`, `model.deployed`,
 `model.traffic_changed`, `model.rolled_back`, `model.retired`, `model.predict`,
-`model.gate_blocked`, `feature_store.stale`, `cost.feed.unavailable`. Every event carries tenant,
+`model.gate_blocked`, `feature_store.stale`, `cost.feed.unavailable`, `model.training.proposed`,
+`model.training.approved`, `model.training.rejected`, `model.training.completed`,
+`model.training.failed`. Every event carries tenant,
 actor (user/agent principal), lane (human/agent) and `audit_id` for agent events. No model-brand
 strings in telemetry labels (VOY-UIUX-D-02) — registry artifact names are data, not vendors.
 
@@ -488,3 +552,8 @@ strings in telemetry labels (VOY-UIUX-D-02) — registry artifact names are data
 | AC-26-010 | REJECT-SELF is enforced twice: `Aplicar`/`Approve` affordances (incl. keyboard shortcuts) are hidden for the requesting principal (AC-AG-003) and the service refuses `fail-closed`. |
 | AC-26-011 | Every mutating action (register, deploy, traffic change, rollback, retire, proposal approve/reject) writes exactly one receipt with actor, lane, before/after and undo handle; undo is a new receipt (e.g. rollback as inverse receipt). |
 | AC-26-012 | JWT↔`X-Tenant-ID` mismatch renders the hard 403 card; policy-store outage renders the degraded fail-closed banner disabling deploy/rollback/retire/traffic; every unverified claim carries `spec-only · gap` / `[inferred]` / `[unverified]`; no surface carries a model-branding string (VOY-UIUX-D-02). |
+| AC-26-901 | The Training runs panel lists fine-tune jobs with base version, dataset ref, status and metrics → candidate version, every row marked `spec-only · gap` while unshipped; feed failures render `unavailable`, never fabricated training metrics. |
+| AC-26-902 | Candidate versions enter the registry with the CRUCIBLE gate `pending` — never auto-pass and never auto-promote; a `FAIL` gate freezes the candidate `fail-closed`. |
+| AC-26-903 | `Proponer entrenamiento` lands as `pending-approval`; execution happens only after a human typed confirm (`human-only` gate) and an agent execution attempt is refused `fail-closed` with a denial receipt. |
+| AC-26-904 | REJECT-SELF is enforced twice for training proposals: `Aprobar`/`Approve` affordances (incl. keyboard shortcuts) are hidden for the requesting principal and the service refuses `fail-closed` (AC-AG-003). |
+| AC-26-905 | Every training proposal, approval/rejection and run completion writes exactly one receipt with actor, lane, before/after and undo handle; undo is a new receipt; a degraded policy store disables training approvals. |

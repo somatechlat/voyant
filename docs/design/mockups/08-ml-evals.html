@@ -249,6 +249,39 @@
             <div class="receipt mt12"><b>RECEIPT</b> cada transición de etapa es un receipt · rollback = undo</div>
           </div>
 
+          <!-- ===== wave-2 · eval → tune + feedback humano · spec-only · gap ===== -->
+          <div class="eyebrow mt20">Eval → Tune · feedback humano · spec-only · gap</div>
+          <div class="grid2 mt12" style="grid-template-columns:1.25fr 1fr">
+            <div class="card" style="padding:14px 16px">
+              <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Tune · casos fallidos → ajustes</div>
+              <div class="kv mt8"><div class="k">casos fallidos</div><div class="v mono">loyalty_case_04 · keyword + llm_judge</div></div>
+              <div class="kv"><div class="k">datos sintéticos</div><div class="v mono">24 variaciones generadas · [inferred] marca y rubro</div></div>
+              <div class="kv"><div class="k">ajuste propuesto</div><div class="v mono" style="font-size:0.72rem">rubric llm_judge v3 → v4 · keyword.required + segmento plata</div></div>
+              <div class="kv"><div class="k">run de tuning</div><div class="v">produce un nuevo eval run · nunca auto-aprueba</div></div>
+              <div class="chips mt8">
+                <button class="btn btn-ghost btn-xs"><span class="mi sm">auto_awesome</span> Generar datos sintéticos</button>
+                <button class="btn btn-ghost btn-xs"><span class="mi sm">edit_note</span> Proponer ajuste</button>
+                <button class="btn btn-primary btn-xs"><span class="mi sm">play_arrow</span> Ejecutar tuning</button>
+              </div>
+              <div class="receipt mt8"><b>RECEIPT</b> tuning → nuevo run 9c31de · gate sigue BLOQUEADO hasta que un humano lo active · REJECT-SELF · undo = nuevo receipt</div>
+            </div>
+            <div class="card" style="padding:14px 16px">
+              <div class="mono muted" style="font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase">Feedback humano · stakeholders</div>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+                <div class="mono muted" style="font-size:0.68rem;flex:1">rating de outputs 1–5 · alimenta casos de regresión</div>
+                <div class="chips">
+                  <span class="chip">1</span><span class="chip">2</span><span class="chip">3</span><span class="chip on">4</span><span class="chip">5</span>
+                </div>
+              </div>
+              <div class="kv mt8"><div class="k">comentario</div><div class="v" style="font-size:0.74rem">fiable en reportes · exigir revisión en exports</div></div>
+              <div class="kv"><div class="k">caso derivado</div><div class="v mono">loyalty_case_04-bis · pendiente de crear</div></div>
+              <div class="chips mt8">
+                <button class="btn btn-primary btn-xs"><span class="mi sm">playlist_add</span> Convertir en caso de regresión</button>
+              </div>
+              <div class="receipt mt8"><b>RECEIPT</b> rating humano registrado · el agente nunca se auto-califica · undo = nuevo receipt</div>
+            </div>
+          </div>
+
         </div>
       </div>
 

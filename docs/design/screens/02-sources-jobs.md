@@ -3,7 +3,7 @@
 **Compliance:** ISO/IEC/IEEE 29148:2018 · ISO 9241-11 · ISO 9241-210 · ISO/IEC 25010:2023 · WCAG 2.2 AA
 **Status:** `live` for Sources (`dashboard/src/views/view-sources.ts`), Job Center (`view-jobs.ts`), Connector wizard (`view-connectors.ts`) and Scraper (`view-scraper.ts`) — all backed by verified endpoints below. **Connector Studio (agent-drafted connectors, §6) is `spec-only` (forward screen)** and tagged per row. Dataset-history parity widgets (Compare, Time Travel) are `spec-only`. All endpoints verified against the route registry mounted in `apps/core/api.py` (introspected 2026-12-15).
 **Parent docs:** `docs/design/08-PALANTIR-BENCHMARK.md` (§3 Data integration, §10) · `docs/design/09-AGENTIC-ADMIN.md` (§6, §8) · `docs/design/10-FLOWS.md` (J4, J7).
-**ID scheme:** requirements `VOY-UIUX-F-02-01…-14`; acceptance criteria `AC-02-001…-14`.
+**ID scheme:** requirements `VOY-UIUX-F-02-01…-14` (wave 2: `VOY-02-901…-905`); acceptance criteria `AC-02-001…-14` (wave 2: `AC-02-901…-905`).
 
 ---
 
@@ -18,6 +18,8 @@ Sources & Job Center is where data **enters** the platform and where ingestion b
 | US-02-3 | As a **tenant admin**, I let the agent *draft* a connector + schedule, but **only I** bind credentials/secrets and hit `Register connector` (`09 §6` hard rule). |
 | US-02-4 | As an **auditor**, every ingestion run is transactional: a failed sync aborts cleanly (no partial rows claimed) and lineage + health checks arm automatically on success. |
 | US-02-5 | As a **principal**, I can challenge any dataset ("why is this stale?") and land on its lineage path and job history from the same page (`10-FLOWS` J8 challenge path). |
+| US-02-6 | As a **data steward**, I get a **drift alert** row on my feeds when schema drift is detected — the agent proposes a fix with root cause and **I approve or reject it** (REJECT-SELF: the agent never approves its own fix). |
+| US-02-7 | As an **operator**, I browse the managed connector catalog (CDC: PostgreSQL/MySQL-class source → Delta-class target) with a schema-evolution toggle and watermark status — the whole connector engine is `spec-only · gap` (benchmark row "Lakeflow Connect · Designer · ZeroOps"). |
 
 ### 1.1 DUAL-DRIVE (VOY-UIUX-D-01) — agent lane / human lane / meeting points
 
@@ -80,6 +82,8 @@ Sources & Job Center is where data **enters** the platform and where ingestion b
 **Region A/C (labels ours):** `+ Create New Source` (live, `view-sources.ts`) · `+ Create New Job` (live, `view-jobs.ts`: types `Ingest` / `Analyze`) · `Run sync` · `Cancel Job` (live) · `Download` artifact (live) · `Reset job` → `POST /admin/jobs/{id}/reset` · `Run checks` · `Open lineage` · `Delete Source` (typed confirmation `DELETE <source_id>`, destructive — parity `08 §3`) · `Retry` (live, `view-connectors.ts`) · `Save Connection` (live wizard) · `Index Document` (live, `/search/index`).
 
 **Connector Studio ★ (labels ours):** `Draft with agent` · `Approve config` · `Reject` · `Amend` · `Bind credentials & register` (human-only) · `View policy trace` · `Preview blast radius` · `Schedule: cron picker` · `Mode: SNAPSHOT | APPEND | UPDATE` (parity `08 §3` batch sync config) · `Schema-change policy: warn | block`.
+
+**Managed connector catalog ★ + drift alerts (labels ours, whole engine `spec-only · gap`):** `Enable connector` · `Schema evolution: block | warn | auto-apply` (toggle; `auto-apply` = human-only) · `Watermark status` · `Review fix` (drift row) · `Approve fix` (human-only — REJECT-SELF) · `Reject fix` · `View policy trace` · `Open lineage`. Dual-drive at parity: the agent drafts connectors and drift fixes; a human enables connectors, flips schema evolution and approves fixes — every change writes a receipt (undo = new receipt).
 
 **Forms & fields**
 
@@ -192,6 +196,16 @@ exceed:** human-only credential binding is the agentic inversion neither benchma
 agent drafts the connector and *a human holds its secrets* (§4 exceed matrix "Agent drafts → human
 approves — every feature"), with aborted-txn receipts that never claim partial rows.
 
+**Wave-2 benchmark note (connector engine `spec-only · gap`)** — `research/leading-systems-benchmark.md`
+§2.1a row "Lakeflow Connect · Designer · ZeroOps" ("managed CDC connectors; 'AI-first authoring';
+drift remediation, root causes") — status **partial** (honesty: "CDC + drift remediation absent").
+This wave adds the managed connector catalog panel (CDC connectors: PostgreSQL/MySQL-class source →
+Delta-class target, schema-evolution toggle, watermark status) and the **drift alert** row type on
+feeds (schema drift detected → agent proposes fix with root cause → human approves → receipt) as
+**`spec-only · gap`**: no connector-catalog, CDC-engine, schema-evolution or drift-detection backend
+exists in the verified inventory. Fail-closed: an unreachable connector engine denies catalog changes
+and drift fixes and nothing renders as synced (VOY-02-905).
+
 ## 11. Flows touched
 
 `VOY-DESIGN-10` **J4** (Connector minting) and **J7** (pipeline change → proposal → merge, seeded from job/lineage diffs).
@@ -247,6 +261,17 @@ flowchart TD
   IDX --> IX{write documents grant}
   IX -->|no| DEN
   IX -->|yes| R8[Index receipt]
+  M --> CC[Managed connector catalog - spec-only gap]
+  CC --> CE{Schema evolution toggle}
+  CE -->|auto-apply| HG{Human approves - human-only}
+  HG -->|approve| R9[Evolution receipt - undo = new receipt]
+  HG -->|reject| R10[Rejection receipt - alert stays open]
+  M --> DA[Drift alert row - schema drift detected]
+  DA --> AP[Agent proposes fix + root cause]
+  AP --> HF{Human approves fix - REJECT-SELF}
+  HF -->|approve| R9
+  HF -->|reject| R10
+  ENG[Connector engine unreachable] -.-> DFC[Catalog + drift fixes denied - fail-closed]
   AG2[Agent calls bind or delete] -.->|fail-closed| RS2[DENY + denial receipt - REJECT-SELF]
 ```
 
@@ -293,6 +318,22 @@ sequenceDiagram
   UI->>L: undo receipt - new receipt never a silent revert
 ```
 
+Drift-alert lane (wave 2 — agent fixes, human approves, both lane receipts):
+
+```mermaid
+sequenceDiagram
+  actor H as Human - data steward
+  participant AG as Agent - granted tools
+  participant UI as Drift alert row
+  participant L as Receipts ledger
+  UI->>AG: schema drift detected on public.orders
+  AG->>UI: fix proposal - root cause + regenerated contract + expectation
+  Note over AG,H: REJECT-SELF - agent never approves its own fix
+  H->>UI: Aprobar fix - human-only gate
+  UI->>L: drift-fix receipt - undo = new receipt
+  H->>UI: Rechazar path - rejection receipt - alert stays open
+```
+
 ## 12. Accessibility notes (WCAG 2.2 AA)
 
 - **1.4.1:** job/run states (`ok/running/aborted/queued`) = glyph + label + color; `color.sangre` only with the `✖ aborted` glyph; capability flags are text badges, not icons alone.
@@ -306,6 +347,16 @@ sequenceDiagram
 ## 13. Telemetry & acceptance criteria
 
 **Telemetry:** `voyant.src.create|update|delete` `{source_id, type}` · `voyant.job.create` `{job_type, source_id}` · `voyant.job.cancel|reset` `{job_id}` · `voyant.job.complete` `{job_id, status:'ok'|'aborted', rows}` · `voyant.conn.draft` `{namespace, mode, schedule}` · `voyant.conn.review` `{decision:'approve'|'reject'|'amend'}` · `voyant.conn.secret_bind` `{source_id, human_actor}` (never payload values) · `voyant.conn.register` `{connector_id}` · `voyant.src.denied` `{action, role}`.
+
+**Wave-2 requirements (managed connector engine `spec-only · gap` — unshipped end-to-end):**
+
+| Req | Requirement (shall) | AC |
+|---|---|---|
+| VOY-02-901 | The managed connector catalog shall list CDC connectors with source class (PostgreSQL/MySQL-class) → target class (Delta-class), sync mode and watermark status, each row carrying the `spec-only · gap` marker while the engine is unshipped | AC-02-901 |
+| VOY-02-902 | Schema evolution shall render as a toggle (`block` \| `warn` \| `auto-apply`) per catalog connector; `auto-apply` is human-only and an agent call attempting it is denied `fail-closed` with a denial receipt (REJECT-SELF) | AC-02-902 |
+| VOY-02-903 | Watermark status shall render freshness/lag per connector honestly (`al día` / `rezago`) or `unavailable` — never a fabricated watermark | AC-02-903 |
+| VOY-02-904 | Feeds shall render a **drift alert** row type on schema drift: the agent proposes the fix with root cause, a human approves or rejects (REJECT-SELF, `human-only` gate), and rejection keeps the alert open | AC-02-904 |
+| VOY-02-905 | Every catalog change and drift-fix decision shall write exactly one receipt (actor, lane, before/after, undo handle); undo is a new receipt; an unreachable connector engine disables catalog + fixes `fail-closed` | AC-02-905 |
 
 | AC | Acceptance criterion (testable) |
 |---|---|
@@ -323,6 +374,11 @@ sequenceDiagram
 | AC-02-012 | Schema-change policy cannot be set to `ignore` by an agent call (API-enforced), and UI offers only `warn`/`block`. |
 | AC-02-013 | Every governed action in §13 telemetry appears in `GET /admin/audit` within 1 request with actor + tenant. |
 | AC-02-014 | Keyboard-only walkthrough: create source → create job → open dataset history → open lineage → (spec) draft connector → approve → bind → register. |
+| AC-02-901 | The connector catalog panel renders each CDC connector as source class → target class + sync mode + watermark status, every row marked `spec-only · gap` while no connector engine is mounted. |
+| AC-02-902 | The schema-evolution toggle offers only `block`/`warn`/`auto-apply`; `auto-apply` requires a human decision and an agent attempt is denied `fail-closed` with a denial receipt. |
+| AC-02-903 | Watermark status renders an honest freshness/lag value or `unavailable` with last-success timestamp — never a fabricated watermark. |
+| AC-02-904 | A detected schema drift renders a drift-alert row with the agent's proposed fix + root cause; `Approve fix` is human-only (hidden for the requesting agent — REJECT-SELF) and rejection keeps the alert open with a rejection receipt. |
+| AC-02-905 | Every catalog enable/evolution change and drift-fix decision writes exactly one receipt with actor, lane, before/after and undo handle (undo = new receipt); when the connector engine is unreachable the panel fails closed (no fake sync status). |
 
 ---
 

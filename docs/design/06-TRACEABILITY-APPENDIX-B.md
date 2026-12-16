@@ -228,3 +228,45 @@ carry `spec-only · gap` (no backend verified) — see each spec §10 honesty re
 | AC-32-010 | VOY-32-010 | 32 |
 | AC-32-011 | VOY-32-011 | 32 |
 | AC-32-012 | VOY-32-012 | 32 |
+
+### Appendix E.1 — wave-2 extension ACs `AC-*-901…905` (append-only)
+
+Feature-extension wave (2026-12-16): benchmark-gap panels inside existing screens
+(02 CDC+drift · 04 semantics · 05 declarative+ZeroOps · 08 tune loop · 10 serving feed ·
+11 widget alerts · 21 OpenSharing interop · 26 training runs). Mapping extracted from each
+spec register (1:1). Backends `spec-only · gap` — see each spec honesty register.
+
+| AC ID | Requirement ID(s) | Screen |
+|---|---|---|
+| AC-02-901 | VOY-02-901 | 02 |
+| AC-02-902 | VOY-02-902 | 02 |
+| AC-02-903 | VOY-02-903 | 02 |
+| AC-02-904 | VOY-02-904 | 02 |
+| AC-02-905 | VOY-02-905 | 02 |
+| AC-04-901 | VOY-04-901 | 04 |
+| AC-04-902 | VOY-04-902 | 04 |
+| AC-04-903 | VOY-04-903 | 04 |
+| AC-08-901 | VOY-08-901 | 08 |
+| AC-08-902 | VOY-08-902 | 08 |
+| AC-08-903 | VOY-08-903 | 08 |
+| AC-08-904 | VOY-08-904 | 08 |
+| AC-08-905 | VOY-08-905 | 08 |
+| AC-21-901 | VOY-21-901 | 21 |
+| AC-21-902 | VOY-21-902 | 21 |
+| AC-21-903 | VOY-21-903 | 21 |
+| AC-26-901 | VOY-26-901 | 26 |
+| AC-26-902 | VOY-26-902 | 26 |
+| AC-26-903 | VOY-26-903 | 26 |
+| AC-26-904 | VOY-26-904 | 26 |
+| AC-26-905 | VOY-26-905 | 26 |
+| AC-05-901 | VOY-05-901 | 05 |
+| AC-05-902 | VOY-05-902 | 05 |
+| AC-05-903 | VOY-05-903 | 05 |
+| AC-05-904 | VOY-05-904 | 05 |
+| AC-05-905 | VOY-05-905 | 05 |
+| AC-10-901 | VOY-10-901 | 10 |
+| AC-10-902 | VOY-10-902 | 10 |
+| AC-10-903 | VOY-10-903 | 10 |
+| AC-11-901 | VOY-11-901 | 11 |
+| AC-11-902 | VOY-11-902 | 11 |
+| AC-11-903 | VOY-11-903 | 11 |
