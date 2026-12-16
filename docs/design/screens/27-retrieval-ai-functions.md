@@ -76,6 +76,7 @@ masked fields never unmask in either.
 | VOY-27-010 | Every retrieval, rebuild, publish and policy change shall write a receipt with `audit_id`; undo shall be a new receipt (forward-only) | AC-27-010 |
 | VOY-27-011 | Policy-store outage shall render the degraded fail-closed banner: retrieval and publish denied, AEGIS deny-overrides applied | AC-27-011 |
 | VOY-27-012 | Stale/unknown freshness shall render `STALE` + `unknown ≠ 0` (never OK-by-default) and a dropped live channel shall disable mutating controls with an `Offline` badge | AC-27-012 |
+| VOY-27-013 | A retrieval-quality eval loop shall measure grounding citations + answer quality per index version (relevance, citation coverage, pass-rate deltas across rebuilds) and surface verdicts read-only here following CRUCIBLE gate truth (O-04: `not-evaluated` fail-closed); the managed RAG plane is `spec-only · gap` until the loop ships with it | AC-27-013 |
 
 ## 2. High-fidelity annotated mock (from `27-retrieval-ai-functions.html`, abridged)
 
@@ -382,3 +383,4 @@ Telemetry (to `/alerting` + audit): `retrieval.index.viewed`, `retrieval.index.r
 | AC-27-010 | Every retrieval, rebuild, proposal and publish writes a receipt with `audit_id` to ledger 15, and undo is recorded as a new receipt (forward-only). |
 | AC-27-011 | Policy-store outage renders the degraded fail-closed banner disabling `Run RAG query` and `Publish function`, with AEGIS deny-overrides applied server-side. |
 | AC-27-012 | Stale indexes render `STALE` + `unknown ≠ 0`, and a dropped live channel sets the `Offline` badge within `motion.duration.slow` while keeping the last answer readable with its run timestamp. |
+| AC-27-013 | The retrieval-quality eval loop measures grounding citations and answer quality per index version, renders pass-rate deltas across rebuilds read-only, and reports `not-evaluated` fail-closed (never a silent pass); until it ships, the surface carries `spec-only · gap`. |

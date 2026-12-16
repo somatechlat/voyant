@@ -36,7 +36,7 @@ module requirements are implemented exactly as specified here.
 | Language | Python ≥3.11 (`pyproject.toml`), type-hinted | RULES §10 |
 | Web/API | **Django 5 + Django Ninja** (one route style: `@router.*` decorators) | 505 live endpoints today |
 | ASGI/realtime | Django Channels (WS/SSE) | only where realtime is required |
-| MCP | `django-mcp` mounted at `/mcp`; tool registry SSOT = `apps/mcp/tools.py` | one MCP implementation path, ever |
+| MCP | `django-mcp` mounted at `/mcp`; tool registry SSOT = `apps/mcp/tools_*.py` (split registry) | one MCP implementation path, ever |
 | Orchestration | **Temporal** (workflows/activities) | scheduler runner PKG-W1 wraps or replaces per the Kestra adoption study |
 | Streaming | Kafka + Flink | streaming/alerting surfaces 10 · 22 |
 | ORM | Django ORM only for new work | no raw-SQL stores except documented engine planes (23/26/27 verticals) |
@@ -85,7 +85,7 @@ docs/architecture/modules/doc_<module>.md   module reference
 ```
 
 - **API boundary:** a module exposes ONLY its `api.py` router(s) (plus MCP tools if registered in
-  `apps/mcp/tools.py`). Cross-module calls go through service functions with typed contracts —
+  `apps/mcp/tools_*.py`). Cross-module calls go through service functions with typed contracts —
   never another module's models directly (read-only FK access is allowed; writes are not).
 - **Write law:** every mutating endpoint writes a **receipt** (receipts ledger, screen 15) and,
   when a gate applies, an **approvals** item (screen 14) BEFORE the mutation executes. Undo =
@@ -129,7 +129,7 @@ the SDK (never raw fetch — every call goes through the typed SDK client).
 ## 3. Features-in-code registry — what MUST work per milestone
 
 "Work" = VOY-ENG-LAW-03: registered route/tool + real behavior + passing test + measured doc claim.
-Live spine today: 141,624 LOC Python · 505 REST endpoints · 80 MCP tools · 3,583 test functions
+Live spine (measured 2026-12-16): 152,662 LOC Python · 505 REST endpoints · 80 MCP tools · 3,583 test functions
 (measured 2026-12-15, pinned by verification scripts).
 
 | Milestone | Features that MUST work in code (exit = tests green + doc-truth green) |

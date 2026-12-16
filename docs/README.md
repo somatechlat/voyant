@@ -146,7 +146,7 @@ were hard-deleted — superseded twice over, zero live references. Full history 
 | Metric | Value |
 |--------|-------|
 | Version | 4.0.0 |
-| Python LOC | 141,624 (all `*.py` excl. migrations; measured 2026-12-15) |
+| Python LOC | 152,662 (`*.py` excl. `migrations/ __pycache__/ .venv/ node_modules/`; measured 2026-12-16 via `verify_doc_counts.py` — SNAPSHOT key; supersedes the 141,624 figure of 2026-12-15) |
 | TypeScript LOC | 16,356 (dashboard/src; measured 2026-12-15) |
 | Django apps | 28 (in INSTALLED_APPS; 31 packages under `apps/`) |
 | REST endpoints | 505 (Django Ninja route decorators across `apps/`) |

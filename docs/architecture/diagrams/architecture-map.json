@@ -164,7 +164,7 @@
     "PKG-W": {"label": "web data suite", "screens": ["06", "06a-f"], "milestone": "M4"},
     "PKG-W1": {"label": "Kestra adapter - replaces new-runner scope", "screens": ["19", "06e"], "milestone": "M4"},
     "PKG-O": {"label": "ops", "screens": ["10", "19", "20", "22"], "milestone": "M5"},
-    "PKG-X": {"label": "admin and distribution", "screens": ["11", "12", "16", "17", "18", "21"], "milestone": "M5"},
+    "PKG-X": {"label": "admin and distribution", "screens": ["11", "12", "16", "17", "18", "21"], "milestone": "M7"},
     "PKG-V1": {"label": "databases vertical", "screens": ["23"], "milestone": "M6"},
     "PKG-V2": {"label": "docs + retrieval vertical", "screens": ["25", "27"], "milestone": "M6"},
     "PKG-V3": {"label": "models vertical", "screens": ["26"], "milestone": "M6"},
