@@ -521,3 +521,6 @@
 ## 2026-12-16 — wave 2 extension COMPLETE: benchmark-gap panels in 02/04/05/08/10/11/21/26 — lead
 - Builders E+F verified by lead (8 mockups + 8 specs, all ≤650, 0 hex, 0 model strings, labels clean, chrome byte-untouched): CDC+drift (02), semantics (04), declarative+ZeroOps (05), tune loop (08), serving feed (10), widget alerts (11), OpenSharing interop (21), training runs (26). 32 new ACs (AC-*-901..905/903) registered in Appendix E.1.
 - Final sweep: 39 specs + 39 mockups, 0 failures; doc gates green. Commit 3.
+
+## 2026-12-16 — implementation plan v1 (ISO-compliant) — lead
+- docs/plans/2026-12-16-IMPLEMENTATION-PLAN.md created: WBS (16 packages), progressive+parallel dependency model (mermaid), milestones M0-M7 with PLAN-*-nn exit shalls, V&V strategy (ACs as tests), traceability (milestone -> screens -> AC ranges -> benchmark rows), honest risk register, change control + status board. Gates: ≤650, 0 model strings, 0 hex, mermaid labels clean.
