@@ -94,8 +94,7 @@ def bind_tenant(
         if enforced:
             raise HttpError(
                 403,
-                "X-Tenant-ID requires an authenticated principal when "
-                "security is enforced",
+                "X-Tenant-ID requires an authenticated principal when security is enforced",
             )
         # Explicit dev/test opt-out (auth disabled): header-driven tenancy.
         return header
@@ -114,9 +113,7 @@ def resolve_request_tenant(request: Any, user: Any | None = None) -> str | None:
 
         user = current_user_var.get()
     header = request.headers.get("X-Tenant-ID") if request is not None else None
-    token_present = (
-        bool(_get_bearer_token(request)) if request is not None else False
-    )
+    token_present = bool(_get_bearer_token(request)) if request is not None else False
     return bind_tenant(user, header, token_present, auth_enforced())
 
 

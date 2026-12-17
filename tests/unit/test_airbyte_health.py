@@ -21,9 +21,7 @@ async def test_airbyte_health():
     try:
         client = get_airbyte_client()
     except ValueError:
-        pytest.skip(
-            "Airbyte base_url is not configured in this environment. Skipping test."
-        )
+        pytest.skip("Airbyte base_url is not configured in this environment. Skipping test.")
     health = await client.check_health()
     if not health.healthy:
         pytest.skip(f"Airbyte not reachable ({health.error}). Skipping test.")

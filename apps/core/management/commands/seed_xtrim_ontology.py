@@ -528,9 +528,7 @@ class Command(BaseCommand):
                     str(zonas[zona].id),
                 )
 
-        self.stdout.write(
-            f"  Created {len(clientes)} clientes with plan and zona links"
-        )
+        self.stdout.write(f"  Created {len(clientes)} clientes with plan and zona links")
 
         # Servicios for first5 clientes
         ced_list = list(clientes.keys())[:5]

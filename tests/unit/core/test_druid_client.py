@@ -5,7 +5,6 @@ dataclasses, DruidClient construction, and response parsing logic.
 Real dataclass construction and parsing. No mocks.
 """
 
-
 from apps.core.lib.druid_client import (
     DruidClient,
     OLAPDataSource,

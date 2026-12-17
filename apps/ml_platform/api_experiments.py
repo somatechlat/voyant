@@ -83,9 +83,7 @@ def get_experiment(request, experiment_id: str):
 # ── Runs ─────────────────────────────────────────────────────────────────────
 
 
-@ml_router.post(
-    "/experiments/{experiment_id}/runs", auth=require_permission("write:ml")
-)
+@ml_router.post("/experiments/{experiment_id}/runs", auth=require_permission("write:ml"))
 def create_run(request, experiment_id: str, payload: dict[str, Any]):
     """Log a new run for an experiment."""
     tenant_id = get_tenant_id(request)
@@ -125,5 +123,3 @@ def update_run_metrics(request, run_id: str, payload: dict[str, Any]):
 
     run.save()
     return {"id": str(run.id), "status": run.status, "metrics": run.metrics}
-
-

@@ -152,9 +152,7 @@ def get_tenant_id(request=None) -> str:
     if bound_tenant is not None:
         return bound_tenant
     if auth_enforced():
-        raise HttpError(
-            400, "Tenant identity required: authenticate or state X-Tenant-ID"
-        )
+        raise HttpError(400, "Tenant identity required: authenticate or state X-Tenant-ID")
     return tenant_id_var.get()
 
 
@@ -232,9 +230,7 @@ class RBACMiddleware:
             return None
         except Exception as exc:
             if auth_enforced():
-                raise HttpError(
-                    500, f"Token validation failed: {exc}"
-                ) from exc
+                raise HttpError(500, f"Token validation failed: {exc}") from exc
             return None
 
 

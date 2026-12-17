@@ -90,8 +90,7 @@ class BenchmarkBrandWorkflow:
             from temporalio.exceptions import ApplicationError
 
             raise ApplicationError(
-                "params['ingest'] must map source IDs to run_ingestion "
-                "movement spec objects",
+                "params['ingest'] must map source IDs to run_ingestion movement spec objects",
                 non_retryable=True,
             )
 
@@ -105,11 +104,7 @@ class BenchmarkBrandWorkflow:
         # workflow never fabricates ingestion. Rows moved and elapsed time are
         # measured, not assumed.
         all_sources = [brand_source] + comp_sources
-        ingest_jobs = [
-            (src, ingest_specs[src])
-            for src in all_sources
-            if ingest_specs.get(src)
-        ]
+        ingest_jobs = [(src, ingest_specs[src]) for src in all_sources if ingest_specs.get(src)]
         ingest_started = workflow.now()
         ingest_futures = [
             workflow.execute_activity(
@@ -124,9 +119,7 @@ class BenchmarkBrandWorkflow:
             for src, spec in ingest_jobs
         ]
         ingest_raw = list(await asyncio.gather(*ingest_futures)) if ingest_futures else []
-        ingest_duration_ms = int(
-            (workflow.now() - ingest_started).total_seconds() * 1000
-        )
+        ingest_duration_ms = int((workflow.now() - ingest_started).total_seconds() * 1000)
         ingest_results = {
             src: {field: res[field] for field in _INGEST_RESULT_FIELDS}
             for (src, _), res in zip(ingest_jobs, ingest_raw)

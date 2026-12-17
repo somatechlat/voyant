@@ -114,11 +114,21 @@ class SchemaDiff:
     @property
     def total_changes(self) -> int:
         return (
-            len(self.types_added) + len(self.types_removed) + len(self.types_modified)
-            + len(self.properties_added) + len(self.properties_removed) + len(self.properties_modified)
-            + len(self.link_types_added) + len(self.link_types_removed) + len(self.link_types_modified)
-            + len(self.interfaces_added) + len(self.interfaces_removed) + len(self.interfaces_modified)
-            + len(self.functions_added) + len(self.functions_removed) + len(self.functions_modified)
+            len(self.types_added)
+            + len(self.types_removed)
+            + len(self.types_modified)
+            + len(self.properties_added)
+            + len(self.properties_removed)
+            + len(self.properties_modified)
+            + len(self.link_types_added)
+            + len(self.link_types_removed)
+            + len(self.link_types_modified)
+            + len(self.interfaces_added)
+            + len(self.interfaces_removed)
+            + len(self.interfaces_modified)
+            + len(self.functions_added)
+            + len(self.functions_removed)
+            + len(self.functions_modified)
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -201,6 +211,7 @@ class BranchingService:
     def _current_version(self) -> int:
         """Get the current max version across all object types."""
         from django.db.models import Max
+
         result = ObjectType.objects.filter(
             tenant_id=self.tenant_id, deleted_at__isnull=True
         ).aggregate(max_ver=Max("version"))
@@ -231,7 +242,9 @@ class BranchingService:
             created_by=created_by,
         )
         self._store[name] = branch
-        logger.info("Created branch '%s' from '%s' (v%d)", name, parent_branch, branch.created_from_version)
+        logger.info(
+            "Created branch '%s' from '%s' (v%d)", name, parent_branch, branch.created_from_version
+        )
         return branch
 
     def get_branch(self, name: str) -> OntologyBranch:
@@ -366,10 +379,12 @@ class BranchingService:
                     self._apply_change_to_main(change)
                     merged_count += 1
                 except Exception as exc:
-                    conflicts.append({
-                        "change": change,
-                        "error": str(exc),
-                    })
+                    conflicts.append(
+                        {
+                            "change": change,
+                            "error": str(exc),
+                        }
+                    )
 
         branch.status = BranchStatus.MERGED
         branch.merged_at = timezone.now()
@@ -417,8 +432,9 @@ class BranchingService:
                 ot.save()
         elif ct == "add_property":
             ot = ObjectType.objects.filter(
-                tenant_id=self.tenant_id, name=payload.get("object_type_name", ""),
-                deleted_at__isnull=True
+                tenant_id=self.tenant_id,
+                name=payload.get("object_type_name", ""),
+                deleted_at__isnull=True,
             ).first()
             if ot:
                 Property.objects.create(
@@ -445,12 +461,14 @@ class BranchingService:
             )
         elif ct == "add_link_type":
             source_ot = ObjectType.objects.filter(
-                tenant_id=self.tenant_id, name=payload.get("source_type", ""),
-                deleted_at__isnull=True
+                tenant_id=self.tenant_id,
+                name=payload.get("source_type", ""),
+                deleted_at__isnull=True,
             ).first()
             target_ot = ObjectType.objects.filter(
-                tenant_id=self.tenant_id, name=payload.get("target_type", ""),
-                deleted_at__isnull=True
+                tenant_id=self.tenant_id,
+                name=payload.get("target_type", ""),
+                deleted_at__isnull=True,
             ).first()
             if source_ot and target_ot:
                 LinkType.objects.create(

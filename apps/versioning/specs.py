@@ -216,7 +216,9 @@ class TransformSpec:
             "name": self.name,
             "version": self.version,
             "transform": self.transform,
-            "inputs": sorted((i.to_dict() for i in self.inputs), key=lambda d: (d["dataset"], d["ref"])),
+            "inputs": sorted(
+                (i.to_dict() for i in self.inputs), key=lambda d: (d["dataset"], d["ref"])
+            ),
             "outputs": sorted((o.to_dict() for o in self.outputs), key=lambda d: d["dataset"]),
             "retries": self.retries,
         }
@@ -238,8 +240,7 @@ class TransformSpec:
                 target = getattr(target, attr)
             except AttributeError as exc:
                 raise TransformResolutionError(
-                    f"transform {self.transform!r}: {module_path!r} has no attribute "
-                    f"{attr_path!r}"
+                    f"transform {self.transform!r}: {module_path!r} has no attribute {attr_path!r}"
                 ) from exc
         if not callable(target):
             raise TransformResolutionError(
@@ -270,8 +271,7 @@ class TransformSpec:
             )
         if forgotten:
             raise UndeclaredIOError(
-                f"transform {self.name!r} did not produce declared outputs "
-                f"{sorted(forgotten)!r}"
+                f"transform {self.name!r} did not produce declared outputs {sorted(forgotten)!r}"
             )
         validated: dict[str, str] = {}
         for name, sql in produced.items():
@@ -323,9 +323,7 @@ class SpecRegistry:
         """Load every ``*.json`` spec declaration in ``path``; return the count."""
         directory = Path(path)
         if not directory.is_dir():
-            raise SpecValidationError(
-                f"spec catalog directory {str(directory)!r} does not exist"
-            )
+            raise SpecValidationError(f"spec catalog directory {str(directory)!r} does not exist")
         loaded = 0
         for entry in sorted(directory.glob("*.json")):
             try:

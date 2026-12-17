@@ -18,8 +18,7 @@ def _handle_ontology(tool: str, params: dict, tenant_id: str) -> dict:
         types = ObjectTypeService.list(tenant_id)
         return {
             "types": [
-                {"id": str(t.id), "name": t.name, "description": t.description}
-                for t in types
+                {"id": str(t.id), "name": t.name, "description": t.description} for t in types
             ]
         }
 
@@ -157,9 +156,7 @@ def _handle_discovery(tool: str, params: dict, tenant_id: str) -> dict:
 
     if tool == "voyant.discovery.services.list":
         services = catalog.list_services(tag=params.get("tag"))
-        return {
-            "services": [{"name": s.name, "base_url": s.base_url} for s in services]
-        }
+        return {"services": [{"name": s.name, "base_url": s.base_url} for s in services]}
 
     if tool == "voyant.discovery.services.get":
         svc = catalog.get(params.get("name", ""))
@@ -216,11 +213,7 @@ def _handle_kpi_templates(tool: str, params: dict, tenant_id: str) -> dict:
 
     if tool == "voyant.kpi_templates.list":
         templates = kpi_templates.list_templates(category=params.get("category"))
-        return {
-            "templates": [
-                {"name": t["name"], "category": t["category"]} for t in templates
-            ]
-        }
+        return {"templates": [{"name": t["name"], "category": t["category"]} for t in templates]}
 
     if tool == "voyant.kpi_templates.get":
         template = kpi_templates.get_template(params.get("name", ""))
@@ -237,9 +230,7 @@ def _handle_kpi_templates(tool: str, params: dict, tenant_id: str) -> dict:
         }
 
     if tool == "voyant.kpi_templates.render":
-        sql = kpi_templates.render_template(
-            params.get("name", ""), params.get("params", {})
-        )
+        sql = kpi_templates.render_template(params.get("name", ""), params.get("params", {}))
         return {"sql": sql}
 
     if tool == "voyant.kpi_templates.categories":
@@ -252,20 +243,15 @@ def _handle_presets(tool: str, params: dict, tenant_id: str) -> dict:
     from apps.workflows.models import PresetJob
 
     if tool == "voyant.presets.list":
-        presets = PresetJob.objects.filter(tenant_id=tenant_id).order_by("-created_at")[
-            :20
-        ]
+        presets = PresetJob.objects.filter(tenant_id=tenant_id).order_by("-created_at")[:20]
         return {
             "presets": [
-                {"id": str(p.id), "name": p.preset_name, "status": p.status}
-                for p in presets
+                {"id": str(p.id), "name": p.preset_name, "status": p.status} for p in presets
             ]
         }
 
     if tool == "voyant.presets.get":
-        preset = PresetJob.objects.filter(
-            id=params.get("job_id", ""), tenant_id=tenant_id
-        ).first()
+        preset = PresetJob.objects.filter(id=params.get("job_id", ""), tenant_id=tenant_id).first()
         if not preset:
             return {"error": "Preset not found"}
         return {
@@ -319,9 +305,7 @@ def _handle_sources(tool: str, params: dict, tenant_id: str) -> dict:
         }
 
     if tool == "voyant.sources.get":
-        source = Source.objects.filter(
-            id=params.get("source_id", ""), tenant_id=tenant_id
-        ).first()
+        source = Source.objects.filter(id=params.get("source_id", ""), tenant_id=tenant_id).first()
         if not source:
             return {"error": "Source not found"}
         return {
@@ -332,9 +316,7 @@ def _handle_sources(tool: str, params: dict, tenant_id: str) -> dict:
         }
 
     if tool == "voyant.sources.delete":
-        Source.objects.filter(
-            id=params.get("source_id", ""), tenant_id=tenant_id
-        ).delete()
+        Source.objects.filter(id=params.get("source_id", ""), tenant_id=tenant_id).delete()
         return {"status": "deleted"}
 
     return {"error": f"Unknown sources tool: {tool}"}
@@ -351,16 +333,11 @@ def _handle_jobs(tool: str, params: dict, tenant_id: str) -> dict:
             qs = qs.filter(job_type=params["job_type"])
         jobs = qs.order_by("-created_at")[: params.get("limit", 50)]
         return {
-            "jobs": [
-                {"id": str(j.job_id), "type": j.job_type, "status": j.status}
-                for j in jobs
-            ]
+            "jobs": [{"id": str(j.job_id), "type": j.job_type, "status": j.status} for j in jobs]
         }
 
     if tool == "voyant.jobs.cancel":
-        job = Job.objects.filter(
-            job_id=params.get("job_id", ""), tenant_id=tenant_id
-        ).first()
+        job = Job.objects.filter(job_id=params.get("job_id", ""), tenant_id=tenant_id).first()
         if not job:
             return {"error": "Job not found"}
         job.status = "cancelled"

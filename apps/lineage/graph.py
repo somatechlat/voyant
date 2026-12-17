@@ -169,8 +169,10 @@ class LineageGraphService:
         ids = [node.id for node in nodes]
         if not ids:
             return []
-        qs = self._edge_qs().filter(target_id__in=ids) if upstream else self._edge_qs().filter(
-            source_id__in=ids
+        qs = (
+            self._edge_qs().filter(target_id__in=ids)
+            if upstream
+            else self._edge_qs().filter(source_id__in=ids)
         )
         connected = set(qs.values_list("target_id" if upstream else "source_id", flat=True))
         return sorted(

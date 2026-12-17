@@ -108,8 +108,12 @@ class TestPluginRegistry:
     def test_metadata_fields(self):
         registry = PluginRegistry.get_instance()
         registry.register(
-            SampleGenerator, "test", PluginCategory.REPORT,
-            version="2.0.0", description="desc", is_core=True,
+            SampleGenerator,
+            "test",
+            PluginCategory.REPORT,
+            version="2.0.0",
+            description="desc",
+            is_core=True,
             order=50,
         )
         meta = registry.get_all_metadata()
@@ -164,6 +168,7 @@ class TestRegisterPluginDecorator:
 
     def test_decorator_rejects_non_subclass(self):
         with pytest.raises(TypeError, match="must inherit from VoyantPlugin"):
+
             @register_plugin(name="bad", category=PluginCategory.OTHER)
             class BadPlugin:
                 pass

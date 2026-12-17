@@ -323,5 +323,3 @@ class SecurityPolicyType(DjangoObjectType):
             "roles",
             "created_at",
         )
-
-

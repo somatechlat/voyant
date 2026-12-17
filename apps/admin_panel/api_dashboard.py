@@ -67,10 +67,7 @@ def get_dashboard(request):
     total_tenants = len(tenant_ids)
     day_ago = datetime.now(UTC)
     active_tenants = (
-        Job.objects.filter(created_at__gte=day_ago)
-        .values("tenant_id")
-        .distinct()
-        .count()
+        Job.objects.filter(created_at__gte=day_ago).values("tenant_id").distinct().count()
     )
 
     # Audit stats

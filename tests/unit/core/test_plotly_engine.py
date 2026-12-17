@@ -43,10 +43,12 @@ class TestRenderTimeSeriesValidation:
 
     def test_valid_dataframe_does_not_raise_validation(self):
         """With valid columns, it should proceed past validation (may fail at rendering)."""
-        df = pd.DataFrame({
-            "date": pd.date_range("2024-01-01", periods=5),
-            "value": [10, 20, 30, 40, 50],
-        })
+        df = pd.DataFrame(
+            {
+                "date": pd.date_range("2024-01-01", periods=5),
+                "value": [10, 20, 30, 40, 50],
+            }
+        )
         # This will attempt to render — may fail if kaleido is not installed,
         # but should NOT fail on validation
         try:
@@ -104,10 +106,12 @@ class TestTimeSeriesRendering:
     """Test actual time series rendering when kaleido is available."""
 
     def test_valid_time_series(self):
-        df = pd.DataFrame({
-            "date": pd.date_range("2024-01-01", periods=10),
-            "value": range(10),
-        })
+        df = pd.DataFrame(
+            {
+                "date": pd.date_range("2024-01-01", periods=10),
+                "value": range(10),
+            }
+        )
         try:
             result = PlotlyRenderer.render_time_series(df, "date", "value", "test-tenant")
             assert isinstance(result, str)

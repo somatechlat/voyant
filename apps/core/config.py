@@ -126,9 +126,7 @@ class Settings(ServiceIntegrationsMixin, OperationsSettingsMixin, BaseSettings):
     # --------------------------------------------------------------------------
     # Core Application Environment
     # --------------------------------------------------------------------------
-    env: str = Field(
-        default="local", description="Environment: local, staging, production"
-    )
+    env: str = Field(default="local", description="Environment: local, staging, production")
     deployment_mode: str = Field(
         default="integrated",
         description="Deployment mode: integrated or standalone.",
@@ -161,8 +159,7 @@ class Settings(ServiceIntegrationsMixin, OperationsSettingsMixin, BaseSettings):
                     # it is malformed, do NOT silently reparse it as CSV (which
                     # would yield garbage hosts) — surface the bad config.
                     raise ValueError(
-                        f"allowed_hosts looks like a JSON list but is not valid "
-                        f"JSON: {v!r}"
+                        f"allowed_hosts looks like a JSON list but is not valid JSON: {v!r}"
                     ) from exc
             return [host.strip() for host in v.split(",") if host.strip()]
         return v
@@ -277,6 +274,7 @@ class Settings(ServiceIntegrationsMixin, OperationsSettingsMixin, BaseSettings):
             )
         return self
 
+
 def _resolve_vault_secrets(settings: Settings) -> dict[str, str]:
     """
     Fetch all SECRET_KEYS from Vault, returning a dict of overrides.
@@ -299,9 +297,7 @@ def _resolve_vault_secrets(settings: Settings) -> dict[str, str]:
             token=settings.secrets_vault_token,
         )
         if not client.is_authenticated():
-            logger.warning(
-                "Vault authentication failed — secrets not loaded from Vault"
-            )
+            logger.warning("Vault authentication failed — secrets not loaded from Vault")
             return {}
 
         mount = settings.secrets_vault_mount_point
@@ -364,9 +360,7 @@ def get_settings() -> Settings:
 
         apps.get_model("core", "SystemSetting")
     except Exception as exc:
-        logger.debug(
-            "Could not load ORM settings overrides (DB may not be ready): %s", exc
-        )
+        logger.debug("Could not load ORM settings overrides (DB may not be ready): %s", exc)
     if overrides:
         settings = settings.model_copy(update=overrides)
 

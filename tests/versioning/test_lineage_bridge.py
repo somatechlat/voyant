@@ -30,7 +30,9 @@ class LineageBridgeTests(VersioningTestCase):
 
     def test_run_emits_lineage_from_declared_io(self) -> None:
         run = runner_api.create_run(
-            tenant_id=self.tenant, spec=self.spec, created_by="tester",
+            tenant_id=self.tenant,
+            spec=self.spec,
+            created_by="tester",
             store=self.store,
         )
         runner_api.execute_run(run, store=self.store, registry=self.registry)
@@ -41,17 +43,13 @@ class LineageBridgeTests(VersioningTestCase):
         output_urn = lineage_bridge.dataset_urn("order_totals")
 
         for urn in (job_urn, input_urn, output_urn):
-            node = (
-                LineageNode.objects.filter(tenant_id=self.tenant).filter(urn=urn).first()
-            )
+            node = LineageNode.objects.filter(tenant_id=self.tenant).filter(urn=urn).first()
             self.assertIsNotNone(node, f"lineage node {urn} missing")
 
         consumes = self._edge(input_urn, job_urn)
         self.assertEqual(consumes.edge_type, LineageEdge.EdgeType.CONSUMES)
         self.assertEqual(consumes.origin, lineage_bridge.LINEAGE_ORIGIN)
-        self.assertEqual(
-            consumes.source.metadata["snapshot_hash"], self.seed.content_hash
-        )
+        self.assertEqual(consumes.source.metadata["snapshot_hash"], self.seed.content_hash)
 
         produced = self._edge(job_urn, output_urn)
         self.assertEqual(produced.edge_type, LineageEdge.EdgeType.PRODUCED_BY)
@@ -65,7 +63,9 @@ class LineageBridgeTests(VersioningTestCase):
     def test_rerun_is_idempotent_and_counts(self) -> None:
         for _ in range(2):
             run = runner_api.create_run(
-                tenant_id=self.tenant, spec=self.spec, created_by="tester",
+                tenant_id=self.tenant,
+                spec=self.spec,
+                created_by="tester",
                 store=self.store,
             )
             runner_api.execute_run(run, store=self.store, registry=self.registry)
@@ -101,13 +101,13 @@ class LineageBridgeTests(VersioningTestCase):
 
     def test_no_manual_lineage_nodes_beyond_declared_io(self) -> None:
         run = runner_api.create_run(
-            tenant_id=self.tenant, spec=self.spec, created_by="tester",
+            tenant_id=self.tenant,
+            spec=self.spec,
+            created_by="tester",
             store=self.store,
         )
         runner_api.execute_run(run, store=self.store, registry=self.registry)
-        urns = set(
-            LineageNode.objects.filter(tenant_id=self.tenant).values_list("urn", flat=True)
-        )
+        urns = set(LineageNode.objects.filter(tenant_id=self.tenant).values_list("urn", flat=True))
         self.assertEqual(
             urns,
             {

@@ -155,8 +155,7 @@ def python_output_schema_function(db):
         status=Function.STATUS_PUBLISHED,
         language=Function.LANGUAGE_PYTHON,
         source_code=(
-            "def handler(input):\n"
-            "    return {'name': input['name'], 'score': input['score']}\n"
+            "def handler(input):\n    return {'name': input['name'], 'score': input['score']}\n"
         ),
         entry_point="handler",
         input_schema={

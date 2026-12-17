@@ -240,7 +240,7 @@ def test_ac_13_002_mismatch_never_renders_a_silent_empty_list():
             # drops per-item work silently unless recorded.
             if not has_err and not rethrow.search(block) and not ret:
                 if noop_body.match(" ".join(body.split())):
-                    pre = text[max(0, text.find(block) - 300):text.find(block)]
+                    pre = text[max(0, text.find(block) - 300) : text.find(block)]
                     if loop_ctx.search(pre):
                         assert left_alone(rel, block), (
                             f"AC-13-002: {rel} drops per-item work in a loop with a "
@@ -257,7 +257,7 @@ def test_ac_13_002_mismatch_never_renders_a_silent_empty_list():
                 continue  # fall-back feeds an honest error state — not silent
             # Context window: ledger signatures name the call site (`auth/me',
             # `audit').catch(() => null`), not just the `.catch(...)` text.
-            window = text[max(0, m.start() - 160): m.end() + 160]
+            window = text[max(0, m.start() - 160) : m.end() + 160]
             assert left_alone(rel, window), (
                 f"AC-13-002: {rel} falls back to {val} on an error with no error state "
                 f"and no recorded exclusion — record it in AC13_002_LEFT_ALONE. "
@@ -265,7 +265,7 @@ def test_ac_13_002_mismatch_never_renders_a_silent_empty_list():
             )
 
     # Anti-stale: every recorded exclusion must still exist in its file.
-    for (lrel, signature) in AC13_002_LEFT_ALONE:
+    for lrel, signature in AC13_002_LEFT_ALONE:
         text = ac.read_source(lrel)
         assert signature in text, (
             f"AC-13-002: stale exclusion {lrel}:{signature!r} — the catch is gone; "

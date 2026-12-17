@@ -233,9 +233,9 @@ def list_preferences(request):
     if not user_id:
         raise HttpError(401, "Authentication required")
 
-    qs = NotificationPreference.objects.filter(
-        tenant_id=tenant_id, user_id=user_id
-    ).order_by("event_type", "channel")
+    qs = NotificationPreference.objects.filter(tenant_id=tenant_id, user_id=user_id).order_by(
+        "event_type", "channel"
+    )
     return [_to_preference_out(p) for p in qs]
 
 

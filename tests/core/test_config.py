@@ -22,9 +22,7 @@ class TestConfig:
     def test_settings_default_values(self):
         backup = _backup_voyant_env()
         _restore_voyant_env({})
-        os.environ["VOYANT_SECRET_KEY"] = (
-            "test-key-of-sufficient-length-for-django-validation-1234"
-        )
+        os.environ["VOYANT_SECRET_KEY"] = "test-key-of-sufficient-length-for-django-validation-1234"
         os.environ["VOYANT_DEBUG"] = "false"
         try:
             settings = Settings()
@@ -55,9 +53,7 @@ class TestConfig:
         os.environ["VOYANT_TRINO_HOST"] = "trino-host"
         os.environ["VOYANT_TRINO_PORT"] = "8080"
         os.environ["VOYANT_TRINO_CATALOG"] = "hive"
-        os.environ["VOYANT_SECRET_KEY"] = (
-            "test-key-of-sufficient-length-for-django-validation-1234"
-        )
+        os.environ["VOYANT_SECRET_KEY"] = "test-key-of-sufficient-length-for-django-validation-1234"
         try:
             settings = Settings()
             assert settings.trino_user == "test-user"

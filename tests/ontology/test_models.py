@@ -5,7 +5,6 @@ Tests model string representations and enum completeness.
 Pure logic — no DB required.
 """
 
-
 from apps.ontology.models import (
     Cardinality,
     PropertyType,
@@ -19,8 +18,17 @@ from apps.ontology.models import (
 class TestPropertyType:
     def test_all_expected_types_present(self):
         expected = {
-            "string", "integer", "float", "boolean", "date",
-            "timestamp", "enum", "array", "map", "struct", "geopoint",
+            "string",
+            "integer",
+            "float",
+            "boolean",
+            "date",
+            "timestamp",
+            "enum",
+            "array",
+            "map",
+            "struct",
+            "geopoint",
         }
         actual = {choice[0] for choice in PropertyType.choices}
         assert expected == actual
@@ -145,7 +153,9 @@ class TestObjectStr:
             id = "12345678-abcd"
 
             def __str__(self):
-                label = self.properties.get("name") or self.properties.get("title") or str(self.id)[:8]
+                label = (
+                    self.properties.get("name") or self.properties.get("title") or str(self.id)[:8]
+                )
                 return f"{self.object_type.name}:{label}"
 
         assert str(_FakeObj()) == "Customer:Alice"
@@ -160,7 +170,9 @@ class TestObjectStr:
             id = "12345678-abcd"
 
             def __str__(self):
-                label = self.properties.get("name") or self.properties.get("title") or str(self.id)[:8]
+                label = (
+                    self.properties.get("name") or self.properties.get("title") or str(self.id)[:8]
+                )
                 return f"{self.object_type.name}:{label}"
 
         assert str(_FakeObj()) == "Article:Hello World"
@@ -175,7 +187,9 @@ class TestObjectStr:
             id = "abcdef12-3456-7890"
 
             def __str__(self):
-                label = self.properties.get("name") or self.properties.get("title") or str(self.id)[:8]
+                label = (
+                    self.properties.get("name") or self.properties.get("title") or str(self.id)[:8]
+                )
                 return f"{self.object_type.name}:{label}"
 
         assert str(_FakeObj()) == "Thing:abcdef12"
@@ -195,7 +209,9 @@ class TestLinkTypeStr:
             target_object_type = _TgtOT()
 
             def __str__(self):
-                return f"{self.name} ({self.source_object_type.name} → {self.target_object_type.name})"
+                return (
+                    f"{self.name} ({self.source_object_type.name} → {self.target_object_type.name})"
+                )
 
         assert str(_FakeLT()) == "places (Customer → Order)"
 

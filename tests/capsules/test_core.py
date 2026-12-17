@@ -4,7 +4,6 @@ Tests the _increment_version and _apply_updates helper functions,
 and the verify_capsule logic using real dict structures.
 """
 
-
 from apps.capsules.services.capsule_core import _apply_updates, _increment_version
 
 # ---------------------------------------------------------------------------

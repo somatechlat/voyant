@@ -90,21 +90,27 @@ class TestArtifactRef:
 
     def test_algorithm_property(self):
         ref = ArtifactRef(
-            hash="sha256:abc123", size_bytes=0, artifact_type="test",
+            hash="sha256:abc123",
+            size_bytes=0,
+            artifact_type="test",
             compression=CompressionType.NONE,
         )
         assert ref.algorithm == "sha256"
 
     def test_hash_value_property(self):
         ref = ArtifactRef(
-            hash="sha256:abc123", size_bytes=0, artifact_type="test",
+            hash="sha256:abc123",
+            size_bytes=0,
+            artifact_type="test",
             compression=CompressionType.NONE,
         )
         assert ref.hash_value == "abc123"
 
     def test_hash_value_without_colon(self):
         ref = ArtifactRef(
-            hash="abc123", size_bytes=0, artifact_type="test",
+            hash="abc123",
+            size_bytes=0,
+            artifact_type="test",
             compression=CompressionType.NONE,
         )
         assert ref.hash_value == "abc123"
@@ -205,7 +211,8 @@ class TestArtifactStoreBasic:
 class TestArtifactStoreHashAlgorithms:
     def test_sha256(self, tmp_base):
         config = StoreConfig(
-            base_path=tmp_base, hash_algorithm=HashAlgorithm.SHA256,
+            base_path=tmp_base,
+            hash_algorithm=HashAlgorithm.SHA256,
             compression=CompressionType.NONE,
         )
         store = ArtifactStore(config)
@@ -214,7 +221,8 @@ class TestArtifactStoreHashAlgorithms:
 
     def test_sha512(self, tmp_base):
         config = StoreConfig(
-            base_path=tmp_base, hash_algorithm=HashAlgorithm.SHA512,
+            base_path=tmp_base,
+            hash_algorithm=HashAlgorithm.SHA512,
             compression=CompressionType.NONE,
         )
         store = ArtifactStore(config)
@@ -223,7 +231,8 @@ class TestArtifactStoreHashAlgorithms:
 
     def test_blake2b(self, tmp_base):
         config = StoreConfig(
-            base_path=tmp_base, hash_algorithm=HashAlgorithm.BLAKE2B,
+            base_path=tmp_base,
+            hash_algorithm=HashAlgorithm.BLAKE2B,
             compression=CompressionType.NONE,
         )
         store = ArtifactStore(config)
@@ -277,7 +286,8 @@ class TestArtifactStoreDedup:
 
     def test_dedup_disabled(self, tmp_base):
         config = StoreConfig(
-            base_path=tmp_base, enable_dedup=False,
+            base_path=tmp_base,
+            enable_dedup=False,
             compression=CompressionType.NONE,
         )
         store = ArtifactStore(config)
@@ -338,7 +348,8 @@ class TestArtifactStoreMetadata:
 
     def test_metadata_disabled(self, tmp_base):
         config = StoreConfig(
-            base_path=tmp_base, store_metadata=False,
+            base_path=tmp_base,
+            store_metadata=False,
             compression=CompressionType.NONE,
         )
         store = ArtifactStore(config)
@@ -481,7 +492,8 @@ class TestArtifactStoreSizeLimit:
 
     def test_within_size_limit(self, tmp_base):
         config = StoreConfig(
-            base_path=tmp_base, max_artifact_size_mb=1,
+            base_path=tmp_base,
+            max_artifact_size_mb=1,
             compression=CompressionType.NONE,
         )
         store = ArtifactStore(config)

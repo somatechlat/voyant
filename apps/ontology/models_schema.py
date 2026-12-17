@@ -187,9 +187,7 @@ class ValueType(TenantModel, UUIDModel):
 
     # Permissions
     created_by = models.CharField(max_length=256, blank=True)
-    is_system = models.BooleanField(
-        default=False, help_text="System value types cannot be deleted"
-    )
+    is_system = models.BooleanField(default=False, help_text="System value types cannot be deleted")
 
     deleted_at = models.DateTimeField(null=True, blank=True, db_index=True)
 
@@ -273,9 +271,7 @@ class ActionType(TenantModel, UUIDModel):
     )
 
     # Undo support
-    undoable = models.BooleanField(
-        default=False, help_text="Whether this action supports undo"
-    )
+    undoable = models.BooleanField(default=False, help_text="Whether this action supports undo")
     undo_rules = models.JSONField(
         default=list,
         blank=True,
@@ -308,12 +304,8 @@ class ActionType(TenantModel, UUIDModel):
             ),
         ]
         indexes = [
-            models.Index(
-                fields=["tenant_id", "status"], name="idx_action_tenant_status"
-            ),
-            models.Index(
-                fields=["target_object_type_id"], name="idx_action_target_type"
-            ),
+            models.Index(fields=["tenant_id", "status"], name="idx_action_tenant_status"),
+            models.Index(fields=["target_object_type_id"], name="idx_action_target_type"),
         ]
 
     def __str__(self) -> str:
@@ -425,9 +417,7 @@ class Function(TenantModel, UUIDModel):
         indexes = [
             models.Index(fields=["tenant_id", "status"], name="idx_func_tenant_status"),
             models.Index(fields=["attached_to_type_id"], name="idx_func_attached_type"),
-            models.Index(
-                fields=["attached_to_action_id"], name="idx_func_attached_action"
-            ),
+            models.Index(fields=["attached_to_action_id"], name="idx_func_attached_action"),
         ]
 
     def __str__(self) -> str:

@@ -101,9 +101,7 @@ def get_node(request, urn: str):
     return node_to_out(service.get_node(urn))
 
 
-@lineage_router.get(
-    "/{urn}/upstream", response=TraversalOut
-)
+@lineage_router.get("/{urn}/upstream", response=TraversalOut)
 @_map_errors
 def get_upstream(
     request,
@@ -115,9 +113,7 @@ def get_upstream(
     return traversal_to_out(service.ancestors(urn, max_depth=max_depth))
 
 
-@lineage_router.get(
-    "/{urn}/downstream", response=TraversalOut
-)
+@lineage_router.get("/{urn}/downstream", response=TraversalOut)
 @_map_errors
 def get_downstream(
     request,

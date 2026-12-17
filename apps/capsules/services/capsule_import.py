@@ -82,9 +82,7 @@ def import_capsule(
                 version=new_version,
                 tenant_id=tenant_id,
             ).exists():
-                new_version = (
-                    f"{new_version}.{datetime.now(UTC).strftime('%Y%m%d%H%M%S')}"
-                )
+                new_version = f"{new_version}.{datetime.now(UTC).strftime('%Y%m%d%H%M%S')}"
                 warnings.append(f"Version conflict resolved: using {new_version}")
 
             soul = capsule_data.get("soul", {})
@@ -97,8 +95,7 @@ def import_capsule(
             if ext is None:
                 # Legacy Voyant 1.0.0 bundle: extensions lived inside body.
                 warnings.append(
-                    "Legacy 1.0.0 bundle: body fields mapped to capsule-v2 + "
-                    "voyant_extensions"
+                    "Legacy 1.0.0 bundle: body fields mapped to capsule-v2 + voyant_extensions"
                 )
                 ext = {
                     "capsule_type": body.get("capsule_type", "voyant.intelligence_recipe"),
@@ -174,9 +171,7 @@ def import_tenant_capsules(
     }
 
     if not verify_export_checksum(export_data):
-        result["failed_imports"].append(
-            {"error": "Tenant export checksum verification failed"}
-        )
+        result["failed_imports"].append({"error": "Tenant export checksum verification failed"})
         result["failure_count"] = 1
         return result
 

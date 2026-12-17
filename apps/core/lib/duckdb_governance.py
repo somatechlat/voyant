@@ -416,8 +416,7 @@ class DjangoQueryPolicySource:
             return list(model.objects.filter(tenant_id=tenant_id, status="active"))
         except Exception as exc:
             raise PolicyStoreError(
-                f"governance policy store unavailable reading {model_name} "
-                f"for tenant {tenant_id!r}"
+                f"governance policy store unavailable reading {model_name} for tenant {tenant_id!r}"
             ) from exc
 
     def row_security_policies(self, tenant_id: str) -> Sequence[Any]:
@@ -463,7 +462,9 @@ class DuckDBGovernedClient:
         self._db_path = db_path
         self._connection = connection
         self._owns_connection = connection is None
-        self._policy_source = policy_source if policy_source is not None else DjangoQueryPolicySource()
+        self._policy_source = (
+            policy_source if policy_source is not None else DjangoQueryPolicySource()
+        )
         self._gate_factory = gate_factory
         self._audit_sink = audit_sink
         self._max_rows = max_rows

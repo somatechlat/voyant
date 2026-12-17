@@ -98,9 +98,7 @@ def get_cell_security_policy(request, policy_id: str):
     response=CellSecurityPolicyItem,
     auth=auth_guard,
 )
-def update_cell_security_policy(
-    request, policy_id: str, payload: CellSecurityPolicyUpdateRequest
-):
+def update_cell_security_policy(request, policy_id: str, payload: CellSecurityPolicyUpdateRequest):
     """Update a cell-level security policy."""
     from apps.governance.cell_security import CellSecurityPolicy
 

@@ -62,11 +62,19 @@ class TestRetryPolicies:
 class TestTimeouts:
     def test_all_timeout_keys_exist(self):
         expected_keys = [
-            "stats_short", "stats_long",
-            "ml_clustering", "ml_training", "ml_forecasting",
-            "ingestion_short", "ingestion_long", "ingestion_airbyte",
-            "operational_short", "operational_medium", "operational_long",
-            "processing_short", "processing_long",
+            "stats_short",
+            "stats_long",
+            "ml_clustering",
+            "ml_training",
+            "ml_forecasting",
+            "ingestion_short",
+            "ingestion_long",
+            "ingestion_airbyte",
+            "operational_short",
+            "operational_medium",
+            "operational_long",
+            "processing_short",
+            "processing_long",
             "discovery",
         ]
         for key in expected_keys:

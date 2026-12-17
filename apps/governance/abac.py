@@ -283,7 +283,7 @@ def _match_value(
     """Match a single expected value against an actual value."""
     # Subject reference resolution
     if isinstance(expected, str) and expected.startswith("$subject."):
-        ref_attr = expected[len("$subject."):]
+        ref_attr = expected[len("$subject.") :]
         expected = subject.get(ref_attr)
 
     # Exact match
@@ -322,6 +322,7 @@ def _match_value(
             if not isinstance(actual, str):
                 return False
             import re
+
             return bool(re.match(expected["regex"], actual))
 
         # Contains

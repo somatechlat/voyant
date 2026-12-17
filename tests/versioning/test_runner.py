@@ -60,9 +60,7 @@ def flaky_transform(conn):
     if FLAKY_STATE["calls"] < 2:
         raise RuntimeError("transient")
     return {
-        "order_totals_flaky": (
-            "SELECT region, SUM(amount) AS total FROM orders GROUP BY region"
-        )
+        "order_totals_flaky": ("SELECT region, SUM(amount) AS total FROM orders GROUP BY region")
     }
 
 
@@ -143,7 +141,9 @@ class EndToEndTests(RunnerTestCase):
         try:
             with self.assertRaises(InvalidVersioningRequest):
                 runner_api.create_run(
-                    tenant_id=self.tenant, spec=spec, created_by="tester",
+                    tenant_id=self.tenant,
+                    spec=spec,
+                    created_by="tester",
                     store=self.store,
                 )
         finally:
@@ -155,13 +155,19 @@ class EndToEndTests(RunnerTestCase):
         from apps.versioning import refs as refs_api
 
         refs_api.create_branch(
-            tenant_id=self.tenant, dataset_name="orders", name="alt",
-            created_by="tester", initial_snapshot=alt,
+            tenant_id=self.tenant,
+            dataset_name="orders",
+            name="alt",
+            created_by="tester",
+            initial_snapshot=alt,
         )
         self.seed_output_branch("order_totals")
         spec = self.registry.register(self.make_spec(ORDER_TOTALS_SPEC))
         run = runner_api.create_run(
-            tenant_id=self.tenant, spec=spec, created_by="tester", store=self.store,
+            tenant_id=self.tenant,
+            spec=spec,
+            created_by="tester",
+            store=self.store,
             input_refs={"orders": "alt"},
         )
         self.assertEqual(
@@ -186,7 +192,10 @@ class EndToEndTests(RunnerTestCase):
         spec = self.registry.register(self.make_spec(ORDER_TOTALS_SPEC))
         with self.assertRaises(UndeclaredIOError):
             runner_api.create_run(
-                tenant_id=self.tenant, spec=spec, created_by="tester", store=self.store,
+                tenant_id=self.tenant,
+                spec=spec,
+                created_by="tester",
+                store=self.store,
                 input_refs={"ghost": "main"},
             )
 
@@ -206,7 +215,9 @@ class KillResumeTests(RunnerTestCase):
         )
         with self.assertRaises(RunInterrupted):
             runner_api.execute_run(
-                run, store=self.store, registry=self.registry,
+                run,
+                store=self.store,
+                registry=self.registry,
                 on_phase=kill_at_grand_total,
             )
         run.refresh_from_db()
@@ -223,7 +234,9 @@ class KillResumeTests(RunnerTestCase):
         )
 
         resumed = runner_api.resume_run(
-            tenant_id=self.tenant, run_id=run.run_id, store=self.store,
+            tenant_id=self.tenant,
+            run_id=run.run_id,
+            store=self.store,
             registry=self.registry,
         )
         self.assertEqual(resumed.status, "succeeded")
@@ -254,14 +267,18 @@ class KillResumeTests(RunnerTestCase):
         )
         with self.assertRaises(RunInterrupted):
             runner_api.execute_run(
-                run, store=self.store, registry=self.registry,
+                run,
+                store=self.store,
+                registry=self.registry,
                 on_phase=kill_before_output,
             )
         run.refresh_from_db()
         self.assertEqual(run.output_snapshots, [])
         self.assertEqual(run.checkpoint["saved_outputs"], [])
         resumed = runner_api.resume_run(
-            tenant_id=self.tenant, run_id=run.run_id, store=self.store,
+            tenant_id=self.tenant,
+            run_id=run.run_id,
+            store=self.store,
             registry=self.registry,
         )
         self.assertEqual(resumed.status, "succeeded")
@@ -275,15 +292,19 @@ class KillResumeTests(RunnerTestCase):
         )
         with self.assertRaises(RunStateError):
             runner_api.resume_run(
-                tenant_id=self.tenant, run_id=run.run_id, store=self.store,
+                tenant_id=self.tenant,
+                run_id=run.run_id,
+                store=self.store,
                 registry=self.registry,
             )
 
     def test_resume_unknown_run_raises(self) -> None:
         with self.assertRaises(RunNotFound):
             runner_api.resume_run(
-                tenant_id=self.tenant, run_id="00000000-0000-0000-0000-000000000000",
-                store=self.store, registry=self.registry,
+                tenant_id=self.tenant,
+                run_id="00000000-0000-0000-0000-000000000000",
+                store=self.store,
+                registry=self.registry,
             )
 
 
@@ -316,9 +337,7 @@ class RetryTests(RunnerTestCase):
         runner_api.execute_run(run, store=self.store, registry=self.registry)
         run.refresh_from_db()
         self.assertEqual(run.status, "succeeded")
-        self.assertEqual(
-            [a["status"] for a in run.attempts], ["failed", "succeeded"]
-        )
+        self.assertEqual([a["status"] for a in run.attempts], ["failed", "succeeded"])
 
     def test_undeclared_output_fails_the_run(self) -> None:
         self.seed_output_branch("order_totals_u")
@@ -362,12 +381,18 @@ class BackfillTests(RunnerTestCase):
         from apps.versioning import refs as refs_api
 
         refs_api.create_branch(
-            tenant_id=self.tenant, dataset_name="orders", name="alt",
-            created_by="tester", initial_snapshot=alt,
+            tenant_id=self.tenant,
+            dataset_name="orders",
+            name="alt",
+            created_by="tester",
+            initial_snapshot=alt,
         )
         children = runner_api.create_backfill_runs(
-            tenant_id=self.tenant, spec=spec, backfill_of=parent,
-            created_by="tester", store=self.store,
+            tenant_id=self.tenant,
+            spec=spec,
+            backfill_of=parent,
+            created_by="tester",
+            store=self.store,
             ref_maps=[{"orders": "main"}, {"orders": "alt"}],
         )
         self.assertEqual(len(children), 2)
@@ -392,14 +417,21 @@ class BackfillTests(RunnerTestCase):
             rows = [[f"r-{day}", 1]]
             snapshot = self.seed_snapshot(self.dataset, rows, ref_name=f"d{day}")
             refs_api.create_branch(
-                tenant_id=self.tenant, dataset_name="orders", name=f"d{day}",
-                created_by="tester", initial_snapshot=snapshot,
+                tenant_id=self.tenant,
+                dataset_name="orders",
+                name=f"d{day}",
+                created_by="tester",
+                initial_snapshot=snapshot,
             )
             day_hashes[day] = snapshot.content_hash
         children = runner_api.create_backfill_runs(
-            tenant_id=self.tenant, spec=spec, backfill_of=parent,
-            created_by="tester", store=self.store,
-            date_range=("2026-01-01", "2026-01-03"), ref_template="d{date}",
+            tenant_id=self.tenant,
+            spec=spec,
+            backfill_of=parent,
+            created_by="tester",
+            store=self.store,
+            date_range=("2026-01-01", "2026-01-03"),
+            ref_template="d{date}",
         )
         self.assertEqual(len(children), 3)
         self.assertEqual(
@@ -412,24 +444,39 @@ class BackfillTests(RunnerTestCase):
         spec = self.registry.get(ORDER_TOTALS_SPEC["name"])
         with self.assertRaises(InvalidVersioningRequest):
             runner_api.create_backfill_runs(
-                tenant_id=self.tenant, spec=spec, backfill_of=parent,
-                created_by="tester", store=self.store,
+                tenant_id=self.tenant,
+                spec=spec,
+                backfill_of=parent,
+                created_by="tester",
+                store=self.store,
             )
         with self.assertRaises(InvalidVersioningRequest):
             runner_api.create_backfill_runs(
-                tenant_id=self.tenant, spec=spec, backfill_of=parent,
-                created_by="tester", store=self.store,
-                ref_maps=[{"orders": "main"}], date_range=("2026-01-01", "2026-01-02"),
+                tenant_id=self.tenant,
+                spec=spec,
+                backfill_of=parent,
+                created_by="tester",
+                store=self.store,
+                ref_maps=[{"orders": "main"}],
+                date_range=("2026-01-01", "2026-01-02"),
             )
         with self.assertRaises(InvalidVersioningRequest):
             runner_api.create_backfill_runs(
-                tenant_id=self.tenant, spec=spec, backfill_of=parent,
-                created_by="tester", store=self.store,
-                date_range=("2026-01-03", "2026-01-01"), ref_template="d{date}",
+                tenant_id=self.tenant,
+                spec=spec,
+                backfill_of=parent,
+                created_by="tester",
+                store=self.store,
+                date_range=("2026-01-03", "2026-01-01"),
+                ref_template="d{date}",
             )
         with self.assertRaises(InvalidVersioningRequest):
             runner_api.create_backfill_runs(
-                tenant_id=self.tenant, spec=spec, backfill_of=parent,
-                created_by="tester", store=self.store,
-                date_range=("2026-01-01", "2026-01-02"), ref_template="no-template",
+                tenant_id=self.tenant,
+                spec=spec,
+                backfill_of=parent,
+                created_by="tester",
+                store=self.store,
+                date_range=("2026-01-01", "2026-01-02"),
+                ref_template="no-template",
             )

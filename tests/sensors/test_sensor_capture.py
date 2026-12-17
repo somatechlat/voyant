@@ -297,9 +297,7 @@ class TestSensorCaptureApi:
     def test_latest_readings_per_metric(self):
         token = self._register().json()["device_token"]
         self._push_three_readings(token)
-        resp = self.client.get(
-            "/v1/sensors/eui-test-0001/readings/latest", headers=self.headers
-        )
+        resp = self.client.get("/v1/sensors/eui-test-0001/readings/latest", headers=self.headers)
         assert resp.status_code == 200
         body = resp.json()
         latest = {row["metric"]: row["value"] for row in body["latest"]}
@@ -326,12 +324,8 @@ class TestSensorCaptureApi:
             farm_ref="farm-77",
             section_ref="section-9",
         )
-        assert (
-            len(self.client.get("/v1/sensors", headers=self.headers).json()) == 2
-        )
-        resp = self.client.get(
-            "/v1/sensors", {"farm_ref": "farm-77"}, headers=self.headers
-        )
+        assert len(self.client.get("/v1/sensors", headers=self.headers).json()) == 2
+        resp = self.client.get("/v1/sensors", {"farm_ref": "farm-77"}, headers=self.headers)
         assert [s["external_id"] for s in resp.json()] == ["eui-test-0002"]
         resp = self.client.get(
             "/v1/sensors", {"sensor_type": "air_temperature"}, headers=self.headers
@@ -343,18 +337,14 @@ class TestSensorCaptureApi:
             headers=self.headers,
         )
         assert [s["external_id"] for s in resp.json()] == ["eui-test-0001"]
-        resp = self.client.get(
-            "/v1/sensors", {"status": "decommissioned"}, headers=self.headers
-        )
+        resp = self.client.get("/v1/sensors", {"status": "decommissioned"}, headers=self.headers)
         assert resp.json() == []
 
     # ── Token rotation ──────────────────────────────────────────────────────
 
     def test_rotate_token_invalidates_old_token(self):
         old_token = self._register().json()["device_token"]
-        resp = self.client.post(
-            "/v1/sensors/eui-test-0001/rotate-token", headers=self.headers
-        )
+        resp = self.client.post("/v1/sensors/eui-test-0001/rotate-token", headers=self.headers)
         assert resp.status_code == 200
         new_token = resp.json()["device_token"]
         assert new_token != old_token

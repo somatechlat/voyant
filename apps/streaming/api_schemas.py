@@ -63,18 +63,10 @@ class SubmitJobRequest(Schema):
     """Request to submit a streaming job."""
 
     jar_id: str = Field(..., description="JAR file ID on the Flink cluster")
-    entry_class: str | None = Field(
-        None, description="Fully qualified entry class"
-    )
-    program_args: str | None = Field(
-        None, description="Program arguments"
-    )
-    parallelism: int | None = Field(
-        None, description="Job parallelism"
-    )
-    savepoint_path: str | None = Field(
-        None, description="Savepoint to restore from"
-    )
+    entry_class: str | None = Field(None, description="Fully qualified entry class")
+    program_args: str | None = Field(None, description="Program arguments")
+    parallelism: int | None = Field(None, description="Job parallelism")
+    savepoint_path: str | None = Field(None, description="Savepoint to restore from")
 
 
 class SubmitJobResponse(Schema):
@@ -103,9 +95,7 @@ class SavepointRequest(Schema):
     """Request to trigger a savepoint."""
 
     job_id: str = Field(..., description="Flink job ID")
-    target_directory: str | None = Field(
-        None, description="Savepoint target directory"
-    )
+    target_directory: str | None = Field(None, description="Savepoint target directory")
     cancel_job: bool = Field(True, description="Cancel after savepoint")
 
 
@@ -173,9 +163,7 @@ class WindowedAggregationRequest(Schema):
         "(see apps/streaming/windowed_aggregation.py for the message contract)",
     )
     sink_topic: str = Field(..., description="Sink Kafka topic for window results")
-    window_size_seconds: int = Field(
-        60, description="Tumbling window size in seconds"
-    )
+    window_size_seconds: int = Field(60, description="Tumbling window size in seconds")
     aggregation_type: str = Field(
         "count", description="Aggregation type: count, sum, avg, min, max"
     )
@@ -188,9 +176,7 @@ class WindowedAggregationRequest(Schema):
         default_factory=list,
         description="Message fields to group by (e.g. ['external_id'])",
     )
-    max_messages: int = Field(
-        10_000, description="Max messages to consume in this run"
-    )
+    max_messages: int = Field(10_000, description="Max messages to consume in this run")
     idle_timeout_seconds: int = Field(
         10,
         description="Stop consuming after this long without a new message "
@@ -221,9 +207,7 @@ class WindowedResultSchema(Schema):
 class WindowedAggregationResponse(Schema):
     """Result of a windowed aggregation run."""
 
-    job_id: str = Field(
-        ..., description="Run identifier (attached to every window event)"
-    )
+    job_id: str = Field(..., description="Run identifier (attached to every window event)")
     source_topic: str
     sink_topic: str
     window_size_seconds: int
@@ -254,18 +238,10 @@ class CDCStreamRequest(Schema):
         description="Monotonically increasing column (int PK or timestamp); "
         "required for mode=streaming",
     )
-    max_rows_per_table: int = Field(
-        100_000, description="Snapshot row bound per table"
-    )
-    duration_seconds: int = Field(
-        30, description="Session length for mode=streaming (1-3600)"
-    )
-    poll_interval_seconds: int = Field(
-        5, description="Poll cadence for mode=streaming"
-    )
-    batch_size: int = Field(
-        1_000, description="Max rows fetched per table per poll"
-    )
+    max_rows_per_table: int = Field(100_000, description="Snapshot row bound per table")
+    duration_seconds: int = Field(30, description="Session length for mode=streaming (1-3600)")
+    poll_interval_seconds: int = Field(5, description="Poll cadence for mode=streaming")
+    batch_size: int = Field(1_000, description="Max rows fetched per table per poll")
 
 
 class CDCStreamResponse(Schema):

@@ -1,6 +1,5 @@
 """Tests for apps.analysis.lib.adaptive_sampling."""
 
-
 from apps.analysis.lib.adaptive_sampling import (
     SamplingStrategy,
     calculate_margin_of_error,
@@ -226,12 +225,9 @@ class TestSampleTable:
         assert len(result.data) == 10
 
     def test_stratified_strategy(self):
-        data = [{"g": "A", "v": i} for i in range(50)] + [
-            {"g": "B", "v": i} for i in range(50)
-        ]
+        data = [{"g": "A", "v": i} for i in range(50)] + [{"g": "B", "v": i} for i in range(50)]
         result = sample_table(
-            data, strategy=SamplingStrategy.STRATIFIED, sample_size=20,
-            strata_column="g", seed=42
+            data, strategy=SamplingStrategy.STRATIFIED, sample_size=20, strata_column="g", seed=42
         )
         assert len(result.data) <= 20
         assert result.stats.strata_info

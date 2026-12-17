@@ -113,10 +113,14 @@ class TestCaseEndpoints:
     def test_missing_input_or_expected_is_400(self):
         suite = make_suite()
         with pytest.raises(HttpError) as exc:
-            create_case(request_for("tenant-a", "post"), str(suite["id"]), {"name": "x", "expected": 1})
+            create_case(
+                request_for("tenant-a", "post"), str(suite["id"]), {"name": "x", "expected": 1}
+            )
         assert exc.value.status_code == 400
         with pytest.raises(HttpError) as exc:
-            create_case(request_for("tenant-a", "post"), str(suite["id"]), {"name": "x", "input": 1})
+            create_case(
+                request_for("tenant-a", "post"), str(suite["id"]), {"name": "x", "input": 1}
+            )
         assert exc.value.status_code == 400
 
     def test_duplicate_case_name_is_conflict(self):
@@ -179,7 +183,9 @@ class TestEvaluatorEndpoints:
         suite = make_suite()
         create_evaluator(request_for("tenant-a", "post"), str(suite["id"]), {"key": "exact_match"})
         with pytest.raises(HttpError) as exc:
-            create_evaluator(request_for("tenant-a", "post"), str(suite["id"]), {"key": "exact_match"})
+            create_evaluator(
+                request_for("tenant-a", "post"), str(suite["id"]), {"key": "exact_match"}
+            )
         assert exc.value.status_code == 409
 
 

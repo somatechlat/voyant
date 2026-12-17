@@ -15,10 +15,8 @@ import pytest
 
 from tests.ac_registry.ac_support import (
     annex_ac_records,
-    concat_apps,
     concat_dashboard,
     concat_named,
-    read_source,
 )
 
 ANNEX = dict(annex_ac_records("docs/design/screens/19-workflows-scheduler.md"))
@@ -26,7 +24,7 @@ ANNEX = dict(annex_ac_records("docs/design/screens/19-workflows-scheduler.md"))
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M5 · PKG-O: the DAG card (ordered steps + per-step status/duration/detail + missing-step-type-blocks-publish) renders nowhere (zero `DAG` strings in the workflow views, verified 2026-12-16)',
+    reason="not-implemented · milestone M5 · PKG-O: the DAG card (ordered steps + per-step status/duration/detail + missing-step-type-blocks-publish) renders nowhere (zero `DAG` strings in the workflow views, verified 2026-12-16)",
 )
 def test_ac_19_001_the_dag_card_renders_ordered_steps_extract():
     """AC-19-001 — verbatim obligation of ANNEX["AC-19-001"].
@@ -35,13 +33,14 @@ def test_ac_19_001_the_dag_card_renders_ordered_steps_extract():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'DAG card' in concat_dashboard(), (
-        f"AC-19-001: the criterion surface must render 'DAG card' — it does not")
+    assert "DAG card" in concat_dashboard(), (
+        "AC-19-001: the criterion surface must render 'DAG card' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M5 · PKG-O: the `attempt x/2` + backoff + terminal-`FAILED`-with-reason render ships nowhere (verified 2026-12-16)',
+    reason="not-implemented · milestone M5 · PKG-O: the `attempt x/2` + backoff + terminal-`FAILED`-with-reason render ships nowhere (verified 2026-12-16)",
 )
 def test_ac_19_002_retry_renders_attempt_x_2_with_backoff():
     """AC-19-002 — verbatim obligation of ANNEX["AC-19-002"].
@@ -50,13 +49,14 @@ def test_ac_19_002_retry_renders_attempt_x_2_with_backoff():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'attempt x/2' in concat_dashboard(), (
-        f"AC-19-002: the criterion surface must render 'attempt x/2' — it does not")
+    assert "attempt x/2" in concat_dashboard(), (
+        "AC-19-002: the criterion surface must render 'attempt x/2' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M5 · PKG-O: the SLA policy surface (`SLA breach` threshold/breach/alert) ships nowhere (verified 2026-12-16)',
+    reason="not-implemented · milestone M5 · PKG-O: the SLA policy surface (`SLA breach` threshold/breach/alert) ships nowhere (verified 2026-12-16)",
 )
 def test_ac_19_003_sla_policy_renders_threshold_90_min_default():
     """AC-19-003 — verbatim obligation of ANNEX["AC-19-003"].
@@ -65,13 +65,14 @@ def test_ac_19_003_sla_policy_renders_threshold_90_min_default():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'SLA breach' in concat_dashboard(), (
-        f"AC-19-003: the criterion surface must render 'SLA breach' — it does not")
+    assert "SLA breach" in concat_dashboard(), (
+        "AC-19-003: the criterion surface must render 'SLA breach' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: `spec-only · gap: scheduler not implemented (storage-only)` (T-03 next-fire `—` law) — the cell pre-W1 law is stale (PKG-W1 lands the real in-repo scheduler 2026-12-16); classified gap-not-pass and REPORTED (the amendment mandate covers AC-19-015 only)',
+    reason="spec-only · gap: `spec-only · gap: scheduler not implemented (storage-only)` (T-03 next-fire `—` law) — the cell pre-W1 law is stale (PKG-W1 lands the real in-repo scheduler 2026-12-16); classified gap-not-pass and REPORTED (the amendment mandate covers AC-19-015 only)",
 )
 def test_ac_19_004_triggers_render_as_cron_api_manual_from():
     """AC-19-004 — verbatim obligation of ANNEX["AC-19-004"].
@@ -80,13 +81,16 @@ def test_ac_19_004_triggers_render_as_cron_api_manual_from():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'spec-only · gap: scheduler not implemented (storage-only)' in concat_named('pipelin', 'job', 'scraper'), (
-        f"AC-19-004: the criterion surface must render 'spec-only · gap: scheduler not implemented (storage-only)' — it does not")
+    assert "spec-only · gap: scheduler not implemented (storage-only)" in concat_named(
+        "pipelin", "job", "scraper"
+    ), (
+        "AC-19-004: the criterion surface must render 'spec-only · gap: scheduler not implemented (storage-only)' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M5 · PKG-O: the runs-table `RETRY` status + Receipt/Re-run columns render is unproven (zero `RETRY` strings anywhere, verified 2026-12-16)',
+    reason="not-implemented · milestone M5 · PKG-O: the runs-table `RETRY` status + Receipt/Re-run columns render is unproven (zero `RETRY` strings anywhere, verified 2026-12-16)",
 )
 def test_ac_19_005_the_runs_table_renders_run_id_workflow():
     """AC-19-005 — verbatim obligation of ANNEX["AC-19-005"].
@@ -95,13 +99,14 @@ def test_ac_19_005_the_runs_table_renders_run_id_workflow():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'RETRY' in concat_dashboard(), (
-        f"AC-19-005: the criterion surface must render 'RETRY' — it does not")
+    assert "RETRY" in concat_dashboard(), (
+        "AC-19-005: the criterion surface must render 'RETRY' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M5 · PKG-O: the run-inspector `compute reference` + cost columns render nowhere (verified 2026-12-16)',
+    reason="not-implemented · milestone M5 · PKG-O: the run-inspector `compute reference` + cost columns render nowhere (verified 2026-12-16)",
 )
 def test_ac_19_006_the_run_inspector_renders_the_per_step():
     """AC-19-006 — verbatim obligation of ANNEX["AC-19-006"].
@@ -110,13 +115,14 @@ def test_ac_19_006_the_run_inspector_renders_the_per_step():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'compute reference' in concat_dashboard(), (
-        f"AC-19-006: the criterion surface must render 'compute reference' — it does not")
+    assert "compute reference" in concat_dashboard(), (
+        "AC-19-006: the criterion surface must render 'compute reference' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M5 · PKG-O: the re-materialize-previous-snapshot undo law renders nowhere (zero `re-materialize` strings anywhere, verified 2026-12-16)',
+    reason="not-implemented · milestone M5 · PKG-O: the re-materialize-previous-snapshot undo law renders nowhere (zero `re-materialize` strings anywhere, verified 2026-12-16)",
 )
 def test_ac_19_007_undo_of_a_materialize_step_executes_re():
     """AC-19-007 — verbatim obligation of ANNEX["AC-19-007"].
@@ -125,13 +131,14 @@ def test_ac_19_007_undo_of_a_materialize_step_executes_re():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 're-materialize' in concat_dashboard(), (
-        f"AC-19-007: the criterion surface must render 're-materialize' — it does not")
+    assert "re-materialize" in concat_dashboard(), (
+        "AC-19-007: the criterion surface must render 're-materialize' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M5 · PKG-O: the agent-draft ≡ manual artifact identity law is unproven (zero `agent draft` lane labels anywhere, verified 2026-12-16)',
+    reason="not-implemented · milestone M5 · PKG-O: the agent-draft ≡ manual artifact identity law is unproven (zero `agent draft` lane labels anywhere, verified 2026-12-16)",
 )
 def test_ac_19_008_agent_drafted_and_human_authored_workflow_sc():
     """AC-19-008 — verbatim obligation of ANNEX["AC-19-008"].
@@ -140,13 +147,14 @@ def test_ac_19_008_agent_drafted_and_human_authored_workflow_sc():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'agent draft' in concat_named('workflow', 'pipelin', 'job'), (
-        f"AC-19-008: the criterion surface must render 'agent draft' — it does not")
+    assert "agent draft" in concat_named("workflow", "pipelin", "job"), (
+        "AC-19-008: the criterion surface must render 'agent draft' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M5 · PKG-O: the verified-feed KPI law last-success timestamp render is unproven (zero `last-success` strings anywhere, verified 2026-12-16)',
+    reason="not-implemented · milestone M5 · PKG-O: the verified-feed KPI law last-success timestamp render is unproven (zero `last-success` strings anywhere, verified 2026-12-16)",
 )
 def test_ac_19_011_kpi_tiles_are_computed_only_from_verified():
     """AC-19-011 — verbatim obligation of ANNEX["AC-19-011"].
@@ -155,13 +163,14 @@ def test_ac_19_011_kpi_tiles_are_computed_only_from_verified():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'last-success' in concat_dashboard(), (
-        f"AC-19-011: the criterion surface must render 'last-success' — it does not")
+    assert "last-success" in concat_dashboard(), (
+        "AC-19-011: the criterion surface must render 'last-success' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: the gap-note law `records are stored; no scheduler fires them yet (gap)` is pre-W1 stale (PKG-W1 scheduler fires and receipts prove it 2026-12-16); classified gap-not-pass and REPORTED (the amendment mandate covers AC-19-015 only)',
+    reason="spec-only · gap: the gap-note law `records are stored; no scheduler fires them yet (gap)` is pre-W1 stale (PKG-W1 scheduler fires and receipts prove it 2026-12-16); classified gap-not-pass and REPORTED (the amendment mandate covers AC-19-015 only)",
 )
 def test_ac_19_014_the_standing_gap_note_region_renders_wheneve():
     """AC-19-014 — verbatim obligation of ANNEX["AC-19-014"].
@@ -170,6 +179,6 @@ def test_ac_19_014_the_standing_gap_note_region_renders_wheneve():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'no scheduler fires them yet' in concat_dashboard(), (
-        f"AC-19-014: the criterion surface must render 'no scheduler fires them yet' — it does not")
-
+    assert "no scheduler fires them yet" in concat_dashboard(), (
+        "AC-19-014: the criterion surface must render 'no scheduler fires them yet' — it does not"
+    )

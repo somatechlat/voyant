@@ -130,9 +130,7 @@ class Migration(migrations.Migration):
                 "db_table": "voyant_dashboard",
                 "abstract": False,
                 "indexes": [
-                    models.Index(
-                        fields=["tenant_id", "status"], name="idx_dash_tenant_status"
-                    ),
+                    models.Index(fields=["tenant_id", "status"], name="idx_dash_tenant_status"),
                     models.Index(
                         fields=["tenant_id", "-created_at"],
                         name="idx_dash_tenant_created",
@@ -207,9 +205,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "position_y",
-                    models.PositiveIntegerField(
-                        default=0, help_text="Row position (0-based)"
-                    ),
+                    models.PositiveIntegerField(default=0, help_text="Row position (0-based)"),
                 ),
                 (
                     "width",
@@ -219,21 +215,15 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "height",
-                    models.PositiveIntegerField(
-                        default=4, help_text="Number of rows spanned"
-                    ),
+                    models.PositiveIntegerField(default=4, help_text="Number of rows spanned"),
                 ),
                 (
                     "order",
-                    models.PositiveIntegerField(
-                        default=0, help_text="Z-index / render order"
-                    ),
+                    models.PositiveIntegerField(default=0, help_text="Z-index / render order"),
                 ),
                 (
                     "visible",
-                    models.BooleanField(
-                        default=True, help_text="Whether the widget is visible"
-                    ),
+                    models.BooleanField(default=True, help_text="Whether the widget is visible"),
                 ),
                 (
                     "dashboard",
@@ -250,9 +240,7 @@ class Migration(migrations.Migration):
                 "ordering": ["order", "position_y", "position_x"],
                 "abstract": False,
                 "indexes": [
-                    models.Index(
-                        fields=["dashboard_id", "order"], name="idx_widget_dash_order"
-                    )
+                    models.Index(fields=["dashboard_id", "order"], name="idx_widget_dash_order")
                 ],
             },
         ),

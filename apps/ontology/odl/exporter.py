@@ -266,9 +266,7 @@ class _Exporter:
         self.type_index: dict[str, tuple[str, str]] = {
             t.name: ("value_type", t.base_type) for t in self.rows(ValueType)
         }
-        self.type_index.update(
-            {t.name: ("struct_type", "struct") for t in self.rows(StructType)}
-        )
+        self.type_index.update({t.name: ("struct_type", "struct") for t in self.rows(StructType)})
 
     def rows(self, model: Any) -> list[Any]:
         query = model.objects.filter(tenant_id=self.tenant_id)
@@ -315,9 +313,9 @@ class _Exporter:
         for index, row in enumerate(self.rows(ObjectType)):
             pointer = f"/object_types/{index}"
             prop_rows = list(
-                Property.objects.filter(
-                    tenant_id=self.tenant_id, object_type_id=row.id
-                ).order_by("name")
+                Property.objects.filter(tenant_id=self.tenant_id, object_type_id=row.id).order_by(
+                    "name"
+                )
             )
             properties = tuple(
                 _property_def(prop, f"{pointer}/properties/{i}", self.type_index)
@@ -330,8 +328,7 @@ class _Exporter:
             if pk_column not in prop_ids:
                 _fail(
                     f"{pointer}/identity",
-                    f"primary_key_column {pk_column!r} has no matching property on "
-                    f"{row.name!r}",
+                    f"primary_key_column {pk_column!r} has no matching property on {row.name!r}",
                     "ODL identity must name a declared property; fix the row or add it.",
                 )
             out.append(
@@ -356,12 +353,14 @@ class _Exporter:
                     f"stored cardinality {row.cardinality!r} is not an ODL cardinality",
                     "Fix the row to one of: " + ", ".join(sorted(CARDINALITIES)) + ".",
                 )
-            for label, endpoint in (("from", row.source_object_type), ("to", row.target_object_type)):
+            for label, endpoint in (
+                ("from", row.source_object_type),
+                ("to", row.target_object_type),
+            ):
                 if endpoint.name not in object_ids or endpoint.deleted_at is not None:
                     _fail(
                         f"{pointer}/{label}",
-                        f"link endpoint {endpoint.name!r} is not an active exported "
-                        "object type",
+                        f"link endpoint {endpoint.name!r} is not an active exported object type",
                         "Restore the object type or the link type cannot be exported.",
                     )
             schema = row.properties_schema
@@ -423,8 +422,7 @@ class _Exporter:
             if len(target) != 2 or not all(ID_PATTERN.fullmatch(p) for p in target):
                 _fail(
                     f"{pointer}/id",
-                    f"action name {action_id!r} is not '<object_type>.<verb>' with "
-                    "slug parts",
+                    f"action name {action_id!r} is not '<object_type>.<verb>' with slug parts",
                     "Rename the action to the ODL id grammar before exporting.",
                 )
             if target[0] not in object_types:
@@ -441,7 +439,9 @@ class _Exporter:
                     "Fix the row to draft/active/deprecated.",
                 )
             prop_ids = {p.id for p in object_types[target[0]].properties}
-            criteria = _require_rule_list(row.rules, CRITERIA, f"{pointer}/submission_criteria", prop_ids)
+            criteria = _require_rule_list(
+                row.rules, CRITERIA, f"{pointer}/submission_criteria", prop_ids
+            )
             effects = _require_rule_list(
                 row.side_effects, SIDE_EFFECTS, f"{pointer}/side_effects", prop_ids
             )

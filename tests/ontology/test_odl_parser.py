@@ -130,11 +130,7 @@ class TestLoaderStrictness:
         assert "anchors/aliases are not supported" in str(excinfo.value)
 
     def test_alias_rejected(self):
-        source = (
-            "ontology: {id: x, version: 1.0.0}\n"
-            "value_types: &v []\n"
-            "struct_types: *v\n"
-        )
+        source = "ontology: {id: x, version: 1.0.0}\nvalue_types: &v []\nstruct_types: *v\n"
         with pytest.raises(OdlParseError) as excinfo:
             load_yaml_document(source)
         assert "anchors/aliases are not supported" in str(excinfo.value)
@@ -207,7 +203,12 @@ class TestParseValid:
         assert [t.id for t in package.struct_types] == ["address"]
         assert [t.id for t in package.object_types] == ["customer", "order"]
         assert [p.id for p in package.object_types[0].properties] == [
-            "contact", "customer_id", "home", "label", "score", "tier",
+            "contact",
+            "customer_id",
+            "home",
+            "label",
+            "score",
+            "tier",
         ]
 
     def test_property_defaults_materialised(self, package):
@@ -270,10 +271,7 @@ class TestParseValid:
 
 class TestCanonicalisation:
     def test_version_one_equals_absent(self):
-        doc_a = (
-            "ontology: {id: x, version: 1.0.0}\n"
-            "value_types: [{id: v, base_type: string}]\n"
-        )
+        doc_a = "ontology: {id: x, version: 1.0.0}\nvalue_types: [{id: v, base_type: string}]\n"
         doc_b = (
             "ontology: {id: x, version: 1.0.0}\n"
             "value_types: [{id: v, base_type: string, version: 1}]\n"
@@ -295,9 +293,7 @@ class TestCanonicalisation:
         assert hyphen.link_types[0].cardinality == "one_to_one"
 
     def test_markings_sorted_and_deduplicated(self):
-        source = (
-            "ontology: {id: x, version: 1.0.0, markings: [b, a, b]}\n"
-        )
+        source = "ontology: {id: x, version: 1.0.0, markings: [b, a, b]}\n"
         assert parse_odl(source).header.markings == ("a", "b")
 
     def test_minimal_document(self):

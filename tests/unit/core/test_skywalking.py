@@ -5,7 +5,6 @@ get_tracer fallback, and shutdown_tracing.
 Real no-op objects. No mocks.
 """
 
-
 from apps.core.lib.skywalking import (
     _NoOpSpan,
     _NoOpTracer,

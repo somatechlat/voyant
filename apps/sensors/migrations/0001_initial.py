@@ -7,7 +7,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = []
@@ -145,9 +144,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "name",
-                    models.CharField(
-                        help_text="Human-readable device name", max_length=255
-                    ),
+                    models.CharField(help_text="Human-readable device name", max_length=255),
                 ),
                 (
                     "unit",
@@ -437,9 +434,7 @@ class Migration(migrations.Migration):
                 "db_table": "voyant_sensor_reading",
                 "ordering": ["-ts"],
                 "indexes": [
-                    models.Index(
-                        fields=["sensor", "ts"], name="voyant_sens_sensor__0ea014_idx"
-                    ),
+                    models.Index(fields=["sensor", "ts"], name="voyant_sens_sensor__0ea014_idx"),
                     models.Index(fields=["ts"], name="voyant_sens_ts_263dc3_idx"),
                 ],
             },

@@ -38,11 +38,7 @@ def _now_ms() -> int:
 def _experiment_to_mlflow(exp: Experiment) -> dict[str, Any]:
     """Serialize an Experiment to MLflow response format."""
     tags = exp.tags or {}
-    tag_list = (
-        [{"key": k, "value": v} for k, v in tags.items()]
-        if isinstance(tags, dict)
-        else tags
-    )
+    tag_list = [{"key": k, "value": v} for k, v in tags.items()] if isinstance(tags, dict) else tags
     return {
         "experiment_id": str(exp.id),
         "name": exp.name,
@@ -83,8 +79,7 @@ def _run_to_mlflow(run: Run) -> dict[str, Any]:
 
     param_list = [{"key": k, "value": str(v)} for k, v in params.items()]
     metric_list = [
-        {"key": k, "value": v, "timestamp": _now_ms(), "step": 0}
-        for k, v in metrics.items()
+        {"key": k, "value": v, "timestamp": _now_ms(), "step": 0} for k, v in metrics.items()
     ]
     tag_list = [{"key": k, "value": str(v)} for k, v in tags.items()]
 
@@ -101,11 +96,7 @@ def _run_to_mlflow(run: Run) -> dict[str, Any]:
 def _registered_model_to_mlflow(model: RegisteredModel) -> dict[str, Any]:
     """Serialize RegisteredModel to MLflow format."""
     tags = model.tags or {}
-    tag_list = (
-        [{"key": k, "value": v} for k, v in tags.items()]
-        if isinstance(tags, dict)
-        else tags
-    )
+    tag_list = [{"key": k, "value": v} for k, v in tags.items()] if isinstance(tags, dict) else tags
 
     versions = ModelVersion.objects.filter(registered_model=model).order_by("version")
     version_list = [_model_version_brief(mv) for mv in versions]

@@ -72,6 +72,7 @@ __all__ = [
     "VersioningManager",
 ]
 
+
 class Dataset(TenantModel, UUIDModel):
     """A named, versioned dataset within one tenant."""
 
@@ -333,7 +334,6 @@ class DatasetRef(TenantModel, UUIDModel):
 
     def __str__(self) -> str:
         return f"{self.dataset.name}/{self.name} ({self.ref_type})"
-
 
 
 __all__ = sorted(set(__all__))

@@ -142,9 +142,7 @@ class VoyantConsumer(AsyncJsonWebsocketConsumer):
 
         user = await self._authenticate(token)
         if user is None:
-            await self.send_json(
-                {"type": "auth_failed", "message": "Invalid or expired token"}
-            )
+            await self.send_json({"type": "auth_failed", "message": "Invalid or expired token"})
             await self.close(code=4001)
             return
 

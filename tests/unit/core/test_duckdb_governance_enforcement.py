@@ -267,9 +267,7 @@ class TestGovernedRLS:
             applies_to_roles=[],
             applies_to_users=[],
         )
-        client, _ = make_client(
-            conn, source=StubPolicySource(row_policies=[policy]), max_rows=1
-        )
+        client, _ = make_client(conn, source=StubPolicySource(row_policies=[policy]), max_rows=1)
         result = client.execute_with_governance(
             "SELECT id FROM orders ORDER BY id", tenant_id="t1", viewer=viewer()
         )
@@ -294,9 +292,7 @@ class TestGovernedMasking:
         assert "masked_cells=3" in masking_records[0].reasons[0]
 
     def test_classification_requires_masking_redacts_all(self, conn):
-        bundle = PolicyBundle(
-            classifications=(classification(requires_masking=True),)
-        )
+        bundle = PolicyBundle(classifications=(classification(requires_masking=True),))
         client, _ = make_client(
             conn,
             bundle=bundle,
@@ -350,9 +346,7 @@ class TestGovernedMasking:
 
     def test_no_masking_emits_allow_summary(self, conn):
         client, sink = make_client(conn)
-        client.execute_with_governance(
-            "SELECT id FROM orders", tenant_id="t1", viewer=viewer()
-        )
+        client.execute_with_governance("SELECT id FROM orders", tenant_id="t1", viewer=viewer())
         masking_records = [r for r in sink.records if r.action == "data.masking"]
         assert len(masking_records) == 1
         assert masking_records[0].decision == Effect.ALLOW.value
@@ -368,9 +362,7 @@ class TestFailClosed:
     def test_policy_source_failure_propagates(self, conn):
         client, _ = make_client(conn, source=FailingPolicySource())
         with pytest.raises(PolicyStoreError):
-            client.execute_with_governance(
-                "SELECT id FROM orders", tenant_id="t1", viewer=viewer()
-            )
+            client.execute_with_governance("SELECT id FROM orders", tenant_id="t1", viewer=viewer())
 
     def test_invalid_policy_identifier_raises(self, conn):
         policy = SimpleNamespace(
@@ -384,9 +376,7 @@ class TestFailClosed:
         )
         client, _ = make_client(conn, source=StubPolicySource(row_policies=[policy]))
         with pytest.raises(ValueError, match="Invalid identifier"):
-            client.execute_with_governance(
-                "SELECT id FROM orders", tenant_id="t1", viewer=viewer()
-            )
+            client.execute_with_governance("SELECT id FROM orders", tenant_id="t1", viewer=viewer())
 
     def test_masking_summary_shape(self):
         summary = MaskingSummary(rows=3, masked_cells=2, suppressed_cells=1)

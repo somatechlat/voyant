@@ -217,9 +217,7 @@ def update_dashboard(request, dashboard_id: str, payload: DashboardUpdateIn):
     return _to_dashboard_out(dashboard, widget_count=widget_count)
 
 
-@dashboards_router.delete(
-    "/{dashboard_id}", auth=require_permission("write:dashboards")
-)
+@dashboards_router.delete("/{dashboard_id}", auth=require_permission("write:dashboards"))
 def delete_dashboard(request, dashboard_id: str):
     """Soft-delete a dashboard."""
     from apps.dashboard_builder.models import Dashboard
@@ -311,9 +309,7 @@ def update_widget(request, widget_id: str, payload: WidgetUpdateIn):
     return _to_widget_out(widget)
 
 
-@dashboards_router.delete(
-    "/widgets/{widget_id}", auth=require_permission("write:dashboards")
-)
+@dashboards_router.delete("/widgets/{widget_id}", auth=require_permission("write:dashboards"))
 def delete_widget(request, widget_id: str):
     """Delete a widget from a dashboard."""
     from apps.dashboard_builder.models import Widget

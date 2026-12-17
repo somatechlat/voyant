@@ -50,15 +50,13 @@ class LinkTypeService:
 
     @staticmethod
     def list(tenant_id: str) -> QuerySet[LinkType]:
-        return LinkType.objects.filter(
-            tenant_id=tenant_id, deleted_at__isnull=True
-        ).order_by("name")
+        return LinkType.objects.filter(tenant_id=tenant_id, deleted_at__isnull=True).order_by(
+            "name"
+        )
 
     @staticmethod
     def get(tenant_id: str, lt_id: str) -> LinkType:
-        return LinkType.objects.get(
-            tenant_id=tenant_id, id=lt_id, deleted_at__isnull=True
-        )
+        return LinkType.objects.get(tenant_id=tenant_id, id=lt_id, deleted_at__isnull=True)
 
     @staticmethod
     @transaction.atomic
@@ -210,9 +208,7 @@ class LinkService:
     @staticmethod
     @transaction.atomic
     def delete(tenant_id: str, link_id: str) -> None:
-        link = Link.objects.get(
-            tenant_id=tenant_id, id=link_id, deleted_at__isnull=True
-        )
+        link = Link.objects.get(tenant_id=tenant_id, id=link_id, deleted_at__isnull=True)
         link.deleted_at = timezone.now()
         link.save(update_fields=["deleted_at", "updated_at"])
         publish_ontology_change(

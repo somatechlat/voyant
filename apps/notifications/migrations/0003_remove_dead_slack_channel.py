@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("notifications", "0002_remove_notification_idx_notif_tenant_created_and_more"),
     ]

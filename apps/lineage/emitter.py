@@ -371,9 +371,7 @@ def track_lineage(
                 inputs=_resolve_specs(inputs, result, args, kwargs),
                 outputs=_resolve_specs(outputs, result, args, kwargs),
                 process=(
-                    _resolve_process(process, result, args, kwargs)
-                    if process is not None
-                    else None
+                    _resolve_process(process, result, args, kwargs) if process is not None else None
                 ),
                 origin=resolved_origin,
                 metadata=metadata,

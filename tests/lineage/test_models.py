@@ -50,8 +50,14 @@ class TestLineageNodeModel(TestCase):
             )
 
     def test_malformed_urn_raises(self):
-        for bad in ("orders", "table:crm.orders", "dataset:", "dataset:/crm.orders",
-                    "dataset:crm orders", ""):
+        for bad in (
+            "orders",
+            "table:crm.orders",
+            "dataset:",
+            "dataset:/crm.orders",
+            "dataset:crm orders",
+            "",
+        ):
             with pytest.raises(InvalidLineageUrn):
                 LineageNode.objects.create(
                     tenant_id="tenant-a",
@@ -62,12 +68,16 @@ class TestLineageNodeModel(TestCase):
 
     def test_urn_unique_per_tenant(self):
         LineageNode.objects.create(
-            tenant_id="tenant-a", urn="object:Order", name="Order",
+            tenant_id="tenant-a",
+            urn="object:Order",
+            name="Order",
             node_type=LineageNode.NodeType.OBJECT,
         )
         with pytest.raises(IntegrityError), transaction.atomic():
             LineageNode.objects.create(
-                tenant_id="tenant-a", urn="object:Order", name="Order again",
+                tenant_id="tenant-a",
+                urn="object:Order",
+                name="Order again",
                 node_type=LineageNode.NodeType.OBJECT,
             )
 
@@ -79,11 +89,15 @@ class TestLineageEdgeModel(TestCase):
     def setUp(self):
         self.now = datetime.now(UTC)
         self.raw = LineageNode.objects.create(
-            tenant_id="tenant-a", urn="dataset:raw", name="Raw",
+            tenant_id="tenant-a",
+            urn="dataset:raw",
+            name="Raw",
             node_type=LineageNode.NodeType.DATASET,
         )
         self.clean = LineageNode.objects.create(
-            tenant_id="tenant-a", urn="dataset:clean", name="Clean",
+            tenant_id="tenant-a",
+            urn="dataset:clean",
+            name="Clean",
             node_type=LineageNode.NodeType.DATASET,
         )
 
@@ -121,7 +135,9 @@ class TestLineageEdgeModel(TestCase):
 
     def test_cross_tenant_edge_raises(self):
         other = LineageNode.objects.create(
-            tenant_id="tenant-b", urn="dataset:raw", name="Raw of B",
+            tenant_id="tenant-b",
+            urn="dataset:raw",
+            name="Raw of B",
             node_type=LineageNode.NodeType.DATASET,
         )
         with pytest.raises(CrossTenantLineage):
@@ -135,8 +151,11 @@ class TestLineageEdgeModel(TestCase):
 
     def test_cross_realm_edge_raises(self):
         other = LineageNode.objects.create(
-            tenant_id="tenant-a", realm="other-realm", urn="dataset:other",
-            name="Other", node_type=LineageNode.NodeType.DATASET,
+            tenant_id="tenant-a",
+            realm="other-realm",
+            urn="dataset:other",
+            name="Other",
+            node_type=LineageNode.NodeType.DATASET,
         )
         with pytest.raises(CrossTenantLineage):
             LineageEdge.objects.create(

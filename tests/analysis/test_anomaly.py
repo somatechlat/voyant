@@ -37,26 +37,40 @@ class TestAnomalyResult:
     def test_anomaly_count(self):
         result = AnomalyResult(
             anomalies=[Anomaly(0, 100, 5.0, "zscore", 3.0)],
-            stats={}, method="zscore", threshold=3.0, total_points=10,
+            stats={},
+            method="zscore",
+            threshold=3.0,
+            total_points=10,
         )
         assert result.anomaly_count == 1
 
     def test_anomaly_rate(self):
         result = AnomalyResult(
             anomalies=[Anomaly(0, 100, 5.0, "zscore", 3.0)] * 5,
-            stats={}, method="zscore", threshold=3.0, total_points=100,
+            stats={},
+            method="zscore",
+            threshold=3.0,
+            total_points=100,
         )
         assert result.anomaly_rate == 0.05
 
     def test_anomaly_rate_zero_points(self):
         result = AnomalyResult(
-            anomalies=[], stats={}, method="zscore", threshold=3.0, total_points=0,
+            anomalies=[],
+            stats={},
+            method="zscore",
+            threshold=3.0,
+            total_points=0,
         )
         assert result.anomaly_rate == 0.0
 
     def test_to_dict(self):
         result = AnomalyResult(
-            anomalies=[], stats={"mean": 10.0}, method="zscore", threshold=3.0, total_points=5,
+            anomalies=[],
+            stats={"mean": 10.0},
+            method="zscore",
+            threshold=3.0,
+            total_points=5,
         )
         d = result.to_dict()
         assert "anomaly_count" in d

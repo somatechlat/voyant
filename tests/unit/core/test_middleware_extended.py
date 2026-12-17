@@ -252,12 +252,14 @@ class TestTenantMiddleware:
 class TestSomaContextMiddleware:
     def test_sets_all_context_vars(self):
         mw, response = _make_middleware(SomaContextMiddleware)
-        req = FakeRequest(headers={
-            "X-Soma-Session-ID": "sess-1",
-            "X-User-ID": "user-1",
-            "traceparent": "00-abc-def-01",
-            "Authorization": "Bearer tok",
-        })
+        req = FakeRequest(
+            headers={
+                "X-Soma-Session-ID": "sess-1",
+                "X-User-ID": "user-1",
+                "traceparent": "00-abc-def-01",
+                "Authorization": "Bearer tok",
+            }
+        )
         mw(req)
         assert soma_session_id_var.get() == "sess-1"
         assert soma_user_id_var.get() == "user-1"

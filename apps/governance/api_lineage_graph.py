@@ -78,10 +78,7 @@ def get_lineage_graph(request, node_id: str | None = None, depth: int = 3):
     # Return full tenant graph
     data = graph.to_json(tenant_id=tenant_id, include_properties=False)
     return LineageGraphResponse(
-        nodes=[
-            LineageGraphNode(id=n["id"], type=n["type"], name=n["name"])
-            for n in data["nodes"]
-        ],
+        nodes=[LineageGraphNode(id=n["id"], type=n["type"], name=n["name"]) for n in data["nodes"]],
         edges=[
             LineageGraphEdge(source=e["source"], target=e["target"], type=e["type"])
             for e in data["edges"]

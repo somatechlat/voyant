@@ -27,6 +27,7 @@ def _read_secret(name: str, default: str = "") -> str:
 def _rewrite_host(url: str, host: str = "localhost") -> str:
     """Rewrite Docker-internal hostnames to localhost for host-side tests."""
     import re
+
     return re.sub(r"voyant_\w+", host, url)
 
 
@@ -64,12 +65,8 @@ if _HostSide:
         # the compose stack does (fail-closed — see apps/core/lib/transport.py).
         os.environ["KAFKA_SECURITY_PROTOCOL"] = "SSL"
         os.environ["KAFKA_SSL_CA_CERT"] = str(_ca_cert)
-        os.environ["KAFKA_SSL_CLIENT_CERT"] = str(
-            _secrets_dir / "tls" / "app-kafka" / "client.crt"
-        )
-        os.environ["KAFKA_SSL_CLIENT_KEY"] = str(
-            _secrets_dir / "tls" / "app-kafka" / "client.key"
-        )
+        os.environ["KAFKA_SSL_CLIENT_CERT"] = str(_secrets_dir / "tls" / "app-kafka" / "client.crt")
+        os.environ["KAFKA_SSL_CLIENT_KEY"] = str(_secrets_dir / "tls" / "app-kafka" / "client.key")
         os.environ["MINIO_SECURE"] = "true"
         os.environ["MINIO_CA_CERT"] = str(_ca_cert)
         os.environ["MINIO_ENDPOINT"] = "localhost:45900"
@@ -107,15 +104,15 @@ else:
     # In Docker, read from the mounted secret file directly.
     _docker_secret = Path("/run/secrets/spicedb_grpc_preshared_key")
     if _docker_secret.is_file():
-        os.environ.setdefault("VOYANT_SPICEDB_GRPC_PRESHARED_KEY", _docker_secret.read_text().strip())
+        os.environ.setdefault(
+            "VOYANT_SPICEDB_GRPC_PRESHARED_KEY", _docker_secret.read_text().strip()
+        )
 
 _secret_key = _read_secret("secret_key")
 if not _secret_key:
     _secret_key = "test-secret-key-for-testing-only-min-50-chars-long-django-security"
 os.environ["VOYANT_SECRET_KEY"] = _secret_key
-os.environ["VOYANT_ALLOWED_HOSTS"] = (
-    '["*"]'  # Must be valid JSON for Pydantic list[str]
-)
+os.environ["VOYANT_ALLOWED_HOSTS"] = '["*"]'  # Must be valid JSON for Pydantic list[str]
 os.environ["VOYANT_DEBUG"] = "false"
 os.environ["VOYANT_SECURITY_ENABLED"] = "false"
 
@@ -183,7 +180,9 @@ def _database_config(test_name: str | None = None) -> dict:
     # (server cert is SAN'd for voyant_postgres/localhost; the internal CA is
     # the trust anchor). Fail-closed: missing CA material is an explicit
     # error, never a silent downgrade to an unverified connection.
-    _root_cert = str(_secrets_dir / "tls" / "ca" / "ca.crt") if _HostSide else "/run/secrets/internal_ca"
+    _root_cert = (
+        str(_secrets_dir / "tls" / "ca" / "ca.crt") if _HostSide else "/run/secrets/internal_ca"
+    )
     if not Path(_root_cert).is_file():
         raise RuntimeError(
             f"Database CA bundle missing at {_root_cert!r} — generate the "

@@ -203,17 +203,21 @@ class RefModelTests(VersioningTestCase):
     def test_unique_ref_per_dataset(self) -> None:
         dataset = self.seed_dataset("orders")
         DatasetRef(
-            tenant_id=self.tenant, dataset=dataset, name="main",
-            ref_type="branch", created_by="t",
+            tenant_id=self.tenant,
+            dataset=dataset,
+            name="main",
+            ref_type="branch",
+            created_by="t",
         ).save()
         with self.assertRaises(RefConflictError):
             DatasetRef(
-                tenant_id=self.tenant, dataset=dataset, name="main",
-                ref_type="branch", created_by="t",
+                tenant_id=self.tenant,
+                dataset=dataset,
+                name="main",
+                ref_type="branch",
+                created_by="t",
             ).save()
-        self.assertEqual(
-            DatasetRef.objects.for_tenant("other-tenant").count(), 0
-        )
+        self.assertEqual(DatasetRef.objects.for_tenant("other-tenant").count(), 0)
 
 
 class ManifestModelTests(VersioningTestCase):
@@ -221,9 +225,7 @@ class ManifestModelTests(VersioningTestCase):
         return ReleaseManifest(
             tenant_id=self.tenant,
             name="release-1",
-            dataset_snapshots=[
-                {"dataset": "orders", "snapshot_hash": HASH_A, "ref": "main"}
-            ],
+            dataset_snapshots=[{"dataset": "orders", "snapshot_hash": HASH_A, "ref": "main"}],
             git_sha="",
             ontology_version="",
             created_by="tester",
@@ -270,17 +272,22 @@ class ManifestModelTests(VersioningTestCase):
         self.seed_snapshot(dataset)
         with self.assertRaises(InvalidVersioningRequest):
             ReleaseManifest(
-                tenant_id=self.tenant, name="bad", dataset_snapshots=[],
+                tenant_id=self.tenant,
+                name="bad",
+                dataset_snapshots=[],
                 created_by="t",
             ).save()
         with self.assertRaises(InvalidVersioningRequest):
             ReleaseManifest(
-                tenant_id=self.tenant, name="bad",
-                dataset_snapshots=[{"dataset": "orders"}], created_by="t",
+                tenant_id=self.tenant,
+                name="bad",
+                dataset_snapshots=[{"dataset": "orders"}],
+                created_by="t",
             ).save()
         with self.assertRaises(InvalidVersioningRequest):
             ReleaseManifest(
-                tenant_id=self.tenant, name="bad",
+                tenant_id=self.tenant,
+                name="bad",
                 dataset_snapshots=[
                     {"dataset": "orders", "snapshot_hash": HASH_A},
                     {"dataset": "orders", "snapshot_hash": HASH_A},
@@ -294,9 +301,7 @@ class ManifestModelTests(VersioningTestCase):
         twin = ReleaseManifest(
             tenant_id=self.tenant,
             name="release-1",
-            dataset_snapshots=[
-                {"dataset": "orders", "snapshot_hash": HASH_A, "ref": None}
-            ],
+            dataset_snapshots=[{"dataset": "orders", "snapshot_hash": HASH_A, "ref": None}],
             created_by="t",
         )
         with self.assertRaises(ManifestConflictError):

@@ -52,8 +52,10 @@ class BranchTests(VersioningTestCase):
     def test_list_refs(self) -> None:
         self.seed_branch("orders")
         refs_api.create_branch(
-            tenant_id=self.tenant, dataset_name="orders",
-            name="dev", created_by="tester",
+            tenant_id=self.tenant,
+            dataset_name="orders",
+            name="dev",
+            created_by="tester",
         )
         names = [r.name for r in refs_api.list_refs(self.tenant, "orders")]
         self.assertEqual(names, ["dev", "main"])
@@ -71,8 +73,11 @@ class FastForwardTests(VersioningTestCase):
     def test_fast_forward_move(self) -> None:
         _, s1, _, s3 = self._chain()
         update = refs_api.move_ref(
-            tenant_id=self.tenant, dataset_name="orders", name="main",
-            new_snapshot=s3, actor="tester",
+            tenant_id=self.tenant,
+            dataset_name="orders",
+            name="main",
+            new_snapshot=s3,
+            actor="tester",
         )
         self.assertFalse(update.forced)
         self.assertEqual(update.previous_head_hash, s1.content_hash)
@@ -83,24 +88,37 @@ class FastForwardTests(VersioningTestCase):
     def test_non_fast_forward_raises_without_force(self) -> None:
         _, s1, _, s3 = self._chain()
         refs_api.move_ref(
-            tenant_id=self.tenant, dataset_name="orders", name="main",
-            new_snapshot=s3, actor="tester",
+            tenant_id=self.tenant,
+            dataset_name="orders",
+            name="main",
+            new_snapshot=s3,
+            actor="tester",
         )
         with self.assertRaises(NonFastForwardError):
             refs_api.move_ref(
-                tenant_id=self.tenant, dataset_name="orders", name="main",
-                new_snapshot=s1, actor="tester",
+                tenant_id=self.tenant,
+                dataset_name="orders",
+                name="main",
+                new_snapshot=s1,
+                actor="tester",
             )
 
     def test_force_move_is_audited(self) -> None:
         _, s1, _, s3 = self._chain()
         refs_api.move_ref(
-            tenant_id=self.tenant, dataset_name="orders", name="main",
-            new_snapshot=s3, actor="tester",
+            tenant_id=self.tenant,
+            dataset_name="orders",
+            name="main",
+            new_snapshot=s3,
+            actor="tester",
         )
         update = refs_api.move_ref(
-            tenant_id=self.tenant, dataset_name="orders", name="main",
-            new_snapshot=s1, actor="tester", force=True,
+            tenant_id=self.tenant,
+            dataset_name="orders",
+            name="main",
+            new_snapshot=s1,
+            actor="tester",
+            force=True,
         )
         self.assertTrue(update.forced)
         self.assertTrue(update.audit["forced"])
@@ -111,8 +129,11 @@ class FastForwardTests(VersioningTestCase):
         dataset, _ = self.seed_branch("orders", unborn=True)
         snapshot = self.seed_snapshot(dataset, [["south", 9]])
         update = refs_api.move_ref(
-            tenant_id=self.tenant, dataset_name="orders", name="main",
-            new_snapshot=snapshot, actor="tester",
+            tenant_id=self.tenant,
+            dataset_name="orders",
+            name="main",
+            new_snapshot=snapshot,
+            actor="tester",
         )
         self.assertFalse(update.forced)
         self.assertIsNone(update.previous_head_hash)
@@ -120,8 +141,11 @@ class FastForwardTests(VersioningTestCase):
     def test_move_same_head_is_noop(self) -> None:
         _, snapshot = self.seed_branch("orders")
         update = refs_api.move_ref(
-            tenant_id=self.tenant, dataset_name="orders", name="main",
-            new_snapshot=snapshot, actor="tester",
+            tenant_id=self.tenant,
+            dataset_name="orders",
+            name="main",
+            new_snapshot=snapshot,
+            actor="tester",
         )
         self.assertEqual(update.audit["kind"], "no-op")
 
@@ -131,36 +155,51 @@ class ImmutableRefTests(VersioningTestCase):
         dataset, s1 = self.seed_branch("orders")
         s2 = self.seed_snapshot(dataset, [["north", 2]], parent=s1)
         refs_api.create_tag(
-            tenant_id=self.tenant, dataset_name="orders", name="v1",
-            snapshot=s1, created_by="tester",
+            tenant_id=self.tenant,
+            dataset_name="orders",
+            name="v1",
+            snapshot=s1,
+            created_by="tester",
         )
         with self.assertRaises(RefTypeError):
             refs_api.move_ref(
-                tenant_id=self.tenant, dataset_name="orders", name="v1",
-                new_snapshot=s2, actor="tester", force=True,
+                tenant_id=self.tenant,
+                dataset_name="orders",
+                name="v1",
+                new_snapshot=s2,
+                actor="tester",
+                force=True,
             )
 
     def test_hash_ref_is_the_content_hash(self) -> None:
         dataset, s1 = self.seed_branch("orders")
         ref = refs_api.create_hash_ref(
-            tenant_id=self.tenant, dataset_name="orders",
-            snapshot=s1, created_by="tester",
+            tenant_id=self.tenant,
+            dataset_name="orders",
+            snapshot=s1,
+            created_by="tester",
         )
         self.assertEqual(ref.name, s1.content_hash)
         self.assertEqual(ref.ref_type, DatasetRef.RefType.HASH)
         with self.assertRaises(RefTypeError):
             refs_api.move_ref(
-                tenant_id=self.tenant, dataset_name="orders", name=ref.name,
-                new_snapshot=s1, actor="tester",
+                tenant_id=self.tenant,
+                dataset_name="orders",
+                name=ref.name,
+                new_snapshot=s1,
+                actor="tester",
             )
 
     def test_hash_ref_name_must_match(self) -> None:
         dataset, s1 = self.seed_branch("orders")
         with self.assertRaises(InvalidVersioningRequest):
             refs_api.create_ref(
-                tenant_id=self.tenant, dataset_name="orders",
-                name="b" * 64, ref_type="hash",
-                created_by="tester", head_snapshot=s1,
+                tenant_id=self.tenant,
+                dataset_name="orders",
+                name="b" * 64,
+                ref_type="hash",
+                created_by="tester",
+                head_snapshot=s1,
             )
 
 
@@ -196,8 +235,11 @@ class DeleteGuardTests(VersioningTestCase):
     def test_delete_unbound_ref_ok_after_release(self) -> None:
         dataset, snapshot = self.seed_branch("orders")
         refs_api.create_tag(
-            tenant_id=self.tenant, dataset_name="orders", name="v1",
-            snapshot=snapshot, created_by="tester",
+            tenant_id=self.tenant,
+            dataset_name="orders",
+            name="v1",
+            snapshot=snapshot,
+            created_by="tester",
         )
         ReleaseManifest(
             tenant_id=self.tenant,

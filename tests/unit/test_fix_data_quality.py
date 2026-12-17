@@ -19,7 +19,6 @@ def ops():
 
 
 class TestFixDataQuality:
-
     def test_empty_data(self, ops):
         """Empty dataset returns zero-row report with 0.0 quality scores."""
         params = {"data": [], "numeric_columns": [], "categorical_columns": []}
@@ -253,13 +252,9 @@ class TestFixDataQuality:
         np.random.seed(42)
         data = [
             {
-                "revenue": (
-                    np.random.normal(1000, 200) if np.random.random() > 0.1 else None
-                ),
+                "revenue": (np.random.normal(1000, 200) if np.random.random() > 0.1 else None),
                 "category": (
-                    np.random.choice(["A", "B", "C"])
-                    if np.random.random() > 0.05
-                    else None
+                    np.random.choice(["A", "B", "C"]) if np.random.random() > 0.05 else None
                 ),
             }
             for _ in range(10000)

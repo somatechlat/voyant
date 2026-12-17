@@ -54,8 +54,9 @@ def sample_contract(sample_column):
         owner="platform-team",
         columns=[
             sample_column,
-            ColumnSpec(name="age", data_type=DataType.INTEGER, nullable=True,
-                       min_value=0, max_value=200),
+            ColumnSpec(
+                name="age", data_type=DataType.INTEGER, nullable=True, min_value=0, max_value=200
+            ),
             ColumnSpec(name="active", data_type=DataType.BOOLEAN, nullable=False),
         ],
         tags=["users", "auth"],
@@ -163,7 +164,8 @@ class TestDataContract:
 
     def test_json_schema_type_mapping(self):
         contract = DataContract(
-            name="types", version="1.0.0",
+            name="types",
+            version="1.0.0",
             columns=[
                 ColumnSpec(name="s", data_type=DataType.STRING),
                 ColumnSpec(name="i", data_type=DataType.INTEGER),
@@ -188,14 +190,18 @@ class TestDataContract:
 
     def test_json_schema_validation_rules(self):
         contract = DataContract(
-            name="rules", version="1.0.0",
+            name="rules",
+            version="1.0.0",
             columns=[
-                ColumnSpec(name="x", data_type=DataType.INTEGER,
-                           min_value=0, max_value=100),
-                ColumnSpec(name="y", data_type=DataType.STRING,
-                           min_length=1, max_length=50,
-                           pattern=r"^[a-z]+$",
-                           enum_values=["a", "b", "c"]),
+                ColumnSpec(name="x", data_type=DataType.INTEGER, min_value=0, max_value=100),
+                ColumnSpec(
+                    name="y",
+                    data_type=DataType.STRING,
+                    min_length=1,
+                    max_length=50,
+                    pattern=r"^[a-z]+$",
+                    enum_values=["a", "b", "c"],
+                ),
             ],
         )
         schema = contract.to_json_schema()
@@ -217,14 +223,20 @@ class TestDataContract:
 
     def test_get_sensitive_columns_with_confidential(self):
         contract = DataContract(
-            name="test", version="1.0.0",
+            name="test",
+            version="1.0.0",
             columns=[
-                ColumnSpec(name="pub", data_type=DataType.STRING,
-                           sensitivity=SensitivityLevel.PUBLIC),
-                ColumnSpec(name="conf", data_type=DataType.STRING,
-                           sensitivity=SensitivityLevel.CONFIDENTIAL),
-                ColumnSpec(name="sec", data_type=DataType.STRING,
-                           sensitivity=SensitivityLevel.SECRET),
+                ColumnSpec(
+                    name="pub", data_type=DataType.STRING, sensitivity=SensitivityLevel.PUBLIC
+                ),
+                ColumnSpec(
+                    name="conf",
+                    data_type=DataType.STRING,
+                    sensitivity=SensitivityLevel.CONFIDENTIAL,
+                ),
+                ColumnSpec(
+                    name="sec", data_type=DataType.STRING, sensitivity=SensitivityLevel.SECRET
+                ),
             ],
         )
         sensitive = contract.get_sensitive_columns()
@@ -298,7 +310,8 @@ class TestValidateSchema:
 
     def test_any_type_accepts_all(self):
         contract = DataContract(
-            name="flex", version="1.0.0",
+            name="flex",
+            version="1.0.0",
             columns=[ColumnSpec(name="data", data_type=DataType.ANY)],
         )
         result = validate_schema(contract, [{"name": "data", "type": "whatever"}])

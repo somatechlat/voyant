@@ -75,14 +75,20 @@ class TestFullSuiteRun:
         assert run.error == ""
         assert run.finished_at is not None
 
-        case_metrics = list(
-            EvalMetric.objects.filter(run=run, scope=EvalMetric.Scope.CASE)
-        )
+        case_metrics = list(EvalMetric.objects.filter(run=run, scope=EvalMetric.Scope.CASE))
         assert len(case_metrics) == 6  # 3 cases x 2 evaluators
 
-        exact = {m.test_case.name: (m.score, m.passed) for m in case_metrics if m.evaluator_label == "exact"}
+        exact = {
+            m.test_case.name: (m.score, m.passed)
+            for m in case_metrics
+            if m.evaluator_label == "exact"
+        }
         assert exact == {"c1": (1.0, True), "c2": (1.0, True), "c3": (0.0, False)}
-        fuzzy = {m.test_case.name: (m.score, m.passed) for m in case_metrics if m.evaluator_label == "fuzzy"}
+        fuzzy = {
+            m.test_case.name: (m.score, m.passed)
+            for m in case_metrics
+            if m.evaluator_label == "fuzzy"
+        }
         # "gamma" vs "GAMMA": edit distance 5 over length 5 -> similarity 0.0.
         assert fuzzy == {"c1": (1.0, True), "c2": (1.0, True), "c3": (0.0, False)}
 
@@ -133,8 +139,7 @@ class TestFullSuiteRun:
         run = runner.run(suite, target_label="agent", tenant_id="t1")
 
         scores = {
-            m.test_case.name: m.score
-            for m in run.metrics.filter(scope=EvalMetric.Scope.CASE)
+            m.test_case.name: m.score for m in run.metrics.filter(scope=EvalMetric.Scope.CASE)
         }
         assert scores == {"j1": 0.9, "j2": 0.4}
         agg = run.metrics.get(scope=EvalMetric.Scope.AGGREGATE)
@@ -203,9 +208,7 @@ class TestFailClosed:
 
         key = f"junk_{uuid.uuid4().hex[:8]}"
         register_evaluator(key, lambda call: {"score": 1}, validate_params=dict)
-        suite = build_suite(
-            cases=(("c1", "x", "x"),), evaluators=((key, "junk", {}),)
-        )
+        suite = build_suite(cases=(("c1", "x", "x"),), evaluators=((key, "junk", {}),))
         runner = SuiteRunner(lambda i: i)
         with pytest.raises(EvalExecutionError) as excinfo:
             runner.run(suite, target_label="t", tenant_id="t1")

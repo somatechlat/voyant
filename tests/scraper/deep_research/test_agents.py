@@ -28,16 +28,27 @@ for _pkg in [
 ]:
     if _pkg not in sys.modules:
         import types
+
         _mod = types.ModuleType(_pkg)
         _mod.__path__ = [str(Path(_pkg.replace(".", "/")))]
         _mod.__package__ = _pkg
         sys.modules[_pkg] = _mod
 
-_qg_mod = _load_module("apps.scraper.deep_research.agents.query_generator", _AGENTS_DIR / "query_generator.py")
-_ce_mod = _load_module("apps.scraper.deep_research.agents.content_extractor", _AGENTS_DIR / "content_extractor.py")
-_ss_mod = _load_module("apps.scraper.deep_research.agents.source_scorer", _AGENTS_DIR / "source_scorer.py")
-_sy_mod = _load_module("apps.scraper.deep_research.agents.synthesizer", _AGENTS_DIR / "synthesizer.py")
-_cv_mod = _load_module("apps.scraper.deep_research.agents.cross_validator", _AGENTS_DIR / "cross_validator.py")
+_qg_mod = _load_module(
+    "apps.scraper.deep_research.agents.query_generator", _AGENTS_DIR / "query_generator.py"
+)
+_ce_mod = _load_module(
+    "apps.scraper.deep_research.agents.content_extractor", _AGENTS_DIR / "content_extractor.py"
+)
+_ss_mod = _load_module(
+    "apps.scraper.deep_research.agents.source_scorer", _AGENTS_DIR / "source_scorer.py"
+)
+_sy_mod = _load_module(
+    "apps.scraper.deep_research.agents.synthesizer", _AGENTS_DIR / "synthesizer.py"
+)
+_cv_mod = _load_module(
+    "apps.scraper.deep_research.agents.cross_validator", _AGENTS_DIR / "cross_validator.py"
+)
 
 QueryGenerator = _qg_mod.QueryGenerator
 ContentExtractor = _ce_mod.ContentExtractor
@@ -270,7 +281,9 @@ class TestSynthesizer:
         synth = Synthesizer()
         text = "Artificial intelligence is revolutionizing many industries. " * 10
         url_texts = {"https://example.com": text}
-        search_results = {"https://example.com": SearchResultItem(url="https://example.com", title="AI")}
+        search_results = {
+            "https://example.com": SearchResultItem(url="https://example.com", title="AI")
+        }
         output = synth.synthesize(url_texts, search_results)
         assert isinstance(output.findings, list)
 
@@ -287,14 +300,21 @@ class TestSynthesizer:
 
     def test_citations_built_from_search_results(self):
         synth = Synthesizer()
-        text = "Content about artificial intelligence and machine learning applications in modern technology." * 5
+        text = (
+            "Content about artificial intelligence and machine learning applications in modern technology."
+            * 5
+        )
         url_texts = {
             "https://nature.com/article": text,
             "https://arxiv.org/paper": text,
         }
         search_results = {
-            "https://nature.com/article": SearchResultItem(url="https://nature.com/article", title="Nature AI"),
-            "https://arxiv.org/paper": SearchResultItem(url="https://arxiv.org/paper", title="arXiv ML"),
+            "https://nature.com/article": SearchResultItem(
+                url="https://nature.com/article", title="Nature AI"
+            ),
+            "https://arxiv.org/paper": SearchResultItem(
+                url="https://arxiv.org/paper", title="arXiv ML"
+            ),
         }
         output = synth.synthesize(url_texts, search_results)
         assert len(output.citations) == 2

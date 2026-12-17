@@ -101,9 +101,7 @@ class DirectFileIngester:
                             during the ingestion process.
         """
         if not os.path.exists(file_path):
-            raise IngestionError(
-                "VYNT-8001", f"File not found: {file_path}", file_path=file_path
-            )
+            raise IngestionError("VYNT-8001", f"File not found: {file_path}", file_path=file_path)
 
         if not _SAFE_IDENTIFIER.match(table_name):
             raise IngestionError(
@@ -143,14 +141,10 @@ class DirectFileIngester:
             rows_before = self._table_row_count(table_name) if appending else 0
 
             if appending:
-                self.conn.execute(
-                    f"INSERT INTO {table_name} SELECT * FROM {source_sql}"
-                )
+                self.conn.execute(f"INSERT INTO {table_name} SELECT * FROM {source_sql}")
             else:
                 self.conn.execute(f"DROP TABLE IF EXISTS {table_name}")
-                self.conn.execute(
-                    f"CREATE TABLE {table_name} AS SELECT * FROM {source_sql}"
-                )
+                self.conn.execute(f"CREATE TABLE {table_name} AS SELECT * FROM {source_sql}")
 
             # Post-condition: the target table must exist before counting rows.
             if not self._table_exists(table_name):
@@ -178,9 +172,7 @@ class DirectFileIngester:
         except IngestionError:
             raise
         except Exception as e:
-            logger.error(
-                f"Failed to ingest file '{file_path}' into table '{table_name}': {e}"
-            )
+            logger.error(f"Failed to ingest file '{file_path}' into table '{table_name}': {e}")
             raise IngestionError(
                 "VYNT-8003", f"Direct ingestion failed for {file_path}: {e}"
             ) from e

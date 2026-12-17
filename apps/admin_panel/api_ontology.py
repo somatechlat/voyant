@@ -27,9 +27,7 @@ def list_object_types(request, tenant_id: str | None = None):
     result = []
     for ot in qs.order_by("name"):
         prop_count = Property.objects.filter(object_type=ot).count()
-        instance_count = Object.objects.filter(
-            object_type=ot, deleted_at__isnull=True
-        ).count()
+        instance_count = Object.objects.filter(object_type=ot, deleted_at__isnull=True).count()
         result.append(
             ObjectTypeListItem(
                 id=str(ot.id),
@@ -45,9 +43,7 @@ def list_object_types(request, tenant_id: str | None = None):
     return result
 
 
-@admin_router.get(
-    "/ontology/types/{type_id}/properties", response=list[PropertyListItem]
-)
+@admin_router.get("/ontology/types/{type_id}/properties", response=list[PropertyListItem])
 def list_properties(request, type_id: str):
     """List properties for an object type."""
     from apps.ontology.models import ObjectType, Property

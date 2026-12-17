@@ -107,9 +107,14 @@ class ScenarioComparison:
     @property
     def total_changes(self) -> int:
         return (
-            len(self.types_would_add) + len(self.types_would_remove) + len(self.types_would_modify)
-            + len(self.properties_would_add) + len(self.properties_would_remove) + len(self.properties_would_modify)
-            + len(self.links_would_add) + len(self.links_would_remove)
+            len(self.types_would_add)
+            + len(self.types_would_remove)
+            + len(self.types_would_modify)
+            + len(self.properties_would_add)
+            + len(self.properties_would_remove)
+            + len(self.properties_would_modify)
+            + len(self.links_would_add)
+            + len(self.links_would_remove)
         )
 
     @property
@@ -216,29 +221,33 @@ class ScenarioService:
                 "version": ot.version,
                 "properties": [],
             }
-            for prop in ot.properties.filter(deleted_at__isnull=True) if hasattr(ot, 'properties') else []:
-                type_data["properties"].append({
-                    "id": str(prop.id),
-                    "name": prop.name,
-                    "property_type": prop.property_type,
-                    "required": prop.required,
-                    "default_value": prop.default_value,
-                })
+            for prop in (
+                ot.properties.filter(deleted_at__isnull=True) if hasattr(ot, "properties") else []
+            ):
+                type_data["properties"].append(
+                    {
+                        "id": str(prop.id),
+                        "name": prop.name,
+                        "property_type": prop.property_type,
+                        "required": prop.required,
+                        "default_value": prop.default_value,
+                    }
+                )
             if ot.version > snapshot["version"]:
                 snapshot["version"] = ot.version
             snapshot["types"].append(type_data)
 
-        link_types = LinkType.objects.filter(
-            tenant_id=self.tenant_id, deleted_at__isnull=True
-        )
+        link_types = LinkType.objects.filter(tenant_id=self.tenant_id, deleted_at__isnull=True)
         for lt in link_types:
-            snapshot["links"].append({
-                "id": str(lt.id),
-                "name": lt.name,
-                "source_type": lt.source_object_type.name,
-                "target_type": lt.target_object_type.name,
-                "cardinality": lt.cardinality,
-            })
+            snapshot["links"].append(
+                {
+                    "id": str(lt.id),
+                    "name": lt.name,
+                    "source_type": lt.source_object_type.name,
+                    "target_type": lt.target_object_type.name,
+                    "cardinality": lt.cardinality,
+                }
+            )
 
         return snapshot
 
@@ -372,7 +381,9 @@ class ScenarioService:
                 if type_name in existing_type_names:
                     comparison.properties_would_add.append(payload)
                 else:
-                    comparison.warnings.append(f"Cannot add property to non-existent type '{type_name}'")
+                    comparison.warnings.append(
+                        f"Cannot add property to non-existent type '{type_name}'"
+                    )
 
             elif ct == "remove_property":
                 type_name = payload.get("type_name", "")
@@ -388,7 +399,9 @@ class ScenarioService:
                                     f"Removing required property '{prop_name}' from '{type_name}' is a breaking change"
                                 )
                 else:
-                    comparison.warnings.append(f"Cannot remove property from non-existent type '{type_name}'")
+                    comparison.warnings.append(
+                        f"Cannot remove property from non-existent type '{type_name}'"
+                    )
 
             elif ct == "modify_property":
                 type_name = payload.get("type_name", "")
@@ -400,7 +413,9 @@ class ScenarioService:
                             f"Changing type of property '{payload.get('name')}' on '{type_name}' may break existing data"
                         )
                 else:
-                    comparison.warnings.append(f"Cannot modify property on non-existent type '{type_name}'")
+                    comparison.warnings.append(
+                        f"Cannot modify property on non-existent type '{type_name}'"
+                    )
 
             elif ct == "add_link":
                 comparison.links_would_add.append(payload)
@@ -445,10 +460,12 @@ class ScenarioService:
                     self._apply_change_to_ontology(change)
                     applied += 1
                 except Exception as exc:
-                    conflicts.append({
-                        "change": change,
-                        "error": str(exc),
-                    })
+                    conflicts.append(
+                        {
+                            "change": change,
+                            "error": str(exc),
+                        }
+                    )
 
         scenario.status = ScenarioStatus.MERGED
         scenario.merged_at = timezone.now()
@@ -512,11 +529,11 @@ class ScenarioService:
             ).first()
             if not ot:
                 raise ValueError(f"Type '{payload['type_name']}' not found")
-            existing = Property.objects.filter(
-                object_type=ot, name=payload["name"]
-            ).exists()
+            existing = Property.objects.filter(object_type=ot, name=payload["name"]).exists()
             if existing:
-                raise ValueError(f"Property '{payload['name']}' already exists on '{payload['type_name']}'")
+                raise ValueError(
+                    f"Property '{payload['name']}' already exists on '{payload['type_name']}'"
+                )
             Property.objects.create(
                 tenant_id=self.tenant_id,
                 object_type=ot,
@@ -534,7 +551,9 @@ class ScenarioService:
                 raise ValueError(f"Type '{payload['type_name']}' not found")
             prop = Property.objects.filter(object_type=ot, name=payload["name"]).first()
             if not prop:
-                raise ValueError(f"Property '{payload['name']}' not found on '{payload['type_name']}'")
+                raise ValueError(
+                    f"Property '{payload['name']}' not found on '{payload['type_name']}'"
+                )
             prop.delete()
 
         elif ct == "modify_property":
@@ -556,14 +575,19 @@ class ScenarioService:
 
         elif ct == "add_link":
             source_ot = ObjectType.objects.filter(
-                tenant_id=self.tenant_id, name=payload.get("source_type", ""), deleted_at__isnull=True
+                tenant_id=self.tenant_id,
+                name=payload.get("source_type", ""),
+                deleted_at__isnull=True,
             ).first()
             target_ot = ObjectType.objects.filter(
-                tenant_id=self.tenant_id, name=payload.get("target_type", ""), deleted_at__isnull=True
+                tenant_id=self.tenant_id,
+                name=payload.get("target_type", ""),
+                deleted_at__isnull=True,
             ).first()
             if not source_ot or not target_ot:
                 raise ValueError("Source or target type not found")
             from apps.ontology.models import LinkType
+
             LinkType.objects.create(
                 tenant_id=self.tenant_id,
                 name=payload["name"],
@@ -574,6 +598,7 @@ class ScenarioService:
 
         elif ct == "remove_link":
             from apps.ontology.models import LinkType
+
             lt = LinkType.objects.filter(
                 tenant_id=self.tenant_id, name=payload["name"], deleted_at__isnull=True
             ).first()

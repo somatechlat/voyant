@@ -248,9 +248,7 @@ class Command(BaseCommand):
             count = Source.objects.filter(tenant_id=tenant_id).count()
             Source.objects.filter(tenant_id=tenant_id).delete()
             self.stdout.write(
-                self.style.WARNING(
-                    f"Cleared {count} existing sources for tenant '{tenant_id}'"
-                )
+                self.style.WARNING(f"Cleared {count} existing sources for tenant '{tenant_id}'")
             )
 
         created = 0

@@ -27,9 +27,7 @@ from apps.ml_platform.models import (
 def list_endpoints(request):
     """List model serving endpoints."""
     tenant_id = get_tenant_id(request)
-    endpoints = ModelEndpoint.objects.filter(tenant_id=tenant_id).order_by(
-        "-created_at"
-    )
+    endpoints = ModelEndpoint.objects.filter(tenant_id=tenant_id).order_by("-created_at")
     return [
         {
             "id": str(e.id),
@@ -70,9 +68,7 @@ def list_experiment_runs(request, experiment_id: str):
     if not exp:
         raise HttpError(404, "Experiment not found")
 
-    runs = Run.objects.filter(experiment=exp, tenant_id=tenant_id).order_by(
-        "-started_at"
-    )
+    runs = Run.objects.filter(experiment=exp, tenant_id=tenant_id).order_by("-started_at")
     return {
         "experiment_id": str(exp.id),
         "experiment_name": exp.name,
@@ -101,9 +97,9 @@ def list_model_versions(request, model_id: str):
     if not model:
         raise HttpError(404, "Model not found")
 
-    versions = ModelVersion.objects.filter(
-        registered_model=model, tenant_id=tenant_id
-    ).order_by("-version")
+    versions = ModelVersion.objects.filter(registered_model=model, tenant_id=tenant_id).order_by(
+        "-version"
+    )
     return {
         "model_id": str(model.id),
         "model_name": model.name,
@@ -233,5 +229,3 @@ def get_endpoint_metrics(request, endpoint_id: str):
             "updated_at": endpoint.updated_at.isoformat(),
         },
     }
-
-

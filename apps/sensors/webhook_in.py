@@ -32,9 +32,7 @@ from apps.sensors.api_ingest import get_client_ip, get_sensor_or_404
 from apps.sensors.schemas import QualityLiteral, StoreReadingsOut, reading_to_out
 from apps.sensors.services import SensorValidationError, store_reading
 
-sensors_webhook_router = Router(
-    tags=["sensors-webhook"], auth=require_permission("write:sensors")
-)
+sensors_webhook_router = Router(tags=["sensors-webhook"], auth=require_permission("write:sensors"))
 
 WEBHOOK_FIELD_MAP_KEY = "webhook_field_map"
 
@@ -59,9 +57,7 @@ def ingest_webhook(request, payload: WebhookEventIn):
             f"sensor metadata '{WEBHOOK_FIELD_MAP_KEY}' must be a mapping of "
             "payload field to metric key",
         )
-    mapped_values = {
-        field_map.get(field, field): value for field, value in payload.values.items()
-    }
+    mapped_values = {field_map.get(field, field): value for field, value in payload.values.items()}
     try:
         readings = store_reading(
             sensor=sensor,

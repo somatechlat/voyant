@@ -32,9 +32,7 @@ class DetectedList:
     selector: str
     item_selector: str
     item_count: int
-    fields: list[
-        dict[str, str]
-    ]  # [{"name": "title", "selector": "h3", "type": "text"}]
+    fields: list[dict[str, str]]  # [{"name": "title", "selector": "h3", "type": "text"}]
     sample_data: list[dict[str, str]]  # First3 items
 
 
@@ -188,9 +186,7 @@ class AutoDetectEngine:
                     row: dict[str, str] = {}
                     for f in fields:
                         el = item.xpath(f["selector"])
-                        row[f["name"]] = (
-                            el[0].text_content().strip()[:200] if el else ""
-                        )
+                        row[f["name"]] = el[0].text_content().strip()[:200] if el else ""
                     sample.append(row)
 
                 # Determine name from context
@@ -344,9 +340,7 @@ class AutoDetectEngine:
             if not inputs:
                 continue
 
-            submit = form.xpath(
-                ".//button[@type='submit']|.//input[@type='submit']|.//button"
-            )
+            submit = form.xpath(".//button[@type='submit']|.//input[@type='submit']|.//button")
             submit_selector = self._build_selector(submit[0]) if submit else ""
 
             forms.append(
@@ -467,9 +461,7 @@ class AutoDetectEngine:
             )
 
         # Prices (common pattern)
-        price_els = element.xpath(
-            ".//*[contains(@class, 'price')]|.//*[contains(@class, 'Price')]"
-        )
+        price_els = element.xpath(".//*[contains(@class, 'price')]|.//*[contains(@class, 'Price')]")
         if price_els:
             fields.append(
                 {
@@ -516,9 +508,7 @@ class AutoDetectEngine:
             return caption[0].strip()[:50]
 
         # Check preceding heading
-        prev = table.xpath(
-            "preceding-sibling::*[self::h1 or self::h2 or self::h3][1]/text()"
-        )
+        prev = table.xpath("preceding-sibling::*[self::h1 or self::h2 or self::h3][1]/text()")
         if prev:
             return prev[0].strip()[:50]
 

@@ -7,7 +7,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = []
@@ -377,9 +376,7 @@ class Migration(migrations.Migration):
         # ── Indexes ──────────────────────────────────────────────────────────
         migrations.AddIndex(
             model_name="featuregroup",
-            index=models.Index(
-                fields=["tenant_id", "name"], name="feat_group_tenant_name_idx"
-            ),
+            index=models.Index(fields=["tenant_id", "name"], name="feat_group_tenant_name_idx"),
         ),
         migrations.AddIndex(
             model_name="featuregroup",
@@ -395,21 +392,15 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="feature",
-            index=models.Index(
-                fields=["feature_group", "name"], name="feat_grp_name_idx"
-            ),
+            index=models.Index(fields=["feature_group", "name"], name="feat_grp_name_idx"),
         ),
         migrations.AddIndex(
             model_name="feature",
-            index=models.Index(
-                fields=["tenant_id", "-created_at"], name="feat_tenant_created_idx"
-            ),
+            index=models.Index(fields=["tenant_id", "-created_at"], name="feat_tenant_created_idx"),
         ),
         migrations.AddIndex(
             model_name="feature",
-            index=models.Index(
-                fields=["tenant_id", "created_at"], name="feat_tenant_crt_asc_idx"
-            ),
+            index=models.Index(fields=["tenant_id", "created_at"], name="feat_tenant_crt_asc_idx"),
         ),
         migrations.AddIndex(
             model_name="featurevalue",

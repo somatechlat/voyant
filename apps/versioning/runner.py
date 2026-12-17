@@ -228,9 +228,7 @@ def _attempt(
     try:
         for index, binding in enumerate(run.input_snapshots):
             relation = store.attach(con, binding["snapshot_hash"], alias=f"in_{index}")
-            con.execute(
-                f'CREATE VIEW "{binding["dataset"]}" AS SELECT * FROM {relation}'
-            )
+            con.execute(f'CREATE VIEW "{binding["dataset"]}" AS SELECT * FROM {relation}')
         _set_checkpoint(run, PHASE_INPUTS_LOADED, saved_outputs)
         _fire(on_phase, PHASE_INPUTS_LOADED, run)
 
@@ -258,9 +256,7 @@ def _attempt(
             )
             saved_outputs.append(out.dataset)
             bindings = list(run.output_snapshots)
-            bindings.append(
-                {"dataset": out.dataset, "snapshot_hash": snapshot.content_hash}
-            )
+            bindings.append({"dataset": out.dataset, "snapshot_hash": snapshot.content_hash})
             run.output_snapshots = bindings
             run.save(update_fields=["output_snapshots", "updated_at"])
             # The checkpoint tracks committed outputs one by one so a kill
@@ -356,9 +352,7 @@ def execute_run(
             run.save()
             raise
         except Exception as exc:
-            _record_attempt(
-                run, attempts_before + attempt_no, started_at, "failed", str(exc)
-            )
+            _record_attempt(run, attempts_before + attempt_no, started_at, "failed", str(exc))
             if attempt_no >= max_attempts:
                 run.transition_to("failed")
                 run.error = f"{type(exc).__name__}: {exc}"
@@ -370,9 +364,7 @@ def execute_run(
                 ) from exc
             continue
         else:
-            _record_attempt(
-                run, attempts_before + attempt_no, started_at, "succeeded", None
-            )
+            _record_attempt(run, attempts_before + attempt_no, started_at, "succeeded", None)
             break
 
     run.transition_to("succeeded")
@@ -396,9 +388,7 @@ def resume_run(
     if run is None:
         raise RunNotFound(f"run {run_id!r} does not exist in tenant {tenant_id!r}")
     if run.status != "killed":
-        raise RunStateError(
-            f"run {run_id!r} is {run.status!r}; only killed runs can be resumed"
-        )
+        raise RunStateError(f"run {run_id!r} is {run.status!r}; only killed runs can be resumed")
     return execute_run(run, store=store, registry=registry, on_phase=on_phase)
 
 
@@ -422,9 +412,7 @@ def daily_ref_maps(
             f"backfill date_range {date_range!r} must be two ISO dates (YYYY-MM-DD)"
         ) from exc
     if end < start:
-        raise InvalidVersioningRequest(
-            f"backfill date_range {date_range!r} ends before it starts"
-        )
+        raise InvalidVersioningRequest(f"backfill date_range {date_range!r} ends before it starts")
     span = (end - start).days + 1
     if span > MAX_BACKFILL_DAYS:
         raise InvalidVersioningRequest(
@@ -433,12 +421,7 @@ def daily_ref_maps(
     maps: list[dict[str, str]] = []
     for offset in range(span):
         day = (start + dt.timedelta(days=offset)).isoformat()
-        maps.append(
-            {
-                i.dataset: ref_template.format(date=day)
-                for i in spec.inputs
-            }
-        )
+        maps.append({i.dataset: ref_template.format(date=day) for i in spec.inputs})
     return maps
 
 

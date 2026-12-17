@@ -348,7 +348,11 @@ class DataQualityScorer:
                     for v in non_null_values:
                         if not pattern.match(str(v).strip()):
                             invalid_count += 1
-            consistency = ((len(non_null_values) - invalid_count) / len(non_null_values) * 100) if non_null_values else 100.0
+            consistency = (
+                ((len(non_null_values) - invalid_count) / len(non_null_values) * 100)
+                if non_null_values
+                else 100.0
+            )
 
             # Accuracy
             out_of_range = 0
@@ -359,7 +363,11 @@ class DataQualityScorer:
                     if fval is None or fval < lo or fval > hi:
                         # Non-numeric values count as out-of-range.
                         out_of_range += 1
-            accuracy = ((len(non_null_values) - out_of_range) / len(non_null_values) * 100) if non_null_values else 100.0
+            accuracy = (
+                ((len(non_null_values) - out_of_range) / len(non_null_values) * 100)
+                if non_null_values
+                else 100.0
+            )
 
             col_reports.append(
                 ColumnQualityReport(

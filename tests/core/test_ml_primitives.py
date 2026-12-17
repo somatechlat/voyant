@@ -17,7 +17,6 @@ def ml():
 
 @pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
 class TestMLPrimitives:
-
     def test_detect_anomalies_basics(self, ml):
         """Test basic anomaly detection with clear outliers."""
         # 20 points around 10, 2 points around 1000

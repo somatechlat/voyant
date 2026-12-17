@@ -33,5 +33,3 @@ def get_dataloaders(info: Any) -> DataLoaders:
         tenant_id = getattr(info.context, "tenant_id", None)
         info.context._dataloaders = DataLoaders(tenant_id=tenant_id)
     return info.context._dataloaders
-
-

@@ -18,20 +18,14 @@ import duckdb
 
 def order_totals(conn: duckdb.DuckDBPyConnection) -> Mapping[str, str]:
     """Sum ``orders.amount`` per ``orders.region`` → dataset ``order_totals``."""
-    return {
-        "order_totals": (
-            "SELECT region, SUM(amount) AS total "
-            "FROM orders GROUP BY region"
-        )
-    }
+    return {"order_totals": ("SELECT region, SUM(amount) AS total FROM orders GROUP BY region")}
 
 
 def order_status_counts(conn: duckdb.DuckDBPyConnection) -> Mapping[str, str]:
     """Count and sum ``orders`` per ``orders.status`` → ``order_status_counts``."""
     return {
         "order_status_counts": (
-            "SELECT status, COUNT(*) AS orders, SUM(amount) AS total "
-            "FROM orders GROUP BY status"
+            "SELECT status, COUNT(*) AS orders, SUM(amount) AS total FROM orders GROUP BY status"
         )
     }
 
@@ -39,9 +33,6 @@ def order_status_counts(conn: duckdb.DuckDBPyConnection) -> Mapping[str, str]:
 def order_breakdown(conn: duckdb.DuckDBPyConnection) -> Mapping[str, str]:
     """Two declared outputs from one input: per-region totals and a grand total."""
     return {
-        "region_totals": (
-            "SELECT region, SUM(amount) AS total "
-            "FROM orders GROUP BY region"
-        ),
+        "region_totals": ("SELECT region, SUM(amount) AS total FROM orders GROUP BY region"),
         "grand_total": "SELECT SUM(amount) AS grand_total FROM orders",
     }

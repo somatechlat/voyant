@@ -23,9 +23,7 @@ class TestResilienceIntegration:
     @pytest.fixture
     def breaker(self):
         # Use a low threshold and timeout for fast testing
-        config = CircuitBreakerConfig(
-            failure_threshold=3, recovery_timeout=2, success_threshold=1
-        )
+        config = CircuitBreakerConfig(failure_threshold=3, recovery_timeout=2, success_threshold=1)
         return CircuitBreaker("test-resilience", config)
 
     def test_circuit_breaker_tripping(self, breaker):

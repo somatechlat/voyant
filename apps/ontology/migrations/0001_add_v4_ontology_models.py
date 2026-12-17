@@ -60,9 +60,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "name",
-                    models.CharField(
-                        help_text="Unique action type name", max_length=255
-                    ),
+                    models.CharField(help_text="Unique action type name", max_length=255),
                 ),
                 ("description", models.TextField(blank=True, default="")),
                 (
@@ -213,11 +211,7 @@ class Migration(migrations.Migration):
             options={
                 "db_table": "ontology_object_type",
                 "abstract": False,
-                "indexes": [
-                    models.Index(
-                        fields=["tenant_id", "name"], name="idx_ot_tenant_name"
-                    )
-                ],
+                "indexes": [models.Index(fields=["tenant_id", "name"], name="idx_ot_tenant_name")],
                 "constraints": [
                     models.UniqueConstraint(
                         condition=models.Q(("deleted_at__isnull", True)),
@@ -833,9 +827,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "name",
-                    models.CharField(
-                        help_text="Unique shared property name", max_length=255
-                    ),
+                    models.CharField(help_text="Unique shared property name", max_length=255),
                 ),
                 ("description", models.TextField(blank=True, default="")),
                 (
@@ -928,9 +920,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "name",
-                    models.CharField(
-                        help_text="Unique struct type name", max_length=255
-                    ),
+                    models.CharField(help_text="Unique struct type name", max_length=255),
                 ),
                 ("description", models.TextField(blank=True, default="")),
                 ("version", models.PositiveIntegerField(default=1)),
@@ -1016,9 +1006,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "name",
-                    models.CharField(
-                        help_text="Unique value type name", max_length=255
-                    ),
+                    models.CharField(help_text="Unique value type name", max_length=255),
                 ),
                 ("description", models.TextField(blank=True, default="")),
                 (
@@ -1201,15 +1189,11 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="object",
-            index=models.Index(
-                fields=["tenant_id", "object_type_id"], name="idx_obj_tenant_type"
-            ),
+            index=models.Index(fields=["tenant_id", "object_type_id"], name="idx_obj_tenant_type"),
         ),
         migrations.AddIndex(
             model_name="object",
-            index=models.Index(
-                fields=["tenant_id", "-created_at"], name="idx_obj_tenant_created"
-            ),
+            index=models.Index(fields=["tenant_id", "-created_at"], name="idx_obj_tenant_created"),
         ),
         migrations.AddIndex(
             model_name="linktype",
@@ -1233,9 +1217,7 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="interface",
-            index=models.Index(
-                fields=["tenant_id", "name"], name="idx_iface_tenant_name"
-            ),
+            index=models.Index(fields=["tenant_id", "name"], name="idx_iface_tenant_name"),
         ),
         migrations.AddConstraint(
             model_name="interface",
@@ -1247,21 +1229,15 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="function",
-            index=models.Index(
-                fields=["tenant_id", "status"], name="idx_func_tenant_status"
-            ),
+            index=models.Index(fields=["tenant_id", "status"], name="idx_func_tenant_status"),
         ),
         migrations.AddIndex(
             model_name="function",
-            index=models.Index(
-                fields=["attached_to_type_id"], name="idx_func_attached_type"
-            ),
+            index=models.Index(fields=["attached_to_type_id"], name="idx_func_attached_type"),
         ),
         migrations.AddIndex(
             model_name="function",
-            index=models.Index(
-                fields=["attached_to_action_id"], name="idx_func_attached_action"
-            ),
+            index=models.Index(fields=["attached_to_action_id"], name="idx_func_attached_action"),
         ),
         migrations.AddConstraint(
             model_name="function",
@@ -1273,15 +1249,11 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="actiontype",
-            index=models.Index(
-                fields=["tenant_id", "status"], name="idx_action_tenant_status"
-            ),
+            index=models.Index(fields=["tenant_id", "status"], name="idx_action_tenant_status"),
         ),
         migrations.AddIndex(
             model_name="actiontype",
-            index=models.Index(
-                fields=["target_object_type_id"], name="idx_action_target_type"
-            ),
+            index=models.Index(fields=["target_object_type_id"], name="idx_action_target_type"),
         ),
         migrations.AddConstraint(
             model_name="actiontype",

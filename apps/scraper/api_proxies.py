@@ -315,9 +315,7 @@ def get_fingerprint(request, fingerprint_id: str):
     from .models import ScrapeFingerprint
 
     tenant_id = require_tenant_id(request)
-    fp = get_object_or_404(
-        ScrapeFingerprint, id=fingerprint_id, tenant_id=tenant_id
-    )
+    fp = get_object_or_404(ScrapeFingerprint, id=fingerprint_id, tenant_id=tenant_id)
     return {
         "id": str(fp.id),
         "user_agent": fp.user_agent,
@@ -339,9 +337,7 @@ def update_fingerprint(request, fingerprint_id: str, payload: FingerprintUpdateS
     from .models import ScrapeFingerprint
 
     tenant_id = require_tenant_id(request)
-    fp = get_object_or_404(
-        ScrapeFingerprint, id=fingerprint_id, tenant_id=tenant_id
-    )
+    fp = get_object_or_404(ScrapeFingerprint, id=fingerprint_id, tenant_id=tenant_id)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(fp, field, value)
     fp.save()
@@ -365,8 +361,6 @@ def delete_fingerprint(request, fingerprint_id: str):
     from .models import ScrapeFingerprint
 
     tenant_id = require_tenant_id(request)
-    fp = get_object_or_404(
-        ScrapeFingerprint, id=fingerprint_id, tenant_id=tenant_id
-    )
+    fp = get_object_or_404(ScrapeFingerprint, id=fingerprint_id, tenant_id=tenant_id)
     fp.delete()
     return {"deleted": True, "id": fingerprint_id}

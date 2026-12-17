@@ -115,9 +115,7 @@ def _to_step_out(s: Any) -> dict[str, Any]:
     }
 
 
-@pipelines_router.post(
-    "", response={201: PipelineOut}, auth=require_permission("write:pipelines")
-)
+@pipelines_router.post("", response={201: PipelineOut}, auth=require_permission("write:pipelines"))
 def create_pipeline(request, payload: PipelineCreateIn):
     """Create a new pipeline."""
     from apps.pipelines.models import Pipeline
@@ -379,15 +377,17 @@ def export_pipeline(request, pipeline_id: str):
     steps = []
     edges = []
     for s in db_steps:
-        steps.append({
-            "id": str(s.id),
-            "step_type": s.step_type,
-            "name": s.name,
-            "order": s.order,
-            "config": s.config,
-            "retry_count": s.retry_count,
-            "timeout_seconds": s.timeout_seconds,
-        })
+        steps.append(
+            {
+                "id": str(s.id),
+                "step_type": s.step_type,
+                "name": s.name,
+                "order": s.order,
+                "config": s.config,
+                "retry_count": s.retry_count,
+                "timeout_seconds": s.timeout_seconds,
+            }
+        )
         for dep in s.depends_on.all():
             edges.append({"source": str(dep.id), "target": str(s.id)})
 

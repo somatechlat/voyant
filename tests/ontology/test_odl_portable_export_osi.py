@@ -142,9 +142,7 @@ class TestOsiBundle:
         with zipfile.ZipFile(io.BytesIO(self.bundle())) as zf:
             manifest = json.loads(zf.read(OSI_MANIFEST_NAME))
         manifest["surprise"] = 1
-        tampered = self.rebuild(
-            manifest_override=json.dumps(manifest).encode("utf-8")
-        )
+        tampered = self.rebuild(manifest_override=json.dumps(manifest).encode("utf-8"))
         with pytest.raises(OsiBundleError) as excinfo:
             verify_osi_bundle(tampered)
         assert "key set is wrong" in str(excinfo.value)
@@ -153,9 +151,7 @@ class TestOsiBundle:
         with zipfile.ZipFile(io.BytesIO(self.bundle())) as zf:
             manifest = json.loads(zf.read(OSI_MANIFEST_NAME))
         manifest["members"][0]["sha256"] = "z" * 64
-        tampered = self.rebuild(
-            manifest_override=json.dumps(manifest).encode("utf-8")
-        )
+        tampered = self.rebuild(manifest_override=json.dumps(manifest).encode("utf-8"))
         with pytest.raises(OsiBundleError) as excinfo:
             verify_osi_bundle(tampered)
         assert "sha256 is not 64 hex" in str(excinfo.value)
@@ -164,9 +160,7 @@ class TestOsiBundle:
         with zipfile.ZipFile(io.BytesIO(self.bundle())) as zf:
             manifest = json.loads(zf.read(OSI_MANIFEST_NAME))
         manifest["members"] = manifest["members"][:1]
-        tampered = self.rebuild(
-            manifest_override=json.dumps(manifest).encode("utf-8")
-        )
+        tampered = self.rebuild(manifest_override=json.dumps(manifest).encode("utf-8"))
         with pytest.raises(OsiBundleError) as excinfo:
             verify_osi_bundle(tampered)
         assert "do not cover" in str(excinfo.value)

@@ -57,17 +57,13 @@ def _user(tenant: str) -> User:
 @pytest.fixture
 def enforced(monkeypatch):
     """Force production posture (auth enforcement on)."""
-    monkeypatch.setattr(
-        "apps.core.security.tenant_binding._auth_disabled", lambda: False
-    )
+    monkeypatch.setattr("apps.core.security.tenant_binding._auth_disabled", lambda: False)
 
 
 @pytest.fixture
 def disabled(monkeypatch):
     """Force the explicit dev/test opt-out (auth enforcement off)."""
-    monkeypatch.setattr(
-        "apps.core.security.tenant_binding._auth_disabled", lambda: True
-    )
+    monkeypatch.setattr("apps.core.security.tenant_binding._auth_disabled", lambda: True)
 
 
 @pytest.fixture(autouse=True)
@@ -81,16 +77,11 @@ def clean_context():
 
 class TestBindTenantMatrix:
     def test_principal_tenant_is_authoritative_without_header(self):
-        assert (
-            bind_tenant(_user("tenant-a"), None, token_present=True, enforced=True)
-            == "tenant-a"
-        )
+        assert bind_tenant(_user("tenant-a"), None, token_present=True, enforced=True) == "tenant-a"
 
     def test_matching_header_accepted(self):
         assert (
-            bind_tenant(
-                _user("tenant-a"), "tenant-a", token_present=True, enforced=True
-            )
+            bind_tenant(_user("tenant-a"), "tenant-a", token_present=True, enforced=True)
             == "tenant-a"
         )
 
@@ -107,9 +98,7 @@ class TestBindTenantMatrix:
 
     def test_principal_without_tenant_scopes_nothing(self):
         with pytest.raises(HttpError) as exc:
-            bind_tenant(
-                _user(""), "tenant-a", token_present=True, enforced=True
-            )
+            bind_tenant(_user(""), "tenant-a", token_present=True, enforced=True)
         assert exc.value.status_code == 403
 
     def test_unvalidated_token_never_downgrades_when_enforced(self):
@@ -118,10 +107,7 @@ class TestBindTenantMatrix:
         assert exc.value.status_code == 401
 
     def test_unvalidated_token_ignored_in_dev_opt_out(self):
-        assert (
-            bind_tenant(None, "tenant-a", token_present=True, enforced=False)
-            == "tenant-a"
-        )
+        assert bind_tenant(None, "tenant-a", token_present=True, enforced=False) == "tenant-a"
 
     def test_tenant_claim_without_principal_rejected_when_enforced(self):
         with pytest.raises(HttpError) as exc:
@@ -129,10 +115,7 @@ class TestBindTenantMatrix:
         assert exc.value.status_code == 403
 
     def test_header_trust_is_explicit_dev_opt_out(self):
-        assert (
-            bind_tenant(None, "tenant-a", token_present=False, enforced=False)
-            == "tenant-a"
-        )
+        assert bind_tenant(None, "tenant-a", token_present=False, enforced=False) == "tenant-a"
 
     def test_no_identity_at_all_resolves_to_none(self):
         assert bind_tenant(None, None, False, True) is None
@@ -264,10 +247,7 @@ class TestGetTenantIdBinding:
         assert exc.value.status_code == 403
 
     def test_dev_opt_out_keeps_header_convention(self, disabled):
-        assert (
-            get_tenant_id(FakeRequest({"X-Tenant-ID": "from-request"}))
-            == "from-request"
-        )
+        assert get_tenant_id(FakeRequest({"X-Tenant-ID": "from-request"})) == "from-request"
 
     def test_dev_opt_out_falls_back_to_context(self, disabled):
         tenant_id_var.set("from-context")

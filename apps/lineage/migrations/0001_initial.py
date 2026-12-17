@@ -7,7 +7,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = []
@@ -248,9 +247,7 @@ class Migration(migrations.Migration):
                 ],
                 "constraints": [
                     models.CheckConstraint(
-                        condition=models.Q(
-                            ("source", models.F("target")), _negated=True
-                        ),
+                        condition=models.Q(("source", models.F("target")), _negated=True),
                         name="lineage_edge_not_self",
                     ),
                     models.UniqueConstraint(

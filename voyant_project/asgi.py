@@ -31,9 +31,9 @@ all_websocket_urlpatterns = core_ws_urls + [
     path("ws/scraper/visual/", ScraperConsumer.as_asgi()),
 ]
 
-application = ProtocolTypeRouter({
-    "http": application,
-    "websocket": SessionMiddlewareStack(
-        URLRouter(all_websocket_urlpatterns)
-    ),
-})
+application = ProtocolTypeRouter(
+    {
+        "http": application,
+        "websocket": SessionMiddlewareStack(URLRouter(all_websocket_urlpatterns)),
+    }
+)

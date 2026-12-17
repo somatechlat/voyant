@@ -133,9 +133,7 @@ def update_feature_group(request, group_id: str, payload: dict[str, Any]):
     return {"id": str(group.id), "name": group.name, "status": "updated"}
 
 
-@features_router.delete(
-    "/groups/{group_id}", auth=require_permission("write:features")
-)
+@features_router.delete("/groups/{group_id}", auth=require_permission("write:features"))
 def delete_feature_group(request, group_id: str):
     """Delete a feature group and all its features."""
     tenant_id = get_tenant_id(request)
@@ -212,9 +210,11 @@ def create_feature(request, payload: dict[str, Any]):
 def get_feature(request, feature_id: str):
     """Get a single feature with its metadata."""
     tenant_id = get_tenant_id(request)
-    feature = Feature.objects.filter(id=feature_id, tenant_id=tenant_id).select_related(
-        "feature_group"
-    ).first()
+    feature = (
+        Feature.objects.filter(id=feature_id, tenant_id=tenant_id)
+        .select_related("feature_group")
+        .first()
+    )
     if not feature:
         raise HttpError(404, "Feature not found")
 

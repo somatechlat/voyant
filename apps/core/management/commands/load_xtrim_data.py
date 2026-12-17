@@ -132,9 +132,7 @@ class Command(BaseCommand):
 
         self.stdout.write("")
         self.stdout.write(
-            self.style.SUCCESS(
-                f"Done. {total_rows} total rows loaded into 4 XTRIM tables."
-            )
+            self.style.SUCCESS(f"Done. {total_rows} total rows loaded into 4 XTRIM tables.")
         )
         self.stdout.write(
             "Queryable via Trino: SELECT * FROM postgresql.public.xtrim_clientes LIMIT 10"

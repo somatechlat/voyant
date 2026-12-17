@@ -88,11 +88,7 @@ class TestOpenAPIv3:
         spec_data = {
             "openapi": "3.0.0",
             "info": {"title": "T", "version": "1.0"},
-            "components": {
-                "securitySchemes": {
-                    "bearer": {"type": "http", "scheme": "bearer"}
-                }
-            },
+            "components": {"securitySchemes": {"bearer": {"type": "http", "scheme": "bearer"}}},
             "paths": {},
         }
         result = parser.parse_spec(spec_data)
@@ -102,11 +98,7 @@ class TestOpenAPIv3:
         spec_data = {
             "openapi": "3.0.0",
             "info": {"title": "T", "version": "1.0"},
-            "components": {
-                "securitySchemes": {
-                    "oauth": {"type": "oauth2", "flows": {}}
-                }
-            },
+            "components": {"securitySchemes": {"oauth": {"type": "oauth2", "flows": {}}}},
             "paths": {},
         }
         result = parser.parse_spec(spec_data)

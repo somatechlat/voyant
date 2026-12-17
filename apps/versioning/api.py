@@ -205,9 +205,7 @@ def _ref_out(ref: DatasetRef) -> dict[str, Any]:
         "dataset": ref.dataset.name,
         "name": ref.name,
         "ref_type": ref.ref_type,
-        "head_snapshot_hash": (
-            ref.head_snapshot.content_hash if ref.head_snapshot else None
-        ),
+        "head_snapshot_hash": (ref.head_snapshot.content_hash if ref.head_snapshot else None),
         "created_by": ref.created_by,
         "created_at": ref.created_at,
     }
@@ -323,14 +321,15 @@ def create_ref(request, payload: RefIn):
     """
     tenant_id = _tenant_id(request)
     if payload.initial_content is not None and payload.head_snapshot_hash is not None:
-        raise HttpError(
-            400, "give either initial_content or head_snapshot_hash, not both"
-        )
+        raise HttpError(400, "give either initial_content or head_snapshot_hash, not both")
     head: DatasetSnapshot | None = None
     if payload.head_snapshot_hash is not None:
         head = _snapshot_or_404(tenant_id, payload.head_snapshot_hash)
         if head.dataset.name != payload.dataset:
-            raise HttpError(404, f"snapshot {payload.head_snapshot_hash!r} is not in dataset {payload.dataset!r}")
+            raise HttpError(
+                404,
+                f"snapshot {payload.head_snapshot_hash!r} is not in dataset {payload.dataset!r}",
+            )
     if payload.initial_content is not None:
         dataset = _dataset_or_404(tenant_id, payload.dataset)
         store = SnapshotStore()
@@ -349,9 +348,7 @@ def create_ref(request, payload: RefIn):
         )
     if payload.ref_type == "hash":
         if head is None:
-            raise HttpError(
-                400, "a hash-style ref needs initial_content or head_snapshot_hash"
-            )
+            raise HttpError(400, "a hash-style ref needs initial_content or head_snapshot_hash")
         if payload.name != head.content_hash:
             raise HttpError(
                 400,
@@ -477,8 +474,7 @@ def _manifest_bindings(tenant_id: str, payload: ManifestIn) -> list[dict[str, An
         if (entry.ref is None) == (entry.snapshot_hash is None):
             raise HttpError(
                 400,
-                f"manifest entry for {entry.dataset!r} needs exactly one of "
-                "ref or snapshot_hash",
+                f"manifest entry for {entry.dataset!r} needs exactly one of ref or snapshot_hash",
             )
         if entry.ref is not None:
             snapshot = refs_api.resolve_ref(tenant_id, entry.dataset, entry.ref)
@@ -525,10 +521,7 @@ def create_manifest(request, payload: ManifestIn):
 @_map_errors
 def list_manifests(request):
     """List the caller's tenant's release manifests."""
-    manifests = (
-        ReleaseManifest.objects.for_tenant(_tenant_id(request))
-        .order_by("-created_at")
-    )
+    manifests = ReleaseManifest.objects.for_tenant(_tenant_id(request)).order_by("-created_at")
     return [_manifest_out(m) for m in manifests]
 
 
@@ -536,9 +529,7 @@ def list_manifests(request):
 @_map_errors
 def get_manifest(request, name: str):
     """Manifest detail; 404 outside the caller's tenant."""
-    manifest = (
-        ReleaseManifest.objects.for_tenant(_tenant_id(request)).filter(name=name).first()
-    )
+    manifest = ReleaseManifest.objects.for_tenant(_tenant_id(request)).filter(name=name).first()
     if manifest is None:
         raise HttpError(404, f"release manifest {name!r} does not exist in this tenant")
     return _manifest_out(manifest)
@@ -548,9 +539,7 @@ def get_manifest(request, name: str):
 @_map_errors
 def release_manifest(request, name: str):
     """Release a draft manifest — it becomes immutable."""
-    manifest = (
-        ReleaseManifest.objects.for_tenant(_tenant_id(request)).filter(name=name).first()
-    )
+    manifest = ReleaseManifest.objects.for_tenant(_tenant_id(request)).filter(name=name).first()
     if manifest is None:
         raise HttpError(404, f"release manifest {name!r} does not exist in this tenant")
     manifest.release()
@@ -561,9 +550,7 @@ def release_manifest(request, name: str):
 @_map_errors
 def merge_manifest(request, name: str):
     """Mark a released manifest merged (released -> merged)."""
-    manifest = (
-        ReleaseManifest.objects.for_tenant(_tenant_id(request)).filter(name=name).first()
-    )
+    manifest = ReleaseManifest.objects.for_tenant(_tenant_id(request)).filter(name=name).first()
     if manifest is None:
         raise HttpError(404, f"release manifest {name!r} does not exist in this tenant")
     manifest.merge()

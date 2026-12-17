@@ -87,9 +87,7 @@ class TestConnectSource:
         """connect_source must FAIL CLOSED on an empty response (no fabricated id)."""
         from apps.core.lib.errors import ExternalServiceError
 
-        with patch.object(
-            client, "_request", new_callable=AsyncMock, return_value={}
-        ):
+        with patch.object(client, "_request", new_callable=AsyncMock, return_value={}):
             with pytest.raises(ExternalServiceError, match="no source id"):
                 await client.connect_source(
                     workspace_id="ws-1",
@@ -107,9 +105,7 @@ class TestConnectSource:
             client,
             "_request",
             new_callable=AsyncMock,
-            side_effect=ExternalServiceError(
-                code="VYNT-6001", message="Airbyte HTTP error: 400"
-            ),
+            side_effect=ExternalServiceError(code="VYNT-6001", message="Airbyte HTTP error: 400"),
         ):
             with pytest.raises(ExternalServiceError, match="Airbyte HTTP error"):
                 await client.connect_source(
@@ -190,9 +186,7 @@ class TestProvisionDestination:
         """provision_destination must FAIL CLOSED on an empty response (no fabricated id)."""
         from apps.core.lib.errors import ExternalServiceError
 
-        with patch.object(
-            client, "_request", new_callable=AsyncMock, return_value={}
-        ):
+        with patch.object(client, "_request", new_callable=AsyncMock, return_value={}):
             with pytest.raises(ExternalServiceError, match="no destination id"):
                 await client.provision_destination(
                     workspace_id="ws-1",
@@ -212,9 +206,7 @@ class TestConvenienceFunctions:
 
         mock_result = {"source_id": "src-1", "status": "provisioned"}
 
-        with patch(
-            "apps.ingestion.lib.airbyte_client.get_airbyte_client"
-        ) as mock_get_client:
+        with patch("apps.ingestion.lib.airbyte_client.get_airbyte_client") as mock_get_client:
             mock_client = AsyncMock()
             mock_client.connect_source.return_value = mock_result
             mock_get_client.return_value = mock_client
@@ -236,9 +228,7 @@ class TestConvenienceFunctions:
 
         mock_result = {"destination_id": "dst-1", "status": "provisioned"}
 
-        with patch(
-            "apps.ingestion.lib.airbyte_client.get_airbyte_client"
-        ) as mock_get_client:
+        with patch("apps.ingestion.lib.airbyte_client.get_airbyte_client") as mock_get_client:
             mock_client = AsyncMock()
             mock_client.provision_destination.return_value = mock_result
             mock_get_client.return_value = mock_client

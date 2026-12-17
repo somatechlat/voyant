@@ -65,7 +65,9 @@ class UserInfo(Schema):
 
 def _keycloak_token(body: dict[str, str]) -> dict[str, Any]:
     """Exchange credentials for a Keycloak token."""
-    token_url = f"{settings.keycloak_url}/realms/{settings.keycloak_realm}/protocol/openid-connect/token"
+    token_url = (
+        f"{settings.keycloak_url}/realms/{settings.keycloak_realm}/protocol/openid-connect/token"
+    )
     try:
         with httpx.Client(timeout=10.0) as client:
             resp = client.post(token_url, data=body)

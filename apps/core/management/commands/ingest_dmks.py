@@ -12,9 +12,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand
 from django.db import connection
 
-DMKS_DB = Path(
-    "/Users/macbookpro201916i964gb1tb/Documents/Clientes/2026/DMKS/dkms_data.db"
-)
+DMKS_DB = Path("/Users/macbookpro201916i964gb1tb/Documents/Clientes/2026/DMKS/dkms_data.db")
 
 # Table mapping: pg_table -> (sqlite_table, limit_or_None)
 TABLES = [

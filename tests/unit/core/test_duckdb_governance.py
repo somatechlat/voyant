@@ -300,9 +300,7 @@ class TestRowFilterInjection:
         }
 
     def test_multiple_policies_combine_with_and(self, conn):
-        second = row_policy(
-            name="rls-2", filter_type="custom_sql", custom_sql="region = 'emea'"
-        )
+        second = row_policy(name="rls-2", filter_type="custom_sql", custom_sql="region = 'emea'")
         assert run_rls(conn, "SELECT id FROM orders", [row_policy(), second], []) == {(1,)}
 
     def test_security_policy_filter_expression(self, conn):
@@ -328,9 +326,7 @@ class TestRowFilterInjection:
         assert {tuple(r) for r in conn.execute(effective).fetchall()} == {(1,), (2,)}
 
     def test_pushdown_preserves_explicit_alias(self, conn):
-        effective = inject_row_filters(
-            "SELECT t.id FROM orders AS t", [row_policy()], [], "u1", ()
-        )
+        effective = inject_row_filters("SELECT t.id FROM orders AS t", [row_policy()], [], "u1", ())
         assert "FROM (SELECT * FROM orders WHERE (tenant_id = 'u1')) AS t" in effective
 
     def test_join_sources_each_get_their_filter(self, conn):
@@ -352,9 +348,7 @@ class TestRowFilterInjection:
 
     def test_aliased_comma_join_rejected(self):
         with pytest.raises(ValueError, match="Comma-separated"):
-            inject_row_filters(
-                "SELECT * FROM orders o, users u", [row_policy()], [], "u1", ()
-            )
+            inject_row_filters("SELECT * FROM orders o, users u", [row_policy()], [], "u1", ())
 
     def test_comma_join_without_policies_is_unchanged(self):
         sql = "SELECT * FROM orders, users"
@@ -521,8 +515,9 @@ class TestResultMasking:
             execution_time_ms=1,
             query_id=None,
         )
-        policy = cell_policy(column_name="owner", row_condition={"owner": "$viewer.id"},
-                            mask_value="[x]")
+        policy = cell_policy(
+            column_name="owner", row_condition={"owner": "$viewer.id"}, mask_value="[x]"
+        )
         own = apply_result_masking(
             result,
             viewer=Viewer(user_id="u1"),
@@ -641,9 +636,7 @@ class TestDjangoQueryPolicySource:
             def filter(self, **kwargs):
                 raise OSError("policy store down")
 
-        monkeypatch.setattr(
-            getattr(governance_models, model_name), "objects", ExplodingManager()
-        )
+        monkeypatch.setattr(getattr(governance_models, model_name), "objects", ExplodingManager())
         with pytest.raises(PolicyStoreError) as excinfo:
             getattr(DjangoQueryPolicySource(), method)("t1")
         assert isinstance(excinfo.value.__cause__, OSError)

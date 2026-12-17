@@ -80,8 +80,12 @@ class TestDomainCredibilityDBScore:
     def test_score_range(self, db):
         """All scores should be in [0, 1]."""
         urls = [
-            "https://arxiv.org", "https://cdc.gov", "https://reuters.com",
-            "https://reddit.com", "https://unknown.xyz", "https://mit.edu",
+            "https://arxiv.org",
+            "https://cdc.gov",
+            "https://reuters.com",
+            "https://reddit.com",
+            "https://unknown.xyz",
+            "https://mit.edu",
         ]
         for url in urls:
             score = db.score(url)

@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("capsules", "0002_capsuleinstance_artifacts_capsuleinstance_results"),
     ]

@@ -64,17 +64,13 @@ class TestParameterMapping:
 
     def test_parameter_keys_uppercased(self):
         parameters = {"model_type": "arima", "max_iter": "100"}
-        environment = {
-            f"SANDBOX_PARAM_{k.upper()}": str(v) for k, v in parameters.items()
-        }
+        environment = {f"SANDBOX_PARAM_{k.upper()}": str(v) for k, v in parameters.items()}
         assert environment["SANDBOX_PARAM_MODEL_TYPE"] == "arima"
         assert environment["SANDBOX_PARAM_MAX_ITER"] == "100"
 
     def test_empty_parameters(self):
         parameters: dict = {}
-        environment = {
-            f"SANDBOX_PARAM_{k.upper()}": str(v) for k, v in parameters.items()
-        }
+        environment = {f"SANDBOX_PARAM_{k.upper()}": str(v) for k, v in parameters.items()}
         assert environment == {}
 
     def test_output_uri_construction(self):

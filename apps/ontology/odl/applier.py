@@ -220,9 +220,7 @@ class OntologyApplier:
     def _converge(self, row: Any, fields: dict[str, Any], version: int) -> list[str]:
         """Write *fields* into *row* if needed; returns changed field names."""
         changed = [
-            name
-            for name, value in fields.items()
-            if not _json_eq(getattr(row, name), value)
+            name for name, value in fields.items() if not _json_eq(getattr(row, name), value)
         ]
         update_fields = list(changed)
         # Auto schema versioning only where the runtime store has a version
@@ -354,8 +352,7 @@ class OntologyApplier:
                 )[0]
             )
         entries.extend(
-            DiffEntry("properties", f"{object_type.id}.{name}", EXTRA)
-            for name in sorted(prop_rows)
+            DiffEntry("properties", f"{object_type.id}.{name}", EXTRA) for name in sorted(prop_rows)
         )
         return entries
 
@@ -404,12 +401,8 @@ class OntologyApplier:
                 {
                     "name": interface.id,
                     "description": interface.description,
-                    "required_properties": _interface_props_doc(
-                        interface.required_properties
-                    ),
-                    "optional_properties": _interface_props_doc(
-                        interface.optional_properties
-                    ),
+                    "required_properties": _interface_props_doc(interface.required_properties),
+                    "optional_properties": _interface_props_doc(interface.optional_properties),
                 },
                 interface.version,
             )
@@ -420,15 +413,11 @@ class OntologyApplier:
                 row.implementing_types.set(member_ids)
                 fields_changed.append("members")
             if entry.change == UPDATED or (entry.change == UNCHANGED and fields_changed):
-                entry = DiffEntry(
-                    "interfaces", interface.id, UPDATED, tuple(fields_changed)
-                )
+                entry = DiffEntry("interfaces", interface.id, UPDATED, tuple(fields_changed))
             entries.append(entry)
         return entries + self._extra_entries("interfaces", rows)
 
-    def _member_ids(
-        self, interface: InterfaceDef, object_rows: dict[str, Any]
-    ) -> list[Any]:
+    def _member_ids(self, interface: InterfaceDef, object_rows: dict[str, Any]) -> list[Any]:
         member_ids = []
         for member in interface.members:
             member_row = object_rows.get(member)

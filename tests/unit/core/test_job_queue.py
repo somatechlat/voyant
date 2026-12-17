@@ -28,7 +28,9 @@ def queue():
 class TestQueuedJob:
     def test_creation(self):
         job = QueuedJob(
-            job_id="j1", tenant_id="t1", job_type="analyze",
+            job_id="j1",
+            tenant_id="t1",
+            job_type="analyze",
         )
         assert job.job_id == "j1"
         assert job.tenant_id == "t1"
@@ -48,8 +50,11 @@ class TestQueuedJob:
 
     def test_from_dict_roundtrip(self):
         job = QueuedJob(
-            job_id="j1", tenant_id="t1", job_type="analyze",
-            priority=5, metadata={"key": "val"},
+            job_id="j1",
+            tenant_id="t1",
+            job_type="analyze",
+            priority=5,
+            metadata={"key": "val"},
         )
         d = job.to_dict()
         restored = QueuedJob.from_dict(d)

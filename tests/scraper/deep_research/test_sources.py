@@ -66,7 +66,7 @@ class TestSearXNGClient:
 
     @pytest.mark.asyncio
     async def test_search_unexpected_shape_raises(self, http_server):
-        with http_server(200, b'[1, 2, 3]') as (base_url, _):
+        with http_server(200, b"[1, 2, 3]") as (base_url, _):
             client = SearXNGClient(base_url=base_url)
             with pytest.raises(SearchSourceError, match="shape"):
                 await client.search("test query", max_results=5)

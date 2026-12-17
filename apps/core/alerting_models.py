@@ -241,7 +241,4 @@ class AlertNotification(TenantModel, UUIDModel):
         """Mark this notification as resolved."""
         self.status = self.Status.RESOLVED
         self.resolved_at = timezone.now()
-        self.save(
-            update_fields=["status", "resolved_at", "updated_at"]
-        )
-
+        self.save(update_fields=["status", "resolved_at", "updated_at"])

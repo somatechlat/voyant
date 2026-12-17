@@ -136,9 +136,7 @@ class WebhookService:
             tenant_id=webhook.tenant_id,
         )
 
-    def _attempt_delivery(
-        self, webhook: Webhook, delivery: WebhookDelivery
-    ) -> None:
+    def _attempt_delivery(self, webhook: Webhook, delivery: WebhookDelivery) -> None:
         """Attempt to deliver the webhook payload with retries and backoff."""
         retry_cfg = webhook.retry_policy or _DEFAULT_RETRY_POLICY
         max_retries = retry_cfg.get("max_retries", 3)
@@ -186,7 +184,7 @@ class WebhookService:
 
             # Exponential backoff before next retry
             if attempt < max_retries - 1:
-                backoff = initial_backoff * (backoff_multiplier ** attempt)
+                backoff = initial_backoff * (backoff_multiplier**attempt)
                 time.sleep(min(backoff, 30))  # Cap at 30 seconds
         else:
             # All retries exhausted
@@ -229,9 +227,7 @@ class WebhookService:
         ).hexdigest()
 
     @staticmethod
-    def _send(
-        webhook: Webhook, delivery: WebhookDelivery
-    ) -> tuple[int, str]:
+    def _send(webhook: Webhook, delivery: WebhookDelivery) -> tuple[int, str]:
         """Send the HTTP POST to the webhook URL.
 
         Returns (status_code, error_message).

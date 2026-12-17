@@ -121,6 +121,7 @@ def create_branch(request, payload: CreateBranchIn):
         )
     except ValueError as exc:
         from ninja.errors import HttpError
+
         raise HttpError(400, str(exc))
 
 
@@ -134,6 +135,7 @@ def get_branch(request, branch_name: str):
         return branch.to_dict()
     except ValueError as exc:
         from ninja.errors import HttpError
+
         raise HttpError(404, str(exc))
 
 
@@ -147,6 +149,7 @@ def apply_branch_change(request, branch_name: str, payload: ApplyBranchChangeIn)
         return {"status": "ok", "branch": branch_name, "change_type": payload.change_type}
     except ValueError as exc:
         from ninja.errors import HttpError
+
         raise HttpError(400, str(exc))
 
 
@@ -160,6 +163,7 @@ def merge_branch(request, branch_name: str):
         return result.to_dict()
     except ValueError as exc:
         from ninja.errors import HttpError
+
         raise HttpError(400, str(exc))
 
 
@@ -182,6 +186,7 @@ def delete_branch(request, branch_name: str):
         return {"status": "abandoned", "branch": branch_name}
     except ValueError as exc:
         from ninja.errors import HttpError
+
         raise HttpError(400, str(exc))
 
 
@@ -238,6 +243,7 @@ def get_scenario(request, scenario_id: str):
         return scenario.to_dict()
     except ValueError as exc:
         from ninja.errors import HttpError
+
         raise HttpError(404, str(exc))
 
 
@@ -251,6 +257,7 @@ def apply_scenario_change(request, scenario_id: str, payload: ApplyScenarioChang
         return {"status": "ok", "scenario": scenario_id, "change_type": payload.change_type}
     except ValueError as exc:
         from ninja.errors import HttpError
+
         raise HttpError(400, str(exc))
 
 
@@ -264,6 +271,7 @@ def compare_scenario(request, scenario_id: str):
         return comparison.to_dict()
     except ValueError as exc:
         from ninja.errors import HttpError
+
         raise HttpError(404, str(exc))
 
 
@@ -277,6 +285,7 @@ def merge_scenario(request, scenario_id: str):
         return result.to_dict()
     except ValueError as exc:
         from ninja.errors import HttpError
+
         raise HttpError(400, str(exc))
 
 
@@ -290,4 +299,5 @@ def delete_scenario(request, scenario_id: str):
         return {"status": "deleted", "scenario": scenario_id}
     except ValueError as exc:
         from ninja.errors import HttpError
+
         raise HttpError(400, str(exc))

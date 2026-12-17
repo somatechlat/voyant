@@ -205,9 +205,7 @@ class Query(graphene.ObjectType):
         except RegisteredModel.DoesNotExist:
             return None
 
-    def resolve_data_contracts(
-        self, info: Any, status: str | None = None
-    ) -> Any:
+    def resolve_data_contracts(self, info: Any, status: str | None = None) -> Any:
         qs = DataContract.objects.all()
         if status:
             qs = qs.filter(status=status)
@@ -222,5 +220,3 @@ class Query(graphene.ObjectType):
         if tenant_id:
             qs = qs.filter(tenant_id=tenant_id)
         return qs
-
-

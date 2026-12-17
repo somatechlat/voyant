@@ -154,17 +154,13 @@ class TestNumericRange:
 
 class TestNumericTolerance:
     def test_pass_absolute(self):
-        outcome = run_eval(
-            "numeric_tolerance", 3.14, expected=3.0, params={"tolerance": 0.2}
-        )
+        outcome = run_eval("numeric_tolerance", 3.14, expected=3.0, params={"tolerance": 0.2})
         assert outcome.score == 1.0 and outcome.passed is True
         assert outcome.details["abs_error"] == pytest.approx(0.14)
         assert outcome.details["allowed_error"] == pytest.approx(0.2)
 
     def test_fail_absolute(self):
-        outcome = run_eval(
-            "numeric_tolerance", 3.5, expected=3.0, params={"tolerance": 0.2}
-        )
+        outcome = run_eval("numeric_tolerance", 3.5, expected=3.0, params={"tolerance": 0.2})
         assert outcome.score == 0.0 and outcome.passed is False
 
     def test_params_expected_overrides_case_expected(self):
@@ -283,31 +279,23 @@ class TestLevenshtein:
         assert levenshtein_distance("same", "same") == 0
 
     def test_pass_max_distance(self):
-        outcome = run_eval(
-            "levenshtein", "hallo", expected="hello", params={"max_distance": 1}
-        )
+        outcome = run_eval("levenshtein", "hallo", expected="hello", params={"max_distance": 1})
         assert outcome.passed is True
         assert outcome.details["distance"] == 1
         assert outcome.score == pytest.approx(1 - 1 / 5)
 
     def test_fail_max_distance(self):
-        outcome = run_eval(
-            "levenshtein", "hallo", expected="hello", params={"max_distance": 0}
-        )
+        outcome = run_eval("levenshtein", "hallo", expected="hello", params={"max_distance": 0})
         assert outcome.passed is False
         assert outcome.score == pytest.approx(0.8)
 
     def test_pass_min_similarity(self):
-        outcome = run_eval(
-            "levenshtein", "abcd", expected="abce", params={"min_similarity": 0.7}
-        )
+        outcome = run_eval("levenshtein", "abcd", expected="abce", params={"min_similarity": 0.7})
         assert outcome.passed is True
         assert outcome.score == pytest.approx(0.75)
 
     def test_fail_min_similarity(self):
-        outcome = run_eval(
-            "levenshtein", "abcd", expected="abce", params={"min_similarity": 0.9}
-        )
+        outcome = run_eval("levenshtein", "abcd", expected="abce", params={"min_similarity": 0.9})
         assert outcome.passed is False
 
     def test_both_thresholds_must_hold(self):

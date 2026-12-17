@@ -6,7 +6,6 @@ validation, unknown field rejection, and partial-update mode.
 Pure logic — no DB, no services.
 """
 
-
 from apps.ontology.models import PropertyType
 from apps.ontology.validators import ValidationError, validate_properties
 
@@ -320,30 +319,22 @@ class TestRuleValidation:
         assert any(e["code"] == "max" for e in errs)
 
     def test_min_length_pass(self):
-        defs = [
-            _PropDef("name", PropertyType.STRING, validation_rules={"min_length": 3})
-        ]
+        defs = [_PropDef("name", PropertyType.STRING, validation_rules={"min_length": 3})]
         norm, errs = validate_properties({"name": "abc"}, defs)
         assert errs == []
 
     def test_min_length_fail(self):
-        defs = [
-            _PropDef("name", PropertyType.STRING, validation_rules={"min_length": 3})
-        ]
+        defs = [_PropDef("name", PropertyType.STRING, validation_rules={"min_length": 3})]
         _, errs = validate_properties({"name": "ab"}, defs)
         assert any(e["code"] == "min_length" for e in errs)
 
     def test_max_length_pass(self):
-        defs = [
-            _PropDef("code", PropertyType.STRING, validation_rules={"max_length": 5})
-        ]
+        defs = [_PropDef("code", PropertyType.STRING, validation_rules={"max_length": 5})]
         norm, errs = validate_properties({"code": "ABCDE"}, defs)
         assert errs == []
 
     def test_max_length_fail(self):
-        defs = [
-            _PropDef("code", PropertyType.STRING, validation_rules={"max_length": 5})
-        ]
+        defs = [_PropDef("code", PropertyType.STRING, validation_rules={"max_length": 5})]
         _, errs = validate_properties({"code": "ABCDEF"}, defs)
         assert any(e["code"] == "max_length" for e in errs)
 

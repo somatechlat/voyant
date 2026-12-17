@@ -16,9 +16,7 @@ import pytest
 from tests.ac_registry.ac_support import (
     annex_ac_records,
     concat_apps,
-    concat_dashboard,
     concat_named,
-    read_source,
 )
 
 ANNEX = dict(annex_ac_records("docs/design/screens/21-data-sharing-marketplace.md"))
@@ -26,7 +24,7 @@ ANNEX = dict(annex_ac_records("docs/design/screens/21-data-sharing-marketplace.m
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the share cards render nowhere',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the share cards render nowhere",
 )
 def test_ac_21_001_share_cards_render_consumer_objects_masking():
     """AC-21-001 — verbatim obligation of ANNEX["AC-21-001"].
@@ -35,13 +33,14 @@ def test_ac_21_001_share_cards_render_consumer_objects_masking():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'region = Sierra' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-21-001: the criterion surface must render 'region = Sierra' — it does not")
+    assert "region = Sierra" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-21-001: the criterion surface must render 'region = Sierra' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the policy-trace inspector renders nowhere',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the policy-trace inspector renders nowhere",
 )
 def test_ac_21_002_the_inspector_policy_trace_shows_pii_finance():
     """AC-21-002 — verbatim obligation of ANNEX["AC-21-002"].
@@ -50,13 +49,14 @@ def test_ac_21_002_the_inspector_policy_trace_shows_pii_finance():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'pii.finance' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-21-002: the criterion surface must render 'pii.finance' — it does not")
+    assert "pii.finance" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-21-002: the criterion surface must render 'pii.finance' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the clean-room aggregate-only outputs render nowhere',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the clean-room aggregate-only outputs render nowhere",
 )
 def test_ac_21_003_clean_room_outputs_render_aggregate_only_res():
     """AC-21-003 — verbatim obligation of ANNEX["AC-21-003"].
@@ -65,13 +65,14 @@ def test_ac_21_003_clean_room_outputs_render_aggregate_only_res():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'k-anonymity' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-21-003: the criterion surface must render 'k-anonymity' — it does not")
+    assert "k-anonymity" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-21-003: the criterion surface must render 'k-anonymity' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the marketplace `Install` card wiring is unproven',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the marketplace `Install` card wiring is unproven",
 )
 def test_ac_21_004_install_opens_the_07_grant_request_flow():
     """AC-21-004 — verbatim obligation of ANNEX["AC-21-004"].
@@ -80,13 +81,14 @@ def test_ac_21_004_install_opens_the_07_grant_request_flow():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'Install' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-21-004: the criterion surface must render 'Install' — it does not")
+    assert "Install" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-21-004: the criterion surface must render 'Install' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the `Usage`/`Audit` surfaces render nowhere',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the `Usage`/`Audit` surfaces render nowhere",
 )
 def test_ac_21_005_every_consumer_read_appears_in_usage_audit():
     """AC-21-005 — verbatim obligation of ANNEX["AC-21-005"].
@@ -95,13 +97,14 @@ def test_ac_21_005_every_consumer_read_appears_in_usage_audit():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'Usage' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-21-005: the criterion surface must render 'Usage' — it does not")
+    assert "Usage" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-21-005: the criterion surface must render 'Usage' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the `Revoke`/`Publish capsule`/credential-issuance human-only law renders nowhere',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the `Revoke`/`Publish capsule`/credential-issuance human-only law renders nowhere",
 )
 def test_ac_21_006_revoke_publish_capsule_and_consumer_credenti():
     """AC-21-006 — verbatim obligation of ANNEX["AC-21-006"].
@@ -110,13 +113,14 @@ def test_ac_21_006_revoke_publish_capsule_and_consumer_credenti():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'Publish capsule' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-21-006: the criterion surface must render 'Publish capsule' — it does not")
+    assert "Publish capsule" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-21-006: the criterion surface must render 'Publish capsule' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the draft-time masking/expiry rejection renders nowhere',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the draft-time masking/expiry rejection renders nowhere",
 )
 def test_ac_21_007_an_agent_draft_without_masking_rules_or():
     """AC-21-007 — verbatim obligation of ANNEX["AC-21-007"].
@@ -125,13 +129,14 @@ def test_ac_21_007_an_agent_draft_without_masking_rules_or():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'masking rules' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-21-007: the criterion surface must render 'masking rules' — it does not")
+    assert "masking rules" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-21-007: the criterion surface must render 'masking rules' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: the cell marks the surface `spec-only · gap` (21 §10 — Every binding below is `spec-only · gap` unless a verified anchor is named; No share, clean-room or marketplace-catalog router exists in the mounted inventory today)',
+    reason="spec-only · gap: the cell marks the surface `spec-only · gap` (21 §10 — Every binding below is `spec-only · gap` unless a verified anchor is named; No share, clean-room or marketplace-catalog router exists in the mounted inventory today)",
 )
 def test_ac_21_008_every_share_clean_room_marketplace_binding_r():
     """AC-21-008 — verbatim obligation of ANNEX["AC-21-008"].
@@ -140,13 +145,14 @@ def test_ac_21_008_every_share_clean_room_marketplace_binding_r():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'spec-only · gap' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-21-008: the criterion surface must render 'spec-only · gap' — it does not")
+    assert "spec-only · gap" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-21-008: the criterion surface must render 'spec-only · gap' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the DRAFT→LIVE→REVOKED transition affordances render nowhere',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the DRAFT→LIVE→REVOKED transition affordances render nowhere",
 )
 def test_ac_21_009_draft_live_live_revoked_and_draft_deletion():
     """AC-21-009 — verbatim obligation of ANNEX["AC-21-009"].
@@ -155,13 +161,14 @@ def test_ac_21_009_draft_live_live_revoked_and_draft_deletion():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'DRAFT' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-21-009: the criterion surface must render 'DRAFT' — it does not")
+    assert "DRAFT" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-21-009: the criterion surface must render 'DRAFT' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the `unknown`-when-feed-missing KPI law renders nowhere',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the `unknown`-when-feed-missing KPI law renders nowhere",
 )
 def test_ac_21_010_kpis_render_unknown_never_0_never_ok():
     """AC-21-010 — verbatim obligation of ANNEX["AC-21-010"].
@@ -170,13 +177,14 @@ def test_ac_21_010_kpis_render_unknown_never_0_never_ok():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'breaches 90d' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-21-010: the criterion surface must render 'breaches 90d' — it does not")
+    assert "breaches 90d" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-21-010: the criterion surface must render 'breaches 90d' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the share-publish/revoke/install REJECT-SELF approvals render nowhere (the REJECT-SELF machinery itself is proven under AC-14-003/AC-07-003)',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the share-publish/revoke/install REJECT-SELF approvals render nowhere (the REJECT-SELF machinery itself is proven under AC-14-003/AC-07-003)",
 )
 def test_ac_21_011_reject_self_is_enforced_twice_on_share():
     """AC-21-011 — verbatim obligation of ANNEX["AC-21-011"].
@@ -185,13 +193,14 @@ def test_ac_21_011_reject_self_is_enforced_twice_on_share():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'REJECT-SELF' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-21-011: the criterion surface must render 'REJECT-SELF' — it does not")
+    assert "REJECT-SELF" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-21-011: the criterion surface must render 'REJECT-SELF' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the nine-state matrix renders nowhere',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the nine-state matrix renders nowhere",
 )
 def test_ac_21_012_all_nine_states_6_render_per_spec():
     """AC-21-012 — verbatim obligation of ANNEX["AC-21-012"].
@@ -200,13 +209,14 @@ def test_ac_21_012_all_nine_states_6_render_per_spec():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'stale' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-21-012: the criterion surface must render 'stale' — it does not")
+    assert "stale" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-21-012: the criterion surface must render 'stale' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the interop panel renders nowhere',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the interop panel renders nowhere",
 )
 def test_ac_21_901_the_interop_panel_renders_decision_connect_s():
     """AC-21-901 — verbatim obligation of ANNEX["AC-21-901"].
@@ -215,13 +225,14 @@ def test_ac_21_901_the_interop_panel_renders_decision_connect_s():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'interop-export' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-21-901: the criterion surface must render 'interop-export' — it does not")
+    assert "interop-export" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-21-901: the criterion surface must render 'interop-export' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: the cell marks the surface `spec-only · gap` (21 §10 — Every binding below is `spec-only · gap` unless a verified anchor is named; No share, clean-room or marketplace-catalog router exists in the mounted inventory today)',
+    reason="spec-only · gap: the cell marks the surface `spec-only · gap` (21 §10 — Every binding below is `spec-only · gap` unless a verified anchor is named; No share, clean-room or marketplace-catalog router exists in the mounted inventory today)",
 )
 def test_ac_21_902_the_open_protocol_decision_gate_is_human():
     """AC-21-902 — verbatim obligation of ANNEX["AC-21-902"].
@@ -230,13 +241,14 @@ def test_ac_21_902_the_open_protocol_decision_gate_is_human():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'spec-only · gap' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-21-902: the criterion surface must render 'spec-only · gap' — it does not")
+    assert "spec-only · gap" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-21-902: the criterion surface must render 'spec-only · gap' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the Partner Connect provisioning surface renders nowhere',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the Partner Connect provisioning surface renders nowhere",
 )
 def test_ac_21_903_partner_connect_provisioning_is_human_only_t():
     """AC-21-903 — verbatim obligation of ANNEX["AC-21-903"].
@@ -245,13 +257,14 @@ def test_ac_21_903_partner_connect_provisioning_is_human_only_t():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'Partner Connect' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-21-903: the criterion surface must render 'Partner Connect' — it does not")
+    assert "Partner Connect" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-21-903: the criterion surface must render 'Partner Connect' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: the cell marks the surface `spec-only · gap` (21 §10 — Every binding below is `spec-only · gap` unless a verified anchor is named; No share, clean-room or marketplace-catalog router exists in the mounted inventory today)',
+    reason="spec-only · gap: the cell marks the surface `spec-only · gap` (21 §10 — Every binding below is `spec-only · gap` unless a verified anchor is named; No share, clean-room or marketplace-catalog router exists in the mounted inventory today)",
 )
 def test_ac_06f_001_every_marketplace_surface_renders_its_honest():
     """AC-06F-001 — verbatim obligation of ANNEX["AC-06F-001"].
@@ -260,13 +273,14 @@ def test_ac_06f_001_every_marketplace_surface_renders_its_honest():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'spec-only · gap' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-06F-001: the criterion surface must render 'spec-only · gap' — it does not")
+    assert "spec-only · gap" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-06F-001: the criterion surface must render 'spec-only · gap' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the `pending publish` draft lane renders nowhere',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the `pending publish` draft lane renders nowhere",
 )
 def test_ac_06f_003_an_agent_drafted_package_lands_as_pending():
     """AC-06F-003 — verbatim obligation of ANNEX["AC-06F-003"].
@@ -275,28 +289,30 @@ def test_ac_06f_003_an_agent_drafted_package_lands_as_pending():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'pending publish' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-06F-003: the criterion surface must render 'pending publish' — it does not")
+    assert "pending publish" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-06F-003: the criterion surface must render 'pending publish' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: the REST panel + the `/v1/scrape/start|status|result` curl legs ship nowhere as routes (`scrape/start` exists only in a scheduler docstring — `apps/scraper/scheduler/runner.py` — and `scrape/result` nowhere; verified 2026-12-16); the JWT↔tenant 403-card demo is the shared hard-denial contract (AC-00-002)',
+    reason="not-implemented · milestone M7 · PKG-X: the REST panel + the `/v1/scrape/start|status|result` curl legs ship nowhere as routes (`scrape/start` exists only in a scheduler docstring — `apps/scraper/scheduler/runner.py` — and `scrape/result` nowhere; verified 2026-12-16); the JWT↔tenant 403-card demo is the shared hard-denial contract (AC-00-002)",
 )
 def test_ac_06f_005_the_rest_panel_s_curl_works_against():
-    """AC-06F-005 — verbatim obligation of ANNEX["AC-06F-005"].
+    r"""AC-06F-005 — verbatim obligation of ANNEX["AC-06F-005"].
 
     The REST panel's `curl` works against `/v1/scrape/start\|status\|result` with Bearer auth + `X-Tenant-ID`; docs/UI show token **names** only, and a JWT↔tenant mismatch demonstrates the 403 card.
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert '/scrape/result' in concat_apps(), (
-        f"AC-06F-005: the criterion surface must render '/scrape/result' — it does not")
+    assert "/scrape/result" in concat_apps(), (
+        "AC-06F-005: the criterion surface must render '/scrape/result' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: the cell marks the surface `spec-only · gap` (21 §10 — Every binding below is `spec-only · gap` unless a verified anchor is named; No share, clean-room or marketplace-catalog router exists in the mounted inventory today)',
+    reason="spec-only · gap: the cell marks the surface `spec-only · gap` (21 §10 — Every binding below is `spec-only · gap` unless a verified anchor is named; No share, clean-room or marketplace-catalog router exists in the mounted inventory today)",
 )
 def test_ac_06f_006_the_export_form_offers_json_csv_excel():
     """AC-06F-006 — verbatim obligation of ANNEX["AC-06F-006"].
@@ -305,13 +321,14 @@ def test_ac_06f_006_the_export_form_offers_json_csv_excel():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'Parquet' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-06F-006: the criterion surface must render 'Parquet' — it does not")
+    assert "Parquet" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-06F-006: the criterion surface must render 'Parquet' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the lineage-edge + receipt links and the `not recorded` chip render nowhere',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the lineage-edge + receipt links and the `not recorded` chip render nowhere",
 )
 def test_ac_06f_007_every_app_and_export_row_links_its():
     """AC-06F-007 — verbatim obligation of ANNEX["AC-06F-007"].
@@ -320,13 +337,14 @@ def test_ac_06f_007_every_app_and_export_row_links_its():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'not recorded' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-06F-007: the criterion surface must render 'not recorded' — it does not")
+    assert "not recorded" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-06F-007: the criterion surface must render 'not recorded' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the `Install` → `grant pending` → `execute:tool:<name>` flow renders nowhere',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the `Install` → `grant pending` → `execute:tool:<name>` flow renders nowhere",
 )
 def test_ac_06f_002_clicking_install_creates_a_grant_request_ren():
     """AC-06F-002 — verbatim obligation of ANNEX["AC-06F-002"].
@@ -335,13 +353,14 @@ def test_ac_06f_002_clicking_install_creates_a_grant_request_ren():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'execute:tool:' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-06F-002: the criterion surface must render 'execute:tool:' — it does not")
+    assert "execute:tool:" in concat_named("marketplace", "share", "clean-room", "interop"), (
+        "AC-06F-002: the criterion surface must render 'execute:tool:' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the fail-closed banner + install/grant/MCP-call denies render nowhere on marketplace surfaces (the O-44 banner law itself is proven under AC-00-003)',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the fail-closed banner + install/grant/MCP-call denies render nowhere on marketplace surfaces (the O-44 banner law itself is proven under AC-00-003)",
 )
 def test_ac_06f_008_policy_store_outage_renders_the_fail_closed():
     """AC-06F-008 — verbatim obligation of ANNEX["AC-06F-008"].
@@ -350,13 +369,14 @@ def test_ac_06f_008_policy_store_outage_renders_the_fail_closed():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'data-voyant-unverified' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-06F-008: the criterion surface must render 'data-voyant-unverified' — it does not")
+    assert "data-voyant-unverified" in concat_named(
+        "marketplace", "share", "clean-room", "interop"
+    ), "AC-06F-008: the criterion surface must render 'data-voyant-unverified' — it does not"
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the typed confirmation + cascade preview + `receipts are retained` render nowhere',
+    reason="not-implemented · milestone M7 · PKG-X: no share/clean-room/marketplace-catalog router exists in the mounted inventory (21 §10, verified 2026-12-16) — the typed confirmation + cascade preview + `receipts are retained` render nowhere",
 )
 def test_ac_06f_010_uninstall_revoke_shows_typed_confirmation_ca():
     """AC-06F-010 — verbatim obligation of ANNEX["AC-06F-010"].
@@ -365,6 +385,6 @@ def test_ac_06f_010_uninstall_revoke_shows_typed_confirmation_ca():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'receipts are retained' in concat_named('marketplace', 'share', 'clean-room', 'interop'), (
-        f"AC-06F-010: the criterion surface must render 'receipts are retained' — it does not")
-
+    assert "receipts are retained" in concat_named(
+        "marketplace", "share", "clean-room", "interop"
+    ), "AC-06F-010: the criterion surface must render 'receipts are retained' — it does not"

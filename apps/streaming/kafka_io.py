@@ -224,8 +224,7 @@ def produce_events(
 
     if delivery_errors:
         raise StreamingIOError(
-            f"{len(delivery_errors)} event(s) failed delivery to '{topic}': "
-            f"{delivery_errors[0]}"
+            f"{len(delivery_errors)} event(s) failed delivery to '{topic}': {delivery_errors[0]}"
         )
     logger.info("Produced %d event(s) to Kafka topic '%s'", delivered, topic)
     return delivered

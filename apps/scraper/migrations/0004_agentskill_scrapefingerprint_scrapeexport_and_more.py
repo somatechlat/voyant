@@ -115,9 +115,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "user_agent",
-                    models.TextField(
-                        help_text="User-Agent string for the browser context"
-                    ),
+                    models.TextField(help_text="User-Agent string for the browser context"),
                 ),
                 (
                     "viewport_width",
@@ -279,9 +277,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "endpoints",
-                    models.JSONField(
-                        default=list, help_text="List of proxy gateway URLs"
-                    ),
+                    models.JSONField(default=list, help_text="List of proxy gateway URLs"),
                 ),
                 (
                     "rotation_strategy",
@@ -587,9 +583,7 @@ class Migration(migrations.Migration):
                         fields=["status", "-created_at"],
                         name="voyant_scra_status_ed4c9a_idx",
                     ),
-                    models.Index(
-                        fields=["trace_id"], name="voyant_scra_trace_i_812523_idx"
-                    ),
+                    models.Index(fields=["trace_id"], name="voyant_scra_trace_i_812523_idx"),
                 ],
             },
         ),

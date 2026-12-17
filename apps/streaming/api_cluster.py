@@ -314,11 +314,7 @@ def get_job_metrics(
     """
     from apps.streaming.flink_client import FlinkClient
 
-    names = (
-        [n.strip() for n in metric_names.split(",") if n.strip()]
-        if metric_names
-        else None
-    )
+    names = [n.strip() for n in metric_names.split(",") if n.strip()] if metric_names else None
     try:
         client = FlinkClient()
         metrics = client.get_aggregated_job_metrics(job_id, names)

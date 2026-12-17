@@ -147,8 +147,11 @@ class TestEventSchema:
 
     def test_deprecated_schema(self):
         schema = EventSchema(
-            name="old.event", version="1.0.0", fields=[],
-            deprecated=True, deprecation_message="Use new.event instead",
+            name="old.event",
+            version="1.0.0",
+            fields=[],
+            deprecated=True,
+            deprecation_message="Use new.event instead",
         )
         assert schema.deprecated is True
         assert schema.deprecation_message == "Use new.event instead"
@@ -181,7 +184,8 @@ class TestSchemaRegistry:
     def test_overwrite_same_version(self, sample_schema):
         register_schema(sample_schema)
         new_schema = EventSchema(
-            name="test.event", version="1.0.0",
+            name="test.event",
+            version="1.0.0",
             fields=[FieldSpec("x", FieldType.STRING)],
         )
         register_schema(new_schema)
@@ -245,14 +249,17 @@ class TestVersionComparison:
 class TestValidateEvent:
     def test_valid_event(self, sample_schema):
         register_schema(sample_schema)
-        result = validate_event("test.event", {
-            "id": "abc",
-            "count": 5,
-            "score": 3.14,
-            "active": True,
-            "tags": ["a", "b"],
-            "meta": {"key": "val"},
-        })
+        result = validate_event(
+            "test.event",
+            {
+                "id": "abc",
+                "count": 5,
+                "score": 3.14,
+                "active": True,
+                "tags": ["a", "b"],
+                "meta": {"key": "val"},
+            },
+        )
         assert result.valid is True
         assert len(result.errors) == 0
 
@@ -276,37 +283,62 @@ class TestValidateEvent:
 
     def test_wrong_type_float(self, sample_schema):
         register_schema(sample_schema)
-        result = validate_event("test.event", {
-            "id": "abc", "count": 1, "score": "not_float",
-        })
+        result = validate_event(
+            "test.event",
+            {
+                "id": "abc",
+                "count": 1,
+                "score": "not_float",
+            },
+        )
         assert result.valid is False
 
     def test_wrong_type_boolean(self, sample_schema):
         register_schema(sample_schema)
-        result = validate_event("test.event", {
-            "id": "abc", "count": 1, "active": "yes",
-        })
+        result = validate_event(
+            "test.event",
+            {
+                "id": "abc",
+                "count": 1,
+                "active": "yes",
+            },
+        )
         assert result.valid is False
 
     def test_wrong_type_array(self, sample_schema):
         register_schema(sample_schema)
-        result = validate_event("test.event", {
-            "id": "abc", "count": 1, "tags": "not_array",
-        })
+        result = validate_event(
+            "test.event",
+            {
+                "id": "abc",
+                "count": 1,
+                "tags": "not_array",
+            },
+        )
         assert result.valid is False
 
     def test_wrong_type_object(self, sample_schema):
         register_schema(sample_schema)
-        result = validate_event("test.event", {
-            "id": "abc", "count": 1, "meta": "not_object",
-        })
+        result = validate_event(
+            "test.event",
+            {
+                "id": "abc",
+                "count": 1,
+                "meta": "not_object",
+            },
+        )
         assert result.valid is False
 
     def test_unknown_field_warns(self, sample_schema):
         register_schema(sample_schema)
-        result = validate_event("test.event", {
-            "id": "abc", "count": 1, "unknown_field": "value",
-        })
+        result = validate_event(
+            "test.event",
+            {
+                "id": "abc",
+                "count": 1,
+                "unknown_field": "value",
+            },
+        )
         assert result.valid is True
         assert any("unknown_field" in w for w in result.warnings)
 
@@ -322,14 +354,20 @@ class TestValidateEvent:
 
     def test_null_value_passes_type_check(self, sample_schema):
         register_schema(sample_schema)
-        result = validate_event("test.event", {
-            "id": "abc", "count": 1, "score": None,
-        })
+        result = validate_event(
+            "test.event",
+            {
+                "id": "abc",
+                "count": 1,
+                "score": None,
+            },
+        )
         assert result.valid is True
 
     def test_enum_field_valid(self):
         schema = EventSchema(
-            name="enum.test", version="1.0.0",
+            name="enum.test",
+            version="1.0.0",
             fields=[
                 FieldSpec("status", FieldType.ENUM, enum_values=["active", "inactive"]),
             ],
@@ -340,7 +378,8 @@ class TestValidateEvent:
 
     def test_enum_field_invalid_value(self):
         schema = EventSchema(
-            name="enum.test", version="1.0.0",
+            name="enum.test",
+            version="1.0.0",
             fields=[
                 FieldSpec("status", FieldType.ENUM, enum_values=["active", "inactive"]),
             ],
@@ -351,7 +390,8 @@ class TestValidateEvent:
 
     def test_enum_field_non_string(self):
         schema = EventSchema(
-            name="enum.test", version="1.0.0",
+            name="enum.test",
+            version="1.0.0",
             fields=[
                 FieldSpec("status", FieldType.ENUM, enum_values=["active"]),
             ],
@@ -362,9 +402,11 @@ class TestValidateEvent:
 
     def test_deprecated_schema_warns(self):
         schema = EventSchema(
-            name="old.event", version="1.0.0",
+            name="old.event",
+            version="1.0.0",
             fields=[FieldSpec("id", FieldType.STRING)],
-            deprecated=True, deprecation_message="Use new.event",
+            deprecated=True,
+            deprecation_message="Use new.event",
         )
         register_schema(schema)
         result = validate_event("old.event", {"id": "abc"})
@@ -373,11 +415,13 @@ class TestValidateEvent:
 
     def test_validate_specific_version(self):
         s1 = EventSchema(
-            name="ev", version="1.0.0",
+            name="ev",
+            version="1.0.0",
             fields=[FieldSpec("x", FieldType.STRING)],
         )
         s2 = EventSchema(
-            name="ev", version="2.0.0",
+            name="ev",
+            version="2.0.0",
             fields=[FieldSpec("x", FieldType.INTEGER)],
         )
         register_schema(s1)
@@ -392,7 +436,8 @@ class TestValidateEvent:
     def test_integer_not_bool(self):
         """Booleans should not pass integer type check."""
         schema = EventSchema(
-            name="int.test", version="1.0.0",
+            name="int.test",
+            version="1.0.0",
             fields=[FieldSpec("val", FieldType.INTEGER)],
         )
         register_schema(schema)
@@ -402,7 +447,8 @@ class TestValidateEvent:
     def test_float_accepts_int(self):
         """Integers should pass float type check."""
         schema = EventSchema(
-            name="float.test", version="1.0.0",
+            name="float.test",
+            version="1.0.0",
             fields=[FieldSpec("val", FieldType.FLOAT)],
         )
         register_schema(schema)

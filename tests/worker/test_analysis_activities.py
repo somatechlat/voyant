@@ -142,9 +142,7 @@ class TestRunAnalyzers:
                 return {"name": "B"}
 
         try:
-            result = activities.run_analyzers(
-                {"data": [{}], "analyzers": ["analyzer_a"]}
-            )
+            result = activities.run_analyzers({"data": [{}], "analyzers": ["analyzer_a"]})
             assert "analyzer_a" in result
             assert "analyzer_b" not in result
         finally:

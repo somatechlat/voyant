@@ -256,8 +256,9 @@ def load_policy_bundle(tenant_id: str) -> PolicyBundle:
 
         with transaction.atomic():
             abac = tuple(
-                ABACPolicy.objects.filter(tenant_id=tenant_id, status=ABACPolicy.STATUS_ACTIVE)
-                .order_by("priority")
+                ABACPolicy.objects.filter(
+                    tenant_id=tenant_id, status=ABACPolicy.STATUS_ACTIVE
+                ).order_by("priority")
             )
             cell = tuple(
                 CellSecurityPolicy.objects.filter(
@@ -269,6 +270,4 @@ def load_policy_bundle(tenant_id: str) -> PolicyBundle:
         raise PolicyStoreError(
             f"governance policy store unavailable for tenant {tenant_id!r}"
         ) from exc
-    return PolicyBundle(
-        abac_policies=abac, cell_policies=cell, classifications=classifications
-    )
+    return PolicyBundle(abac_policies=abac, cell_policies=cell, classifications=classifications)

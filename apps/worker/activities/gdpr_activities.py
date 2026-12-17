@@ -39,9 +39,7 @@ class GDPRDeletionActivities:
         tenant_id = params["tenant_id"]
         user_id = params["user_id"]
 
-        value_types = ValueType.objects.filter(
-            tenant_id=tenant_id, created_by=user_id
-        )
+        value_types = ValueType.objects.filter(tenant_id=tenant_id, created_by=user_id)
         functions = Function.objects.filter(tenant_id=tenant_id, created_by=user_id)
         vt_count = value_types.count()
         fn_count = functions.count()
@@ -107,9 +105,7 @@ class GDPRDeletionActivities:
             ).values_list("id", flat=True)
         ]
 
-        artifacts = Artifact.objects.filter(
-            tenant_id=tenant_id, job_id__in=user_job_ids
-        )
+        artifacts = Artifact.objects.filter(tenant_id=tenant_id, job_id__in=user_job_ids)
         count = artifacts.count()
         artifacts.delete()
 
@@ -136,9 +132,7 @@ class GDPRDeletionActivities:
 
         logs = AuditLog.objects.filter(tenant_id=tenant_id, actor=user_id)
         count = logs.count()
-        logs.update(
-            actor=anon_label, ip_address="0.0.0.0", user_agent="gdpr-redacted"
-        )
+        logs.update(actor=anon_label, ip_address="0.0.0.0", user_agent="gdpr-redacted")
 
         logger.info("Anonymized %d audit log entries for user=%s", count, user_id)
         return {"domain": "audit", "anonymized_count": count}
@@ -196,8 +190,7 @@ class GDPRDeletionActivities:
                 ),
             },
             "reason": (
-                "All verifiable user data removed or anonymized; "
-                "see unverified_domains"
+                "All verifiable user data removed or anonymized; see unverified_domains"
                 if complete
                 else f"Residuals found: {residuals}"
             ),

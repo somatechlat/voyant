@@ -15,10 +15,7 @@ import pytest
 
 from tests.ac_registry.ac_support import (
     annex_ac_records,
-    concat_apps,
-    concat_dashboard,
     concat_named,
-    read_source,
 )
 
 ANNEX = dict(annex_ac_records("docs/design/screens/24-agent-ops.md"))
@@ -26,7 +23,7 @@ ANNEX = dict(annex_ac_records("docs/design/screens/24-agent-ops.md"))
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces); the spend ledger per-tool cost attribution is `spec-only · gap` until billing telemetry exists (24 §10)',
+    reason="spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces); the spend ledger per-tool cost attribution is `spec-only · gap` until billing telemetry exists (24 §10)",
 )
 def test_ac_24_001_the_spend_ledger_renders_per_llm_configurabl():
     """AC-24-001 — verbatim obligation of ANNEX["AC-24-001"].
@@ -35,13 +32,14 @@ def test_ac_24_001_the_spend_ledger_renders_per_llm_configurabl():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'budget bars' in concat_named('agent-ops', 'ops', 'cost'), (
-        f"AC-24-001: the criterion surface must render 'budget bars' — it does not")
+    assert "budget bars" in concat_named("agent-ops", "ops", "cost"), (
+        "AC-24-001: the criterion surface must render 'budget bars' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces) — the rate-limit surface (calls/min, burst, tokens/day + over-quota DENY) renders nowhere',
+    reason="spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces) — the rate-limit surface (calls/min, burst, tokens/day + over-quota DENY) renders nowhere",
 )
 def test_ac_24_002_the_rate_limit_surface_renders_calls_min():
     """AC-24-002 — verbatim obligation of ANNEX["AC-24-002"].
@@ -50,13 +48,14 @@ def test_ac_24_002_the_rate_limit_surface_renders_calls_min():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'calls/min' in concat_named('agent-ops', 'ops', 'cost'), (
-        f"AC-24-002: the criterion surface must render 'calls/min' — it does not")
+    assert "calls/min" in concat_named("agent-ops", "ops", "cost"), (
+        "AC-24-002: the criterion surface must render 'calls/min' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces) — the guardrail rows (allow/deny tool classes + egress) render nowhere',
+    reason="spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces) — the guardrail rows (allow/deny tool classes + egress) render nowhere",
 )
 def test_ac_24_003_guardrail_rows_render_allow_deny_tool_classe():
     """AC-24-003 — verbatim obligation of ANNEX["AC-24-003"].
@@ -65,13 +64,14 @@ def test_ac_24_003_guardrail_rows_render_allow_deny_tool_classe():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'allow/deny' in concat_named('agent-ops', 'ops', 'cost'), (
-        f"AC-24-003: the criterion surface must render 'allow/deny' — it does not")
+    assert "allow/deny" in concat_named("agent-ops", "ops", "cost"), (
+        "AC-24-003: the criterion surface must render 'allow/deny' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces) — the on-behalf-of matrix renders nowhere',
+    reason="spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces) — the on-behalf-of matrix renders nowhere",
 )
 def test_ac_24_004_the_on_behalf_of_matrix_shows_agent():
     """AC-24-004 — verbatim obligation of ANNEX["AC-24-004"].
@@ -80,13 +80,14 @@ def test_ac_24_004_the_on_behalf_of_matrix_shows_agent():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'admin principal' in concat_named('agent-ops', 'ops', 'cost'), (
-        f"AC-24-004: the criterion surface must render 'admin principal' — it does not")
+    assert "admin principal" in concat_named("agent-ops", "ops", "cost"), (
+        "AC-24-004: the criterion surface must render 'admin principal' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: 24 §10 — Runtime anomaly detector (prompt-injection / jailbreak / unusual access) is `spec-only · gap` (no runtime anomaly detection)',
+    reason="spec-only · gap: 24 §10 — Runtime anomaly detector (prompt-injection / jailbreak / unusual access) is `spec-only · gap` (no runtime anomaly detection)",
 )
 def test_ac_24_005_the_standing_anomaly_feed_renders_prompt_inj():
     """AC-24-005 — verbatim obligation of ANNEX["AC-24-005"].
@@ -95,13 +96,14 @@ def test_ac_24_005_the_standing_anomaly_feed_renders_prompt_inj():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'Triage' in concat_named('agent-ops', 'ops', 'cost'), (
-        f"AC-24-005: the criterion surface must render 'Triage' — it does not")
+    assert "Triage" in concat_named("agent-ops", "ops", "cost"), (
+        "AC-24-005: the criterion surface must render 'Triage' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces) — the ONE shared read-only trace-row component (O-06) renders nowhere',
+    reason="spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces) — the ONE shared read-only trace-row component (O-06) renders nowhere",
 )
 def test_ac_24_006_the_trace_viewer_renders_every_mcp_call():
     """AC-24-006 — verbatim obligation of ANNEX["AC-24-006"].
@@ -110,13 +112,14 @@ def test_ac_24_006_the_trace_viewer_renders_every_mcp_call():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'r-8851' in concat_named('agent-ops', 'ops', 'cost'), (
-        f"AC-24-006: the criterion surface must render 'r-8851' — it does not")
+    assert "r-8851" in concat_named("agent-ops", "ops", "cost"), (
+        "AC-24-006: the criterion surface must render 'r-8851' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M3 · PKG-A: the system-of-record catalog policy-class/charter columns and the `awaiting signal` state ship nowhere (screen 24 has no route — the tool sheet renders via `shell-tool-sheet`); the `80 tools verificados` catalog-count clause is asserted by the bound tool-mapping node',
+    reason="not-implemented · milestone M3 · PKG-A: the system-of-record catalog policy-class/charter columns and the `awaiting signal` state ship nowhere (screen 24 has no route — the tool sheet renders via `shell-tool-sheet`); the `80 tools verificados` catalog-count clause is asserted by the bound tool-mapping node",
 )
 def test_ac_24_007_the_system_of_record_catalog_lists_agents():
     """AC-24-007 — verbatim obligation of ANNEX["AC-24-007"].
@@ -125,13 +128,14 @@ def test_ac_24_007_the_system_of_record_catalog_lists_agents():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'awaiting signal' in concat_named('agent-ops', 'ops', 'cost'), (
-        f"AC-24-007: the criterion surface must render 'awaiting signal' — it does not")
+    assert "awaiting signal" in concat_named("agent-ops", "ops", "cost"), (
+        "AC-24-007: the criterion surface must render 'awaiting signal' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces) — 24 policy mutations/closures write no receipts (the surfaces do not exist); the receipt spine itself ships (screen 15)',
+    reason="spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces) — 24 policy mutations/closures write no receipts (the surfaces do not exist); the receipt spine itself ships (screen 15)",
 )
 def test_ac_24_009_every_policy_mutation_and_closure_writes_a():
     """AC-24-009 — verbatim obligation of ANNEX["AC-24-009"].
@@ -140,13 +144,14 @@ def test_ac_24_009_every_policy_mutation_and_closure_writes_a():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'audit_id' in concat_named('agent-ops', 'ops', 'cost'), (
-        f"AC-24-009: the criterion surface must render 'audit_id' — it does not")
+    assert "audit_id" in concat_named("agent-ops", "ops", "cost"), (
+        "AC-24-009: the criterion surface must render 'audit_id' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces) — the O-44 fail-closed banner + mutating-button disables render nowhere on this module (the shared law is proven under AC-00-003)',
+    reason="spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces) — the O-44 fail-closed banner + mutating-button disables render nowhere on this module (the shared law is proven under AC-00-003)",
 )
 def test_ac_24_010_policy_store_outage_renders_the_degraded_fai():
     """AC-24-010 — verbatim obligation of ANNEX["AC-24-010"].
@@ -155,13 +160,14 @@ def test_ac_24_010_policy_store_outage_renders_the_degraded_fai():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'data-voyant-unverified' in concat_named('agent-ops', 'ops', 'cost'), (
-        f"AC-24-010: the criterion surface must render 'data-voyant-unverified' — it does not")
+    assert "data-voyant-unverified" in concat_named("agent-ops", "ops", "cost"), (
+        "AC-24-010: the criterion surface must render 'data-voyant-unverified' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces) — the hard-denial 403 card law is proven as the shared request-middleware contract (AC-00-002) but this module renders no surface to carry it',
+    reason="spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces) — the hard-denial 403 card law is proven as the shared request-middleware contract (AC-00-002) but this module renders no surface to carry it",
 )
 def test_ac_24_011_jwt_x_tenant_id_mismatch_renders_the():
     """AC-24-011 — verbatim obligation of ANNEX["AC-24-011"].
@@ -170,13 +176,14 @@ def test_ac_24_011_jwt_x_tenant_id_mismatch_renders_the():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'requestId' in concat_named('agent-ops', 'ops', 'cost'), (
-        f"AC-24-011: the criterion surface must render 'requestId' — it does not")
+    assert "requestId" in concat_named("agent-ops", "ops", "cost"), (
+        "AC-24-011: the criterion surface must render 'requestId' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: 24 §10 — WS live channel (feed/traces) is `spec-only · gap` — the dropped-WS → `Offline` badge-within-`motion.duration.slow` law has no channel to drop',
+    reason="spec-only · gap: 24 §10 — WS live channel (feed/traces) is `spec-only · gap` — the dropped-WS → `Offline` badge-within-`motion.duration.slow` law has no channel to drop",
 )
 def test_ac_24_012_a_dropped_live_channel_sets_the_offline():
     """AC-24-012 — verbatim obligation of ANNEX["AC-24-012"].
@@ -185,13 +192,14 @@ def test_ac_24_012_a_dropped_live_channel_sets_the_offline():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'motion.duration.slow' in concat_named('agent-ops', 'ops', 'cost'), (
-        f"AC-24-012: the criterion surface must render 'motion.duration.slow' — it does not")
+    assert "motion.duration.slow" in concat_named("agent-ops", "ops", "cost"), (
+        "AC-24-012: the criterion surface must render 'motion.duration.slow' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: 24 §10 — per-tool cost attribution is `spec-only · gap` until billing telemetry exists — never an estimate as measured',
+    reason="spec-only · gap: 24 §10 — per-tool cost attribution is `spec-only · gap` until billing telemetry exists — never an estimate as measured",
 )
 def test_ac_24_013_every_spend_figure_on_01_00_kpis():
     """AC-24-013 — verbatim obligation of ANNEX["AC-24-013"].
@@ -200,13 +208,14 @@ def test_ac_24_013_every_spend_figure_on_01_00_kpis():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'per-tool' in concat_named('agent-ops', 'ops', 'cost'), (
-        f"AC-24-013: the criterion surface must render 'per-tool' — it does not")
+    assert "per-tool" in concat_named("agent-ops", "ops", "cost"), (
+        "AC-24-013: the criterion surface must render 'per-tool' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces) — the trace→data-version lineage links render nowhere',
+    reason="spec-only · gap: 24 §10 — every module route is `spec-only · gap` (no backend API for this module; UI/REST surfaces) — the trace→data-version lineage links render nowhere",
 )
 def test_ac_24_015_every_trace_row_links_to_the_data():
     """AC-24-015 — verbatim obligation of ANNEX["AC-24-015"].
@@ -215,6 +224,6 @@ def test_ac_24_015_every_trace_row_links_to_the_data():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'data version' in concat_named('agent-ops', 'ops', 'cost'), (
-        f"AC-24-015: the criterion surface must render 'data version' — it does not")
-
+    assert "data version" in concat_named("agent-ops", "ops", "cost"), (
+        "AC-24-015: the criterion surface must render 'data version' — it does not"
+    )

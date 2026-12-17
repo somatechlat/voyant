@@ -67,14 +67,11 @@ class SearXNGClient:
                     headers={"User-Agent": "Voyant Search Node / 1.0"},
                 )
         except httpx.RequestError as exc:
-            raise SearchSourceError(
-                f"[SearXNG] request error for query '{query}': {exc}"
-            ) from exc
+            raise SearchSourceError(f"[SearXNG] request error for query '{query}': {exc}") from exc
 
         if response.status_code != 200:
             raise SearchSourceError(
-                f"[SearXNG] HTTP {response.status_code} for query "
-                f"'{query}': {response.text[:200]}"
+                f"[SearXNG] HTTP {response.status_code} for query '{query}': {response.text[:200]}"
             )
 
         try:
@@ -86,8 +83,7 @@ class SearXNGClient:
 
         if not isinstance(data, dict):
             raise SearchSourceError(
-                f"[SearXNG] unexpected response shape for query "
-                f"'{query}': {type(data).__name__}"
+                f"[SearXNG] unexpected response shape for query '{query}': {type(data).__name__}"
             )
 
         raw_results = data.get("results", [])

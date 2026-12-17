@@ -84,8 +84,6 @@ def authenticate_device(request: HttpRequest, sensor: Sensor) -> None:
     """
     token = _extract_bearer_token(request)
     if token is None:
-        raise HttpError(
-            401, "Device authentication required: no Bearer token provided."
-        )
+        raise HttpError(401, "Device authentication required: no Bearer token provided.")
     if not verify_device_token(token, sensor.auth_token_hash):
         raise HttpError(401, "Device authentication failed: invalid device token.")

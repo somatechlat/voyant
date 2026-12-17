@@ -134,17 +134,11 @@ def list_latest_readings(request, external_id: str):
     """Latest value per metric for a device, newest measurement first."""
     sensor = get_sensor_or_404(external_id, tenant_id=get_tenant_id(request))
     metrics = (
-        SensorReading.objects.filter(sensor=sensor)
-        .values_list("metric", flat=True)
-        .distinct()
+        SensorReading.objects.filter(sensor=sensor).values_list("metric", flat=True).distinct()
     )
     readings = []
     for metric in metrics:
-        reading = (
-            SensorReading.objects.filter(sensor=sensor, metric=metric)
-            .order_by("-ts")
-            .first()
-        )
+        reading = SensorReading.objects.filter(sensor=sensor, metric=metric).order_by("-ts").first()
         if reading is not None:
             readings.append(reading)
     readings.sort(key=lambda reading: reading.ts, reverse=True)

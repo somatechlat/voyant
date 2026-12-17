@@ -62,9 +62,7 @@ class TestLLMFailover:
 
         with patch("apps.intent.engine.get_failover_chain", return_value=chain):
             engine._call_single_provider = mock_call_single
-            plan = engine._call_llm(
-                "show sources", IntentType.QUERY, {}, tenant_id
-            )
+            plan = engine._call_llm("show sources", IntentType.QUERY, {}, tenant_id)
 
         assert call_count["value"] == 2
         assert providers_called == ["groq", "openai"]
@@ -88,9 +86,7 @@ class TestLLMFailover:
 
         with patch("apps.intent.engine.get_failover_chain", return_value=chain):
             engine._call_single_provider = mock_call_single
-            plan = engine._call_llm(
-                "show sources", IntentType.QUERY, {}, tenant_id
-            )
+            plan = engine._call_llm("show sources", IntentType.QUERY, {}, tenant_id)
 
         assert plan is not None
         assert plan.status == "unavailable"
@@ -150,10 +146,10 @@ class TestRateLimiter:
 
         # Simulate: current count = 101 (over limit of 100)
         mock_redis.pipeline.return_value.execute.return_value = [
-            None,   # zremrangebyscore
-            101,    # zcard (current count)
-            None,   # zadd
-            None,   # expire
+            None,  # zremrangebyscore
+            101,  # zcard (current count)
+            None,  # zadd
+            None,  # expire
         ]
         mock_redis.zrange.return_value = [(str(time.time()), time.time() - 100)]
 
@@ -176,10 +172,10 @@ class TestRateLimiter:
 
         # Simulate: current count = 10 (under tenant limit 100 and user limit 20)
         mock_redis.pipeline.return_value.execute.return_value = [
-            None,   # zremrangebyscore
-            10,     # zcard (current count)
-            None,   # zadd
-            None,   # expire
+            None,  # zremrangebyscore
+            10,  # zcard (current count)
+            None,  # zadd
+            None,  # expire
         ]
 
         limiter._redis = mock_redis
@@ -210,10 +206,12 @@ class TestPlanValidationEdgeCases:
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
-            steps=[{
-                "tool": "voyant.sql",
-                "params": None,
-            }],
+            steps=[
+                {
+                    "tool": "voyant.sql",
+                    "params": None,
+                }
+            ],
         )
         with pytest.raises(PlanValidationError, match="invalid parameters"):
             engine._validate_plan_security(plan, tenant_id)
@@ -223,10 +221,12 @@ class TestPlanValidationEdgeCases:
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
-            steps=[{
-                "tool": "voyant.sql",
-                "params": ["SELECT 1"],
-            }],
+            steps=[
+                {
+                    "tool": "voyant.sql",
+                    "params": ["SELECT 1"],
+                }
+            ],
         )
         with pytest.raises(PlanValidationError, match="invalid parameters"):
             engine._validate_plan_security(plan, tenant_id)
@@ -300,6 +300,7 @@ class TestPlanValidationEdgeCases:
         """reset_intent_engine should clear singleton and failover chain."""
         reset_intent_engine()
         from apps.intent.engine import _engine
+
         assert _engine is None
 
 
@@ -319,9 +320,7 @@ class TestToolExecution:
         assert listed["templates"]
         name = listed["templates"][0]["name"]
 
-        got = _handle_kpi_templates(
-            "voyant.kpi_templates.get", {"name": name}, tenant_id
-        )
+        got = _handle_kpi_templates("voyant.kpi_templates.get", {"name": name}, tenant_id)
         assert got["name"] == name
         assert got["sql"]
 
@@ -340,9 +339,7 @@ class TestToolExecution:
         assert "SELECT" in rendered["sql"].upper()
         assert "orders" in rendered["sql"]
 
-        cats = _handle_kpi_templates(
-            "voyant.kpi_templates.categories", {}, tenant_id
-        )
+        cats = _handle_kpi_templates("voyant.kpi_templates.categories", {}, tenant_id)
         assert "financial" in cats["categories"]
 
     def test_kpi_templates_unknown_template_returns_error(self, engine, tenant_id):
@@ -369,9 +366,7 @@ class TestToolExecution:
             calls["tenant_id"] = tid
             return {"status": "running"}
 
-        monkeypatch.setattr(
-            "apps.scraper.template_api.execute_template", fake_execute
-        )
+        monkeypatch.setattr("apps.scraper.template_api.execute_template", fake_execute)
         result = engine._execute_step(
             "voyant.scraper.template.run",
             {"template_id": "t-1", "parameters": {"q": "shoes"}},
@@ -421,9 +416,7 @@ class TestToolExecution:
         assert calls[0].arm.value == "dynamic"
         assert calls[0].tenant_id == tenant_id
 
-    def test_scrape_transcribe_dispatches_whisper_arm(
-        self, engine, tenant_id, monkeypatch
-    ):
+    def test_scrape_transcribe_dispatches_whisper_arm(self, engine, tenant_id, monkeypatch):
         """scrape.transcribe dispatches the real ARM-7b Whisper arm."""
         calls = []
         self._patched_dispatch(
@@ -448,9 +441,7 @@ class TestToolExecution:
         assert calls[0].url == "https://example.com/a.mp3"
         assert calls[0].language == "en"
 
-    def test_scrape_deep_archive_dispatches_archive_arm(
-        self, engine, tenant_id, monkeypatch
-    ):
+    def test_scrape_deep_archive_dispatches_archive_arm(self, engine, tenant_id, monkeypatch):
         """scrape.deep_archive dispatches the real ARM-8 archive arm."""
         calls = []
         self._patched_dispatch(

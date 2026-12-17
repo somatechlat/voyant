@@ -38,7 +38,9 @@ def list_object_type_groups(request):
     ]
 
 
-@ontology_router.post("/groups", response={201: ObjectTypeGroupOut}, auth=require_permission("write:ontology"))
+@ontology_router.post(
+    "/groups", response={201: ObjectTypeGroupOut}, auth=require_permission("write:ontology")
+)
 def create_object_type_group(request, payload: ObjectTypeGroupIn):
     """Create a new object type group."""
     from apps.ontology.models import ObjectTypeGroup
@@ -88,7 +90,9 @@ def get_object_type_group(request, group_id: str):
     )
 
 
-@ontology_router.put("/groups/{group_id}", response=ObjectTypeGroupOut, auth=require_permission("write:ontology"))
+@ontology_router.put(
+    "/groups/{group_id}", response=ObjectTypeGroupOut, auth=require_permission("write:ontology")
+)
 def update_object_type_group(request, group_id: str, payload: ObjectTypeGroupIn):
     """Update an object type group."""
     from apps.ontology.models import ObjectTypeGroup
@@ -131,7 +135,9 @@ def delete_object_type_group(request, group_id: str):
     return {"deleted": True, "id": group_id}
 
 
-@ontology_router.post("/groups/{group_id}/types/{type_id}", auth=require_permission("write:ontology"))
+@ontology_router.post(
+    "/groups/{group_id}/types/{type_id}", auth=require_permission("write:ontology")
+)
 def add_type_to_group(request, group_id: str, type_id: str):
     """Add an object type to a group."""
     from apps.ontology.models import ObjectType, ObjectTypeGroup
@@ -149,7 +155,9 @@ def add_type_to_group(request, group_id: str, type_id: str):
     return {"added": True, "group_id": group_id, "type_id": type_id}
 
 
-@ontology_router.delete("/groups/{group_id}/types/{type_id}", auth=require_permission("write:ontology"))
+@ontology_router.delete(
+    "/groups/{group_id}/types/{type_id}", auth=require_permission("write:ontology")
+)
 def remove_type_from_group(request, group_id: str, type_id: str):
     """Remove an object type from a group."""
     from apps.ontology.models import ObjectType, ObjectTypeGroup

@@ -114,9 +114,7 @@ class _FakeCursor:
         for part, (columns, rows) in self.results_by_query_part.items():
             if part in query:
                 self._rows = rows
-                self.description = [
-                    type("D", (), {"name": name})() for name in columns
-                ]
+                self.description = [type("D", (), {"name": name})() for name in columns]
                 return
         self._rows = []
         self.description = []
@@ -162,9 +160,7 @@ class TestValidateTables:
                 )
             }
         )
-        info = validate_tables(
-            conn, "public", ["readings"], cursor_column="updated_at"
-        )
+        info = validate_tables(conn, "public", ["readings"], cursor_column="updated_at")
         assert info["readings"].columns == ("id", "updated_at")
 
 
@@ -178,20 +174,14 @@ class TestPollTableChanges:
                 )
             }
         )
-        events, cursor = poll_table_changes(
-            conn, "public", "readings", "updated_at", None
-        )
+        events, cursor = poll_table_changes(conn, "public", "readings", "updated_at", None)
         assert cursor == "t2"
         assert [e.op for e in events] == ["c", "c"]
         assert events[0].after == {"id": 1, "updated_at": "t1"}
         assert events[0].cursor == "t1"
 
     def test_no_new_rows_keeps_cursor(self):
-        conn = _FakeConn(
-            {"SELECT * FROM": (["id", "updated_at"], [])}
-        )
-        events, cursor = poll_table_changes(
-            conn, "public", "readings", "updated_at", "t2"
-        )
+        conn = _FakeConn({"SELECT * FROM": (["id", "updated_at"], [])})
+        events, cursor = poll_table_changes(conn, "public", "readings", "updated_at", "t2")
         assert events == []
         assert cursor == "t2"

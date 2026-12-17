@@ -79,10 +79,7 @@ class TestDocumentLevel:
         assert_at(error, "/ontology/markings/0")
 
     def test_multiple_errors_aggregated_with_lines(self):
-        source = (
-            "ontology: {id: x, version: nope}\n"
-            "value_types: [{id: v, base_type: nosuchbase}]\n"
-        )
+        source = "ontology: {id: x, version: nope}\nvalue_types: [{id: v, base_type: nosuchbase}]\n"
         errors = errors_of(source)
         assert len(errors) == 2
         assert {e.pointer for e in errors} == {"/ontology/version", "/value_types/0/base_type"}
@@ -139,9 +136,7 @@ class TestStructTypes:
         assert_at(error, "/struct_types/0/fields")
 
     def test_bare_enum_rejected(self):
-        error = only_error(
-            BASE + "struct_types: [{id: s, fields: [{id: f, type: enum}]}]\n"
-        )
+        error = only_error(BASE + "struct_types: [{id: s, fields: [{id: f, type: enum}]}]\n")
         assert_at(error, "/struct_types/0/fields/0/type")
         assert "bare 'enum'" in error.message
 
@@ -191,9 +186,7 @@ class TestObjectTypes:
         assert "declared twice" in error.message
 
     def test_identity_required(self):
-        error = only_error(
-            BASE + "object_types: [{id: t, properties: [{id: i, type: string}]}]\n"
-        )
+        error = only_error(BASE + "object_types: [{id: t, properties: [{id: i, type: string}]}]\n")
         assert_at(error, "/object_types/0")
         assert "missing required key 'identity'" in error.message
 
@@ -209,7 +202,8 @@ class TestObjectTypes:
 
     def test_identity_must_name_declared_property(self):
         source = (
-            BASE + "object_types: [{id: t, identity: [ghost], properties: [{id: i, type: string}]}]\n"
+            BASE
+            + "object_types: [{id: t, identity: [ghost], properties: [{id: i, type: string}]}]\n"
         )
         error = only_error(source)
         assert_at(error, "/object_types/0/identity")
@@ -217,8 +211,7 @@ class TestObjectTypes:
 
     def test_enum_property_needs_enum_values(self):
         source = (
-            BASE + "object_types: [{id: t, identity: [i], "
-            "properties: [{id: i, type: enum}]}]\n"
+            BASE + "object_types: [{id: t, identity: [i], properties: [{id: i, type: enum}]}]\n"
         )
         error = only_error(source)
         assert "enum_values" in error.message
@@ -252,8 +245,7 @@ class TestObjectTypes:
 
     def test_unknown_type_reference(self):
         source = (
-            BASE + "object_types: [{id: t, identity: [i], "
-            "properties: [{id: i, type: nosuch}]}]\n"
+            BASE + "object_types: [{id: t, identity: [i], properties: [{id: i, type: nosuch}]}]\n"
         )
         error = only_error(source)
         assert_at(error, "/object_types/0/properties/0/type")
@@ -346,14 +338,15 @@ class TestInterfaces:
         assert "declared twice" in error.message
 
     def test_empty_members(self):
-        error = only_error(self.OBJECTS + "interfaces: [{id: if, members: [], required_properties: []}]\n")
+        error = only_error(
+            self.OBJECTS + "interfaces: [{id: if, members: [], required_properties: []}]\n"
+        )
         assert_at(error, "/interfaces/0/members")
 
 
 class TestActionTypes:
     OBJECTS = (
-        BASE
-        + "object_types: [{id: order, identity: [i], "
+        BASE + "object_types: [{id: order, identity: [i], "
         "properties: [{id: i, type: string}, {id: status, type: string}]}]\n"
     )
 
@@ -368,9 +361,7 @@ class TestActionTypes:
         assert "not a declared object type" in error.message
 
     def test_effects_block_rejected(self):
-        error = only_error(
-            self.OBJECTS + "action_types: [{id: order.approve, effects: []}]\n"
-        )
+        error = only_error(self.OBJECTS + "action_types: [{id: order.approve, effects: []}]\n")
         assert_at(error, "/action_types/0/effects")
         assert "side_effects" in error.remediation
 
@@ -382,7 +373,9 @@ class TestActionTypes:
         assert "ADR-006" in error.remediation
 
     def test_undo_strategy_rejected_with_adr_remediation(self):
-        source = self.OBJECTS + "action_types: [{id: order.approve, undo: {strategy: inverse_action}}]\n"
+        source = (
+            self.OBJECTS + "action_types: [{id: order.approve, undo: {strategy: inverse_action}}]\n"
+        )
         # 'strategy' is unknown and 'rules' is missing — both are reported
         error = error_at(source, "/action_types/0/undo/strategy")
         assert "undo.rules" in error.remediation or "undo_rules" in error.remediation
@@ -393,19 +386,28 @@ class TestActionTypes:
         assert "rules" in error.message
 
     def test_parameter_type_must_be_executable(self):
-        source = self.OBJECTS + "action_types: [{id: order.approve, parameters: [{id: p, type: geopoint}]}]\n"
+        source = (
+            self.OBJECTS
+            + "action_types: [{id: order.approve, parameters: [{id: p, type: geopoint}]}]\n"
+        )
         error = only_error(source)
         assert_at(error, "/action_types/0/parameters/0/type")
         assert "not executable" in error.message
 
     def test_unknown_criteria_rule_type(self):
-        source = self.OBJECTS + "action_types: [{id: order.approve, submission_criteria: [{type: divination}]}]\n"
+        source = (
+            self.OBJECTS
+            + "action_types: [{id: order.approve, submission_criteria: [{type: divination}]}]\n"
+        )
         error = only_error(source)
         assert_at(error, "/action_types/0/submission_criteria/0")
         assert "unknown submission_criteria type" in error.message
 
     def test_criteria_missing_required_key(self):
-        source = self.OBJECTS + "action_types: [{id: order.approve, submission_criteria: [{type: status_check}]}]\n"
+        source = (
+            self.OBJECTS
+            + "action_types: [{id: order.approve, submission_criteria: [{type: status_check}]}]\n"
+        )
         errors = errors_of(source)
         # both required keys of the rule are reported
         assert len(errors) == 2
@@ -415,15 +417,17 @@ class TestActionTypes:
 
     def test_criteria_field_must_reference_declared_property(self):
         source = (
-            self.OBJECTS
-            + "action_types: [{id: order.approve, submission_criteria: "
+            self.OBJECTS + "action_types: [{id: order.approve, submission_criteria: "
             "[{type: field_exists, field: ghost}]}]\n"
         )
         error = only_error(source)
         assert "undeclared property 'ghost'" in error.message
 
     def test_permission_check_requires_required_permission(self):
-        source = self.OBJECTS + "action_types: [{id: order.approve, submission_criteria: [{type: permission_check}]}]\n"
+        source = (
+            self.OBJECTS
+            + "action_types: [{id: order.approve, submission_criteria: [{type: permission_check}]}]\n"
+        )
         error = only_error(source)
         assert_at(error, "/action_types/0/required_permission")
         assert "permission_check" in error.message

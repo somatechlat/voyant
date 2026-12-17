@@ -50,9 +50,7 @@ def list_action_types(request, status: str | None = None):
     ]
 
 
-@ontology_router.post(
-    "/actions", response=ActionTypeOut, auth=require_permission("write:ontology")
-)
+@ontology_router.post("/actions", response=ActionTypeOut, auth=require_permission("write:ontology"))
 def create_action_type(request, payload: CreateActionTypeIn):
     """Create a new action type."""
     tenant_id = get_tenant_id(request)
@@ -121,9 +119,7 @@ def list_functions(request, status: str | None = None):
     ]
 
 
-@ontology_router.post(
-    "/functions", response=FunctionOut, auth=require_permission("write:ontology")
-)
+@ontology_router.post("/functions", response=FunctionOut, auth=require_permission("write:ontology"))
 def create_function(request, payload: CreateFunctionIn):
     """Create a new function."""
     tenant_id = get_tenant_id(request)
@@ -233,9 +229,7 @@ def update_action_type(request, action_id: str, payload: UpdateActionTypeIn):
     }
 
 
-@ontology_router.delete(
-    "/actions/{action_id}", auth=require_permission("write:ontology")
-)
+@ontology_router.delete("/actions/{action_id}", auth=require_permission("write:ontology"))
 def delete_action_type(request, action_id: str):
     """Soft-delete an action type."""
     tenant_id = get_tenant_id(request)
@@ -258,9 +252,7 @@ def delete_action_type(request, action_id: str):
 def get_function(request, func_id: str):
     """Get a single function by ID."""
     tenant_id = get_tenant_id(request)
-    fn = Function.objects.filter(
-        tenant_id=tenant_id, id=func_id, deleted_at__isnull=True
-    ).first()
+    fn = Function.objects.filter(tenant_id=tenant_id, id=func_id, deleted_at__isnull=True).first()
     if not fn:
         raise HttpError(404, "Function not found")
     return {
@@ -291,9 +283,7 @@ def get_function(request, func_id: str):
 def update_function(request, func_id: str, payload: UpdateFunctionIn):
     """Update an existing function."""
     tenant_id = get_tenant_id(request)
-    fn = Function.objects.filter(
-        tenant_id=tenant_id, id=func_id, deleted_at__isnull=True
-    ).first()
+    fn = Function.objects.filter(tenant_id=tenant_id, id=func_id, deleted_at__isnull=True).first()
     if not fn:
         raise HttpError(404, "Function not found")
     if payload.name is not None:
@@ -333,15 +323,11 @@ def update_function(request, func_id: str, payload: UpdateFunctionIn):
     }
 
 
-@ontology_router.delete(
-    "/functions/{func_id}", auth=require_permission("write:ontology")
-)
+@ontology_router.delete("/functions/{func_id}", auth=require_permission("write:ontology"))
 def delete_function(request, func_id: str):
     """Soft-delete a function."""
     tenant_id = get_tenant_id(request)
-    fn = Function.objects.filter(
-        tenant_id=tenant_id, id=func_id, deleted_at__isnull=True
-    ).first()
+    fn = Function.objects.filter(tenant_id=tenant_id, id=func_id, deleted_at__isnull=True).first()
     if not fn:
         raise HttpError(404, "Function not found")
     from django.utils import timezone

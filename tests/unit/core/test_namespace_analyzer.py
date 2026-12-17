@@ -28,7 +28,9 @@ class TestNamespaceConfig:
 
     def test_custom_config(self):
         cfg = NamespaceConfig(
-            mode=IsolationMode.SCHEMA, separator="-", strict=False,
+            mode=IsolationMode.SCHEMA,
+            separator="-",
+            strict=False,
         )
         assert cfg.mode == IsolationMode.SCHEMA
         assert cfg.separator == "-"
@@ -43,15 +45,11 @@ class TestNamespaceConfig:
 class TestPrefixMode:
     @pytest.fixture
     def analyzer(self):
-        return NamespaceAnalyzer(
-            NamespaceConfig(mode=IsolationMode.PREFIX, strict=False)
-        )
+        return NamespaceAnalyzer(NamespaceConfig(mode=IsolationMode.PREFIX, strict=False))
 
     @pytest.fixture
     def strict_analyzer(self):
-        return NamespaceAnalyzer(
-            NamespaceConfig(mode=IsolationMode.PREFIX, strict=True)
-        )
+        return NamespaceAnalyzer(NamespaceConfig(mode=IsolationMode.PREFIX, strict=True))
 
     def test_valid_prefix(self, analyzer):
         assert analyzer.validate_access("t123", "t123_orders") is True
@@ -102,9 +100,7 @@ class TestPrefixMode:
 class TestSchemaMode:
     @pytest.fixture
     def analyzer(self):
-        return NamespaceAnalyzer(
-            NamespaceConfig(mode=IsolationMode.SCHEMA, strict=False)
-        )
+        return NamespaceAnalyzer(NamespaceConfig(mode=IsolationMode.SCHEMA, strict=False))
 
     def test_valid_schema(self, analyzer):
         assert analyzer.validate_access("tenant1", "tenant1.orders") is True
@@ -131,9 +127,7 @@ class TestSchemaMode:
 
 class TestCustomPatternMode:
     def test_matching_pattern(self):
-        analyzer = NamespaceAnalyzer(
-            NamespaceConfig(custom_pattern=r"^voyant_\w+_\w+$")
-        )
+        analyzer = NamespaceAnalyzer(NamespaceConfig(custom_pattern=r"^voyant_\w+_\w+$"))
         assert analyzer.validate_access("t1", "voyant_t1_orders") is True
 
     def test_non_matching_pattern(self):
@@ -161,15 +155,11 @@ class TestCustomPatternMode:
 
 class TestMetadataMode:
     def test_metadata_mode_always_denies(self):
-        analyzer = NamespaceAnalyzer(
-            NamespaceConfig(mode=IsolationMode.METADATA, strict=False)
-        )
+        analyzer = NamespaceAnalyzer(NamespaceConfig(mode=IsolationMode.METADATA, strict=False))
         assert analyzer.validate_access("t1", "t1_orders") is False
 
     def test_metadata_mode_strict_raises(self):
-        analyzer = NamespaceAnalyzer(
-            NamespaceConfig(mode=IsolationMode.METADATA, strict=True)
-        )
+        analyzer = NamespaceAnalyzer(NamespaceConfig(mode=IsolationMode.METADATA, strict=True))
         with pytest.raises(NamespaceViolationError):
             analyzer.validate_access("t1", "t1_orders")
 
@@ -197,20 +187,14 @@ class TestViolationError:
 
 class TestEdgeCases:
     def test_tenant_id_is_prefix_of_another(self):
-        analyzer = NamespaceAnalyzer(
-            NamespaceConfig(mode=IsolationMode.PREFIX, strict=False)
-        )
+        analyzer = NamespaceAnalyzer(NamespaceConfig(mode=IsolationMode.PREFIX, strict=False))
         # "t1" should not match "t12_orders"
         assert analyzer.validate_access("t1", "t12_orders") is False
 
     def test_table_name_with_special_chars(self):
-        analyzer = NamespaceAnalyzer(
-            NamespaceConfig(mode=IsolationMode.PREFIX, strict=False)
-        )
+        analyzer = NamespaceAnalyzer(NamespaceConfig(mode=IsolationMode.PREFIX, strict=False))
         assert analyzer.validate_access("t1", "t1_orders-v2") is True
 
     def test_unicode_tenant_id(self):
-        analyzer = NamespaceAnalyzer(
-            NamespaceConfig(mode=IsolationMode.PREFIX, strict=False)
-        )
+        analyzer = NamespaceAnalyzer(NamespaceConfig(mode=IsolationMode.PREFIX, strict=False))
         assert analyzer.validate_access("日本語", "日本語_orders") is True

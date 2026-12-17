@@ -85,8 +85,7 @@ class FeatureComputeService:
                 raise ValueError(f"Invalid entity key column: {entity_key!r}")
             escaped_value = entity_key_value.replace("'", "''")
             sql = (
-                f"SELECT * FROM ({sql}) AS _feature_src "
-                f"WHERE {safe_entity_key} = '{escaped_value}'"
+                f"SELECT * FROM ({sql}) AS _feature_src WHERE {safe_entity_key} = '{escaped_value}'"
             )
 
         logger.info(
@@ -125,9 +124,7 @@ class FeatureComputeService:
                 }
             )
 
-        logger.info(
-            "Computed %d values for %s.%s", len(results), group.name, feature.name
-        )
+        logger.info("Computed %d values for %s.%s", len(results), group.name, feature.name)
         return results
 
     @staticmethod
@@ -270,9 +267,7 @@ class FeatureServeService:
             "feature_group": feature_group.name,
             "entity_key": feature_group.entity_key,
             "entity_count": len(values_by_entity),
-            "features": list(
-                feature_group.features.values_list("name", flat=True)
-            ),
+            "features": list(feature_group.features.values_list("name", flat=True)),
             "data": values_by_entity,
             "source": "batch_sql",
         }
@@ -350,9 +345,7 @@ class FeatureStatsService:
             return stats
 
         # Count nulls — values stored as None or JSON null
-        null_count = qs.filter(
-            models.Q(value__isnull=True) | models.Q(value=None)
-        ).count()
+        null_count = qs.filter(models.Q(value__isnull=True) | models.Q(value=None)).count()
 
         # Numeric aggregation on values that are numeric
         # FeatureValue.value is JSON, so we filter for numeric-ish values
@@ -453,9 +446,7 @@ class SensorFeatureService:
         if isinstance(ts, str):
             ts = datetime.fromisoformat(ts.replace("Z", "+00:00"))
         if not isinstance(ts, datetime):
-            raise TypeError(
-                f"ts must be a datetime or ISO-8601 string, got {type(ts).__name__}"
-            )
+            raise TypeError(f"ts must be a datetime or ISO-8601 string, got {type(ts).__name__}")
         if ts.tzinfo is None:
             return ts.replace(tzinfo=UTC)
         return ts.astimezone(UTC)
@@ -477,9 +468,7 @@ class SensorFeatureService:
         return group
 
     @staticmethod
-    def ensure_metric_feature(
-        group: FeatureGroup, metric: str, tenant_id: str
-    ) -> Feature:
+    def ensure_metric_feature(group: FeatureGroup, metric: str, tenant_id: str) -> Feature:
         """Get or create the Feature for a metric within the group."""
         if not metric or not isinstance(metric, str):
             raise ValueError("metric must be a non-empty string")
@@ -525,9 +514,7 @@ class SensorFeatureService:
         results: list[dict[str, Any]] = []
         for metric, raw_value in values.items():
             if isinstance(raw_value, bool) or not isinstance(raw_value, (int, float)):
-                raise ValueError(
-                    f"value for metric {metric!r} must be numeric, got {raw_value!r}"
-                )
+                raise ValueError(f"value for metric {metric!r} must be numeric, got {raw_value!r}")
             point_value = {str(metric): float(raw_value)}
             feature = cls.ensure_metric_feature(group, str(metric), tenant_id)
 

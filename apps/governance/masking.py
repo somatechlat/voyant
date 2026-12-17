@@ -109,7 +109,9 @@ def redact_value(value: Any, spec: MaskSpec) -> Any:
     if mask_type == "custom":
         template = config.get("template", "***")
         if not isinstance(template, str):
-            raise ValueError(f"custom mask template must be a string, got {type(template).__name__}")
+            raise ValueError(
+                f"custom mask template must be a string, got {type(template).__name__}"
+            )
         return template
 
     raise ValueError(f"Unknown mask_type {mask_type!r}; refusing to return the raw value.")

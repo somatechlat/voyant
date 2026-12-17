@@ -6,7 +6,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = []
@@ -245,9 +244,7 @@ class Migration(migrations.Migration):
                 "verbose_name_plural": "Notification Preferences",
                 "db_table": "voyant_notification_preference",
                 "abstract": False,
-                "unique_together": {
-                    ("tenant_id", "user_id", "event_type", "channel")
-                },
+                "unique_together": {("tenant_id", "user_id", "event_type", "channel")},
             },
         ),
     ]

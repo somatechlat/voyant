@@ -200,7 +200,9 @@ class Validator:
         if value is None:
             return False
         if not isinstance(value, bool):
-            self.error((*path, key), f"{what} '{key}' must be true or false", "Use 'true' or 'false'.")
+            self.error(
+                (*path, key), f"{what} '{key}' must be true or false", "Use 'true' or 'false'."
+            )
             return False
         return value
 
@@ -280,7 +282,9 @@ class Validator:
         rule = mapping.get("regex")
         if rule is not None:
             if not isinstance(rule, str):
-                self.error((*path, "regex"), f"{what} 'regex' must be a string", "Quote the pattern.")
+                self.error(
+                    (*path, "regex"), f"{what} 'regex' must be a string", "Quote the pattern."
+                )
             else:
                 try:
                     re.compile(rule)
@@ -384,8 +388,7 @@ def resolve_type_string(
         known = ", ".join(sorted(PRIMITIVE_TYPES | set(validator.type_index)))
         validator.error(
             path,
-            f"{where} type {type_str!r} does not resolve to a primitive, "
-            "value type or struct type",
+            f"{where} type {type_str!r} does not resolve to a primitive, value type or struct type",
             f"Declare it under value_types/struct_types or use one of: {known}.",
         )
         return None
@@ -417,7 +420,9 @@ def check_struct_cycles(
         state[node] = 1
         for target in graph[node]:
             if state.get(target) == 1:
-                cycle = stack[stack.index(target) :] + [target] if target in stack else [node, target]
+                cycle = (
+                    stack[stack.index(target) :] + [target] if target in stack else [node, target]
+                )
                 validator.error(
                     ref_paths.get((node, target), ()),
                     "struct reference cycle: " + " -> ".join(cycle),
@@ -456,7 +461,9 @@ def validate_document(data: Any, sourcemap: SourceMap, filename: str) -> Ontolog
 
     validator = Validator(data, sourcemap, filename)
     if not isinstance(data, dict):
-        validator.error((), "root of an ODL document must be a mapping", "Wrap content in top-level keys.")
+        validator.error(
+            (), "root of an ODL document must be a mapping", "Wrap content in top-level keys."
+        )
         raise OdlValidationError(validator.errors, filename=filename)
     for key in sorted(set(data) - _ROOT_KEYS):
         remediation = _REJECTED_ROOT_KEYS.get(

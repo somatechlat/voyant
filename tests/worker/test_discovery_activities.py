@@ -83,9 +83,7 @@ class TestSpecParserDirectly:
                     "get": {"summary": "List users", "parameters": []},
                     "post": {"summary": "Create user", "parameters": []},
                 },
-                "/users/{id}": {
-                    "get": {"summary": "Get user by ID", "parameters": []}
-                },
+                "/users/{id}": {"get": {"summary": "Get user by ID", "parameters": []}},
             },
         }
         result = parser.parse_spec(spec_data, source_url="https://example.com/spec.json")
@@ -123,9 +121,7 @@ class TestSpecParserDirectly:
         """Only first 5 endpoints are included in sample."""
         paths = {}
         for i in range(10):
-            paths[f"/endpoint_{i}"] = {
-                "get": {"summary": f"Endpoint {i}"}
-            }
+            paths[f"/endpoint_{i}"] = {"get": {"summary": f"Endpoint {i}"}}
         spec_data = {
             "openapi": "3.0.0",
             "info": {"title": "Big API", "version": "1.0"},
@@ -172,9 +168,7 @@ class TestSpecParserDirectly:
             "info": {"title": "No Server API", "version": "1.0"},
             "paths": {},
         }
-        result = parser.parse_spec(
-            spec_data, source_url="https://fallback.example.com/spec.json"
-        )
+        result = parser.parse_spec(spec_data, source_url="https://fallback.example.com/spec.json")
         assert "fallback.example.com" in result.base_url
 
 

@@ -151,8 +151,7 @@ def cancel_job(request, job_id: str):
         logger.error("Failed to cancel Temporal workflow for %s: %s", job_id, exc)
         raise HttpError(
             502,
-            f"Could not reach Temporal to cancel job {job_id}; "
-            "job status left unchanged.",
+            f"Could not reach Temporal to cancel job {job_id}; job status left unchanged.",
         ) from exc
 
     job.status = "cancelled"

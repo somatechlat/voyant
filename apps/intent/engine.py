@@ -67,17 +67,52 @@ from apps.intent.engine_tool_prefix import (
 
 # Facade: every symbol this module defined before the split stays importable here.
 __all__ = [
-    "AllProvidersFailed", "FAILOVER_CHAIN", "INTENT_SYSTEM_PROMPT", "IntentEngine",
-    "IntentPlan", "IntentType", "LLMProviderConfig", "PlanLimitExceeded",
-    "PlanValidationError", "TOOL_CATALOG", "VALID_TOOL_NAMES", "_PROMPT_INJECTION_PATTERNS",
-    "_SQL_INJECTION_PATTERNS", "_TOOL_HANDLERS", "_build_failover_chain", "_default_model",
-    "_engine", "_handle_analyze", "_handle_artifact", "_handle_artifacts", "_handle_connect",
-    "_handle_discover", "_handle_discovery", "_handle_governance", "_handle_ingest",
-    "_handle_jobs", "_handle_kpi", "_handle_kpi_templates", "_handle_ontology",
-    "_handle_presets", "_handle_profile", "_handle_quality", "_handle_quotas",
-    "_handle_scrape", "_handle_search", "_handle_sources", "_handle_sql", "_handle_status",
-    "_handle_tables", "_handle_vector", "get_failover_chain", "get_intent_engine", "logger",
-    "parse_plan_response", "reset_failover_chain", "reset_intent_engine",
+    "AllProvidersFailed",
+    "FAILOVER_CHAIN",
+    "INTENT_SYSTEM_PROMPT",
+    "IntentEngine",
+    "IntentPlan",
+    "IntentType",
+    "LLMProviderConfig",
+    "PlanLimitExceeded",
+    "PlanValidationError",
+    "TOOL_CATALOG",
+    "VALID_TOOL_NAMES",
+    "_PROMPT_INJECTION_PATTERNS",
+    "_SQL_INJECTION_PATTERNS",
+    "_TOOL_HANDLERS",
+    "_build_failover_chain",
+    "_default_model",
+    "_engine",
+    "_handle_analyze",
+    "_handle_artifact",
+    "_handle_artifacts",
+    "_handle_connect",
+    "_handle_discover",
+    "_handle_discovery",
+    "_handle_governance",
+    "_handle_ingest",
+    "_handle_jobs",
+    "_handle_kpi",
+    "_handle_kpi_templates",
+    "_handle_ontology",
+    "_handle_presets",
+    "_handle_profile",
+    "_handle_quality",
+    "_handle_quotas",
+    "_handle_scrape",
+    "_handle_search",
+    "_handle_sources",
+    "_handle_sql",
+    "_handle_status",
+    "_handle_tables",
+    "_handle_vector",
+    "get_failover_chain",
+    "get_intent_engine",
+    "logger",
+    "parse_plan_response",
+    "reset_failover_chain",
+    "reset_intent_engine",
 ]
 
 logger = logging.getLogger(__name__)
@@ -109,9 +144,7 @@ class IntentEngine:
         self._plan_cache: dict[str, IntentPlan] = {}
         self._settings = get_settings()
         # Configurable limits with defaults from ADR-003
-        self.max_tokens_per_plan: int = getattr(
-            self._settings, "intent_max_tokens_per_plan", 4096
-        )
+        self.max_tokens_per_plan: int = getattr(self._settings, "intent_max_tokens_per_plan", 4096)
         self.max_tool_calls_per_plan: int = getattr(
             self._settings, "intent_max_tool_calls_per_plan", 10
         )
@@ -191,9 +224,7 @@ class IntentEngine:
         """
         from apps.ontology.models import LinkType, ObjectType, Property
 
-        types = ObjectType.objects.filter(
-            tenant_id=tenant_id, deleted_at__isnull=True
-        )
+        types = ObjectType.objects.filter(tenant_id=tenant_id, deleted_at__isnull=True)
         schema: dict[str, Any] = {"object_types": [], "link_types": []}
 
         for ot in types[:50]:
@@ -213,9 +244,7 @@ class IntentEngine:
                 }
             )
 
-        links = LinkType.objects.filter(
-            tenant_id=tenant_id, deleted_at__isnull=True
-        )
+        links = LinkType.objects.filter(tenant_id=tenant_id, deleted_at__isnull=True)
         for lt in links[:100]:
             schema["link_types"].append(
                 {
@@ -262,8 +291,7 @@ class IntentEngine:
         if cfg.provider == "none" or not cfg.engine_enabled:
             plan = self._unavailable_plan(
                 intent_type,
-                "LLM plan generation is disabled "
-                "(llm_provider=none or intent engine disabled).",
+                "LLM plan generation is disabled (llm_provider=none or intent engine disabled).",
             )
         else:
             plan = self._call_llm(intent, intent_type, schema, tenant_id)
@@ -305,9 +333,7 @@ Generate a JSON execution plan for this intent."""
 
         for provider_cfg in chain:
             try:
-                plan = self._call_single_provider(
-                    provider_cfg, user_message, intent_type
-                )
+                plan = self._call_single_provider(provider_cfg, user_message, intent_type)
                 if failures:
                     logger.warning(
                         "LLM failover succeeded: used %s after %d failures",

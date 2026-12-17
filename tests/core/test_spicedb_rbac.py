@@ -6,7 +6,6 @@ When SpiceDB is unavailable (as in CI/local test runs without containers),
 the production-grade error handling returns False. No mocks.
 """
 
-
 from apps.core.lib.spicedb_rbac import SpiceRBAC
 
 

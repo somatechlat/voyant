@@ -160,7 +160,9 @@ class TestRBACLayer:
 class TestDenyOverrides:
     def test_abac_deny_overrides_rbac_allow(self):
         bundle = PolicyBundle(
-            abac_policies=(abac_policy(name="block-finance", subject_attributes={"department": "finance"}),)
+            abac_policies=(
+                abac_policy(name="block-finance", subject_attributes={"department": "finance"}),
+            )
         )
         decision = decide_access(make_request(), bundle)
         assert decision.effect is Effect.DENY
@@ -168,7 +170,9 @@ class TestDenyOverrides:
 
     def test_abac_deny_overrides_cell_mask_and_classification_allow(self):
         bundle = PolicyBundle(
-            abac_policies=(abac_policy(name="block", subject_attributes={"department": "finance"}),),
+            abac_policies=(
+                abac_policy(name="block", subject_attributes={"department": "finance"}),
+            ),
             cell_policies=(cell_policy(name="mask-email", decision="mask"),),
             classifications=(classification(name="cls", level="internal"),),
         )
@@ -218,7 +222,9 @@ class TestDefaultDeny:
 
     def test_non_matching_policies_do_not_grant(self):
         bundle = PolicyBundle(
-            abac_policies=(abac_policy(name="other-team", subject_attributes={"department": "hr"}),),
+            abac_policies=(
+                abac_policy(name="other-team", subject_attributes={"department": "hr"}),
+            ),
             cell_policies=(cell_policy(name="other-table", table_name="users"),),
             classifications=(classification(name="other-target", target_name="users"),),
         )
@@ -278,8 +284,12 @@ class TestCellSecurity:
         )
         catch_all = cell_policy(name="otherwise-mask", column_name="salary", decision="mask")
         viewer = make_viewer()
-        own = cell_evaluation((policy, catch_all), viewer, "orders", "salary", {"department": "finance"})
-        other = cell_evaluation((policy, catch_all), viewer, "orders", "salary", {"department": "hr"})
+        own = cell_evaluation(
+            (policy, catch_all), viewer, "orders", "salary", {"department": "finance"}
+        )
+        other = cell_evaluation(
+            (policy, catch_all), viewer, "orders", "salary", {"department": "hr"}
+        )
         assert own.effect is Effect.ALLOW
         assert other.effect is Effect.MASK
         assert other.mask.apply(150000) == "***"
@@ -501,7 +511,7 @@ class TestAuditRecords:
             audit_logger.removeHandler(handler)
         messages = [r.getMessage() for r in captured if r.name == "voyant.audit"]
         assert messages and messages[0].startswith("access_decision ")
-        parsed = json.loads(messages[0][len("access_decision "):])
+        parsed = json.loads(messages[0][len("access_decision ") :])
         assert parsed["actor"] == "u1"
         assert parsed["decision"] == "allow"
 
@@ -514,8 +524,13 @@ class TestAuditRecords:
 
         monkeypatch.setattr(AuditLog, "objects", ExplodingManager())
         record = AuditRecord.create(
-            actor="u1", tenant_id="t1", action="read", resource_type="table",
-            resource_id="orders", decision="allow", outcome="success",
+            actor="u1",
+            tenant_id="t1",
+            action="read",
+            resource_type="table",
+            resource_id="orders",
+            decision="allow",
+            outcome="success",
         )
         with pytest.raises(RuntimeError, match="audit table down"):
             DjangoAuditSink().emit(record)

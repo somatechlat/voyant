@@ -305,5 +305,3 @@ class Mutation(graphene.ObjectType):
     update_experiment = UpdateExperiment.Field()
     create_registered_model = CreateRegisteredModel.Field()
     update_registered_model = UpdateRegisteredModel.Field()
-
-

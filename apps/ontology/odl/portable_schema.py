@@ -527,9 +527,7 @@ def jsonld_graph(package: OntologyPackage) -> list[dict[str, Any]]:
             payload["rdfs:subClassOf"] = [{"@id": iri} for iri in parents]
         graph.append(jsonld_node(class_iri(object_type.id), "owl:Class", payload))
         for prop in object_type.properties:
-            kind, ref, range_iri = resolve_range(
-                package, f"{object_type.id}.{prop.id}", prop.type
-            )
+            kind, ref, range_iri = resolve_range(package, f"{object_type.id}.{prop.id}", prop.type)
             identity = prop.id == object_type.identity[0]
             ann = property_annotations(package, prop, kind, ref)
             if identity:

@@ -203,7 +203,9 @@ def _build_identity(
         return ()
     entry = entries[0]
     if not isinstance(entry, str) or not entry:
-        validator.error(path, "'identity' entries must be property ids", "Name a declared property.")
+        validator.error(
+            path, "'identity' entries must be property ids", "Name a declared property."
+        )
         return ()
     if entry not in property_ids:
         validator.error(
@@ -287,9 +289,7 @@ def build_link_types(validator: Validator, value: Any) -> list[LinkTypeDef]:
     return sorted(out, key=lambda t: t.id)
 
 
-def _build_cardinality(
-    validator: Validator, mapping: dict[str, Any], ipath: Path
-) -> str:
+def _build_cardinality(validator: Validator, mapping: dict[str, Any], ipath: Path) -> str:
     raw = validator.get_str(mapping, "cardinality", ipath, "link type", required=True)
     if not raw:
         return ""
@@ -371,7 +371,14 @@ def build_interfaces(
         validator.check_keys(
             mapping,
             ipath,
-            {"id", "members", "required_properties", "optional_properties", "description", "version"},
+            {
+                "id",
+                "members",
+                "required_properties",
+                "optional_properties",
+                "description",
+                "version",
+            },
             {"id", "members", "required_properties"},
             "interface",
         )
@@ -423,7 +430,9 @@ def _build_members(validator: Validator, entries: Any, path: Path) -> list[str]:
     for index, entry in enumerate(entries):
         mpath = (*path, index)
         if not isinstance(entry, str) or not entry:
-            validator.error(mpath, "member must be an object type id", "Reference an object_types id.")
+            validator.error(
+                mpath, "member must be an object type id", "Reference an object_types id."
+            )
             continue
         if validator.declared_ids.get(entry) != "object_types":
             validator.error(
@@ -438,6 +447,8 @@ def _build_members(validator: Validator, entries: Any, path: Path) -> list[str]:
         seen.add(entry)
         out.append(entry)
     return sorted(out)
+
+
 # ---------------------------------------------------------------------------
 # Value and struct type sections
 # ---------------------------------------------------------------------------
@@ -574,7 +585,9 @@ def _build_struct_fields(
             seen.add(field_id)
         type_str = validator.get_str(mapping, "type", fpath, "struct field", required=True)
         if type_str:
-            validator.queue_type(type_str, (*fpath, "type"), f"field '{field_id or index}'", allow_enum=False)
+            validator.queue_type(
+                type_str, (*fpath, "type"), f"field '{field_id or index}'", allow_enum=False
+            )
             if struct_id:
                 refs.setdefault(struct_id, []).append((type_str, (*fpath, "type")))
         required = validator.get_bool(mapping, "required", fpath, "struct field")
@@ -589,5 +602,3 @@ def _build_struct_fields(
                 )
             )
     return out
-
-

@@ -85,9 +85,7 @@ class TestEnqueue:
         """
         Verifies that `enqueue` correctly stores and retrieves associated job metadata.
         """
-        await queue.enqueue(
-            "tenant1", "job1", metadata={"key": "value", "user": "test_user"}
-        )
+        await queue.enqueue("tenant1", "job1", metadata={"key": "value", "user": "test_user"})
 
         job = await queue.get_job("job1")
         assert job is not None

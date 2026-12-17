@@ -75,6 +75,7 @@ class TestLoadSystemCapsules:
 
             # Monkey-patch the registry dir
             import apps.capsules.services.capsule_registry as reg_module
+
             original_dir = reg_module._REGISTRY_DIR
             try:
                 reg_module._REGISTRY_DIR = tmpdir
@@ -92,6 +93,7 @@ class TestLoadSystemCapsules:
                 f.write("{invalid json")
 
             import apps.capsules.services.capsule_registry as reg_module
+
             original_dir = reg_module._REGISTRY_DIR
             try:
                 reg_module._REGISTRY_DIR = tmpdir
@@ -103,6 +105,7 @@ class TestLoadSystemCapsules:
     def test_empty_directory(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             import apps.capsules.services.capsule_registry as reg_module
+
             original_dir = reg_module._REGISTRY_DIR
             try:
                 reg_module._REGISTRY_DIR = tmpdir
@@ -119,6 +122,7 @@ class TestLoadSystemCapsules:
                     json.dump({"name": name.replace(".json", "")}, f)
 
             import apps.capsules.services.capsule_registry as reg_module
+
             original_dir = reg_module._REGISTRY_DIR
             try:
                 reg_module._REGISTRY_DIR = tmpdir

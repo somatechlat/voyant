@@ -100,9 +100,7 @@ class TestLineageApi(TestCase):
         assert all("source_urn" in edge and "target_urn" in edge for edge in body["edges"])
 
     def test_downstream_traversal_with_max_depth(self):
-        resp = self.client.get(
-            "/dataset:raw.orders/downstream?max_depth=1", headers=HEADERS
-        )
+        resp = self.client.get("/dataset:raw.orders/downstream?max_depth=1", headers=HEADERS)
         assert resp.status_code == 200
         body = resp.json()
         assert body["direction"] == "downstream"
@@ -114,8 +112,9 @@ class TestLineageApi(TestCase):
 
     def test_depth_bounds_enforced(self):
         assert (
-            self.client.get("/dataset:raw.orders/downstream?max_depth=0", headers=HEADERS)
-            .status_code
+            self.client.get(
+                "/dataset:raw.orders/downstream?max_depth=0", headers=HEADERS
+            ).status_code
             == 422
         )
         assert (
@@ -174,9 +173,9 @@ class TestLineageApi(TestCase):
             assert edge["target"] in node_ids
         # The skipping edge dataset:clean.orders -> app:bi is induced even though
         # it does not pass through the root's shortest paths.
-        assert {
-            (edge["source"], edge["target"]) for edge in body["edges"]
-        } >= {("dataset:clean.orders", "app:bi")}
+        assert {(edge["source"], edge["target"]) for edge in body["edges"]} >= {
+            ("dataset:clean.orders", "app:bi")
+        }
 
     def test_graph_view_depth_zero(self):
         resp = self.client.get("/dataset:clean.orders/graph?depth=0", headers=HEADERS)

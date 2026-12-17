@@ -39,8 +39,7 @@ def _handle_search(params: dict, tenant_id: str) -> dict:
     )
     return {
         "results": [
-            {"id": item.id, "score": score, "metadata": item.metadata}
-            for item, score in results
+            {"id": item.id, "score": score, "metadata": item.metadata} for item, score in results
         ],
         "count": len(results),
     }
@@ -144,9 +143,7 @@ def _handle_connect(params: dict, tenant_id: str) -> dict:
 def _handle_status(params: dict, tenant_id: str) -> dict:
     from apps.workflows.models import Job
 
-    job = Job.objects.filter(
-        job_id=params.get("job_id", ""), tenant_id=tenant_id
-    ).first()
+    job = Job.objects.filter(job_id=params.get("job_id", ""), tenant_id=tenant_id).first()
     if not job:
         return {"error": "Job not found"}
     return {"job_id": str(job.job_id), "status": job.status, "progress": job.progress}
@@ -155,9 +152,7 @@ def _handle_status(params: dict, tenant_id: str) -> dict:
 def _handle_artifact(params: dict, tenant_id: str) -> dict:
     from apps.workflows.models import Artifact
 
-    artifact = Artifact.objects.filter(
-        artifact_id=params.get("artifact_id", "")
-    ).first()
+    artifact = Artifact.objects.filter(artifact_id=params.get("artifact_id", "")).first()
     if not artifact:
         return {"error": "Artifact not found"}
     return {

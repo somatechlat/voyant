@@ -78,9 +78,7 @@ class Dashboard(TenantModel, UUIDModel):
         ]
         indexes = [
             models.Index(fields=["tenant_id", "status"], name="idx_dash_tenant_status"),
-            models.Index(
-                fields=["tenant_id", "-created_at"], name="idx_dash_tenant_created"
-            ),
+            models.Index(fields=["tenant_id", "-created_at"], name="idx_dash_tenant_created"),
         ]
 
     def __str__(self) -> str:
@@ -166,9 +164,7 @@ class Widget(UUIDModel):
         db_table = "voyant_widget"
         ordering = ["order", "position_y", "position_x"]
         indexes = [
-            models.Index(
-                fields=["dashboard_id", "order"], name="idx_widget_dash_order"
-            ),
+            models.Index(fields=["dashboard_id", "order"], name="idx_widget_dash_order"),
         ]
 
     def __str__(self) -> str:

@@ -258,7 +258,9 @@ def test_ac_02_011_compare_time_travel_explicitly_marked_spec_only() -> None:
         "COMPARE TAB (spec-only · gap" in VIEW_SOURCES
         and "TIME TRAVEL TAB (spec-only · gap" in VIEW_SOURCES
     )
-    assert "sources.honesty.compareTitle" in VIEW_SOURCES and "sources.honesty.ttTitle" in VIEW_SOURCES
+    assert (
+        "sources.honesty.compareTitle" in VIEW_SOURCES and "sources.honesty.ttTitle" in VIEW_SOURCES
+    )
     assert "spec-only · gap" in VIEW_SOURCES
     assert "Coming soon" not in VIEW_SOURCES
 

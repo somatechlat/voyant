@@ -121,9 +121,7 @@ class TestPointInTimeServingOnSensorData:
         SensorFeatureService.record_reading(
             tenant_id=TENANT, sensor_external_id=SENSOR, ts=T2, values={"soil_moisture": 0.50}
         )
-        self.group = FeatureGroup.objects.get(
-            name=SensorFeatureService.FEATURE_GROUP_NAME
-        )
+        self.group = FeatureGroup.objects.get(name=SensorFeatureService.FEATURE_GROUP_NAME)
 
     def test_point_in_time_returns_value_as_of(self):
         at_t1 = FeatureServeService.serve_point_in_time(

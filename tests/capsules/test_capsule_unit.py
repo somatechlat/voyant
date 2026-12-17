@@ -33,6 +33,7 @@ from apps.capsules.services.capsule_export import (
 # Helpers: inline minimal objects
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class FakeCapsule:
     """Minimal stand-in for Capsule model."""
@@ -72,6 +73,7 @@ class FakeInstallation:
 # ---------------------------------------------------------------------------
 # validate_parameters
 # ---------------------------------------------------------------------------
+
 
 class TestValidateParameters:
     def test_empty_schema_always_valid(self):
@@ -140,6 +142,7 @@ class TestValidateParameters:
 # merge_parameters
 # ---------------------------------------------------------------------------
 
+
 class TestMergeParameters:
     def test_defaults_only(self):
         capsule: Any = FakeCapsule(
@@ -170,6 +173,7 @@ class TestMergeParameters:
 # substitute_parameters
 # ---------------------------------------------------------------------------
 
+
 class TestSubstituteParameters:
     def test_simple_substitution(self):
         template = {"query": "{{search_term}}"}
@@ -189,9 +193,7 @@ class TestSubstituteParameters:
 
     def test_step_results_access(self):
         template = {"summary": "Found {{steps.search.count}} results"}
-        result = substitute_parameters(
-            template, {}, step_results={"search": {"count": 42}}
-        )
+        result = substitute_parameters(template, {}, step_results={"search": {"count": 42}})
         assert result["summary"] == "Found 42 results"
 
     def test_missing_variable_keeps_template(self):
@@ -209,6 +211,7 @@ class TestSubstituteParameters:
 # ---------------------------------------------------------------------------
 # _check_capabilities
 # ---------------------------------------------------------------------------
+
 
 class TestCheckCapabilities:
     def test_no_whitelist_allows_all(self):
@@ -238,6 +241,7 @@ class TestCheckCapabilities:
 # verify_capsule
 # ---------------------------------------------------------------------------
 
+
 class TestVerifyCapsule:
     def test_valid_capsule(self):
         capsule: Any = FakeCapsule(
@@ -266,6 +270,7 @@ class TestVerifyCapsule:
 # Export checksum
 # ---------------------------------------------------------------------------
 
+
 class TestExportChecksum:
     def test_compute_checksum_deterministic(self):
         data = {"a": 1, "b": [2, 3]}
@@ -293,6 +298,7 @@ class TestExportChecksum:
 # ---------------------------------------------------------------------------
 # Version increment
 # ---------------------------------------------------------------------------
+
 
 class TestIncrementVersion:
     def test_patch_increment(self):

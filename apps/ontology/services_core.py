@@ -135,9 +135,7 @@ class ObjectTypeService:
                     old.property_type = prop.get("property_type", old.property_type)
                     old.required = prop.get("required", old.required)
                     old.default_value = prop.get("default_value", old.default_value)
-                    old.validation_rules = prop.get(
-                        "validation_rules", old.validation_rules
-                    )
+                    old.validation_rules = prop.get("validation_rules", old.validation_rules)
                     old.metadata = prop.get("metadata", old.metadata)
                     old.save()
                 else:
@@ -380,5 +378,3 @@ class ObjectService:
                 obj = ObjectService.create(tenant_id, object_type_id, item)
             results.append(obj)
         return results
-
-

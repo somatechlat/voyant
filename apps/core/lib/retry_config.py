@@ -75,9 +75,7 @@ NO_RETRY = RetryPolicy(maximum_attempts=1)
 TIMEOUTS = {
     # Statistical Activities (R-Engine calls)
     "stats_short": timedelta(minutes=5),  # Simple stats: mean, median, correlation
-    "stats_long": timedelta(
-        minutes=10
-    ),  # Complex stats: market share, hypothesis tests
+    "stats_long": timedelta(minutes=10),  # Complex stats: market share, hypothesis tests
     # Machine Learning Activities
     "ml_clustering": timedelta(minutes=10),  # K-means clustering
     "ml_training": timedelta(minutes=15),  # Model training (regression, classification)

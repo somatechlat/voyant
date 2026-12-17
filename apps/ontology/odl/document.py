@@ -58,9 +58,7 @@ VALIDATION_KEYS: frozenset[str] = frozenset(
 )
 
 #: Link cardinalities — exactly :class:`Cardinality` values (model-native).
-CARDINALITIES: frozenset[str] = frozenset(
-    {"one_to_one", "one_to_many", "many_to_many"}
-)
+CARDINALITIES: frozenset[str] = frozenset({"one_to_one", "one_to_many", "many_to_many"})
 
 #: Canonical ADR-007 spelling rendered in exported YAML.
 CARDINALITY_RENDER: dict[str, str] = {

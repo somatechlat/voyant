@@ -320,9 +320,7 @@ class TestConcurrentWorkflows:
             await asyncio.sleep(0.01)  # Minimal processing time
 
             # Calculate basic quality metrics
-            completeness = sum(1 for row in data if row.get("value") is not None) / len(
-                data
-            )
+            completeness = sum(1 for row in data if row.get("value") is not None) / len(data)
             return {"worker": worker_id, "completeness": completeness}
 
         result = await run_concurrent_test(
@@ -335,12 +333,8 @@ class TestConcurrentWorkflows:
         result.print_summary()
 
         # Assertions
-        assert (
-            result.success_rate >= 95.0
-        ), f"Success rate too low: {result.success_rate}%"
-        assert (
-            result.mean_latency < 1.0
-        ), f"Mean latency too high: {result.mean_latency}s"
+        assert result.success_rate >= 95.0, f"Success rate too low: {result.success_rate}%"
+        assert result.mean_latency < 1.0, f"Mean latency too high: {result.mean_latency}s"
 
     @pytest.mark.asyncio
     async def test_concurrent_statistical_calculations(self, load_config, sample_data):
@@ -367,8 +361,7 @@ class TestConcurrentWorkflows:
 
         result = await run_concurrent_test(
             test_func=calculate_stats,
-            concurrency=load_config.concurrent_workflows
-            * 2,  # Higher concurrency for light tasks
+            concurrency=load_config.concurrent_workflows * 2,  # Higher concurrency for light tasks
             iterations_per_worker=10,
             test_name="concurrent_stats_calculations",
         )
@@ -467,9 +460,7 @@ class TestRateLimiting:
             # With sequential execution and 200ms sleep, expect ~5 requests/second
             # Allow 20% tolerance for timing variations
             expected_rate = load_config.api_calls_per_second
-            assert (
-                actual_rate <= expected_rate * 1.2
-            ), f"Rate limit exceeded: {actual_rate}"
+            assert actual_rate <= expected_rate * 1.2, f"Rate limit exceeded: {actual_rate}"
 
         assert result.success_rate == 100.0
 
@@ -505,9 +496,7 @@ class TestErrorRecovery:
         result.print_summary()
 
         # Should have ~80% success rate (with some variance)
-        assert (
-            60 <= result.success_rate <= 95
-        ), f"Unexpected success rate: {result.success_rate}"
+        assert 60 <= result.success_rate <= 95, f"Unexpected success rate: {result.success_rate}"
         # Should have some errors
         assert len(result.errors) > 0, "Expected some errors"
 

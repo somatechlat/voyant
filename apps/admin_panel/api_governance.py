@@ -93,6 +93,7 @@ def list_quotas(request):
 
         class _DefaultUsage:
             current_usage = 0
+
         _default = _DefaultUsage()
 
         result.append(
@@ -117,9 +118,7 @@ def list_quotas(request):
                     3,
                 ),
                 artifacts_limit_gb=(
-                    round(float(artifacts_limit.limit) / 1024, 3)
-                    if artifacts_limit
-                    else 0
+                    round(float(artifacts_limit.limit) / 1024, 3) if artifacts_limit else 0
                 ),
                 sources_count=int(
                     usage_map.get(

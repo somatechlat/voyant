@@ -28,9 +28,7 @@ logger = logging.getLogger(__name__)
 
 # ── Allowed aggregation functions ────────────────────────────────────────────
 
-ALLOWED_AGG_FUNCTIONS = frozenset(
-    {"SUM", "AVG", "COUNT", "MIN", "MAX", "P95", "P99"}
-)
+ALLOWED_AGG_FUNCTIONS = frozenset({"SUM", "AVG", "COUNT", "MIN", "MAX", "P95", "P99"})
 
 # Trino equivalents for percentile functions
 _PERCENTILE_MAP = {
@@ -286,9 +284,7 @@ class OntologyQueryEngine:
         if ot is None:
             raise ValueError(f"Object type not found: {object_type_id}")
         if not ot.backing_dataset:
-            raise ValueError(
-                f"Object type '{ot.name}' has no backing_dataset configured"
-            )
+            raise ValueError(f"Object type '{ot.name}' has no backing_dataset configured")
         return ot
 
     def _resolve_interface(self, interface_id: str) -> Interface:
@@ -425,9 +421,7 @@ class OntologyQueryEngine:
             ``{"results": [...], "total_count": int, "has_more": bool}``
         """
         iface = self._resolve_interface(interface_id)
-        implementing_types = list(
-            iface.implementing_types.filter(deleted_at__isnull=True)
-        )
+        implementing_types = list(iface.implementing_types.filter(deleted_at__isnull=True))
         if not implementing_types:
             return {"results": [], "total_count": 0, "has_more": False}
 
@@ -443,9 +437,7 @@ class OntologyQueryEngine:
 
             # SELECT clause
             if params.select:
-                select_cols = ", ".join(
-                    _validate_identifier(c) for c in params.select
-                )
+                select_cols = ", ".join(_validate_identifier(c) for c in params.select)
             else:
                 select_cols = "*"
 
@@ -461,9 +453,7 @@ class OntologyQueryEngine:
 
             if params.cursor:
                 _validate_identifier(params.cursor.last_pk_column)
-                where_parts.append(
-                    f"{_validate_identifier(params.cursor.last_pk_column)} > ?"
-                )
+                where_parts.append(f"{_validate_identifier(params.cursor.last_pk_column)} > ?")
                 all_params.append(params.cursor.last_pk_value)
 
             if where_parts:
@@ -474,9 +464,7 @@ class OntologyQueryEngine:
                 order_parts = []
                 for s in params.sort:
                     prop = _validate_identifier(s["property"])
-                    direction = (
-                        "DESC" if s.get("order", "").lower() == "desc" else "ASC"
-                    )
+                    direction = "DESC" if s.get("order", "").lower() == "desc" else "ASC"
                     order_parts.append(f"{prop} {direction}")
                 sql += f"\nORDER BY {', '.join(order_parts)}"
             else:
@@ -563,9 +551,7 @@ class OntologyQueryEngine:
 
         if cursor:
             _validate_identifier(cursor.last_pk_column)
-            where_parts.append(
-                f"{_validate_identifier(cursor.last_pk_column)} > ?"
-            )
+            where_parts.append(f"{_validate_identifier(cursor.last_pk_column)} > ?")
             all_params.append(cursor.last_pk_value)
 
         if where_parts:
@@ -589,9 +575,7 @@ class OntologyQueryEngine:
         logger.info("object_query SQL: %s", sql)
         result = self._trino.execute(sql, parameters=all_params or None)
 
-        rows_as_dicts = [
-            dict(zip(result.columns, row)) for row in result.rows
-        ]
+        rows_as_dicts = [dict(zip(result.columns, row)) for row in result.rows]
 
         has_more = len(rows_as_dicts) > limit
         rows = rows_as_dicts[:limit]

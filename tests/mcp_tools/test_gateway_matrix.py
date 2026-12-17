@@ -148,7 +148,9 @@ class TestPermissionMatrix:
             status="active",
             connection_config={},
         )
-        assert_matrix_row(callers["bare"], "voyant.sources.delete", {"source_id": str(source.id)}, "denied")
+        assert_matrix_row(
+            callers["bare"], "voyant.sources.delete", {"source_id": str(source.id)}, "denied"
+        )
         assert Source.objects.filter(pk=source.pk).count() == 1, "denied delete must not execute"
 
     def test_allowed_real_catalog_calls_execute_handlers(self):

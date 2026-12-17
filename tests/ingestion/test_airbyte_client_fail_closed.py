@@ -58,9 +58,7 @@ class TestCheckHealth:
             message="Airbyte connection error",
             details={"error": "connection refused"},
         )
-        with patch.object(
-            client, "_request", new_callable=AsyncMock, side_effect=failure
-        ):
+        with patch.object(client, "_request", new_callable=AsyncMock, side_effect=failure):
             health = await client.check_health()
         assert health.healthy is False
         assert health.error == "Airbyte connection error"
@@ -94,9 +92,7 @@ class TestCheckHealth:
         def refuse(request):
             raise httpx.ConnectError("connection refused", request=request)
 
-        client = AirbyteClient(
-            AirbyteClientConfig(base_url="http://test-airbyte:8001/api/v1")
-        )
+        client = AirbyteClient(AirbyteClientConfig(base_url="http://test-airbyte:8001/api/v1"))
         client._client = httpx.AsyncClient(
             base_url=client.config.base_url,
             transport=httpx.MockTransport(refuse),
@@ -125,9 +121,7 @@ class TestProvisioningResponses:
 
     async def test_connect_source_reports_real_id(self, client):
         response = {"sourceId": "air-src-1", "name": "src"}
-        with patch.object(
-            client, "_request", new_callable=AsyncMock, return_value=response
-        ):
+        with patch.object(client, "_request", new_callable=AsyncMock, return_value=response):
             result = await client.connect_source(
                 workspace_id="ws-1",
                 source_definition_id="def-pg",
@@ -159,9 +153,7 @@ class TestProvisioningResponses:
 
     async def test_create_dynamic_connection_accepts_nested_response_shape(self, client):
         response = {"connection": {"connectionId": "air-con-9"}}
-        with patch.object(
-            client, "_request", new_callable=AsyncMock, return_value=response
-        ):
+        with patch.object(client, "_request", new_callable=AsyncMock, return_value=response):
             connection_id = await client.create_dynamic_connection(
                 workspace_id="ws-1",
                 connector_id="def-src",
@@ -188,9 +180,7 @@ class TestJobStatus:
     """Job status is required; absent metrics are None, never fabricated 0."""
 
     async def test_status_is_required(self, client):
-        with patch.object(
-            client, "_request", new_callable=AsyncMock, return_value={"job": {}}
-        ):
+        with patch.object(client, "_request", new_callable=AsyncMock, return_value={"job": {}}):
             with pytest.raises(ExternalServiceError, match="has no status"):
                 await client.get_job_status("air-job-1")
 
@@ -218,9 +208,7 @@ class TestJobStatus:
                 "updatedAt": "2026-12-01T00:05:00Z",
             }
         }
-        with patch.object(
-            client, "_request", new_callable=AsyncMock, return_value=job
-        ):
+        with patch.object(client, "_request", new_callable=AsyncMock, return_value=job):
             status = await client.get_job_status("air-job-1")
         assert status["status"] == "succeeded"
         assert status["attempts"] == 1
@@ -234,9 +222,7 @@ class TestJobStatus:
             new_callable=AsyncMock,
             return_value={"job_id": "air-job-1", "status": "succeeded"},
         ):
-            result = await client.wait_for_completion(
-                "air-job-1", poll_interval=0.01, timeout=1.0
-            )
+            result = await client.wait_for_completion("air-job-1", poll_interval=0.01, timeout=1.0)
         assert result["status"] == "succeeded"
 
 
@@ -250,9 +236,7 @@ class TestListConnections:
 
     async def test_real_connections_pass_through(self, client):
         response = {"connections": [{"id": "air-con-1"}]}
-        with patch.object(
-            client, "_request", new_callable=AsyncMock, return_value=response
-        ):
+        with patch.object(client, "_request", new_callable=AsyncMock, return_value=response):
             assert await client.list_connections() == [{"id": "air-con-1"}]
 
 

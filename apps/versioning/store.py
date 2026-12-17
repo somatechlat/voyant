@@ -109,9 +109,7 @@ def _column_kind(name: str, values: Sequence[Any]) -> str:
     if len(bools) == len(non_null):
         return "boolean"
     if bools:
-        raise InvalidSnapshotContent(
-            f"column {name!r} mixes booleans with other value kinds"
-        )
+        raise InvalidSnapshotContent(f"column {name!r} mixes booleans with other value kinds")
     if all(isinstance(v, int) for v in non_null):
         for v in non_null:
             if not (_INT64_MIN <= v <= _INT64_MAX):
@@ -207,9 +205,7 @@ def canonicalize(columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> Canon
         json.dumps(list(row), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
         for row in normalized_rows
     ]
-    ordered_rows = [
-        json.loads(payload) for payload in sorted(row_payloads)
-    ]
+    ordered_rows = [json.loads(payload) for payload in sorted(row_payloads)]
     payload = json.dumps(
         {
             "format": CANONICAL_FORMAT_VERSION,
@@ -370,9 +366,7 @@ class SnapshotStore:
         dataset names a transform declares.
         """
         if not alias or not alias.replace("_", "a").isalnum() or alias[0].isdigit():
-            raise InvalidSnapshotContent(
-                f"attach alias {alias!r} must be a simple SQL identifier"
-            )
+            raise InvalidSnapshotContent(f"attach alias {alias!r} must be a simple SQL identifier")
         path = self.get(content_hash)
         escaped = str(path).replace("'", "''")
         con.execute(f"ATTACH '{escaped}' AS \"{alias}\" (READ_ONLY)")

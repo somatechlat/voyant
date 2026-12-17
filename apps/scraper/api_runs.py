@@ -58,9 +58,7 @@ def create_run(request, payload: RunCreateSchema):
     from .models import ScrapeJob, ScrapeRun
 
     tenant_id = require_tenant_id(request)
-    task = get_object_or_404(
-        ScrapeJob, job_id=payload.task_id, tenant_id=tenant_id
-    )
+    task = get_object_or_404(ScrapeJob, job_id=payload.task_id, tenant_id=tenant_id)
     run = ScrapeRun.objects.create(
         task=task,
         tenant_id=tenant_id,
@@ -161,9 +159,7 @@ def update_run(request, run_id: str, payload: RunUpdateSchema):
     ):
         run.completed_at = tz.now()
         if run.started_at:
-            run.duration_ms = int(
-                (run.completed_at - run.started_at).total_seconds() * 1000
-            )
+            run.duration_ms = int((run.completed_at - run.started_at).total_seconds() * 1000)
     run.save()
     return {
         "id": str(run.id),

@@ -31,9 +31,7 @@ def _stub(**overrides):
 @pytest.fixture
 def use_settings(monkeypatch):
     def _apply(**overrides):
-        monkeypatch.setattr(
-            "apps.core.config.get_settings", lambda: _stub(**overrides)
-        )
+        monkeypatch.setattr("apps.core.config.get_settings", lambda: _stub(**overrides))
 
     return _apply
 

@@ -87,9 +87,7 @@ class Migration(migrations.Migration):
                         fields=["tenant_id", "status"],
                         name="scraper_tem_tenant__aeffb7_idx",
                     ),
-                    models.Index(
-                        fields=["site_pattern"], name="scraper_tem_site_pa_a6600b_idx"
-                    ),
+                    models.Index(fields=["site_pattern"], name="scraper_tem_site_pa_a6600b_idx"),
                 ],
             },
         ),

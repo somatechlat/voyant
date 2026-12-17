@@ -189,8 +189,7 @@ def revalidate_package(package: OntologyPackage) -> OntologyPackage:
     except KeyError as exc:
         raise OdlExportError(
             f"document cannot be rendered to canonical ODL: {exc}",
-            remediation="Fix the element (e.g. an unknown link cardinality) "
-            "before exporting.",
+            remediation="Fix the element (e.g. an unknown link cardinality) before exporting.",
         ) from exc
     text = yaml.safe_dump(
         doc,
@@ -289,9 +288,7 @@ def _value_type_node(root: ET.Element, value_type: ValueTypeDef) -> None:
         _ann(node, "constraints", canonical_json(value_type.constraints))
 
 
-def _struct_nodes(
-    root: ET.Element, package: OntologyPackage, struct_type: StructTypeDef
-) -> None:
+def _struct_nodes(root: ET.Element, package: OntologyPackage, struct_type: StructTypeDef) -> None:
     node = _elem(root, OWL + "Class", {_RDF_ABOUT: struct_iri(struct_type.id)})
     _comment(node, struct_type.description)
     _version(node, struct_type.version)
@@ -313,9 +310,7 @@ def _interface_node(root: ET.Element, interface: InterfaceDef) -> None:
     _ann_all(node, interface_annotations(interface))
 
 
-def _object_type_node(
-    root: ET.Element, object_type: ObjectTypeDef, parent_iris: list[str]
-) -> None:
+def _object_type_node(root: ET.Element, object_type: ObjectTypeDef, parent_iris: list[str]) -> None:
     node = _elem(root, OWL + "Class", {_RDF_ABOUT: class_iri(object_type.id)})
     _comment(node, object_type.description)
     _version(node, object_type.version)
@@ -443,9 +438,7 @@ def _manifest_bytes(manifest: dict[str, Any]) -> bytes:
     return (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
 
-def export_osi_bundle(
-    package: OntologyPackage, *, exported_at: datetime | None = None
-) -> bytes:
+def export_osi_bundle(package: OntologyPackage, *, exported_at: datetime | None = None) -> bytes:
     """Pack *package* into an OSI zip bundle (layout: see module docstring).
 
     ``exported_at`` pins the manifest timestamp (and the zip member
@@ -529,8 +522,7 @@ def _parse_manifest(raw: bytes) -> dict[str, Any]:
         manifest["exported_at"]
     ):
         raise OsiBundleError(
-            "manifest exported_at must be UTC ISO-8601 second precision "
-            "(YYYY-MM-DDTHH:MM:SSZ)"
+            "manifest exported_at must be UTC ISO-8601 second precision (YYYY-MM-DDTHH:MM:SSZ)"
         )
     members = manifest["members"]
     if not isinstance(members, list):

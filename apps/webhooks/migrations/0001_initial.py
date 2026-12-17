@@ -7,7 +7,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = []
@@ -210,9 +209,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "attempts",
-                    models.IntegerField(
-                        default=0, help_text="Number of delivery attempts so far"
-                    ),
+                    models.IntegerField(default=0, help_text="Number of delivery attempts so far"),
                 ),
                 (
                     "max_retries",

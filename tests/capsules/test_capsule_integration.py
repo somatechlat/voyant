@@ -45,6 +45,7 @@ pytestmark = pytest.mark.django_db(transaction=True)
 # Lifecycle
 # ---------------------------------------------------------------------------
 
+
 class TestCapsuleLifecycleIntegration:
     def test_certify_and_activate_flow(self):
         capsule = Capsule.objects.create(
@@ -159,6 +160,7 @@ class TestCapsuleLifecycleIntegration:
 # ---------------------------------------------------------------------------
 # Execution
 # ---------------------------------------------------------------------------
+
 
 class TestCapsuleExecutionIntegration:
     def test_validate_parameters_db_capsule(self):

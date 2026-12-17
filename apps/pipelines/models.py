@@ -80,9 +80,7 @@ class Pipeline(TenantModel, UUIDModel):
         ]
         indexes = [
             models.Index(fields=["tenant_id", "status"], name="idx_pipe_tenant_status"),
-            models.Index(
-                fields=["tenant_id", "-created_at"], name="idx_pipe_tenant_created"
-            ),
+            models.Index(fields=["tenant_id", "-created_at"], name="idx_pipe_tenant_created"),
         ]
 
     def __str__(self) -> str:
@@ -153,9 +151,7 @@ class PipelineStep(UUIDModel):
         db_table = "voyant_pipeline_step"
         ordering = ["order"]
         indexes = [
-            models.Index(
-                fields=["pipeline_id", "order"], name="idx_step_pipeline_order"
-            ),
+            models.Index(fields=["pipeline_id", "order"], name="idx_step_pipeline_order"),
         ]
 
     def __str__(self) -> str:

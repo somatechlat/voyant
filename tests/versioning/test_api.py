@@ -55,9 +55,7 @@ class DatasetApiTests(ApiTestCase):
         self.assertEqual(self.client.get("/datasets/orders", headers=self.other_h).status_code, 404)
         self.assertEqual(self.client.get("/datasets", headers=self.other_h).json(), [])
 
-        updated = self.client.patch(
-            "/datasets/orders", json={"description": "v2"}, headers=self.h
-        )
+        updated = self.client.patch("/datasets/orders", json={"description": "v2"}, headers=self.h)
         self.assertEqual(updated.status_code, 200)
         self.assertEqual(updated.json()["description"], "v2")
 
@@ -88,13 +86,9 @@ class DatasetApiTests(ApiTestCase):
             },
             headers=self.h,
         )
-        self.assertEqual(
-            self.client.delete("/datasets/orders", headers=self.h).status_code, 409
-        )
+        self.assertEqual(self.client.delete("/datasets/orders", headers=self.h).status_code, 409)
         self.client.post("/datasets", json={"name": "empty"}, headers=self.h)
-        self.assertEqual(
-            self.client.delete("/datasets/empty", headers=self.h).status_code, 200
-        )
+        self.assertEqual(self.client.delete("/datasets/empty", headers=self.h).status_code, 200)
 
 
 class RefApiTests(ApiTestCase):
@@ -116,9 +110,7 @@ class RefApiTests(ApiTestCase):
 
     def test_create_resolve_list_refs(self) -> None:
         content_hash = self._create_branch_with_content()
-        resolved = self.client.get(
-            "/refs/main", query_params={"dataset": "orders"}, headers=self.h
-        )
+        resolved = self.client.get("/refs/main", query_params={"dataset": "orders"}, headers=self.h)
         self.assertEqual(resolved.status_code, 200)
         self.assertEqual(resolved.json()["content_hash"], content_hash)
 
@@ -127,20 +119,19 @@ class RefApiTests(ApiTestCase):
         # Missing required query param is a validation error (422), not a leak.
         self.assertEqual(self.client.get("/refs", headers=self.other_h).status_code, 422)
         # Cross-tenant access to the dataset is a 404 — never a leak, never a list.
-        cross = self.client.get(
-            "/refs", query_params={"dataset": "orders"}, headers=self.other_h
-        )
+        cross = self.client.get("/refs", query_params={"dataset": "orders"}, headers=self.other_h)
         self.assertEqual(cross.status_code, 404)
 
     def test_move_fast_forward_and_non_fast_forward(self) -> None:
         from apps.versioning.models import DatasetSnapshot
 
         first_hash = self._create_branch_with_content()
-        first = DatasetSnapshot.objects.for_tenant(self.tenant).get(
-            content_hash=first_hash
-        )
+        first = DatasetSnapshot.objects.for_tenant(self.tenant).get(content_hash=first_hash)
         snap2 = self.seed_snapshot(
-            self._dataset("orders"), [[1], [2], [3]], columns=["a"], ref_name="main",
+            self._dataset("orders"),
+            [[1], [2], [3]],
+            columns=["a"],
+            ref_name="main",
             parent=first,
         )
         moved = self.client.post(
@@ -299,9 +290,7 @@ class ManifestApiTests(ApiTestCase):
         self.assertEqual(created.status_code, 200, created.json())
         self.assertEqual(created.json()["status"], "draft")
         self.assertEqual(created.json()["dataset_snapshots"][0]["ref"], "main")
-        self.assertEqual(
-            created.json()["dataset_snapshots"][0]["snapshot_hash"], self.content_hash
-        )
+        self.assertEqual(created.json()["dataset_snapshots"][0]["snapshot_hash"], self.content_hash)
 
         released = self.client.post("/manifests/release-1/release", headers=self.h)
         self.assertEqual(released.status_code, 200)
@@ -358,7 +347,9 @@ class ManifestApiTests(ApiTestCase):
             headers=self.h,
         )
         self.assertEqual(
-            self.client.delete("/refs/main", query_params={"dataset": "orders"}, headers=self.h).status_code,
+            self.client.delete(
+                "/refs/main", query_params={"dataset": "orders"}, headers=self.h
+            ).status_code,
             200,
         )
         self.client.post("/manifests/release-1/release", headers=self.h)
@@ -434,17 +425,11 @@ class RunApiTests(ApiTestCase):
         self.assertEqual(triggered.status_code, 200, triggered.json())
         body = triggered.json()
         self.assertEqual(body["status"], "succeeded")
-        self.assertEqual(
-            [e["dataset"] for e in body["input_snapshots"]], ["orders"]
-        )
-        self.assertEqual(
-            [e["dataset"] for e in body["output_snapshots"]], ["order_totals"]
-        )
+        self.assertEqual([e["dataset"] for e in body["input_snapshots"]], ["orders"])
+        self.assertEqual([e["dataset"] for e in body["output_snapshots"]], ["order_totals"])
         from apps.versioning.specs import TransformSpec
 
-        self.assertEqual(
-            body["spec_hash"], TransformSpec.from_dict(ORDER_TOTALS_SPEC).spec_hash
-        )
+        self.assertEqual(body["spec_hash"], TransformSpec.from_dict(ORDER_TOTALS_SPEC).spec_hash)
 
         fetched = self.client.get(f"/runs/{body['run_id']}", headers=self.h)
         self.assertEqual(fetched.status_code, 200)

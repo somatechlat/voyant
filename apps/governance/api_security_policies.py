@@ -107,9 +107,7 @@ def get_security_policy(request, policy_id: str):
     response=SecurityPolicyItem,
     auth=auth_guard,
 )
-def update_security_policy(
-    request, policy_id: str, payload: SecurityPolicyUpdateRequest
-):
+def update_security_policy(request, policy_id: str, payload: SecurityPolicyUpdateRequest):
     """Update a SecurityPolicy."""
     from apps.governance.models import SecurityPolicy
 

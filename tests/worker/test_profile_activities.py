@@ -133,9 +133,7 @@ class TestProfileData:
     def test_profile_uses_source_id_as_table(self, activities, profile_duckdb, monkeypatch):
         """When table is not provided, source_id is used as table name."""
         monkeypatch.setattr(activities.settings, "duckdb_path", profile_duckdb)
-        result = activities.profile_data(
-            {"source_id": "profile_table", "sample_size": 50}
-        )
+        result = activities.profile_data({"source_id": "profile_table", "sample_size": 50})
         assert result["table"] == "profile_table"
 
     def test_profile_nonexistent_table_raises(self, activities, monkeypatch):
@@ -144,9 +142,7 @@ class TestProfileData:
             activities.settings, "duckdb_path", "/tmp/nonexistent_voyant_test.duckdb"
         )
         with pytest.raises(ApplicationError, match="Profiling failed"):
-            activities.profile_data(
-                {"source_id": "no_such_table", "table": "no_such_table"}
-            )
+            activities.profile_data({"source_id": "no_such_table", "table": "no_such_table"})
 
     def test_profile_null_counts(self, activities, profile_duckdb, monkeypatch):
         """Null counts are correctly reported for columns with NULLs."""

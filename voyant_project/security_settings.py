@@ -36,12 +36,8 @@ class SecuritySettings(BaseSettings):
         default="RS256",
         description="JWT signing algorithm (RS256 recommended for production).",
     )
-    jwt_expiration_hours: int = Field(
-        default=8, description="JWT token expiration time in hours."
-    )
-    jwt_issuer: str = Field(
-        default="voyant-api", description="JWT token issuer (iss claim)."
-    )
+    jwt_expiration_hours: int = Field(default=8, description="JWT token expiration time in hours.")
+    jwt_issuer: str = Field(default="voyant-api", description="JWT token issuer (iss claim).")
     jwt_audience: str = Field(
         default="voyant-clients", description="JWT token audience (aud claim)."
     )
@@ -52,12 +48,8 @@ class SecuritySettings(BaseSettings):
     security_enabled: bool = Field(
         default=True, description="Enable security headers and protections."
     )
-    hsts_enabled: bool = Field(
-        default=True, description="Enable HTTP Strict Transport Security."
-    )
-    hsts_max_age: int = Field(
-        default=31536000, description="HSTS max age in seconds (1 year)."
-    )
+    hsts_enabled: bool = Field(default=True, description="Enable HTTP Strict Transport Security.")
+    hsts_max_age: int = Field(default=31536000, description="HSTS max age in seconds (1 year).")
     hsts_include_subdomains: bool = Field(
         default=True, description="Include subdomains in HSTS policy."
     )
@@ -69,9 +61,7 @@ class SecuritySettings(BaseSettings):
         ),
         description="Content Security Policy header.",
     )
-    x_frame_options: str = Field(
-        default="DENY", description="X-Frame-Options header value."
-    )
+    x_frame_options: str = Field(default="DENY", description="X-Frame-Options header value.")
     x_content_type_options: str = Field(
         default="nosniff", description="X-Content-Type-Options header value."
     )
@@ -139,12 +129,8 @@ class SecuritySettings(BaseSettings):
     secrets_backend: str = Field(
         default="env", description="Secrets backend: 'env', 'k8s', 'vault', 'file'."
     )
-    secrets_vault_url: str | None = Field(
-        default=None, description="HashiCorp Vault URL."
-    )
-    secrets_vault_token: str | None = Field(
-        default=None, description="HashiCorp Vault token."
-    )
+    secrets_vault_url: str | None = Field(default=None, description="HashiCorp Vault URL.")
+    secrets_vault_token: str | None = Field(default=None, description="HashiCorp Vault token.")
     secrets_vault_mount_point: str = Field(
         default="voyant", description="Vault secrets mount point."
     )
@@ -155,9 +141,7 @@ class SecuritySettings(BaseSettings):
     # --------------------------------------------------------------------------
     # Audit Logging
     # --------------------------------------------------------------------------
-    audit_log_enabled: bool = Field(
-        default=True, description="Enable comprehensive audit logging."
-    )
+    audit_log_enabled: bool = Field(default=True, description="Enable comprehensive audit logging.")
     audit_log_level: str = Field(
         default="INFO", description="Audit log level (DEBUG, INFO, WARNING, ERROR)."
     )
@@ -236,9 +220,7 @@ class SecuritySettings(BaseSettings):
     def validate_secrets_backend(cls, v, info: ValidationInfo):
         """Validate secrets backend configuration."""
         if v == "vault":
-            vault_url = (
-                info.data.get("secrets_vault_url") or get_settings().secrets_vault_url
-            )
+            vault_url = info.data.get("secrets_vault_url") or get_settings().secrets_vault_url
             if not vault_url:
                 raise ValueError("Vault URL required when using vault backend")
         return v

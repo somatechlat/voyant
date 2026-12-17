@@ -79,9 +79,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "model_provider",
-                    models.CharField(
-                        default="groq", help_text="LLM provider", max_length=100
-                    ),
+                    models.CharField(default="groq", help_text="LLM provider", max_length=100),
                 ),
                 (
                     "model_name",
@@ -205,9 +203,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "overall_score",
-                    models.FloatField(
-                        blank=True, help_text="0.0-1.0 aggregate score", null=True
-                    ),
+                    models.FloatField(blank=True, help_text="0.0-1.0 aggregate score", null=True),
                 ),
                 (
                     "judge_model",

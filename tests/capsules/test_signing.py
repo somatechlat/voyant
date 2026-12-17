@@ -176,6 +176,8 @@ class TestFullSigningPipeline:
     def test_content_hash_matches_manual_computation(self):
         data = {"key": "value"}
         expected = hashlib.sha256(
-            json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+            json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode(
+                "utf-8"
+            )
         ).hexdigest()
         assert compute_content_hash(data) == expected

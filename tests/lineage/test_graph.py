@@ -120,10 +120,11 @@ class TestDirectedTraversal(TestCase):
         assert _depth_map(result) == {"dataset:a": 0, "dataset:b": 1, "dataset:d": 1}
         # dataset:d is at depth 1 via the skip edge; edges among visited nodes
         # are all returned even when not on a shortest path.
-        assert {("dataset:a", "dataset:b"), ("dataset:a", "dataset:d"),
-                ("dataset:b", "dataset:d")} == {
-            (edge.source.urn, edge.target.urn) for edge in result.edges
-        }
+        assert {
+            ("dataset:a", "dataset:b"),
+            ("dataset:a", "dataset:d"),
+            ("dataset:b", "dataset:d"),
+        } == {(edge.source.urn, edge.target.urn) for edge in result.edges}
 
     def test_traversal_budget_fails_closed(self):
         with mock.patch("apps.lineage.graph.MAX_TRAVERSAL_NODES", 2):
@@ -178,10 +179,11 @@ class TestSubgraph(TestCase):
         result = self.graph.subgraph("dataset:b", depth=1)
         assert result.root.urn == "dataset:b"
         assert _depth_map(result) == {"dataset:a": 1, "dataset:b": 0, "dataset:c": 1}
-        assert {("dataset:a", "dataset:b"), ("dataset:b", "dataset:c"),
-                ("dataset:a", "dataset:c")} == {
-            (edge.source.urn, edge.target.urn) for edge in result.edges
-        }
+        assert {
+            ("dataset:a", "dataset:b"),
+            ("dataset:b", "dataset:c"),
+            ("dataset:a", "dataset:c"),
+        } == {(edge.source.urn, edge.target.urn) for edge in result.edges}
 
     def test_subgraph_depth_zero_is_root_only(self):
         emit_edge(tenant_id=TENANT, source="dataset:a", target="dataset:b")

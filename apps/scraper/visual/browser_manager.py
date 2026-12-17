@@ -61,9 +61,7 @@ class BrowserSession:
         self._page: Page | None = None
         self._playwright = None
 
-    async def start(
-        self, viewport_width: int = 1280, viewport_height: int = 800
-    ) -> None:
+    async def start(self, viewport_width: int = 1280, viewport_height: int = 800) -> None:
         """Start a new browser session."""
         self._playwright = await async_playwright().start()
         self._browser = await self._playwright.chromium.launch(
@@ -108,9 +106,7 @@ class BrowserSession:
             raise RuntimeError("Browser session not started")
         return self._page
 
-    async def navigate(
-        self, url: str, wait_until: str = "domcontentloaded"
-    ) -> PageState:
+    async def navigate(self, url: str, wait_until: str = "domcontentloaded") -> PageState:
         """Navigate to a URL and capture the page state."""
         await self.page.goto(url, wait_until=wait_until, timeout=30000)  # type: ignore[reportArgumentType]
         await self.page.wait_for_load_state("networkidle", timeout=10000)

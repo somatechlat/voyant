@@ -74,9 +74,7 @@ def create_object(request, payload: CreateObjectIn):
 
     tenant_id = get_tenant_id(request)
     try:
-        obj = ObjectService.create(
-            tenant_id, payload.object_type_id, payload.properties
-        )
+        obj = ObjectService.create(tenant_id, payload.object_type_id, payload.properties)
         return {
             "id": str(obj.id),
             "object_type": str(obj.object_type_id),  # type: ignore[attr-defined]
@@ -109,9 +107,7 @@ def update_object(request, object_id: str, payload: UpdateObjectIn):
         raise HttpError(400, str(exc))
 
 
-@ontology_router.delete(
-    "/objects/{object_id}", auth=require_permission("write:ontology")
-)
+@ontology_router.delete("/objects/{object_id}", auth=require_permission("write:ontology"))
 def delete_object(request, object_id: str):
     """Soft-delete an object."""
     from apps.ontology.services import ObjectService
@@ -131,9 +127,7 @@ def batch_create_objects(request, payload: BatchCreateIn):
 
     tenant_id = get_tenant_id(request)
     try:
-        objects = ObjectService.batch_create(
-            tenant_id, payload.object_type_id, payload.items
-        )
+        objects = ObjectService.batch_create(tenant_id, payload.object_type_id, payload.items)
         return {
             "created": len(objects),
             "ids": [str(o.id) for o in objects],
@@ -269,9 +263,7 @@ def update_link_type(request, lt_id: str, payload: UpdateLinkTypeIn):
     }
 
 
-@ontology_router.delete(
-    "/link-types/{lt_id}", auth=require_permission("write:ontology")
-)
+@ontology_router.delete("/link-types/{lt_id}", auth=require_permission("write:ontology"))
 def delete_link_type(request, lt_id: str):
     """Soft-delete a link type."""
     from apps.ontology.services import LinkTypeService

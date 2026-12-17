@@ -47,9 +47,7 @@ def _valid_row(**overrides):
 
 class TestUpsertCountsAreReal:
     def test_malformed_delete_count_raises_instead_of_defaulting_zero(self, monkeypatch):
-        monkeypatch.setattr(
-            readings_analytics, "_connect", lambda db_path=None: _MalformedConn()
-        )
+        monkeypatch.setattr(readings_analytics, "_connect", lambda db_path=None: _MalformedConn())
         with pytest.raises(RuntimeError, match="no row count"):
             readings_analytics.upsert_readings([_valid_row()], db_path="ignored.duckdb")
 
@@ -62,11 +60,7 @@ class TestUpsertCountsAreReal:
 
 class TestSyncTotalsAreReal:
     def test_malformed_total_count_raises_instead_of_defaulting_zero(self, monkeypatch):
-        monkeypatch.setattr(
-            readings_analytics, "iter_reading_rows", lambda **kwargs: iter(())
-        )
-        monkeypatch.setattr(
-            readings_analytics, "_connect", lambda db_path=None: _MalformedConn()
-        )
+        monkeypatch.setattr(readings_analytics, "iter_reading_rows", lambda **kwargs: iter(()))
+        monkeypatch.setattr(readings_analytics, "_connect", lambda db_path=None: _MalformedConn())
         with pytest.raises(RuntimeError, match="no row count"):
             readings_analytics.sync_sensor_readings(db_path="ignored.duckdb")

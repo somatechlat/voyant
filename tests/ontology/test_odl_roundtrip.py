@@ -169,9 +169,11 @@ class TestRoundTrip:
 
     def test_empty_tenant_exports_empty_package(self, tenant, package):
         text = exported_text(tenant, package)
-        assert parse_odl(text) == parse_odl("ontology: {id: fleet, version: 1.2.0, "
-                                            "description: Fleet ops ontology, "
-                                            "markings: [pii, restricted]}\n")
+        assert parse_odl(text) == parse_odl(
+            "ontology: {id: fleet, version: 1.2.0, "
+            "description: Fleet ops ontology, "
+            "markings: [pii, restricted]}\n"
+        )
 
 
 # ---------------------------------------------------------------------------

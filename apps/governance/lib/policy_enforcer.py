@@ -129,9 +129,7 @@ def _scope_matches(scope: dict[str, Any], context: dict[str, Any]) -> bool:
 # ---------------------------------------------------------------------------
 
 
-def _evaluate_rules(
-    rules: dict[str, Any], context: dict[str, Any]
-) -> tuple[bool, str | None]:
+def _evaluate_rules(rules: dict[str, Any], context: dict[str, Any]) -> tuple[bool, str | None]:
     """Evaluate policy rules against the request context.
 
     Supported rule keys:
@@ -239,9 +237,7 @@ def _evaluate_rules(
 class PolicyEvaluator:
     """Evaluates a single policy against a request context."""
 
-    def evaluate_policy(
-        self, policy: Any, context: dict[str, Any]
-    ) -> PolicyEvaluationResult:
+    def evaluate_policy(self, policy: Any, context: dict[str, Any]) -> PolicyEvaluationResult:
         """Evaluate if *context* violates *policy* rules.
 
         Args:
@@ -301,9 +297,7 @@ class PolicyEnforcer:
     def __init__(self, evaluator: PolicyEvaluator | None = None) -> None:
         self.evaluator: PolicyEvaluator = evaluator or PolicyEvaluator()
 
-    def enforce(
-        self, policies: list[Any], context: dict[str, Any]
-    ) -> PolicyEvaluationResult:
+    def enforce(self, policies: list[Any], context: dict[str, Any]) -> PolicyEvaluationResult:
         """Enforce all applicable policies for the given context.
 
         Returns the most restrictive decision across all policies.

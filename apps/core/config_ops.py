@@ -87,9 +87,7 @@ class OperationsSettingsMixin:
     enable_mfa: bool = Field(
         default=False, description="Enable Multi-Factor Authentication requirements."
     )
-    enable_charts: bool = Field(
-        default=True, description="Enable chart generation capabilities."
-    )
+    enable_charts: bool = Field(default=True, description="Enable chart generation capabilities.")
     enable_narrative: bool = Field(
         default=True, description="Enable narrative generation capabilities."
     )
@@ -129,12 +127,8 @@ class OperationsSettingsMixin:
     max_upload_size_mb: int = Field(
         default=100, description="Maximum size for file uploads in megabytes."
     )
-    session_ttl_hours: int = Field(
-        default=8, description="Maximum session lifetime in hours."
-    )
-    session_idle_minutes: int = Field(
-        default=30, description="Session idle timeout in minutes."
-    )
+    session_ttl_hours: int = Field(default=8, description="Maximum session lifetime in hours.")
+    session_idle_minutes: int = Field(default=30, description="Session idle timeout in minutes.")
     default_tenant_id: str = Field(
         default="default",
         alias="DEFAULT_TENANT_ID",

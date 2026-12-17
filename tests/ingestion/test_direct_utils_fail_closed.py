@@ -74,9 +74,7 @@ class TestIngestFileFailsClosed:
 
             # The pre-existing rows must survive: a count error may never be
             # misread as "table missing" (which would DROP + rebuild the table).
-            stored = ingester.conn.execute(
-                "SELECT id FROM t_data ORDER BY id"
-            ).fetchall()
+            stored = ingester.conn.execute("SELECT id FROM t_data ORDER BY id").fetchall()
             assert [row[0] for row in stored] == [1, 2]
         finally:
             ingester.conn.close()

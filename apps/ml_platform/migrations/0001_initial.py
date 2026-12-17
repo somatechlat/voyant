@@ -208,15 +208,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "params",
-                    models.JSONField(
-                        blank=True, default=dict, help_text="Hyperparameters"
-                    ),
+                    models.JSONField(blank=True, default=dict, help_text="Hyperparameters"),
                 ),
                 (
                     "metrics",
-                    models.JSONField(
-                        blank=True, default=dict, help_text="Evaluation metrics"
-                    ),
+                    models.JSONField(blank=True, default=dict, help_text="Evaluation metrics"),
                 ),
                 ("tags", models.JSONField(blank=True, default=dict)),
                 ("started_at", models.DateTimeField(auto_now_add=True)),

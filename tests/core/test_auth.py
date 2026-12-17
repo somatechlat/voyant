@@ -16,6 +16,7 @@ class TestKeycloakAuthIntegration:
 
     def test_keycloak_jwks_fetch(self):
         import os
+
         auth = KeycloakAuth()
         # Use Docker-internal URL when inside a container, host URL otherwise
         if os.path.exists("/.dockerenv"):

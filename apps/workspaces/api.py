@@ -190,9 +190,7 @@ def _check_member(workspace, user_id: str, min_role: str = "viewer"):
     from apps.workspaces.models import WorkspaceMember
 
     role_hierarchy = {"owner": 4, "admin": 3, "member": 2, "viewer": 1}
-    membership = WorkspaceMember.objects.filter(
-        workspace=workspace, user_id=user_id
-    ).first()
+    membership = WorkspaceMember.objects.filter(workspace=workspace, user_id=user_id).first()
     if not membership:
         raise HttpError(403, "You are not a member of this workspace")
     if role_hierarchy.get(membership.role, 0) < role_hierarchy.get(min_role, 0):
@@ -304,9 +302,7 @@ def add_member(request, workspace_id: str, payload: MemberIn):
     ws = _get_workspace_or_404(tenant_id, workspace_id)
     _check_member(ws, user_id, min_role="admin")
 
-    if WorkspaceMember.objects.filter(
-        workspace=ws, user_id=payload.user_id
-    ).exists():
+    if WorkspaceMember.objects.filter(workspace=ws, user_id=payload.user_id).exists():
         raise HttpError(409, f"User {payload.user_id} is already a member")
 
     member = WorkspaceMember.objects.create(
@@ -340,9 +336,7 @@ def remove_member(request, workspace_id: str, member_user_id: str):
     ws = _get_workspace_or_404(tenant_id, workspace_id)
     _check_member(ws, user_id, min_role="admin")
 
-    member = WorkspaceMember.objects.filter(
-        workspace=ws, user_id=member_user_id
-    ).first()
+    member = WorkspaceMember.objects.filter(workspace=ws, user_id=member_user_id).first()
     if not member:
         raise HttpError(404, f"Member {member_user_id} not found")
     if member.role == "owner":
@@ -404,9 +398,7 @@ def remove_asset(request, workspace_id: str, asset_id: str):
     ws = _get_workspace_or_404(tenant_id, workspace_id)
     _check_member(ws, user_id, min_role="member")
 
-    asset = WorkspaceAsset.objects.filter(
-        id=asset_id, tenant_id=tenant_id, workspace=ws
-    ).first()
+    asset = WorkspaceAsset.objects.filter(id=asset_id, tenant_id=tenant_id, workspace=ws).first()
     if not asset:
         raise HttpError(404, f"Asset {asset_id} not found")
 
@@ -431,9 +423,7 @@ def create_comment(request, workspace_id: str, payload: CommentCreateIn):
 
     # Validate parent comment if provided
     if payload.parent_comment_id:
-        parent = Comment.objects.filter(
-            id=payload.parent_comment_id, workspace=ws
-        ).first()
+        parent = Comment.objects.filter(id=payload.parent_comment_id, workspace=ws).first()
         if not parent:
             raise HttpError(404, "Parent comment not found")
 
@@ -473,12 +463,8 @@ def list_comments(
     return [_to_comment_out(c) for c in qs]
 
 
-@workspaces_router.put(
-    "/{workspace_id}/comments/{comment_id}", response=CommentOut
-)
-def update_comment(
-    request, workspace_id: str, comment_id: str, payload: CommentUpdateIn
-):
+@workspaces_router.put("/{workspace_id}/comments/{comment_id}", response=CommentOut)
+def update_comment(request, workspace_id: str, comment_id: str, payload: CommentUpdateIn):
     """Update a comment (author only)."""
     from apps.workspaces.models import Comment
 
@@ -486,9 +472,7 @@ def update_comment(
     user_id = _get_user_id(request)
     ws = _get_workspace_or_404(tenant_id, workspace_id)
 
-    comment = Comment.objects.filter(
-        id=comment_id, tenant_id=tenant_id, workspace=ws
-    ).first()
+    comment = Comment.objects.filter(id=comment_id, tenant_id=tenant_id, workspace=ws).first()
     if not comment:
         raise HttpError(404, f"Comment {comment_id} not found")
     if comment.created_by != user_id:
@@ -508,9 +492,7 @@ def delete_comment(request, workspace_id: str, comment_id: str):
     user_id = _get_user_id(request)
     ws = _get_workspace_or_404(tenant_id, workspace_id)
 
-    comment = Comment.objects.filter(
-        id=comment_id, tenant_id=tenant_id, workspace=ws
-    ).first()
+    comment = Comment.objects.filter(id=comment_id, tenant_id=tenant_id, workspace=ws).first()
     if not comment:
         raise HttpError(404, f"Comment {comment_id} not found")
     if comment.created_by != user_id:
@@ -540,9 +522,9 @@ def get_activity(request, workspace_id: str, limit: int = 50):
     activities: list[dict[str, Any]] = []
 
     # Recent member additions
-    for m in WorkspaceMember.objects.filter(
-        tenant_id=tenant_id, workspace=ws
-    ).order_by("-joined_at")[:limit]:
+    for m in WorkspaceMember.objects.filter(tenant_id=tenant_id, workspace=ws).order_by(
+        "-joined_at"
+    )[:limit]:
         activities.append(
             {
                 "action": "member.joined",
@@ -555,9 +537,9 @@ def get_activity(request, workspace_id: str, limit: int = 50):
         )
 
     # Recent asset shares
-    for a in WorkspaceAsset.objects.filter(
-        tenant_id=tenant_id, workspace=ws
-    ).order_by("-shared_at")[:limit]:
+    for a in WorkspaceAsset.objects.filter(tenant_id=tenant_id, workspace=ws).order_by(
+        "-shared_at"
+    )[:limit]:
         activities.append(
             {
                 "action": "asset.shared",
@@ -570,9 +552,9 @@ def get_activity(request, workspace_id: str, limit: int = 50):
         )
 
     # Recent comments
-    for c in Comment.objects.filter(
-        tenant_id=tenant_id, workspace=ws
-    ).order_by("-created_at")[:limit]:
+    for c in Comment.objects.filter(tenant_id=tenant_id, workspace=ws).order_by("-created_at")[
+        :limit
+    ]:
         activities.append(
             {
                 "action": "comment.created",

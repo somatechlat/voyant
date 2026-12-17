@@ -110,7 +110,8 @@ class TestUpsertSemantics:
         upsert_readings([corrected], db_path=duckdb_path)
 
         latest = latest_per_sensor_metric(
-            db_path=duckdb_path, metrics=["soil_moisture"],
+            db_path=duckdb_path,
+            metrics=["soil_moisture"],
             sensor_external_ids=[SENSOR_A],
         )
         assert latest == [
@@ -223,9 +224,7 @@ class TestSensorStoreUnavailable:
 
     @pytest.mark.skipif(SENSORS_AVAILABLE, reason="apps.sensors is installed")
     @pytest.mark.asyncio
-    async def test_run_ingestion_export_fails_non_retryable(
-        self, ingest_activities, activity_env
-    ):
+    async def test_run_ingestion_export_fails_non_retryable(self, ingest_activities, activity_env):
         with pytest.raises(ApplicationError, match="Sensor store unavailable") as exc_info:
             await activity_env.run(
                 ingest_activities.run_ingestion,
@@ -319,9 +318,7 @@ class TestFullReadingsExportPath:
 
     def test_query_helpers_see_exported_rows(self):
         sync_sensor_readings(db_path=self.duckdb_path)
-        latest = latest_per_sensor_metric(
-            db_path=self.duckdb_path, sensor_external_ids=[SENSOR_A]
-        )
+        latest = latest_per_sensor_metric(db_path=self.duckdb_path, sensor_external_ids=[SENSOR_A])
         by_metric = {r["metric"]: r for r in latest}
         assert by_metric["soil_moisture"]["value"] == 0.50
         assert by_metric["soil_temperature"]["value"] == 18.4
@@ -376,9 +373,7 @@ class TestFullReadingsExportPath:
         assert result["rows_ingested"] == 1
 
     @pytest.mark.asyncio
-    async def test_run_ingestion_push_unknown_sensor_fails(
-        self, ingest_activities, activity_env
-    ):
+    async def test_run_ingestion_push_unknown_sensor_fails(self, ingest_activities, activity_env):
         with pytest.raises(ApplicationError, match="No sensor registered"):
             await activity_env.run(
                 ingest_activities.run_ingestion,

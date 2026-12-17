@@ -1,6 +1,5 @@
 """Tests for apps/streaming/activities.py."""
 
-
 from apps.streaming.activities import FlinkJobResult, StreamingActivities
 
 
@@ -41,9 +40,8 @@ class TestStreamingActivitiesSubmitJob:
 
         monkeypatch.setattr(activities, "_get_client", lambda: MockClient())
         import asyncio
-        result = asyncio.run(
-            activities.submit_streaming_job("test-job", {"jar_id": "jar-1"})
-        )
+
+        result = asyncio.run(activities.submit_streaming_job("test-job", {"jar_id": "jar-1"}))
         assert result.success is False
         assert "No available slots" in result.message
 
@@ -57,9 +55,8 @@ class TestStreamingActivitiesSubmitJob:
 
         monkeypatch.setattr(activities, "_get_client", lambda: MockClient())
         import asyncio
-        result = asyncio.run(
-            activities.submit_streaming_job("test-job", {})
-        )
+
+        result = asyncio.run(activities.submit_streaming_job("test-job", {}))
         assert result.success is False
         assert "Missing required" in result.message
 
@@ -76,9 +73,8 @@ class TestStreamingActivitiesSubmitJob:
 
         monkeypatch.setattr(activities, "_get_client", lambda: MockClient())
         import asyncio
-        result = asyncio.run(
-            activities.submit_streaming_job("test-job", {"jar_id": "jar-1"})
-        )
+
+        result = asyncio.run(activities.submit_streaming_job("test-job", {"jar_id": "jar-1"}))
         assert result.success is True
         assert result.job_id == "job-abc"
 
@@ -89,13 +85,13 @@ class TestStreamingActivitiesSubmitJob:
         class MockClient:
             def get_overview(self):
                 from apps.streaming.flink_client import FlinkClientError
+
                 raise FlinkClientError("Connection refused")
 
         monkeypatch.setattr(activities, "_get_client", lambda: MockClient())
         import asyncio
-        result = asyncio.run(
-            activities.submit_streaming_job("test-job", {"jar_id": "jar-1"})
-        )
+
+        result = asyncio.run(activities.submit_streaming_job("test-job", {"jar_id": "jar-1"}))
         assert result.success is False
         assert "Connection refused" in result.message
 
@@ -114,6 +110,7 @@ class TestStreamingActivitiesSubmitJob:
 
         monkeypatch.setattr(activities, "_get_client", lambda: MockClient())
         import asyncio
+
         asyncio.run(
             activities.submit_streaming_job(
                 "test-job", {"jar_id": "jar-1", "program_args": ["--input", "topic1"]}

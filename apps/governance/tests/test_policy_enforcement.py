@@ -456,9 +456,7 @@ class TestGovernancePolicyMiddleware:
         resp = mw(req)
         assert resp.status_code == 403
         body = json.loads(resp.content)
-        assert (
-            "blocked" in body["message"].lower() or "denied" in body["message"].lower()
-        )
+        assert "blocked" in body["message"].lower() or "denied" in body["message"].lower()
 
     @patch.object(
         GovernancePolicyMiddleware,

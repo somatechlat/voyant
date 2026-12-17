@@ -275,9 +275,7 @@ class TestRunIngestionFileSpec:
     ):
         """SQL-injection style table names never reach DuckDB."""
         monkeypatch.setattr(activities.settings, "duckdb_path", duckdb_path)
-        with pytest.raises(
-            ApplicationError, match="Invalid DuckDB table name"
-        ) as exc_info:
+        with pytest.raises(ApplicationError, match="Invalid DuckDB table name") as exc_info:
             await env.run(
                 activities.run_ingestion,
                 {

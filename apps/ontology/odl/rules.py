@@ -33,6 +33,7 @@ UNDO_RULES = "undo_rules"
 
 RULE_KINDS = (CRITERIA, SIDE_EFFECTS, UNDO_RULES)
 
+
 # Exact key sets per rule type ("type" is always required and checked
 # separately). Each spec is (allowed_keys, required_keys).
 def _spec(*keys: str) -> tuple[frozenset[str], frozenset[str]]:
@@ -108,11 +109,7 @@ def _check_entry_shape(kind: str, entry: dict[str, Any]) -> list[str]:
             messages.append("'updates' keys must be non-empty strings")
     if rule_type == "field_revert":
         fields = entry.get("fields")
-        if (
-            not isinstance(fields, list)
-            or not fields
-            or not all(_is_str(f) for f in fields)
-        ):
+        if not isinstance(fields, list) or not fields or not all(_is_str(f) for f in fields):
             messages.append("'fields' must be a non-empty list of property names")
     return messages
 

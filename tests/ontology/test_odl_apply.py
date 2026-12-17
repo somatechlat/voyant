@@ -268,7 +268,9 @@ class TestApplyUpdates:
 
     def test_property_change_updates_without_version_column(self, tenant, package):
         apply_package(package, tenant)
-        changed = parse_odl(PACKAGE.replace("type: string, default: open", "type: string, default: new"))
+        changed = parse_odl(
+            PACKAGE.replace("type: string, default: open", "type: string, default: new")
+        )
         result = apply_package(changed, tenant)
         order_props = [e for e in result.updated if e.element_id == "status"]
         assert order_props and order_props[0].fields_changed == ("default_value",)
@@ -314,15 +316,15 @@ class TestApplySafety:
         apply_package(package, tenant)
         # customer stays declared but loses its 'contact' property
         smaller = parse_odl(
-            PACKAGE.replace("      - {id: contact, type: email, description: primary contact}\n", "")
+            PACKAGE.replace(
+                "      - {id: contact, type: email, description: primary contact}\n", ""
+            )
         )
         result = apply_package(smaller, tenant)
         extras = {e.element_id for e in result.extra if e.section == "properties"}
         assert extras == {"customer.contact"}
 
-    def test_unresolvable_property_type_fails_closed_and_rolls_back(
-        self, tenant, package
-    ):
+    def test_unresolvable_property_type_fails_closed_and_rolls_back(self, tenant, package):
         # Bypass validation (as a hand-built package could) and make one
         # property type unresolvable: apply must fail and roll everything back.
         broken_objects = list(package.object_types)

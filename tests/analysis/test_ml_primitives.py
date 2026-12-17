@@ -108,7 +108,9 @@ class TestTrainClassifier:
             {"feature1": 10.0, "feature2": 11.0, "target": "B"},
             {"feature1": 11.0, "feature2": 12.0, "target": "B"},
         ] * 10
-        result = ml.train_classifier(data, target_col="target", feature_cols=["feature1", "feature2"])
+        result = ml.train_classifier(
+            data, target_col="target", feature_cols=["feature1", "feature2"]
+        )
         assert result["model_type"] == "RandomForestClassifier"
         assert 0.0 <= result["accuracy"] <= 1.0
         assert "feature_importance" in result

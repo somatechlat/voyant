@@ -205,8 +205,7 @@ class ReleaseManifest(TenantModel, UUIDModel):
         """Move released -> merged (the release joined the main line)."""
         if self.status != self.Status.RELEASED:
             raise ManifestStateError(
-                f"manifest {self.name!r} is {self.status!r}; only a released manifest "
-                "can be merged"
+                f"manifest {self.name!r} is {self.status!r}; only a released manifest can be merged"
             )
         self.status = self.Status.MERGED
         self.save()
@@ -221,8 +220,7 @@ class ReleaseManifest(TenantModel, UUIDModel):
         )
         if existing is not None:
             raise ManifestConflictError(
-                f"release manifest {self.name!r} already exists in tenant "
-                f"{self.tenant_id!r}"
+                f"release manifest {self.name!r} already exists in tenant {self.tenant_id!r}"
             )
         if self._state.adding:
             if self.status != self.Status.DRAFT:
@@ -243,8 +241,7 @@ class ReleaseManifest(TenantModel, UUIDModel):
                 )
             if current.status != self.Status.DRAFT:
                 changed = [
-                    f for f in MANIFEST_PROTECTED_FIELDS
-                    if getattr(current, f) != getattr(self, f)
+                    f for f in MANIFEST_PROTECTED_FIELDS if getattr(current, f) != getattr(self, f)
                 ]
                 if changed:
                     raise ManifestImmutableError(
@@ -283,8 +280,7 @@ class PipelineRun(TenantModel, UUIDModel):
         default="pending",
         choices=RUN_STATUS_CHOICES,
         help_text=(
-            "pending -> running -> succeeded | failed | killed "
-            "(killed -> running on resume)"
+            "pending -> running -> succeeded | failed | killed (killed -> running on resume)"
         ),
     )
     input_snapshots = models.JSONField(
@@ -352,8 +348,7 @@ class PipelineRun(TenantModel, UUIDModel):
         validate_git_sha(self.git_sha)
         if self.status not in dict(RUN_STATUS_CHOICES):
             raise InvalidVersioningRequest(
-                f"run status {self.status!r} must be one of "
-                f"{sorted(dict(RUN_STATUS_CHOICES))!r}"
+                f"run status {self.status!r} must be one of {sorted(dict(RUN_STATUS_CHOICES))!r}"
             )
         validate_snapshot_bindings(self.input_snapshots, "run input_snapshots")
         validate_snapshot_bindings(self.output_snapshots, "run output_snapshots")

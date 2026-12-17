@@ -70,8 +70,7 @@ class ScrapeAuditLog:
             "job_id": self.job_id,
             "started_at": self.started_at,
             "finished_at": self.finished_at,
-            "total_duration_ms": (self.finished_at or time.time() - self.started_at)
-            * 1000,
+            "total_duration_ms": (self.finished_at or time.time() - self.started_at) * 1000,
             "step_count": len(self.steps),
             "steps": [
                 {
@@ -121,12 +120,9 @@ class ScrapeAuditLog:
             "succeeded": succeeded,
             "failed": failed,
             "fields_extracted": extracted,
-            "total_duration_ms": (self.finished_at or time.time() - self.started_at)
-            * 1000,
+            "total_duration_ms": (self.finished_at or time.time() - self.started_at) * 1000,
             "pages_scraped": sum(
-                1
-                for s in self.steps
-                if s.action == "navigate" and s.status == "succeeded"
+                1 for s in self.steps if s.action == "navigate" and s.status == "succeeded"
             ),
         }
 

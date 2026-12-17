@@ -136,9 +136,7 @@ def get_shared_property(request, prop_id: str):
     }
 
 
-@ontology_router.put(
-    "/shared-properties/{prop_id}", auth=require_permission("write:ontology")
-)
+@ontology_router.put("/shared-properties/{prop_id}", auth=require_permission("write:ontology"))
 def update_shared_property(request, prop_id: str, payload: UpdateSharedPropertyIn):
     """Update an existing shared property."""
     tenant_id = get_tenant_id(request)
@@ -167,9 +165,7 @@ def update_shared_property(request, prop_id: str, payload: UpdateSharedPropertyI
     }
 
 
-@ontology_router.delete(
-    "/shared-properties/{prop_id}", auth=require_permission("write:ontology")
-)
+@ontology_router.delete("/shared-properties/{prop_id}", auth=require_permission("write:ontology"))
 def delete_shared_property(request, prop_id: str):
     """Soft-delete a shared property."""
     tenant_id = get_tenant_id(request)
@@ -192,9 +188,7 @@ def delete_shared_property(request, prop_id: str):
 def get_value_type(request, vt_id: str):
     """Get a single value type by ID."""
     tenant_id = get_tenant_id(request)
-    vt = ValueType.objects.filter(
-        tenant_id=tenant_id, id=vt_id, deleted_at__isnull=True
-    ).first()
+    vt = ValueType.objects.filter(tenant_id=tenant_id, id=vt_id, deleted_at__isnull=True).first()
     if not vt:
         raise HttpError(404, "Value type not found")
     return {
@@ -213,9 +207,7 @@ def get_value_type(request, vt_id: str):
 def update_value_type(request, vt_id: str, payload: UpdateValueTypeIn):
     """Update an existing value type."""
     tenant_id = get_tenant_id(request)
-    vt = ValueType.objects.filter(
-        tenant_id=tenant_id, id=vt_id, deleted_at__isnull=True
-    ).first()
+    vt = ValueType.objects.filter(tenant_id=tenant_id, id=vt_id, deleted_at__isnull=True).first()
     if not vt:
         raise HttpError(404, "Value type not found")
     if vt.is_system:
@@ -240,15 +232,11 @@ def update_value_type(request, vt_id: str, payload: UpdateValueTypeIn):
     }
 
 
-@ontology_router.delete(
-    "/value-types/{vt_id}", auth=require_permission("write:ontology")
-)
+@ontology_router.delete("/value-types/{vt_id}", auth=require_permission("write:ontology"))
 def delete_value_type(request, vt_id: str):
     """Soft-delete a value type."""
     tenant_id = get_tenant_id(request)
-    vt = ValueType.objects.filter(
-        tenant_id=tenant_id, id=vt_id, deleted_at__isnull=True
-    ).first()
+    vt = ValueType.objects.filter(tenant_id=tenant_id, id=vt_id, deleted_at__isnull=True).first()
     if not vt:
         raise HttpError(404, "Value type not found")
     if vt.is_system:

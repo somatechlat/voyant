@@ -132,9 +132,7 @@ class TestDirectFileIngesterWritePath:
         ingester = DirectFileIngester(db_path=duckdb_path)
         try:
             ingester.ingest_file(sample_csv, "sensor_readings_file")
-            result = ingester.ingest_file(
-                extra_csv, "sensor_readings_file", mode="replace"
-            )
+            result = ingester.ingest_file(extra_csv, "sensor_readings_file", mode="replace")
         finally:
             ingester.conn.close()
 
@@ -162,9 +160,7 @@ class TestRunIngestionFileMovement:
     """run_ingestion with a file spec must move rows and report rows written."""
 
     @pytest.mark.asyncio
-    async def test_full_mode_replaces_table(
-        self, ingest_activities, activity_env, sample_csv
-    ):
+    async def test_full_mode_replaces_table(self, ingest_activities, activity_env, sample_csv):
         from apps.worker.activities.ingest_activities import IngestActivities
 
         assert isinstance(ingest_activities, IngestActivities)
@@ -187,9 +183,7 @@ class TestRunIngestionFileMovement:
         assert result["completed_at"].endswith("Z")
 
     @pytest.mark.asyncio
-    async def test_incremental_mode_appends(
-        self, ingest_activities, activity_env, sample_csv
-    ):
+    async def test_incremental_mode_appends(self, ingest_activities, activity_env, sample_csv):
         await activity_env.run(
             ingest_activities.run_ingestion,
             {
@@ -223,9 +217,7 @@ class TestRunIngestionFileMovement:
         assert count[0] == 2 * len(SAMPLE_ROWS)
 
     @pytest.mark.asyncio
-    async def test_missing_movement_spec_fails_non_retryable(
-        self, ingest_activities, activity_env
-    ):
+    async def test_missing_movement_spec_fails_non_retryable(self, ingest_activities, activity_env):
         """Counting rows is not ingestion: a spec-less job must fail honestly."""
         with pytest.raises(ApplicationError, match="data-movement spec") as exc_info:
             await activity_env.run(

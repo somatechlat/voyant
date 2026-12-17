@@ -182,7 +182,9 @@ class TestObjectService:
     @pytest.mark.django_db
     def test_create_with_validation_error(self, object_type):
         with pytest.raises(ValidationError):
-            ObjectService.create(TENANT, str(object_type.id), {"age": 30})  # missing required 'name'
+            ObjectService.create(
+                TENANT, str(object_type.id), {"age": 30}
+            )  # missing required 'name'
 
     @pytest.mark.django_db
     def test_list_objects(self, object_type):
@@ -284,9 +286,7 @@ class TestObjectService:
     @pytest.mark.django_db
     def test_upsert_missing_key_raises(self, object_type):
         with pytest.raises(ValidationError) as exc_info:
-            ObjectService.upsert(
-                TENANT, str(object_type.id), "name", [{"age": 30}]
-            )
+            ObjectService.upsert(TENANT, str(object_type.id), "name", [{"age": 30}])
         assert any(e["code"] == "required" for e in exc_info.value.errors)
 
 
@@ -386,9 +386,7 @@ class TestLinkService:
         )
         src = ObjectService.create(TENANT, str(object_type.id), {"name": "A"})
         tgt = ObjectService.create(TENANT, str(second_object_type.id), {"total": 10.0})
-        link = LinkService.create(
-            TENANT, str(lt.id), str(src.id), str(tgt.id), {"quantity": 5}
-        )
+        link = LinkService.create(TENANT, str(lt.id), str(src.id), str(tgt.id), {"quantity": 5})
         assert link.properties == {"quantity": 5}
 
     @pytest.mark.django_db
@@ -501,12 +499,14 @@ class TestLinkService:
     @pytest.mark.django_db
     def test_traverse_filter_by_link_type(self, object_type, second_object_type):
         lt1 = LinkTypeService.create(
-            TENANT, name="places",
+            TENANT,
+            name="places",
             source_object_type_id=str(object_type.id),
             target_object_type_id=str(second_object_type.id),
         )
         lt2 = LinkTypeService.create(
-            TENANT, name="cancels",
+            TENANT,
+            name="cancels",
             source_object_type_id=str(object_type.id),
             target_object_type_id=str(second_object_type.id),
         )
@@ -531,7 +531,8 @@ class TestLinkService:
     def test_traverse_multi_hop(self, object_type, second_object_type):
         """Two-hop traversal: A -> B -> C."""
         lt = LinkTypeService.create(
-            TENANT, name="next",
+            TENANT,
+            name="next",
             source_object_type_id=str(object_type.id),
             target_object_type_id=str(object_type.id),
         )
@@ -549,7 +550,8 @@ class TestLinkService:
     def test_traverse_cycle_no_infinite_loop(self, object_type):
         """Traversal should not loop on cycles."""
         lt = LinkTypeService.create(
-            TENANT, name="cycle",
+            TENANT,
+            name="cycle",
             source_object_type_id=str(object_type.id),
             target_object_type_id=str(object_type.id),
         )

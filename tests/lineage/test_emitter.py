@@ -73,19 +73,21 @@ class TestEmitBuild(TestCase):
             ("dataset:b", "dataset:c"),
             ("dataset:b", "dataset:d"),
         }
-        assert set(
-            LineageEdge.objects.values_list("edge_type", flat=True)
-        ) == {LineageEdge.EdgeType.DERIVES_FROM}
+        assert set(LineageEdge.objects.values_list("edge_type", flat=True)) == {
+            LineageEdge.EdgeType.DERIVES_FROM
+        }
 
     def test_object_to_app_chain(self):
         emit_build(tenant_id=TENANT, inputs=["dataset:clean.orders"], outputs=["object:Order"])
         emit_build(tenant_id=TENANT, inputs=["object:Order"], outputs=["app:crm"])
-        assert LineageEdge.objects.get(
-            source__urn="dataset:clean.orders"
-        ).edge_type == LineageEdge.EdgeType.DERIVES_FROM
-        assert LineageEdge.objects.get(
-            source__urn="object:Order"
-        ).edge_type == LineageEdge.EdgeType.USES
+        assert (
+            LineageEdge.objects.get(source__urn="dataset:clean.orders").edge_type
+            == LineageEdge.EdgeType.DERIVES_FROM
+        )
+        assert (
+            LineageEdge.objects.get(source__urn="object:Order").edge_type
+            == LineageEdge.EdgeType.USES
+        )
 
     def test_emit_is_idempotent(self):
         kwargs = dict(
@@ -208,12 +210,8 @@ class TestEdgeInference(TestCase):
         assert emitted.created is True
 
     def test_emit_edge_idempotent(self):
-        first = emit_edge(
-            tenant_id=TENANT, source="dataset:x", target="object:X", origin="tests"
-        )
-        second = emit_edge(
-            tenant_id=TENANT, source="dataset:x", target="object:X", origin="tests"
-        )
+        first = emit_edge(tenant_id=TENANT, source="dataset:x", target="object:X", origin="tests")
+        second = emit_edge(tenant_id=TENANT, source="dataset:x", target="object:X", origin="tests")
         assert first.created is True
         assert second.created is False
         assert first.edge.id == second.edge.id
@@ -360,6 +358,8 @@ class TestTrackLineageDecorator(TestCase):
         assert asyncio.iscoroutinefunction(arun) is True
         with pytest.raises(InvalidLineageRequest):
             track_lineage(
-                inputs=["dataset:a"], outputs=["dataset:b"], process="action:p",
+                inputs=["dataset:a"],
+                outputs=["dataset:b"],
+                process="action:p",
                 tenant_id=TENANT,
             )(arun)

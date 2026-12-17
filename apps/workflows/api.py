@@ -169,9 +169,7 @@ def _validate_table_scope(tenant_id: str, tables: list[str] | None) -> None:
         validate_table_access(tenant_id, table)
 
 
-@jobs_router.post(
-    "/ingest", response=JobResponse, auth=require_permission("write:jobs")
-)
+@jobs_router.post("/ingest", response=JobResponse, auth=require_permission("write:jobs"))
 def trigger_ingest(request, payload: IngestRequest):
     tenant_id = get_tenant_id(request)
     try:
@@ -213,16 +211,12 @@ def trigger_ingest(request, payload: IngestRequest):
         job.status = "failed"
         job.error_message = str(exc)
         job.save(update_fields=["status", "error_message"])
-        publish_job_status(
-            tenant_id, str(job.job_id), "failed", data={"error": str(exc)}
-        )
+        publish_job_status(tenant_id, str(job.job_id), "failed", data={"error": str(exc)})
 
     return _to_job_response(job)
 
 
-@jobs_router.post(
-    "/profile", response=JobResponse, auth=require_permission("write:jobs")
-)
+@jobs_router.post("/profile", response=JobResponse, auth=require_permission("write:jobs"))
 def trigger_profile(request, payload: ProfileRequest):
     tenant_id = get_tenant_id(request)
     try:
@@ -266,16 +260,12 @@ def trigger_profile(request, payload: ProfileRequest):
         job.status = "failed"
         job.error_message = str(exc)
         job.save(update_fields=["status", "error_message"])
-        publish_job_status(
-            tenant_id, str(job.job_id), "failed", data={"error": str(exc)}
-        )
+        publish_job_status(tenant_id, str(job.job_id), "failed", data={"error": str(exc)})
 
     return _to_job_response(job)
 
 
-@jobs_router.post(
-    "/quality", response=JobResponse, auth=require_permission("write:jobs")
-)
+@jobs_router.post("/quality", response=JobResponse, auth=require_permission("write:jobs"))
 def trigger_quality(request, payload: QualityRequest):
     tenant_id = get_tenant_id(request)
     try:
@@ -284,9 +274,7 @@ def trigger_quality(request, payload: QualityRequest):
     except NamespaceViolationError as exc:
         raise HttpError(403, get_message("ERR_VALIDATION", error=str(exc))) from exc
 
-    policy_prompt = (
-        f"voyant quality source_id={payload.source_id} table={payload.table}"
-    )
+    policy_prompt = f"voyant quality source_id={payload.source_id} table={payload.table}"
     apply_policy("quality", policy_prompt, {"source_id": payload.source_id})
 
     job = _create_job(
@@ -318,9 +306,7 @@ def trigger_quality(request, payload: QualityRequest):
         job.status = "failed"
         job.error_message = str(exc)
         job.save(update_fields=["status", "error_message"])
-        publish_job_status(
-            tenant_id, str(job.job_id), "failed", data={"error": str(exc)}
-        )
+        publish_job_status(tenant_id, str(job.job_id), "failed", data={"error": str(exc)})
 
     return _to_job_response(job)
 
@@ -394,8 +380,7 @@ def cancel_job(request, job_id: str):
         logger.error("Failed to cancel Temporal workflows for %s: %s", job_id, exc)
         raise HttpError(
             502,
-            f"Could not reach Temporal to cancel job {job_id}; "
-            "job status left unchanged.",
+            f"Could not reach Temporal to cancel job {job_id}; job status left unchanged.",
         ) from exc
 
     job.status = "cancelled"
@@ -407,12 +392,8 @@ def cancel_job(request, job_id: str):
 @artifacts_router.get("/{job_id}", response=dict[str, list[ArtifactInfo]])
 def list_artifacts(request, job_id: str):
     tenant_id = get_tenant_id(request)
-    apply_policy(
-        "artifact_list", f"voyant artifact list job_id={job_id}", {"job_id": job_id}
-    )
-    rows = Artifact.objects.filter(job_id=job_id, tenant_id=tenant_id).order_by(
-        "-created_at"
-    )
+    apply_policy("artifact_list", f"voyant artifact list job_id={job_id}", {"job_id": job_id})
+    rows = Artifact.objects.filter(job_id=job_id, tenant_id=tenant_id).order_by("-created_at")
     artifacts = [
         ArtifactInfo(
             artifact_id=row.artifact_id,
@@ -451,14 +432,10 @@ def download_artifact(request, job_id: str, artifact_type: str, format: str = "j
         return StreamingHttpResponse(
             io.BytesIO(data),
             content_type="application/octet-stream",
-            headers={
-                "Content-Disposition": f"attachment; filename={artifact_type}.{format}"
-            },
+            headers={"Content-Disposition": f"attachment; filename={artifact_type}.{format}"},
         )
     except Exception as exc:
-        raise HttpError(
-            404, get_message("ERR_ARTIFACT_DOWNLOAD", error=str(exc))
-        ) from exc
+        raise HttpError(404, get_message("ERR_ARTIFACT_DOWNLOAD", error=str(exc))) from exc
 
 
 PRESETS: dict[str, dict[str, Any]] = {
@@ -612,9 +589,7 @@ def get_kpi_template_endpoint(request, template_name: str):
     response=dict[str, str],
     auth=require_permission("execute:presets"),
 )
-def render_kpi_template_endpoint(
-    request, template_name: str, payload: RenderKPIRequest
-):
+def render_kpi_template_endpoint(request, template_name: str, payload: RenderKPIRequest):
     try:
         return {"sql": render_kpi_template(template_name, payload.params)}
     except ValueError as exc:

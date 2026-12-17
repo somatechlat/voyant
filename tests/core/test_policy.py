@@ -26,9 +26,7 @@ def spicedb_setup():
     """
     # Use the internal stub which is already configured
     metadata = [("authorization", f"Bearer {v_client.token}")] if v_client.token else []
-    v_client.schema_service.WriteSchema(
-        WriteSchemaRequest(schema=schema), metadata=metadata
-    )
+    v_client.schema_service.WriteSchema(WriteSchemaRequest(schema=schema), metadata=metadata)
     return v_client
 
 
@@ -38,9 +36,7 @@ class TestSpiceDBPolicyIntegration:
 
         # Write relationship: user1 is viewer of doc1
         metadata = (
-            [("authorization", f"Bearer {voyant_client.token}")]
-            if voyant_client.token
-            else []
+            [("authorization", f"Bearer {voyant_client.token}")] if voyant_client.token else []
         )
         voyant_client.permissions_service.WriteRelationships(
             WriteRelationshipsRequest(
@@ -48,14 +44,10 @@ class TestSpiceDBPolicyIntegration:
                     RelationshipUpdate(
                         operation=RelationshipUpdate.Operation.OPERATION_TOUCH,
                         relationship=Relationship(
-                            resource=ObjectReference(
-                                object_type="document", object_id="doc1"
-                            ),
+                            resource=ObjectReference(object_type="document", object_id="doc1"),
                             relation="viewer",
                             subject=SubjectReference(
-                                object=ObjectReference(
-                                    object_type="user", object_id="user1"
-                                )
+                                object=ObjectReference(object_type="user", object_id="user1")
                             ),
                         ),
                     )

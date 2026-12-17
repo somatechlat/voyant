@@ -7,7 +7,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = []
@@ -80,9 +79,7 @@ class Migration(migrations.Migration):
                 "db_table": "eval_suite",
                 "abstract": False,
                 "indexes": [
-                    models.Index(
-                        fields=["tenant_id", "name"], name="idx_eval_suite_tenant_name"
-                    )
+                    models.Index(fields=["tenant_id", "name"], name="idx_eval_suite_tenant_name")
                 ],
                 "constraints": [
                     models.UniqueConstraint(
@@ -267,9 +264,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "order",
-                    models.IntegerField(
-                        default=0, help_text="Execution order within the suite"
-                    ),
+                    models.IntegerField(default=0, help_text="Execution order within the suite"),
                 ),
                 ("metadata", models.JSONField(blank=True, default=dict)),
                 (
@@ -462,9 +457,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "order",
-                    models.IntegerField(
-                        default=0, help_text="Evaluation order within the suite"
-                    ),
+                    models.IntegerField(default=0, help_text="Evaluation order within the suite"),
                 ),
                 (
                     "suite",
@@ -482,21 +475,15 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="evalrun",
-            index=models.Index(
-                fields=["suite", "-started_at"], name="idx_eval_run_suite_started"
-            ),
+            index=models.Index(fields=["suite", "-started_at"], name="idx_eval_run_suite_started"),
         ),
         migrations.AddIndex(
             model_name="evalrun",
-            index=models.Index(
-                fields=["tenant_id", "status"], name="idx_eval_run_tenant_status"
-            ),
+            index=models.Index(fields=["tenant_id", "status"], name="idx_eval_run_tenant_status"),
         ),
         migrations.AddIndex(
             model_name="evaltestcase",
-            index=models.Index(
-                fields=["suite", "order"], name="idx_eval_case_suite_order"
-            ),
+            index=models.Index(fields=["suite", "order"], name="idx_eval_case_suite_order"),
         ),
         migrations.AddConstraint(
             model_name="evaltestcase",
@@ -513,9 +500,7 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="evalmetric",
-            index=models.Index(
-                fields=["run", "test_case"], name="idx_eval_metric_run_case"
-            ),
+            index=models.Index(fields=["run", "test_case"], name="idx_eval_metric_run_case"),
         ),
         migrations.AddIndex(
             model_name="evaluator",

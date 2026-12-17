@@ -20,9 +20,7 @@ logger = logging.getLogger("apps.ontology.function_runner")
 # ---------------------------------------------------------------------------
 
 
-def _build_python_wrapper(
-    source_code: str, entry_point: str, input_data: dict[str, Any]
-) -> str:
+def _build_python_wrapper(source_code: str, entry_point: str, input_data: dict[str, Any]) -> str:
     """Build a Python wrapper script that calls the user function and
     prints the JSON result to stdout.
 

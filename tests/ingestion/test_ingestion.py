@@ -24,10 +24,7 @@ class TestIngestionIntegration:
         self.settings = get_settings()
         self.tenant_id = "test-tenant-ingestion"
         # Reset DuckDB for test purity
-        if (
-            os.path.exists(self.settings.duckdb_path)
-            and self.settings.duckdb_path != ":memory:"
-        ):
+        if os.path.exists(self.settings.duckdb_path) and self.settings.duckdb_path != ":memory:":
             try:
                 os.remove(self.settings.duckdb_path)
             except OSError:
@@ -74,9 +71,7 @@ class TestIngestionIntegration:
         assert data == 3
 
         # Verify specific record
-        alice_val = conn.execute(
-            f"SELECT value FROM {table_name} WHERE name='Alice'"
-        ).fetchone()[0]
+        alice_val = conn.execute(f"SELECT value FROM {table_name} WHERE name='Alice'").fetchone()[0]
         assert alice_val == 100
         conn.close()
 

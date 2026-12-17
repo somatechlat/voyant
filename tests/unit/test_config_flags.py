@@ -37,9 +37,7 @@ def test_feature_flags_env():
     os.environ["VOYANT_ALLOWED_HOSTS"] = '["*","localhost","testserver"]'
     os.environ["VOYANT_ENV"] = "local"
     os.environ["VOYANT_SECRETS_BACKEND"] = "env"
-    os.environ[
-        "VOYANT_SECRET_KEY"
-    ] = "test-secret-key-for-feature-flag-tests-minimum-50-chars-long"
+    os.environ["VOYANT_SECRET_KEY"] = "test-secret-key-for-feature-flag-tests-minimum-50-chars-long"
 
     # Set environment variables for feature flags.
     os.environ["VOYANT_ENABLE_QUALITY"] = "0"

@@ -178,10 +178,7 @@ class MapTransform(TransformBase):
         # Field rename mode
         field_mapping = config.get("field_mapping")
         if field_mapping:
-            return [
-                {field_mapping.get(k, k): v for k, v in row.items()}
-                for row in input_data
-            ]
+            return [{field_mapping.get(k, k): v for k, v in row.items()} for row in input_data]
 
         # Expression mode
         expression = config.get("expression", "")
@@ -314,8 +311,7 @@ class AggregateTransform(TransformBase):
     _FUNCS: dict[str, Callable[[list[Any]], Any]] = {
         "sum": lambda vals: sum(v for v in vals if v is not None),
         "avg": lambda vals: (
-            sum(v for v in vals if v is not None)
-            / max(len([v for v in vals if v is not None]), 1)
+            sum(v for v in vals if v is not None) / max(len([v for v in vals if v is not None]), 1)
         ),
         "count": lambda vals: len(vals),
         "min": lambda vals: min((v for v in vals if v is not None), default=None),

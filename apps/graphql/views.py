@@ -51,9 +51,7 @@ class GraphQLView(View):
         operation_name = body.get("operationName")
 
         if not query:
-            return JsonResponse(
-                {"errors": [{"message": "No query provided"}]}, status=400
-            )
+            return JsonResponse({"errors": [{"message": "No query provided"}]}, status=400)
 
         return self._execute(request, query, variables, operation_name)
 
@@ -71,9 +69,7 @@ class GraphQLView(View):
         try:
             _enforce_depth_limit(query, self.MAX_DEPTH)
         except ValueError as exc:
-            return JsonResponse(
-                {"errors": [{"message": str(exc)}]}, status=400
-            )
+            return JsonResponse({"errors": [{"message": str(exc)}]}, status=400)
 
         schema = get_schema()
 

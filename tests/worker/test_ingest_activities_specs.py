@@ -63,9 +63,7 @@ class TestRunIngestionReadingsSpec:
 
         from apps.sensors.models import SensorReading
 
-        rows = list(
-            SensorReading.objects.filter(sensor=sensor).order_by("ts", "metric")
-        )
+        rows = list(SensorReading.objects.filter(sensor=sensor).order_by("ts", "metric"))
         assert len(rows) == 3
         assert [(r.ts.isoformat(), r.metric) for r in rows] == [
             ("2026-12-01T10:00:00+00:00", "soil_moisture"),
@@ -80,9 +78,7 @@ class TestRunIngestionReadingsSpec:
         """Unknown sensor fails loudly instead of dropping readings silently."""
         monkeypatch.setattr(activities.settings, "duckdb_path", duckdb_path)
         _register_sensor()
-        with pytest.raises(
-            ApplicationError, match="No sensor registered"
-        ) as exc_info:
+        with pytest.raises(ApplicationError, match="No sensor registered") as exc_info:
             _run_ingestion(
                 env,
                 activities,
@@ -100,14 +96,10 @@ class TestRunIngestionReadingsSpec:
             )
         assert exc_info.value.non_retryable is True
 
-    def test_readings_spec_empty_list_rejected(
-        self, activities, duckdb_path, monkeypatch, env
-    ):
+    def test_readings_spec_empty_list_rejected(self, activities, duckdb_path, monkeypatch, env):
         """An empty readings list is not a movement and is rejected."""
         monkeypatch.setattr(activities.settings, "duckdb_path", duckdb_path)
-        with pytest.raises(
-            ApplicationError, match="must be a non-empty list"
-        ) as exc_info:
+        with pytest.raises(ApplicationError, match="must be a non-empty list") as exc_info:
             _run_ingestion(
                 env,
                 activities,
@@ -148,9 +140,7 @@ class TestRunIngestionExportSpec:
             values={"soil_moisture": 0.50, "soil_temperature": 18.4},
         )
 
-    def test_sync_spec_exports_real_rows_to_duckdb(
-        self, activities, duckdb_path, monkeypatch, env
-    ):
+    def test_sync_spec_exports_real_rows_to_duckdb(self, activities, duckdb_path, monkeypatch, env):
         """The export moves the 3 real SensorReading rows into DuckDB."""
         monkeypatch.setattr(activities.settings, "duckdb_path", duckdb_path)
         result = _run_ingestion(
@@ -172,8 +162,7 @@ class TestRunIngestionExportSpec:
 
         stored = _query(
             duckdb_path,
-            "SELECT sensor_external_id, metric, value FROM sensor_readings "
-            "ORDER BY ts, metric",
+            "SELECT sensor_external_id, metric, value FROM sensor_readings ORDER BY ts, metric",
         )
         # ORDER BY ts, metric: 00:00 soil_moisture, 01:00 soil_moisture,
         # 01:00 soil_temperature.
@@ -184,9 +173,7 @@ class TestRunIngestionExportSpec:
         ]
         assert [round(value, 2) for _, _, value in stored] == [0.30, 0.50, 18.4]
 
-    def test_sync_spec_is_idempotent(
-        self, activities, duckdb_path, monkeypatch, env
-    ):
+    def test_sync_spec_is_idempotent(self, activities, duckdb_path, monkeypatch, env):
         """Re-running the export replaces rows on the natural key, no dupes."""
         monkeypatch.setattr(activities.settings, "duckdb_path", duckdb_path)
         params = {

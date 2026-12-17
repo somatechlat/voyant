@@ -56,9 +56,7 @@ _REJECTED_ACTION_KEYS = {
 }
 
 
-def _build_action_id(
-    validator: Validator, mapping: dict[str, Any], ipath: Path
-) -> tuple[str, str]:
+def _build_action_id(validator: Validator, mapping: dict[str, Any], ipath: Path) -> tuple[str, str]:
     """Validate ``<object_type_id>.<verb>`` and register the id."""
     raw = validator.get_str(mapping, "id", ipath, "action type", required=True)
     if not raw:
@@ -83,9 +81,7 @@ def _build_action_id(
     return raw, verb
 
 
-def _build_parameters(
-    validator: Validator, entries: Any, path: Path
-) -> list[ParameterDef]:
+def _build_parameters(validator: Validator, entries: Any, path: Path) -> list[ParameterDef]:
     if entries is None:
         return []
     items = validator.expect_list(entries, path, "'parameters'")
@@ -161,8 +157,7 @@ def _check_rules_block(
             validator.error(
                 rpath,
                 f"{kind} entry: {message}",
-                "Use the runtime rule vocabulary "
-                "(see apps/ontology/action_handlers.py).",
+                "Use the runtime rule vocabulary (see apps/ontology/action_handlers.py).",
             )
         if messages:
             continue
@@ -208,7 +203,9 @@ def _build_undo(
             "Add 'rules: []' for snapshot-style full property revert.",
         )
         return False, []
-    rules, _ = _check_rules_block(validator, mapping.get("rules"), (*path, "rules"), UNDO_RULES, target_props)
+    rules, _ = _check_rules_block(
+        validator, mapping.get("rules"), (*path, "rules"), UNDO_RULES, target_props
+    )
     return True, rules
 
 
@@ -279,12 +276,18 @@ def build_action_types(validator: Validator, value: Any) -> list[ActionTypeDef]:
             target_props,
         )
         effects, _ = _check_rules_block(
-            validator, mapping.get("side_effects"), (*ipath, "side_effects"), SIDE_EFFECTS, target_props
+            validator,
+            mapping.get("side_effects"),
+            (*ipath, "side_effects"),
+            SIDE_EFFECTS,
+            target_props,
         )
         undoable, undo_rules = _build_undo(
             validator, mapping.get("undo"), (*ipath, "undo"), target_props
         )
-        requires_approval = _build_approvals(validator, mapping.get("approvals"), (*ipath, "approvals"))
+        requires_approval = _build_approvals(
+            validator, mapping.get("approvals"), (*ipath, "approvals")
+        )
         required_permission = validator.get_str(
             mapping, "required_permission", ipath, "action type"
         )

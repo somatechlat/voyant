@@ -36,9 +36,7 @@ def list_object_types(request, include_deleted: bool = False):
     result = []
     for ot in types:
         prop_count = Property.objects.filter(object_type=ot).count()
-        instance_count = Object.objects.filter(
-            object_type=ot, deleted_at__isnull=True
-        ).count()
+        instance_count = Object.objects.filter(object_type=ot, deleted_at__isnull=True).count()
         result.append(
             ObjectTypeOut(
                 id=str(ot.id),
@@ -54,9 +52,7 @@ def list_object_types(request, include_deleted: bool = False):
     return result
 
 
-@ontology_router.post(
-    "/types", response=ObjectTypeOut, auth=require_permission("write:ontology")
-)
+@ontology_router.post("/types", response=ObjectTypeOut, auth=require_permission("write:ontology"))
 def create_object_type(request, payload: CreateObjectTypeIn):
     """Create a new object type."""
     from apps.ontology.services import ObjectTypeService
@@ -178,9 +174,7 @@ def list_struct_types(request):
     ]
 
 
-@ontology_router.post(
-    "/structs", response=StructTypeOut, auth=require_permission("write:ontology")
-)
+@ontology_router.post("/structs", response=StructTypeOut, auth=require_permission("write:ontology"))
 def create_struct_type(request, payload: CreateStructTypeIn):
     """Create a new struct type."""
     tenant_id = get_tenant_id(request)
@@ -266,9 +260,7 @@ def get_interface(request, iface_id: str):
     }
 
 
-@ontology_router.put(
-    "/interfaces/{iface_id}", auth=require_permission("write:ontology")
-)
+@ontology_router.put("/interfaces/{iface_id}", auth=require_permission("write:ontology"))
 def update_interface(request, iface_id: str, payload: UpdateInterfaceIn):
     """Update an existing interface."""
     tenant_id = get_tenant_id(request)
@@ -296,9 +288,7 @@ def update_interface(request, iface_id: str, payload: UpdateInterfaceIn):
     }
 
 
-@ontology_router.delete(
-    "/interfaces/{iface_id}", auth=require_permission("write:ontology")
-)
+@ontology_router.delete("/interfaces/{iface_id}", auth=require_permission("write:ontology"))
 def delete_interface(request, iface_id: str):
     """Soft-delete an interface."""
     tenant_id = get_tenant_id(request)
@@ -364,9 +354,7 @@ def update_struct_type(request, struct_id: str, payload: UpdateStructTypeIn):
     }
 
 
-@ontology_router.delete(
-    "/structs/{struct_id}", auth=require_permission("write:ontology")
-)
+@ontology_router.delete("/structs/{struct_id}", auth=require_permission("write:ontology"))
 def delete_struct_type(request, struct_id: str):
     """Soft-delete a struct type."""
     tenant_id = get_tenant_id(request)

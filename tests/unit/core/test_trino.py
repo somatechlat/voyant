@@ -104,9 +104,7 @@ class TestApplyLimit:
 
     def test_user_limit_cannot_defeat_cap(self, trino):
         out = trino._apply_limit("SELECT * FROM t LIMIT 999999999", 100)
-        assert out == (
-            "SELECT * FROM (SELECT * FROM t LIMIT 999999999) AS _q LIMIT 100"
-        )
+        assert out == ("SELECT * FROM (SELECT * FROM t LIMIT 999999999) AS _q LIMIT 100")
 
     def test_commented_limit_cannot_defeat_cap(self, trino):
         out = trino._apply_limit("SELECT * FROM t -- LIMIT 5", 100)
@@ -165,26 +163,19 @@ class TestRlsFilterInjection:
 
     def test_user_match_filter_is_injected(self, trino):
         model = _StubPolicyModel([_policy()])
-        out = trino._inject_rls_filters(
-            "SELECT * FROM orders", "t1", "u1", [], model
-        )
+        out = trino._inject_rls_filters("SELECT * FROM orders", "t1", "u1", [], model)
         assert out == (
-            "SELECT * FROM (SELECT * FROM orders) AS _rls_base "
-            "WHERE (customer_id = 'u1')"
+            "SELECT * FROM (SELECT * FROM orders) AS _rls_base WHERE (customer_id = 'u1')"
         )
 
     def test_unrelated_table_not_injected(self, trino):
         model = _StubPolicyModel([_policy(table_name="other")])
-        out = trino._inject_rls_filters(
-            "SELECT * FROM orders", "t1", "u1", [], model
-        )
+        out = trino._inject_rls_filters("SELECT * FROM orders", "t1", "u1", [], model)
         assert out == "SELECT * FROM orders"
 
     def test_policy_for_other_user_not_applied(self, trino):
         model = _StubPolicyModel([_policy(applies_to_users=["u2"])])
-        out = trino._inject_rls_filters(
-            "SELECT * FROM orders", "t1", "u1", [], model
-        )
+        out = trino._inject_rls_filters("SELECT * FROM orders", "t1", "u1", [], model)
         assert out == "SELECT * FROM orders"
 
     def test_role_based_deny_all_when_role_unmapped(self, trino):
@@ -196,18 +187,12 @@ class TestRlsFilterInjection:
                 )
             ]
         )
-        out = trino._inject_rls_filters(
-            "SELECT * FROM orders", "t1", "u1", ["analyst"], model
-        )
+        out = trino._inject_rls_filters("SELECT * FROM orders", "t1", "u1", ["analyst"], model)
         assert "WHERE (1 = 0)" in out
 
     def test_custom_sql_filter_is_injected(self, trino):
-        model = _StubPolicyModel(
-            [_policy(filter_type="custom_sql", custom_sql="region = 'us'")]
-        )
-        out = trino._inject_rls_filters(
-            "SELECT * FROM orders", "t1", "u1", [], model
-        )
+        model = _StubPolicyModel([_policy(filter_type="custom_sql", custom_sql="region = 'us'")])
+        out = trino._inject_rls_filters("SELECT * FROM orders", "t1", "u1", [], model)
         assert "WHERE (region = 'us')" in out
 
 

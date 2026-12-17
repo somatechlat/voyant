@@ -1,6 +1,5 @@
 """Tests for apps.capsules.services.capsule_execution — parameter validation and substitution."""
 
-
 from apps.capsules.services.capsule_execution import (
     merge_parameters,
     substitute_parameters,
@@ -16,6 +15,7 @@ class TestValidateParameters:
     def _make_capsule(self, schema=None):
         class Capsule:
             parameters_schema = schema or {}
+
         return Capsule()
 
     def test_no_schema_always_valid(self):
@@ -104,6 +104,7 @@ class TestMergeParameters:
     def _make_capsule(self, schema=None):
         class Capsule:
             parameters_schema = schema or {}
+
         return Capsule()
 
     def test_defaults_applied(self):
@@ -174,9 +175,7 @@ class TestSubstituteParameters:
 
     def test_step_results_available(self):
         template = {"output": "{{steps.ingest.result}}"}
-        result = substitute_parameters(
-            template, {}, step_results={"ingest": {"result": "success"}}
-        )
+        result = substitute_parameters(template, {}, step_results={"ingest": {"result": "success"}})
         assert result["output"] == "success"
 
     def test_missing_variable_keeps_template(self):

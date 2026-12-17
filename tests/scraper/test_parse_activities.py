@@ -20,6 +20,7 @@ class TestExtractSingle:
 
     def _make_tree(self, html: str):
         from lxml import html as lxml_html
+
         return lxml_html.fromstring(html)
 
     def test_css_text_extraction(self, activities):
@@ -66,6 +67,7 @@ class TestExtractNested:
 
     def _make_tree(self, html: str):
         from lxml import html as lxml_html
+
         return lxml_html.fromstring(html)
 
     def test_nested_css_extraction(self, activities):
@@ -117,9 +119,10 @@ class TestExtractData:
         html = "<html><body><h1>Title</h1><p>Content</p></body></html>"
         activities.extract_data.__wrapped__(
             activities, {"html": html, "selectors": {"heading": "h1"}, "url": "https://example.com"}
-        ) if hasattr(activities.extract_data, '__wrapped__') else None
+        ) if hasattr(activities.extract_data, "__wrapped__") else None
         # The activity is decorated; test the underlying logic via _extract_single
         from lxml import html as lxml_html
+
         tree = lxml_html.fromstring(html)
         heading = activities._extract_single(tree, "h1")
         assert heading == ["Title"]
@@ -127,6 +130,7 @@ class TestExtractData:
     def test_images_extraction(self, activities):
         html = '<html><body><img src="a.jpg"><img src="b.png"></body></html>'
         from lxml import html as lxml_html
+
         tree = lxml_html.fromstring(html)
         images = tree.xpath("//img/@src")
         assert images == ["a.jpg", "b.png"]
@@ -134,6 +138,7 @@ class TestExtractData:
     def test_media_urls_extraction(self, activities):
         html = '<html><body><video><source src="v.mp4"></video></body></html>'
         from lxml import html as lxml_html
+
         tree = lxml_html.fromstring(html)
         media = tree.xpath("//video/source/@src | //audio/source/@src")
         assert media == ["v.mp4"]
@@ -141,5 +146,6 @@ class TestExtractData:
     def test_invalid_html_raises(self, activities):
         """lxml raises ParserError on completely empty document."""
         from lxml import html as lxml_html
+
         with pytest.raises(Exception):
             lxml_html.fromstring("")

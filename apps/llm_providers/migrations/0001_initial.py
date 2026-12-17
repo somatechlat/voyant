@@ -52,9 +52,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "api_base_url",
-                    models.CharField(
-                        help_text="OpenAI-compatible API base URL", max_length=500
-                    ),
+                    models.CharField(help_text="OpenAI-compatible API base URL", max_length=500),
                 ),
                 (
                     "api_key",
@@ -86,9 +84,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "rate_limit_rpm",
-                    models.IntegerField(
-                        default=0, help_text="Requests per minute (0 = unlimited)"
-                    ),
+                    models.IntegerField(default=0, help_text="Requests per minute (0 = unlimited)"),
                 ),
                 ("timeout_seconds", models.IntegerField(default=30)),
                 (
@@ -126,9 +122,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "display_name",
-                    models.CharField(
-                        blank=True, help_text="Human-readable name", max_length=200
-                    ),
+                    models.CharField(blank=True, help_text="Human-readable name", max_length=200),
                 ),
                 ("description", models.TextField(blank=True, default="")),
                 (
@@ -146,9 +140,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "max_output_tokens",
-                    models.IntegerField(
-                        default=4096, help_text="Max completion tokens"
-                    ),
+                    models.IntegerField(default=4096, help_text="Max completion tokens"),
                 ),
                 ("supports_vision", models.BooleanField(default=False)),
                 ("supports_function_calling", models.BooleanField(default=False)),
@@ -161,21 +153,15 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "input_price",
-                    models.FloatField(
-                        default=0.0, help_text="Price per 1M input tokens ($)"
-                    ),
+                    models.FloatField(default=0.0, help_text="Price per 1M input tokens ($)"),
                 ),
                 (
                     "output_price",
-                    models.FloatField(
-                        default=0.0, help_text="Price per 1M output tokens ($)"
-                    ),
+                    models.FloatField(default=0.0, help_text="Price per 1M output tokens ($)"),
                 ),
                 (
                     "is_default",
-                    models.BooleanField(
-                        default=False, help_text="Default model for this provider"
-                    ),
+                    models.BooleanField(default=False, help_text="Default model for this provider"),
                 ),
                 ("use_count", models.PositiveIntegerField(default=0)),
                 ("avg_latency_ms", models.FloatField(default=0.0)),

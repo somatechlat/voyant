@@ -58,9 +58,7 @@ class TrinoClient:
                 )
                 logger.info("Trino connection established: %s:%s", self.host, self.port)
             except ImportError:
-                raise RuntimeError(
-                    "Trino client is not installed. Run: pip install 'trino[dbapi]'"
-                )
+                raise RuntimeError("Trino client is not installed. Run: pip install 'trino[dbapi]'")
             except Exception as e:
                 logger.error("Failed to establish connection to Trino: %s", e)
                 raise
@@ -113,9 +111,7 @@ class TrinoClient:
         result = self.execute(f"SHOW TABLES FROM {target_schema}")
         return [row[0] for row in result.rows]
 
-    def get_columns(
-        self, table: str, schema: str | None = None
-    ) -> list[dict[str, Any]]:
+    def get_columns(self, table: str, schema: str | None = None) -> list[dict[str, Any]]:
         target_schema = self._validate_identifier(schema or self.schema)
         safe_table = self._validate_identifier(table)
         result = self.execute(f"DESCRIBE {target_schema}.{safe_table}")
@@ -144,9 +140,7 @@ class TrinoClient:
         # (Trailing semicolon is harmless and commonly added by tools)
         semicolon_body = sql.rstrip().rstrip(";")
         if ";" in semicolon_body:
-            raise ValueError(
-                "Multi-statement queries are not allowed (semicolon detected)."
-            )
+            raise ValueError("Multi-statement queries are not allowed (semicolon detected).")
 
         # Strip single-line comments (-- ...) and multi-line comments before validating
         stripped = re.sub(r"--[^\n]*", "", sql)
@@ -285,9 +279,7 @@ class TrinoClient:
         model_class: Any,
     ) -> str:
         """Inject RLS WHERE clauses into *sql* based on active policies."""
-        policies = list(
-            model_class.objects.filter(tenant_id=tenant_id, status="active")
-        )
+        policies = list(model_class.objects.filter(tenant_id=tenant_id, status="active"))
         if not policies:
             return sql
 
@@ -306,9 +298,7 @@ class TrinoClient:
             for policy in table_policies.get(table, []):
                 if not self._policy_applies(policy, user_id, user_roles):
                     continue
-                clause = self._build_filter_clause(
-                    policy, tenant_id, user_id, user_roles
-                )
+                clause = self._build_filter_clause(policy, tenant_id, user_id, user_roles)
                 if clause:
                     clauses.append(clause)
 
@@ -370,9 +360,7 @@ class TrinoClient:
                 allowed_values.update(vals)
             if not allowed_values:
                 return "1 = 0"  # no matching role → deny all
-            escaped = ", ".join(
-                f"'{v.replace(chr(39), chr(39) * 2)}'" for v in allowed_values
-            )
+            escaped = ", ".join(f"'{v.replace(chr(39), chr(39) * 2)}'" for v in allowed_values)
             return f"{safe_column} IN ({escaped})"
 
         if filter_type == "custom_sql":
@@ -527,9 +515,7 @@ class TrinoClient:
         """
         from apps.governance.models import SecurityPolicy
 
-        policies = list(
-            SecurityPolicy.objects.filter(tenant_id=tenant_id, status="active")
-        )
+        policies = list(SecurityPolicy.objects.filter(tenant_id=tenant_id, status="active"))
         if not policies:
             return sql
 

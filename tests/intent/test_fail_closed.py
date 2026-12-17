@@ -34,25 +34,19 @@ class TestResolveSchemaFailClosed:
         def raise_db_error(*args, **kwargs):
             raise DatabaseError("simulated database outage")
 
-        monkeypatch.setattr(
-            "apps.ontology.models.ObjectType.objects.filter", raise_db_error
-        )
+        monkeypatch.setattr("apps.ontology.models.ObjectType.objects.filter", raise_db_error)
         engine = IntentEngine()
         with pytest.raises(DatabaseError, match="simulated database outage"):
             engine.resolve_schema("tenant-abc-123")
 
-    def test_generate_plan_surfaces_schema_db_error(
-        self, engine, tenant_id, monkeypatch
-    ):
+    def test_generate_plan_surfaces_schema_db_error(self, engine, tenant_id, monkeypatch):
         """generate_plan propagates the schema failure — it does not proceed to
         plan against a fabricated empty ontology."""
 
         def raise_db_error(*args, **kwargs):
             raise DatabaseError("simulated database outage")
 
-        monkeypatch.setattr(
-            "apps.ontology.models.ObjectType.objects.filter", raise_db_error
-        )
+        monkeypatch.setattr("apps.ontology.models.ObjectType.objects.filter", raise_db_error)
         with pytest.raises(DatabaseError, match="simulated database outage"):
             engine.generate_plan("show all data sources", tenant_id)
 
@@ -86,16 +80,12 @@ class TestParsePlanRequiresRealConfidence:
         assert plan.status == "ok"
 
     def test_zero_confidence_is_a_real_value(self):
-        plan = IntentEngine()._parse_plan(
-            _plan_json(confidence=0.0), IntentType.QUERY
-        )
+        plan = IntentEngine()._parse_plan(_plan_json(confidence=0.0), IntentType.QUERY)
         assert plan.confidence == 0.0
 
     def test_missing_confidence_raises(self):
         content = _plan_json()
-        content = json.dumps(
-            {k: v for k, v in json.loads(content).items() if k != "confidence"}
-        )
+        content = json.dumps({k: v for k, v in json.loads(content).items() if k != "confidence"})
         with pytest.raises(ValueError, match="confidence"):
             IntentEngine()._parse_plan(content, IntentType.QUERY)
 
@@ -110,22 +100,16 @@ class TestParsePlanRequiresRealConfidence:
 
     def test_non_numeric_confidence_raises(self):
         with pytest.raises(ValueError, match="confidence"):
-            IntentEngine()._parse_plan(
-                _plan_json(confidence="high"), IntentType.QUERY
-            )
+            IntentEngine()._parse_plan(_plan_json(confidence="high"), IntentType.QUERY)
 
     def test_boolean_confidence_raises(self):
         with pytest.raises(ValueError, match="confidence"):
-            IntentEngine()._parse_plan(
-                _plan_json(confidence=True), IntentType.QUERY
-            )
+            IntentEngine()._parse_plan(_plan_json(confidence=True), IntentType.QUERY)
 
     def test_out_of_range_confidence_raises(self):
         for bad in (1.5, -0.1):
             with pytest.raises(ValueError, match=r"\[0\.0, 1\.0\]"):
-                IntentEngine()._parse_plan(
-                    _plan_json(confidence=bad), IntentType.QUERY
-                )
+                IntentEngine()._parse_plan(_plan_json(confidence=bad), IntentType.QUERY)
 
 
 class TestParsePlanRejectsMalformedResponses:
@@ -146,15 +130,11 @@ class TestParsePlanRejectsMalformedResponses:
 
     def test_steps_not_a_list_raises(self):
         with pytest.raises(ValueError, match="steps"):
-            IntentEngine()._parse_plan(
-                _plan_json(steps={"tool": "x"}), IntentType.QUERY
-            )
+            IntentEngine()._parse_plan(_plan_json(steps={"tool": "x"}), IntentType.QUERY)
 
     def test_assumptions_not_a_list_raises(self):
         with pytest.raises(ValueError, match="assumptions"):
-            IntentEngine()._parse_plan(
-                _plan_json(assumptions="nope"), IntentType.QUERY
-            )
+            IntentEngine()._parse_plan(_plan_json(assumptions="nope"), IntentType.QUERY)
 
     def test_unknown_intent_type_raises(self):
         with pytest.raises(ValueError):
@@ -178,9 +158,7 @@ class TestFailClosedEndToEnd:
         fabricated low-confidence plan."""
         reset_failover_chain()
         chain = [
-            LLMProviderConfig(
-                name="p1", api_url="", api_key="test-key", model="m", priority=0
-            )
+            LLMProviderConfig(name="p1", api_url="", api_key="test-key", model="m", priority=0)
         ]
 
         def bad_provider(provider_cfg, user_message, intent_type):

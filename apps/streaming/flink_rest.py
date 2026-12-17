@@ -94,9 +94,7 @@ class FlinkClient:
             response.raise_for_status()
             return response.json() if response.content else {}
         except httpx.ConnectError as e:
-            raise FlinkClusterUnavailableError(
-                f"Flink cluster unreachable: {e}"
-            ) from e
+            raise FlinkClusterUnavailableError(f"Flink cluster unreachable: {e}") from e
         except httpx.RequestError as e:
             raise FlinkClientError(f"PATCH failed on {path}: {e}") from e
 
@@ -107,9 +105,7 @@ class FlinkClient:
             response.raise_for_status()
             return response.json() if response.content else {}
         except httpx.ConnectError as e:
-            raise FlinkClusterUnavailableError(
-                f"Flink cluster unreachable: {e}"
-            ) from e
+            raise FlinkClusterUnavailableError(f"Flink cluster unreachable: {e}") from e
         except httpx.RequestError as e:
             raise FlinkClientError(f"DELETE failed on {path}: {e}") from e
 
@@ -257,14 +253,10 @@ class FlinkClient:
 
         result = self._post(f"/jobs/{job_id}/savepoints", json=payload)
         trigger_id = result.get("request-id", "")
-        logger.info(
-            "Savepoint triggered for job %s, trigger_id=%s", job_id, trigger_id
-        )
+        logger.info("Savepoint triggered for job %s, trigger_id=%s", job_id, trigger_id)
         return trigger_id
 
-    def get_savepoint_status(
-        self, job_id: str, trigger_id: str
-    ) -> dict[str, Any]:
+    def get_savepoint_status(self, job_id: str, trigger_id: str) -> dict[str, Any]:
         """
         Check the status of a savepoint operation.
 
@@ -306,9 +298,7 @@ class FlinkClient:
         """
         return self._get(f"/jobs/{job_id}/checkpoints/config")
 
-    def trigger_checkpoint(
-        self, job_id: str, target_directory: str | None = None
-    ) -> str:
+    def trigger_checkpoint(self, job_id: str, target_directory: str | None = None) -> str:
         """
         Manually trigger a checkpoint for a job.
 
@@ -424,9 +414,7 @@ class FlinkClient:
             with path.open("rb") as file_obj:
                 response = self._client.post(
                     url,
-                    files={
-                        "jarfile": (path.name, file_obj, "application/java-archive")
-                    },
+                    files={"jarfile": (path.name, file_obj, "application/java-archive")},
                     timeout=60.0,
                 )
             response.raise_for_status()
@@ -506,9 +494,7 @@ class FlinkClient:
         except FlinkClientError:
             raise
         except Exception as e:
-            raise FlinkClientError(
-                f"Failed to submit JAR {jar_id}: {e}"
-            ) from e
+            raise FlinkClientError(f"Failed to submit JAR {jar_id}: {e}") from e
 
     # --------------------------------------------------------------------------
     # Health

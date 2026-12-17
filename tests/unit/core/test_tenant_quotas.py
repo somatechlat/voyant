@@ -72,9 +72,7 @@ class TestQuotaLimitAndPolicy:
         policy = QuotaPolicy(
             tier=QuotaTier.FREE,
             limits={
-                ResourceType.JOBS_PER_DAY: QuotaLimit(
-                    ResourceType.JOBS_PER_DAY, 10
-                ),
+                ResourceType.JOBS_PER_DAY: QuotaLimit(ResourceType.JOBS_PER_DAY, 10),
             },
         )
         limit = policy.get_limit(ResourceType.JOBS_PER_DAY)
@@ -317,9 +315,12 @@ class TestCostMetrics:
 
     def test_to_dict(self):
         cm = CostMetrics(
-            job_id="j1", tenant_id="t1",
-            cpu_seconds=5.5, memory_mb_seconds=100.0,
-            io_read_mb=10.0, io_write_mb=5.0,
+            job_id="j1",
+            tenant_id="t1",
+            cpu_seconds=5.5,
+            memory_mb_seconds=100.0,
+            io_read_mb=10.0,
+            io_write_mb=5.0,
         )
         cm.complete()
         d = cm.to_dict()

@@ -57,7 +57,9 @@ class SourceMap:
             if current in self._locations:
                 return self._locations[current]
             current = current[:-1]
-        return self._locations.get((),)
+        return self._locations.get(
+            (),
+        )
 
     @staticmethod
     def pointer(path: Path) -> str:
@@ -120,10 +122,7 @@ class _NodeWalk:
         if isinstance(node, ScalarNode):
             return self._scalar(node, path)
         if isinstance(node, SequenceNode):
-            return [
-                self.convert(item, (*path, index))
-                for index, item in enumerate(node.value)
-            ]
+            return [self.convert(item, (*path, index)) for index, item in enumerate(node.value)]
         if isinstance(node, MappingNode):
             return self._convert_mapping(node, path)
         self.fail(
@@ -150,8 +149,7 @@ class _NodeWalk:
                 mark = key_node.start_mark
                 first = key_marks[key].start_mark
                 raise OdlParseError(
-                    f"duplicate mapping key {key!r} "
-                    f"(first defined at line {first.line + 1})",
+                    f"duplicate mapping key {key!r} (first defined at line {first.line + 1})",
                     filename=self.filename,
                     line=mark.line + 1,
                     column=mark.column + 1,

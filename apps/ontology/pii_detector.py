@@ -67,7 +67,7 @@ _PII_REGEX_PATTERNS: dict[str, re.Pattern[str]] = {
     ),
     "phone": re.compile(
         r"^(?!\d{4}[-/]\d{2}[-/]\d{2})"  # Exclude date-like YYYY-MM-DD
-        r"(?!\d{2}[-/]\d{2}[-/]\d{4})"   # Exclude date-like MM/DD/YYYY
+        r"(?!\d{2}[-/]\d{2}[-/]\d{4})"  # Exclude date-like MM/DD/YYYY
         r"\+?\d[\d\s\-()]{6,14}$",
     ),
 }

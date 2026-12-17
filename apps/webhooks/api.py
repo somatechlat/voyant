@@ -93,9 +93,7 @@ def list_webhooks(request):
             retry_policy=wh.retry_policy or {},
             headers=wh.headers or {},
             failure_count=wh.failure_count,
-            last_triggered_at=(
-                wh.last_triggered_at.isoformat() if wh.last_triggered_at else None
-            ),
+            last_triggered_at=(wh.last_triggered_at.isoformat() if wh.last_triggered_at else None),
         )
         for wh in webhooks
     ]
@@ -158,9 +156,7 @@ def get_webhook(request, webhook_id: str):
         retry_policy=wh.retry_policy or {},
         headers=wh.headers or {},
         failure_count=wh.failure_count,
-        last_triggered_at=(
-            wh.last_triggered_at.isoformat() if wh.last_triggered_at else None
-        ),
+        last_triggered_at=(wh.last_triggered_at.isoformat() if wh.last_triggered_at else None),
     )
 
 
@@ -192,9 +188,7 @@ def update_webhook(request, webhook_id: str, payload: WebhookUpdateRequest):
         retry_policy=wh.retry_policy or {},
         headers=wh.headers or {},
         failure_count=wh.failure_count,
-        last_triggered_at=(
-            wh.last_triggered_at.isoformat() if wh.last_triggered_at else None
-        ),
+        last_triggered_at=(wh.last_triggered_at.isoformat() if wh.last_triggered_at else None),
     )
 
 

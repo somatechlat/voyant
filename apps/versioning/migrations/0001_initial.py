@@ -7,7 +7,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = []
@@ -159,9 +158,7 @@ class Migration(migrations.Migration):
                 ("row_count", models.BigIntegerField(help_text="Rows in the snapshot")),
                 (
                     "byte_size",
-                    models.BigIntegerField(
-                        help_text="Size of the stored snapshot file in bytes"
-                    ),
+                    models.BigIntegerField(help_text="Size of the stored snapshot file in bytes"),
                 ),
                 (
                     "storage_uri",
@@ -265,9 +262,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "created_by",
-                    models.CharField(
-                        help_text="Actor that created the ref", max_length=256
-                    ),
+                    models.CharField(help_text="Actor that created the ref", max_length=256),
                 ),
                 (
                     "dataset",
@@ -419,15 +414,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "started_at",
-                    models.DateTimeField(
-                        blank=True, help_text="When execution began", null=True
-                    ),
+                    models.DateTimeField(blank=True, help_text="When execution began", null=True),
                 ),
                 (
                     "finished_at",
-                    models.DateTimeField(
-                        blank=True, help_text="When execution ended", null=True
-                    ),
+                    models.DateTimeField(blank=True, help_text="When execution ended", null=True),
                 ),
                 (
                     "error",
@@ -546,9 +537,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "created_by",
-                    models.CharField(
-                        help_text="Actor that created the manifest", max_length=256
-                    ),
+                    models.CharField(help_text="Actor that created the manifest", max_length=256),
                 ),
                 (
                     "notes",
@@ -601,8 +590,6 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="pipelinerun",
-            index=models.Index(
-                fields=["tenant_id", "status"], name="idx_versioning_run_status"
-            ),
+            index=models.Index(fields=["tenant_id", "status"], name="idx_versioning_run_status"),
         ),
     ]

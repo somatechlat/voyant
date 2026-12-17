@@ -31,14 +31,10 @@ class TestParseTimestamp:
 
     def test_iso_with_z(self):
         # 2026-12-05T10:00:00Z
-        assert parse_timestamp("2026-12-05T10:00:00Z") == pytest.approx(
-            1796464800.0
-        )
+        assert parse_timestamp("2026-12-05T10:00:00Z") == pytest.approx(1796464800.0)
 
     def test_iso_naive_is_utc(self):
-        assert parse_timestamp("2026-12-05T10:00:00") == pytest.approx(
-            1796464800.0
-        )
+        assert parse_timestamp("2026-12-05T10:00:00") == pytest.approx(1796464800.0)
 
     def test_rejects_bool(self):
         assert parse_timestamp(True) is None
@@ -90,9 +86,7 @@ class TestParseReading:
         assert reason == "payload_not_object"
 
     def test_no_numeric_metrics_rejected(self):
-        reading, reason = parse_reading(
-            {"ts": 1.0, "values": {"a": "warm"}}, group_by=[]
-        )
+        reading, reason = parse_reading({"ts": 1.0, "values": {"a": "warm"}}, group_by=[])
         assert reading is None
         assert reason == "no_numeric_metrics"
 
@@ -142,9 +136,7 @@ class TestTumblingWindowAggregator:
             ("max", 3.0),
             ("count", 3.0),
         ):
-            agg = TumblingWindowAggregator(
-                60, aggregation, field_name="a", group_by=[]
-            )
+            agg = TumblingWindowAggregator(60, aggregation, field_name="a", group_by=[])
             for value in (1.0, 2.0, 3.0):
                 agg.add_sample(10.0, {}, "a", value)
             (window,) = agg.close()
@@ -171,9 +163,7 @@ class TestTumblingWindowAggregator:
 
     def test_field_name_only_selects_that_field(self):
         agg = TumblingWindowAggregator(60, "sum", field_name="b", group_by=[])
-        reading, _ = parse_reading(
-            {"ts": 10.0, "values": {"a": 2.0, "b": 4.0}}, group_by=[]
-        )
+        reading, _ = parse_reading({"ts": 10.0, "values": {"a": 2.0, "b": 4.0}}, group_by=[])
         assert agg.add_reading(reading) == 1
         (window,) = agg.close()
         assert window.metric == "b"
@@ -181,15 +171,13 @@ class TestTumblingWindowAggregator:
 
     def test_watermark_closes_only_due_windows(self):
         agg = TumblingWindowAggregator(60, "count", field_name="a", group_by=[])
-        agg.add_sample(10.0, {}, "a", 1.0)   # window [0, 60)
+        agg.add_sample(10.0, {}, "a", 1.0)  # window [0, 60)
         agg.add_sample(130.0, {}, "a", 1.0)  # window [120, 180)
         closed = agg.close(watermark_ts=60.0)
         assert [(w.window_start, w.window_end) for w in closed] == [(0.0, 60.0)]
         assert agg.open_windows == 1
         closed = agg.close(watermark_ts=None)
-        assert [(w.window_start, w.window_end) for w in closed] == [
-            (120.0, 180.0)
-        ]
+        assert [(w.window_start, w.window_end) for w in closed] == [(120.0, 180.0)]
 
     def test_late_samples_dropped_and_counted(self):
         agg = TumblingWindowAggregator(60, "count", field_name="a", group_by=[])

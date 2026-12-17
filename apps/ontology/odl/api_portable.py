@@ -125,9 +125,7 @@ def _checked_identity(ontology_id: str, version: str) -> OntologyHeader:
     if not ID_PATTERN.fullmatch(ontology_id):
         raise HttpError(400, f"ontology_id {ontology_id!r} is not a valid ODL slug")
     if not SEMVER_PATTERN.fullmatch(version):
-        raise HttpError(
-            400, f"version {version!r} is not MAJOR.MINOR.PATCH semver (e.g. '1.2.0')"
-        )
+        raise HttpError(400, f"version {version!r} is not MAJOR.MINOR.PATCH semver (e.g. '1.2.0')")
     return OntologyHeader(id=ontology_id, version=version)
 
 
@@ -165,21 +163,15 @@ def _stored_package(request, ontology_id: str, version: str) -> OntologyPackage:
 def export_stored_owl(request, ontology_id: str, version: str = Query(UNSTAMPED_VERSION)):
     """The caller tenant's stored ontology as OWL 2 RDF/XML."""
     package = _stored_package(request, ontology_id, version)
-    return _attachment(
-        export_owl(package), "application/rdf+xml", f"{ontology_id}.owl.rdf"
-    )
+    return _attachment(export_owl(package), "application/rdf+xml", f"{ontology_id}.owl.rdf")
 
 
 @portable_export_router.get("/{ontology_id}/jsonld")
 @_map_errors
-def export_stored_jsonld(
-    request, ontology_id: str, version: str = Query(UNSTAMPED_VERSION)
-):
+def export_stored_jsonld(request, ontology_id: str, version: str = Query(UNSTAMPED_VERSION)):
     """The caller tenant's stored ontology as JSON-LD 1.1."""
     package = _stored_package(request, ontology_id, version)
-    return _attachment(
-        export_jsonld(package), "application/ld+json", f"{ontology_id}.jsonld"
-    )
+    return _attachment(export_jsonld(package), "application/ld+json", f"{ontology_id}.jsonld")
 
 
 @portable_export_router.get("/{ontology_id}/osi")
@@ -187,9 +179,7 @@ def export_stored_jsonld(
 def export_stored_osi(request, ontology_id: str, version: str = Query(UNSTAMPED_VERSION)):
     """The caller tenant's stored ontology as an OSI zip bundle."""
     package = _stored_package(request, ontology_id, version)
-    return _attachment(
-        export_osi_bundle(package), "application/zip", f"{ontology_id}.osi.zip"
-    )
+    return _attachment(export_osi_bundle(package), "application/zip", f"{ontology_id}.osi.zip")
 
 
 # ---------------------------------------------------------------------------
@@ -213,7 +203,8 @@ RENDERERS = {
 @portable_export_router.post("/document")
 @_map_errors
 def export_uploaded_document(
-    request, format: str = Query("owl")  # noqa: A002 - public query parameter name
+    request,
+    format: str = Query("owl"),  # noqa: A002 - public query parameter name
 ):
     """Export an uploaded ODL YAML/JSON document in the requested format."""
     renderer = RENDERERS.get(format)

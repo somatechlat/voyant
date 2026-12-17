@@ -13,9 +13,7 @@ class TestSegmentCustomersProfileCalculation:
         """Extract the segment profile calculation logic from the workflow."""
         segment_profiles = {}
         for cluster_id in range(n_segments):
-            cluster_members = [
-                data[i] for i, c in enumerate(clusters) if c == cluster_id
-            ]
+            cluster_members = [data[i] for i, c in enumerate(clusters) if c == cluster_id]
             if cluster_members:
                 avg_profile = {}
                 if cluster_members:
@@ -26,9 +24,7 @@ class TestSegmentCustomersProfileCalculation:
 
                 segment_profiles[f"segment_{cluster_id}"] = {
                     "size": len(cluster_members),
-                    "percentage": (
-                        len(cluster_members) / len(data) * 100 if len(data) > 0 else 0
-                    ),
+                    "percentage": (len(cluster_members) / len(data) * 100 if len(data) > 0 else 0),
                     "average_profile": avg_profile,
                 }
         return segment_profiles

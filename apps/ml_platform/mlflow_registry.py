@@ -125,9 +125,7 @@ def mlflow_create_model_version(request, payload: dict[str, Any]):
     if not model:
         raise HttpError(404, f"Registered model '{name}' not found")
 
-    last_version = (
-        ModelVersion.objects.filter(registered_model=model).order_by("-version").first()
-    )
+    last_version = ModelVersion.objects.filter(registered_model=model).order_by("-version").first()
     new_version = (last_version.version + 1) if last_version else 1
 
     # Resolve run_id if provided

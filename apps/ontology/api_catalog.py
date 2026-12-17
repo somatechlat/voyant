@@ -89,10 +89,14 @@ def get_quality_score(request, dataset_id: str):
     for the given dataset ID.
     """
     tenant_id = get_tenant_id(request)
-    qs = QualityScore.objects.filter(
-        tenant_id=tenant_id,
-        dataset_id=dataset_id,
-    ).order_by("-computed_at").first()
+    qs = (
+        QualityScore.objects.filter(
+            tenant_id=tenant_id,
+            dataset_id=dataset_id,
+        )
+        .order_by("-computed_at")
+        .first()
+    )
 
     if not qs:
         raise HttpError(404, "No quality score found for this dataset")

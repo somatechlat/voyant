@@ -87,9 +87,7 @@ class ActionExecution(TenantModel, UUIDModel):
         blank=True,
         help_text="Diff of changes applied during execution",
     )
-    status = models.CharField(
-        max_length=20, choices=STATUS_CHOICES, default=STATUS_SUCCESS
-    )
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_SUCCESS)
     actor = models.CharField(max_length=256, blank=True, default="")
     errors = models.JSONField(default=list, blank=True)
 

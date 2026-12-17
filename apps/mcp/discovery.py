@@ -77,7 +77,9 @@ def tool_required_permission(tool_name: str) -> str:
     return f"{TOOL_ACTION.value}:{TOOL_RESOURCE_TYPE}:{tool_name}"
 
 
-def tool_access_request(viewer: Viewer, tool_name: str, *, environment: dict[str, Any] | None = None) -> AccessRequest:
+def tool_access_request(
+    viewer: Viewer, tool_name: str, *, environment: dict[str, Any] | None = None
+) -> AccessRequest:
     """Build the gate request for executing *tool_name* as *viewer*.
 
     ``required_permission`` is left unset so the gate derives
@@ -153,7 +155,11 @@ class ToolRegistry:
         stable across processes and registry insertion order never leaks.
         """
         specs = [
-            ToolSpec(name=tool.name, description=tool.description or "", input_schema=dict(tool.parameters))
+            ToolSpec(
+                name=tool.name,
+                description=tool.description or "",
+                input_schema=dict(tool.parameters),
+            )
             for tool in self._manager.list_tools()
         ]
         specs.sort(key=lambda spec: spec.name)

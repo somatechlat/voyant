@@ -230,16 +230,12 @@ class TumblingWindowAggregator:
         if window_size_seconds <= 0:
             raise ValueError("window_size_seconds must be > 0")
         if aggregation not in AGGREGATIONS:
-            raise ValueError(
-                f"aggregation must be one of {AGGREGATIONS}, got {aggregation!r}"
-            )
+            raise ValueError(f"aggregation must be one of {AGGREGATIONS}, got {aggregation!r}")
         self.window_size_seconds = float(window_size_seconds)
         self.aggregation = aggregation
         self.field_name = field_name
         self.group_by = tuple(group_by)
-        self._windows: dict[
-            tuple[float, tuple[tuple[str, Any], ...], str], _WindowAccumulator
-        ] = {}
+        self._windows: dict[tuple[float, tuple[tuple[str, Any], ...], str], _WindowAccumulator] = {}
         self._closed_until: float = -math.inf
         self.samples_added = 0
         self.late_dropped = 0
@@ -307,15 +303,11 @@ class TumblingWindowAggregator:
             Closed windows sorted by (window_start, group, metric).
         """
         results: list[WindowResult] = []
-        remaining: dict[
-            tuple[float, tuple[tuple[str, Any], ...], str], _WindowAccumulator
-        ] = {}
+        remaining: dict[tuple[float, tuple[tuple[str, Any], ...], str], _WindowAccumulator] = {}
 
         for (window_start, group_items, metric), acc in self._windows.items():
             window_end = window_start + self.window_size_seconds
-            if watermark_ts is not None and (
-                window_end + allowed_lateness > watermark_ts
-            ):
+            if watermark_ts is not None and (window_end + allowed_lateness > watermark_ts):
                 remaining[(window_start, group_items, metric)] = acc
                 continue
             group = dict(group_items)

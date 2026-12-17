@@ -36,18 +36,21 @@ class TestHealthView:
     def test_contains_status(self):
         resp = health(_dummy_request())
         import json
+
         data = json.loads(resp.content)
         assert data["status"] == "healthy"
 
     def test_contains_version(self):
         resp = health(_dummy_request())
         import json
+
         data = json.loads(resp.content)
         assert data["version"] == "3.0.0"
 
     def test_contains_timestamp(self):
         resp = health(_dummy_request())
         import json
+
         data = json.loads(resp.content)
         assert "timestamp" in data
         assert data["timestamp"].endswith("Z")
@@ -68,6 +71,7 @@ class TestVersionView:
     def test_contains_version_info(self):
         resp = version_view(_dummy_request())
         import json
+
         data = json.loads(resp.content)
         assert "current_version" in data
         assert "supported_versions" in data
@@ -121,6 +125,7 @@ class TestReadyView:
     def test_contains_status(self):
         resp = ready(_dummy_request())
         import json
+
         data = json.loads(resp.content)
         assert "status" in data
         assert data["status"] in ("ready", "not_ready")
@@ -128,6 +133,7 @@ class TestReadyView:
     def test_contains_checks(self):
         resp = ready(_dummy_request())
         import json
+
         data = json.loads(resp.content)
         assert "checks" in data
         assert isinstance(data["checks"], dict)
@@ -135,6 +141,7 @@ class TestReadyView:
     def test_contains_timestamp(self):
         resp = ready(_dummy_request())
         import json
+
         data = json.loads(resp.content)
         assert "timestamp" in data
         assert data["timestamp"].endswith("Z")
@@ -142,12 +149,14 @@ class TestReadyView:
     def test_duckdb_check_present(self):
         resp = ready(_dummy_request())
         import json
+
         data = json.loads(resp.content)
         assert "duckdb" in data["checks"]
 
     def test_circuit_breakers_check_present(self):
         resp = ready(_dummy_request())
         import json
+
         data = json.loads(resp.content)
         assert "circuit_breakers" in data["checks"]
 
@@ -167,24 +176,28 @@ class TestStatusView:
     def test_contains_version(self):
         resp = status_view(_dummy_request())
         import json
+
         data = json.loads(resp.content)
         assert data["version"] == "3.0.0"
 
     def test_contains_timestamp(self):
         resp = status_view(_dummy_request())
         import json
+
         data = json.loads(resp.content)
         assert "timestamp" in data
 
     def test_contains_environment(self):
         resp = status_view(_dummy_request())
         import json
+
         data = json.loads(resp.content)
         assert "environment" in data
 
     def test_contains_services(self):
         resp = status_view(_dummy_request())
         import json
+
         data = json.loads(resp.content)
         assert "services" in data
         assert isinstance(data["services"], dict)
@@ -192,6 +205,7 @@ class TestStatusView:
     def test_contains_circuit_breakers(self):
         resp = status_view(_dummy_request())
         import json
+
         data = json.loads(resp.content)
         assert "circuit_breakers" in data
         assert isinstance(data["circuit_breakers"], dict)

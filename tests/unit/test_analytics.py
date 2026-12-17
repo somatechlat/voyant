@@ -281,15 +281,11 @@ class TestEmbeddings:
         a = [1, 0, 0]
         b = [1, 0, 0]
         sim = cosine_similarity(a, b)
-        assert sim == pytest.approx(
-            1.0
-        )  # Identical vectors should have a similarity of 1.0.
+        assert sim == pytest.approx(1.0)  # Identical vectors should have a similarity of 1.0.
 
         c = [0, 1, 0]
         sim2 = cosine_similarity(a, c)
-        assert sim2 == pytest.approx(
-            0.0
-        )  # Orthogonal vectors should have a similarity of 0.0.
+        assert sim2 == pytest.approx(0.0)  # Orthogonal vectors should have a similarity of 0.0.
 
     def test_similar_texts_have_higher_similarity(self):
         """

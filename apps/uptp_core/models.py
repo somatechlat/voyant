@@ -143,9 +143,7 @@ class UPTPTemplate(TenantModel, UUIDModel):
         for field_name, field_value in params.items():
             if field_name in properties:
                 expected_type = properties[field_name].get("type")
-                if expected_type and not self._check_type(
-                    field_value, expected_type
-                ):
+                if expected_type and not self._check_type(field_value, expected_type):
                     errors.append(
                         f"Parameter '{field_name}' expected type '{expected_type}', "
                         f"got '{type(field_value).__name__}'"
@@ -326,10 +324,7 @@ class UPTPInstance(TenantModel, UUIDModel):
         ]
 
     def __str__(self) -> str:
-        return (
-            f"UPTPInstance({self.id} template={self.template_id} "
-            f"[{self.status}])"
-        )
+        return f"UPTPInstance({self.id} template={self.template_id} [{self.status}])"
 
     def mark_running(self) -> None:
         """Transition to running status."""
@@ -348,9 +343,7 @@ class UPTPInstance(TenantModel, UUIDModel):
         self.result = result
         self.finished_at = now
         if self.started_at:
-            self.duration_ms = int(
-                (now - self.started_at).total_seconds() * 1000
-            )
+            self.duration_ms = int((now - self.started_at).total_seconds() * 1000)
         self.save(
             update_fields=[
                 "status",
@@ -370,9 +363,7 @@ class UPTPInstance(TenantModel, UUIDModel):
         self.error_message = error
         self.finished_at = now
         if self.started_at:
-            self.duration_ms = int(
-                (now - self.started_at).total_seconds() * 1000
-            )
+            self.duration_ms = int((now - self.started_at).total_seconds() * 1000)
         self.save(
             update_fields=[
                 "status",
@@ -389,6 +380,4 @@ class UPTPInstance(TenantModel, UUIDModel):
 
         self.status = self.Status.CANCELLED
         self.finished_at = timezone.now()
-        self.save(
-            update_fields=["status", "finished_at", "updated_at"]
-        )
+        self.save(update_fields=["status", "finished_at", "updated_at"])

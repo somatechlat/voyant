@@ -59,17 +59,13 @@ def parse_plan_response(content: str, intent_type: IntentType) -> IntentPlan:
     """
     data = json.loads(content)  # JSONDecodeError propagates — never masked
     if not isinstance(data, dict):
-        raise ValueError(
-            f"LLM plan response must be a JSON object, got {type(data).__name__}"
-        )
+        raise ValueError(f"LLM plan response must be a JSON object, got {type(data).__name__}")
 
     if "confidence" not in data:
         raise ValueError("LLM plan response is missing required 'confidence'")
     raw_confidence = data["confidence"]
     if isinstance(raw_confidence, bool):
-        raise ValueError(
-            f"LLM plan 'confidence' must be a real number, got {raw_confidence!r}"
-        )
+        raise ValueError(f"LLM plan 'confidence' must be a real number, got {raw_confidence!r}")
     try:
         confidence = float(raw_confidence)
     except (TypeError, ValueError) as exc:
@@ -77,18 +73,14 @@ def parse_plan_response(content: str, intent_type: IntentType) -> IntentPlan:
             f"LLM plan 'confidence' must be a real number, got {raw_confidence!r}"
         ) from exc
     if not 0.0 <= confidence <= 1.0:
-        raise ValueError(
-            f"LLM plan 'confidence' must be within [0.0, 1.0], got {confidence}"
-        )
+        raise ValueError(f"LLM plan 'confidence' must be within [0.0, 1.0], got {confidence}")
 
     steps = data.get("steps")
     if not isinstance(steps, list):
         raise ValueError(f"LLM plan 'steps' must be present and a list, got {steps!r}")
     assumptions = data.get("assumptions", [])
     if not isinstance(assumptions, list):
-        raise ValueError(
-            f"LLM plan 'assumptions' must be a list when present, got {assumptions!r}"
-        )
+        raise ValueError(f"LLM plan 'assumptions' must be a list when present, got {assumptions!r}")
 
     return IntentPlan(
         intent_type=IntentType(data.get("intent_type", intent_type.value)),

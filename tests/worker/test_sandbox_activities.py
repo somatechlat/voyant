@@ -84,17 +84,13 @@ class TestRunPythonSandbox:
     async def test_default_tenant_id(self, activities):
         """Default tenant_id is 'default' when not specified."""
         with pytest.raises(ValueError, match="Network imports strictly forbidden"):
-            await activities.run_python_sandbox(
-                {"script": "import requests"}
-            )
+            await activities.run_python_sandbox({"script": "import requests"})
 
     @pytest.mark.asyncio
     async def test_empty_script(self, activities):
         """Empty script passes security check but needs Docker."""
         try:
-            result = await activities.run_python_sandbox(
-                {"script": "", "tenant_id": "test"}
-            )
+            result = await activities.run_python_sandbox({"script": "", "tenant_id": "test"})
             assert result is not None
         except Exception as e:
             error_str = str(e).lower()

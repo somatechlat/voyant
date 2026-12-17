@@ -67,9 +67,7 @@ class ImpactAnalyzer:
         upstream = self.graph.ancestors(urn, max_depth)
         downstream = self.graph.descendants(urn, max_depth)
         root_sources = self.graph.origin_nodes([item.node for item in upstream.nodes])
-        terminal_consumers = self.graph.terminal_nodes(
-            [item.node for item in downstream.nodes]
-        )
+        terminal_consumers = self.graph.terminal_nodes([item.node for item in downstream.nodes])
         return ImpactReport(
             node=node,
             upstream=upstream,

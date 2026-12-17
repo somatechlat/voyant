@@ -108,14 +108,10 @@ class ServiceIntegrationsMixin:
         alias="MINIO_CA_CERT",
         description="PEM bundle of the internal CA that issued the MinIO server cert.",
     )
-    trino_host: str = Field(
-        default="", description="Hostname for the Trino SQL query engine."
-    )
+    trino_host: str = Field(default="", description="Hostname for the Trino SQL query engine.")
     trino_port: int = Field(default=45090, description="Port for Trino.")
     trino_user: str = Field(default="", description="Username for Trino.")
-    trino_catalog: str = Field(
-        default="iceberg", description="Default Trino catalog to query."
-    )
+    trino_catalog: str = Field(default="iceberg", description="Default Trino catalog to query.")
     trino_schema: str = Field(default="", description="Default Trino schema to query.")
 
     # --------------------------------------------------------------------------
@@ -169,9 +165,7 @@ class ServiceIntegrationsMixin:
         description="Automatically create Milvus collections on first use.",
     )
 
-    r_engine_host: str = Field(
-        default="", description="Hostname for the R-Engine (pyRserve)."
-    )
+    r_engine_host: str = Field(default="", description="Hostname for the R-Engine (pyRserve).")
     r_engine_port: int = Field(default=45311, description="Port for the R-Engine.")
     datahub_gms_url: str = Field(
         default="",

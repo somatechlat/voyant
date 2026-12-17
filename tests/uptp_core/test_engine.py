@@ -6,7 +6,6 @@ TemplateExecutionRequest schema.
 Uses real engine and schema objects — no mocks.
 """
 
-
 import pytest
 from django.core.exceptions import ValidationError as DjangoValidationError
 from pydantic import ValidationError as PydanticValidationError

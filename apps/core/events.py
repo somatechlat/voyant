@@ -136,7 +136,9 @@ def _create_job_notification(
             notification_type = "success"
         else:
             title = f"Job failed: {job_name}"
-            message = f"Your job '{job_name}' has failed. Check the job details for more information."
+            message = (
+                f"Your job '{job_name}' has failed. Check the job details for more information."
+            )
             notification_type = "error"
 
         NotificationService.create(

@@ -103,9 +103,7 @@ def create_windowed_aggregation(request, payload: WindowedAggregationRequest):
         raise HttpError(503, f"Cannot consume from source topic: {exc}")
 
     try:
-        producer = kafka_io.create_producer(
-            client_id=f"voyant-windowed-{run_id}"
-        )
+        producer = kafka_io.create_producer(client_id=f"voyant-windowed-{run_id}")
     except kafka_io.StreamingIOError as exc:
         consumer.close()
         record_job("streaming_aggregation", "failed")
@@ -134,19 +132,13 @@ def create_windowed_aggregation(request, payload: WindowedAggregationRequest):
             reading, reason = parse_reading(decoded, aggregator.group_by)
             if reading is None:
                 skipped += 1
-                logger.debug(
-                    "Run %s skipping message: %s", run_id, reason
-                )
+                logger.debug("Run %s skipping message: %s", run_id, reason)
                 continue
             aggregator.add_reading(reading)
 
         windows = aggregator.close(watermark_ts=None)
         events = [w.to_event(run_id) for w in windows]
-        produced = (
-            kafka_io.produce_events(producer, payload.sink_topic, events)
-            if events
-            else 0
-        )
+        produced = kafka_io.produce_events(producer, payload.sink_topic, events) if events else 0
         record_job("streaming_aggregation", "completed")
         logger.info(
             "Run %s completed: consumed=%d skipped=%d windows=%d late_dropped=%d",
@@ -232,9 +224,7 @@ def create_cdc_processing(request, payload: CDCStreamRequest):
     tenant_id = get_tenant_id(request)
     mode = payload.mode.strip().lower()
     if mode not in ("initial", "snapshot", "streaming"):
-        raise HttpError(
-            400, "mode must be 'initial', 'snapshot' or 'streaming'"
-        )
+        raise HttpError(400, "mode must be 'initial', 'snapshot' or 'streaming'")
     if not payload.tables:
         raise HttpError(400, "tables must not be empty")
     if mode == "streaming":
@@ -283,9 +273,7 @@ def create_cdc_processing(request, payload: CDCStreamRequest):
             raise HttpError(400, f"Source validation failed: {exc}")
 
         try:
-            producer = kafka_io.create_producer(
-                client_id=f"voyant-cdc-{job_id}"
-            )
+            producer = kafka_io.create_producer(client_id=f"voyant-cdc-{job_id}")
         except kafka_io.StreamingIOError as exc:
             record_job("streaming_cdc", "failed")
             raise HttpError(503, f"Cannot produce to sink topic: {exc}")
@@ -305,7 +293,8 @@ def create_cdc_processing(request, payload: CDCStreamRequest):
                     )
                     produced = (
                         kafka_io.produce_events(
-                            producer, payload.sink_topic,
+                            producer,
+                            payload.sink_topic,
                             [e.to_event() for e in events],
                         )
                         if events
@@ -313,9 +302,7 @@ def create_cdc_processing(request, payload: CDCStreamRequest):
                     )
                     stats.record(table, events, produced)
             else:
-                cursors: dict[str, object] = {
-                    table: None for table in payload.tables
-                }
+                cursors: dict[str, object] = {table: None for table in payload.tables}
                 deadline = time.monotonic() + payload.duration_seconds
                 while time.monotonic() < deadline:
                     for table in payload.tables:
@@ -329,7 +316,8 @@ def create_cdc_processing(request, payload: CDCStreamRequest):
                         )
                         produced = (
                             kafka_io.produce_events(
-                                producer, payload.sink_topic,
+                                producer,
+                                payload.sink_topic,
                                 [e.to_event() for e in events],
                             )
                             if events
@@ -341,9 +329,7 @@ def create_cdc_processing(request, payload: CDCStreamRequest):
                     conn.rollback()
                     remaining = deadline - time.monotonic()
                     if remaining > 0:
-                        time.sleep(
-                            min(float(payload.poll_interval_seconds), remaining)
-                        )
+                        time.sleep(min(float(payload.poll_interval_seconds), remaining))
                 stats.cursor_state = {
                     f"{payload.schema_name}.{table}": cursor
                     for table, cursor in cursors.items()

@@ -66,9 +66,7 @@ class TestQualityFetchSample:
 
     def test_fetch_sample_nonexistent_table(self, activities, monkeypatch):
         """Non-existent table raises retryable ApplicationError."""
-        monkeypatch.setattr(
-            activities.settings, "duckdb_path", "/tmp/nonexistent_quality.duckdb"
-        )
+        monkeypatch.setattr(activities.settings, "duckdb_path", "/tmp/nonexistent_quality.duckdb")
         with pytest.raises(ApplicationError, match="Failed to sample data"):
             activities.fetch_sample({"table": "no_such_table"})
 

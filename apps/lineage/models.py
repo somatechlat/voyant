@@ -93,8 +93,7 @@ class LineageNode(TenantModel, UUIDModel):
         kind, identifier = parse_urn(self.urn)
         if self.node_type != kind:
             raise InvalidLineageUrn(
-                f"node_type {self.node_type!r} does not match URN kind {kind!r} "
-                f"for {self.urn!r}"
+                f"node_type {self.node_type!r} does not match URN kind {kind!r} for {self.urn!r}"
             )
         if not self.name:
             self.name = identifier

@@ -49,10 +49,7 @@ def browse_catalog(request, schema: str | None = None, include_columns: bool = F
                 columns: list[CatalogColumnItem] = []
                 if include_columns:
                     cols = client.get_columns(tbl_name, safe_schema)
-                    columns = [
-                        CatalogColumnItem(name=c["name"], type=c["type"])
-                        for c in cols
-                    ]
+                    columns = [CatalogColumnItem(name=c["name"], type=c["type"]) for c in cols]
                 table_items.append(
                     CatalogTableItem(
                         name=tbl_name,

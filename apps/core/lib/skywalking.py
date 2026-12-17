@@ -57,8 +57,7 @@ def init_tracing(endpoint: str | None = None) -> None:
             {
                 "service.name": "voyant",
                 "service.version": "3.0.0",
-                "service.instance.id": os.environ.get("HOSTNAME")
-                or socket.gethostname(),
+                "service.instance.id": os.environ.get("HOSTNAME") or socket.gethostname(),
             }
         )
 

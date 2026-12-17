@@ -37,9 +37,7 @@ def predict(request, endpoint_name: str, payload: dict[str, Any]):
         {"input_data": [1, 2, 3, 4]}  or  {"input_data": {"features": [...]}}
     """
     tenant_id = get_tenant_id(request)
-    endpoint = ModelEndpoint.objects.filter(
-        name=endpoint_name, tenant_id=tenant_id
-    ).first()
+    endpoint = ModelEndpoint.objects.filter(name=endpoint_name, tenant_id=tenant_id).first()
     if not endpoint:
         raise HttpError(404, f"Endpoint '{endpoint_name}' not found")
 
@@ -75,9 +73,7 @@ def predict_batch(request, endpoint_name: str, payload: dict[str, Any]):
         {"input_dataset": [{"features": [1,2]}, {"features": [3,4]}, ...]}
     """
     tenant_id = get_tenant_id(request)
-    endpoint = ModelEndpoint.objects.filter(
-        name=endpoint_name, tenant_id=tenant_id
-    ).first()
+    endpoint = ModelEndpoint.objects.filter(name=endpoint_name, tenant_id=tenant_id).first()
     if not endpoint:
         raise HttpError(404, f"Endpoint '{endpoint_name}' not found")
 
@@ -110,15 +106,13 @@ def get_deployment_metrics(request, deployment_id: str):
     and request counts from the most recent metric buckets.
     """
     tenant_id = get_tenant_id(request)
-    endpoint = ModelEndpoint.objects.filter(
-        id=deployment_id, tenant_id=tenant_id
-    ).first()
+    endpoint = ModelEndpoint.objects.filter(id=deployment_id, tenant_id=tenant_id).first()
     if not endpoint:
         raise HttpError(404, "Deployment not found")
 
-    metrics = ServingMetric.objects.filter(
-        deployment=endpoint
-    ).order_by("-timestamp")[:60]  # Last 60 minutes
+    metrics = ServingMetric.objects.filter(deployment=endpoint).order_by("-timestamp")[
+        :60
+    ]  # Last 60 minutes
 
     return {
         "deployment_id": str(endpoint.id),
@@ -140,9 +134,7 @@ def get_deployment_metrics(request, deployment_id: str):
     }
 
 
-@ml_router.post(
-    "/deployments/{deployment_id}/rollback", auth=require_permission("write:ml")
-)
+@ml_router.post("/deployments/{deployment_id}/rollback", auth=require_permission("write:ml"))
 def rollback_deployment(request, deployment_id: str, payload: dict[str, Any] | None = None):
     """
     Rollback a deployment to the previous model version.
@@ -155,9 +147,7 @@ def rollback_deployment(request, deployment_id: str, payload: dict[str, Any] | N
         {"target_version_id": "uuid-of-specific-version"}  — if omitted, auto-detects previous
     """
     tenant_id = get_tenant_id(request)
-    endpoint = ModelEndpoint.objects.filter(
-        id=deployment_id, tenant_id=tenant_id
-    ).first()
+    endpoint = ModelEndpoint.objects.filter(id=deployment_id, tenant_id=tenant_id).first()
     if not endpoint:
         raise HttpError(404, "Deployment not found")
 
@@ -189,9 +179,7 @@ def rollback_deployment(request, deployment_id: str, payload: dict[str, Any] | N
             .first()
         )
         if not target_mv:
-            raise HttpError(
-                400, "No previous version available for rollback"
-            )
+            raise HttpError(400, "No previous version available for rollback")
 
     # Demote current version
     current_mv.stage = ModelVersion.STAGE_ARCHIVED
@@ -226,5 +214,3 @@ def rollback_deployment(request, deployment_id: str, payload: dict[str, Any] | N
         "to_version": target_mv.version,
         "to_version_id": str(target_mv.id),
     }
-
-

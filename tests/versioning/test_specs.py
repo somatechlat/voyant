@@ -142,9 +142,7 @@ class TransformResultValidationTests(unittest.TestCase):
     def test_undeclared_output_raises(self) -> None:
         spec = make_spec()
         with self.assertRaises(UndeclaredIOError):
-            spec.validate_transform_result(
-                {"order_totals": "SELECT 1", "sneaky": "SELECT 2"}
-            )
+            spec.validate_transform_result({"order_totals": "SELECT 1", "sneaky": "SELECT 2"})
 
     def test_forgotten_output_raises(self) -> None:
         spec = make_spec()

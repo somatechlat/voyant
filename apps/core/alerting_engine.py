@@ -123,9 +123,7 @@ class AlertEngine:
         }
 
     @staticmethod
-    def _get_metric_value(
-        metric_name: str, labels: dict[str, str] | None = None
-    ) -> float | None:
+    def _get_metric_value(metric_name: str, labels: dict[str, str] | None = None) -> float | None:
         """
         Get the current value of a Prometheus metric.
 
@@ -140,16 +138,9 @@ class AlertEngine:
                 if metric_family.name == metric_name:
                     for sample in metric_family.samples:
                         # Check if labels match
-                        sample_labels = {
-                            k: v
-                            for k, v in sample.labels.items()
-                            if k != "__name__"
-                        }
+                        sample_labels = {k: v for k, v in sample.labels.items() if k != "__name__"}
                         if labels:
-                            if all(
-                                sample_labels.get(k) == v
-                                for k, v in labels.items()
-                            ):
+                            if all(sample_labels.get(k) == v for k, v in labels.items()):
                                 return float(sample.value)
                         else:
                             return float(sample.value)
@@ -193,9 +184,7 @@ class AlertEngine:
                 else:
                     results.append(result)
             except Exception as exc:
-                logger.error(
-                    "Error evaluating rule %s: %s", rule.id, exc
-                )
+                logger.error("Error evaluating rule %s: %s", rule.id, exc)
                 results.append(
                     {
                         "rule_id": str(rule.id),
@@ -207,9 +196,7 @@ class AlertEngine:
         return results
 
     @staticmethod
-    def _fire_alert(
-        rule: AlertRule, evaluation: dict[str, Any]
-    ) -> AlertNotification:
+    def _fire_alert(rule: AlertRule, evaluation: dict[str, Any]) -> AlertNotification:
         """
         Create an alert notification and deliver through configured channels.
 
@@ -242,9 +229,7 @@ class AlertEngine:
         rule.save(update_fields=["last_fired_at", "fire_count", "updated_at"])
 
         # Deliver notifications through configured channels
-        channel_results = AlertEngine._deliver_notifications(
-            rule.channels, notification
-        )
+        channel_results = AlertEngine._deliver_notifications(rule.channels, notification)
         notification.channel_results = channel_results
         notification.save(update_fields=["channel_results"])
 
@@ -288,13 +273,9 @@ class AlertEngine:
 
             try:
                 if channel_type == "webhook":
-                    result.update(
-                        AlertEngine._deliver_webhook(channel, notification)
-                    )
+                    result.update(AlertEngine._deliver_webhook(channel, notification))
                 elif channel_type == "email":
-                    result.update(
-                        AlertEngine._deliver_email(channel, notification)
-                    )
+                    result.update(AlertEngine._deliver_email(channel, notification))
                 else:
                     # Default: log-based delivery
                     logger.info(
@@ -357,9 +338,7 @@ class AlertEngine:
             return {"delivered": False, "error": str(exc), "url": url}
 
     @staticmethod
-    def _deliver_email(
-        channel: dict[str, Any], notification: AlertNotification
-    ) -> dict[str, Any]:
+    def _deliver_email(channel: dict[str, Any], notification: AlertNotification) -> dict[str, Any]:
         """Deliver alert notification via email (Django email backend)."""
         try:
             from django.core.mail import send_mail
@@ -432,4 +411,3 @@ class AlertEngine:
             "operator": op,
             "triggered": triggered,
         }
-

@@ -50,9 +50,7 @@ class TestIngestRequestSchema:
 
     def test_ingest_request_with_all_fields(self):
         """IngestRequest accepts all fields."""
-        req = IngestRequest(
-            source_id="src-1", mode="incremental", tables=["users", "orders"]
-        )
+        req = IngestRequest(source_id="src-1", mode="incremental", tables=["users", "orders"])
         assert req.source_id == "src-1"
         assert req.mode == "incremental"
         assert req.tables == ["users", "orders"]
@@ -118,9 +116,7 @@ class TestQualityRequestSchema:
 
     def test_quality_request_with_all_fields(self):
         """QualityRequest accepts all fields."""
-        req = QualityRequest(
-            source_id="src-1", table="users", checks=["nulls", "duplicates"]
-        )
+        req = QualityRequest(source_id="src-1", table="users", checks=["nulls", "duplicates"])
         assert req.source_id == "src-1"
         assert req.table == "users"
         assert req.checks == ["nulls", "duplicates"]
@@ -263,9 +259,7 @@ class TestToJobResponse:
 
     def test_basic_job_response(self):
         """_to_job_response maps Job model fields to JobResponse."""
-        job = Job.objects.create(
-            tenant_id="t1", job_type="ingest", status="queued"
-        )
+        job = Job.objects.create(tenant_id="t1", job_type="ingest", status="queued")
         resp = _to_job_response(job)
         assert resp.job_id == str(job.id)
         assert resp.tenant_id == "t1"
@@ -327,9 +321,7 @@ class TestToJobResponse:
 
     def test_job_response_created_at_is_iso_format(self):
         """_to_job_response formats created_at as ISO string."""
-        job = Job.objects.create(
-            tenant_id="t1", job_type="ingest", status="queued"
-        )
+        job = Job.objects.create(tenant_id="t1", job_type="ingest", status="queued")
         resp = _to_job_response(job)
         # Should be a valid ISO format string
         assert "T" in resp.created_at
@@ -337,9 +329,7 @@ class TestToJobResponse:
 
     def test_job_response_with_progress(self):
         """_to_job_response maps progress correctly."""
-        job = Job.objects.create(
-            tenant_id="t1", job_type="ingest", status="running", progress=42
-        )
+        job = Job.objects.create(tenant_id="t1", job_type="ingest", status="running", progress=42)
         resp = _to_job_response(job)
         assert resp.progress == 42
 
@@ -367,9 +357,9 @@ class TestPresetsRegistry:
             "job_type",
         }
         for key, preset in PRESETS.items():
-            assert required_keys.issubset(
-                preset.keys()
-            ), f"Preset '{key}' is missing keys: {required_keys - preset.keys()}"
+            assert required_keys.issubset(preset.keys()), (
+                f"Preset '{key}' is missing keys: {required_keys - preset.keys()}"
+            )
 
     def test_presets_quality_data_profiling(self):
         """quality.data_profiling preset has correct configuration."""
@@ -394,20 +384,20 @@ class TestPresetsRegistry:
     def test_presets_parameters_are_lists(self):
         """All preset parameters are lists of strings."""
         for key, preset in PRESETS.items():
-            assert isinstance(
-                preset["parameters"], list
-            ), f"Preset '{key}' parameters should be a list"
+            assert isinstance(preset["parameters"], list), (
+                f"Preset '{key}' parameters should be a list"
+            )
             for param in preset["parameters"]:
-                assert isinstance(
-                    param, str
-                ), f"Preset '{key}' parameter '{param}' should be a string"
+                assert isinstance(param, str), (
+                    f"Preset '{key}' parameter '{param}' should be a string"
+                )
 
     def test_presets_output_artifacts_are_lists(self):
         """All preset output_artifacts are lists of strings."""
         for key, preset in PRESETS.items():
-            assert isinstance(
-                preset["output_artifacts"], list
-            ), f"Preset '{key}' output_artifacts should be a list"
+            assert isinstance(preset["output_artifacts"], list), (
+                f"Preset '{key}' output_artifacts should be a list"
+            )
 
 
 # ---------------------------------------------------------------------------

@@ -61,9 +61,7 @@ def kafka_security_config() -> dict[str, str]:
     return {
         "security.protocol": "SSL",
         "ssl.ca.location": _require_file(s.kafka_ssl_ca_cert, "KAFKA_SSL_CA_CERT"),
-        "ssl.certificate.location": _require_file(
-            s.kafka_ssl_client_cert, "KAFKA_SSL_CLIENT_CERT"
-        ),
+        "ssl.certificate.location": _require_file(s.kafka_ssl_client_cert, "KAFKA_SSL_CLIENT_CERT"),
         "ssl.key.location": _require_file(s.kafka_ssl_client_key, "KAFKA_SSL_CLIENT_KEY"),
         # Verify the broker hostname against its certificate SAN (the certs
         # cover voyant-kafka / voyant_kafka / localhost).

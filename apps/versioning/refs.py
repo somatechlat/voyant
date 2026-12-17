@@ -62,35 +62,24 @@ class RefUpdate:
 
 
 def _get_dataset(tenant_id: str, dataset_name: str) -> Dataset:
-    dataset = (
-        Dataset.objects.for_tenant(tenant_id).filter(name=dataset_name).first()
-    )
+    dataset = Dataset.objects.for_tenant(tenant_id).filter(name=dataset_name).first()
     if dataset is None:
-        raise RefNotFound(
-            f"dataset {dataset_name!r} does not exist in tenant {tenant_id!r}"
-        )
+        raise RefNotFound(f"dataset {dataset_name!r} does not exist in tenant {tenant_id!r}")
     return dataset
 
 
 def _get_ref(tenant_id: str, dataset_name: str, name: str) -> DatasetRef:
     validate_ref_name(name)
     dataset = _get_dataset(tenant_id, dataset_name)
-    ref = (
-        DatasetRef.objects.for_tenant(tenant_id)
-        .filter(dataset=dataset, name=name)
-        .first()
-    )
+    ref = DatasetRef.objects.for_tenant(tenant_id).filter(dataset=dataset, name=name).first()
     if ref is None:
         raise RefNotFound(
-            f"ref {name!r} does not exist on dataset {dataset_name!r} "
-            f"in tenant {tenant_id!r}"
+            f"ref {name!r} does not exist on dataset {dataset_name!r} in tenant {tenant_id!r}"
         )
     return ref
 
 
-def is_ancestor(
-    ancestor: DatasetSnapshot | None, descendant: DatasetSnapshot | None
-) -> bool:
+def is_ancestor(ancestor: DatasetSnapshot | None, descendant: DatasetSnapshot | None) -> bool:
     """True when ``ancestor`` is on ``descendant``'s ``parent_snapshot`` chain."""
     if ancestor is None or descendant is None:
         return False
@@ -127,15 +116,10 @@ def create_ref(
             f"snapshot {head_snapshot.content_hash} belongs to dataset "
             f"{head_snapshot.dataset.name!r}, not {dataset_name!r}"
         )
-    existing = (
-        DatasetRef.objects.for_tenant(tenant_id)
-        .filter(dataset=dataset, name=name)
-        .first()
-    )
+    existing = DatasetRef.objects.for_tenant(tenant_id).filter(dataset=dataset, name=name).first()
     if existing is not None:
         raise RefConflictError(
-            f"ref {name!r} already exists on dataset {dataset_name!r} "
-            f"in tenant {tenant_id!r}"
+            f"ref {name!r} already exists on dataset {dataset_name!r} in tenant {tenant_id!r}"
         )
     ref = DatasetRef(
         tenant_id=tenant_id,
@@ -210,15 +194,11 @@ def resolve_ref(tenant_id: str, dataset_name: str, name: str) -> DatasetSnapshot
     """Resolve a ref to its head snapshot (fail-closed on unborn branches)."""
     ref = _get_ref(tenant_id, dataset_name, name)
     if ref.head_snapshot is None:
-        raise UnbornRefError(
-            f"ref {name!r} on dataset {dataset_name!r} has no head snapshot yet"
-        )
+        raise UnbornRefError(f"ref {name!r} on dataset {dataset_name!r} has no head snapshot yet")
     return ref.head_snapshot
 
 
-def list_refs(
-    tenant_id: str, dataset_name: str, ref_type: str | None = None
-) -> list[DatasetRef]:
+def list_refs(tenant_id: str, dataset_name: str, ref_type: str | None = None) -> list[DatasetRef]:
     """List a dataset's refs in the caller's tenant (optionally by type)."""
     dataset = _get_dataset(tenant_id, dataset_name)
     qs = DatasetRef.objects.for_tenant(tenant_id).filter(dataset=dataset)
@@ -254,8 +234,7 @@ def move_ref(
         )
     if new_snapshot.dataset_id != ref.dataset_id:
         raise InvalidVersioningRequest(
-            f"snapshot {new_snapshot.content_hash} belongs to a different dataset "
-            f"than ref {name!r}"
+            f"snapshot {new_snapshot.content_hash} belongs to a different dataset than ref {name!r}"
         )
     previous = ref.head_snapshot
     if previous is not None and previous.pk == new_snapshot.pk:

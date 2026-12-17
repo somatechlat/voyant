@@ -150,13 +150,10 @@ class DeepResearchActivities:
             status["serper"] = "unavailable(SERPER_API_KEY is empty)"
         if not searxng_configured and not serper_configured:
             raise RuntimeError(
-                "no search sources configured — need searxng_url and/or "
-                "SERPER_API_KEY"
+                "no search sources configured — need searxng_url and/or SERPER_API_KEY"
             )
 
-        async def _run(
-            name: str, client: Any
-        ) -> tuple[str, list[SearchResultItem] | Exception]:
+        async def _run(name: str, client: Any) -> tuple[str, list[SearchResultItem] | Exception]:
             try:
                 return name, await client.search(query, max_results, tenant_id)
             except Exception as exc:
@@ -188,9 +185,7 @@ class DeepResearchActivities:
         summary = ", ".join(f"{name}={state}" for name, state in sorted(status.items()))
 
         if not succeeded:
-            raise RuntimeError(
-                f"all search sources failed for query '{query}': {summary}"
-            )
+            raise RuntimeError(f"all search sources failed for query '{query}': {summary}")
 
         degraded = [name for name, state in status.items() if not state.startswith("ok")]
         if degraded:
@@ -199,8 +194,7 @@ class DeepResearchActivities:
                 f"query='{query}' — degraded sources: {degraded}; outcomes: {summary}"
             )
         logger.info(
-            f"[dr_search_all_engines] query='{query}' total={len(results)} "
-            f"outcomes: {summary}"
+            f"[dr_search_all_engines] query='{query}' total={len(results)} outcomes: {summary}"
         )
         return [r.model_dump(mode="json") for r in results]
 
@@ -274,9 +268,7 @@ class DeepResearchActivities:
         return extractor.extract(html, url)
 
     @activity.defn(name="dr_score_sources")
-    async def score_sources(
-        self, params: dict[str, Any]
-    ) -> dict[str, dict[str, float]]:
+    async def score_sources(self, params: dict[str, Any]) -> dict[str, dict[str, float]]:
         """
         Score sources by credibility and freshness.
 
@@ -364,9 +356,7 @@ class DeepResearchActivities:
         url_texts: dict[str, str] = params.get("url_texts", {})
         raw_results: list[dict[str, Any]] = params.get("search_results", [])
 
-        search_results = {
-            r["url"]: SearchResultItem(**r) for r in raw_results if r.get("url")
-        }
+        search_results = {r["url"]: SearchResultItem(**r) for r in raw_results if r.get("url")}
 
         synthesizer = Synthesizer()
         output = synthesizer.synthesize(url_texts, search_results)

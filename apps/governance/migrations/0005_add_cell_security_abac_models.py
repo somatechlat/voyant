@@ -6,7 +6,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("governance", "0004_cell_security_abac"),
     ]
@@ -60,9 +59,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "name",
-                    models.CharField(
-                        help_text="Unique policy name", max_length=255, unique=True
-                    ),
+                    models.CharField(help_text="Unique policy name", max_length=255, unique=True),
                 ),
                 ("description", models.TextField(blank=True, default="")),
                 (
@@ -125,9 +122,7 @@ class Migration(migrations.Migration):
                         fields=["tenant_id", "status"],
                         name="governance__tenant__a884fb_idx",
                     ),
-                    models.Index(
-                        fields=["priority"], name="governance__priorit_4c1f2c_idx"
-                    ),
+                    models.Index(fields=["priority"], name="governance__priorit_4c1f2c_idx"),
                 ],
             },
         ),
@@ -198,9 +193,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "column_name",
-                    models.CharField(
-                        help_text="Column this policy applies to", max_length=255
-                    ),
+                    models.CharField(help_text="Column this policy applies to", max_length=255),
                 ),
                 (
                     "row_condition",

@@ -102,18 +102,14 @@ class TestJobModel:
             "tables": ["users", "orders"],
             "config": {"nested": True, "thresholds": [0.1, 0.5, 0.9]},
         }
-        job = Job.objects.create(
-            tenant_id="t1", job_type="analyze", parameters=complex_params
-        )
+        job = Job.objects.create(tenant_id="t1", job_type="analyze", parameters=complex_params)
         job.refresh_from_db()
         assert job.parameters == complex_params
 
     def test_job_result_summary_json_field(self):
         """result_summary JSONField stores and retrieves complex data."""
         summary = {"total_rows": 5000, "errors": [], "warnings": ["low coverage"]}
-        job = Job.objects.create(
-            tenant_id="t1", job_type="quality", result_summary=summary
-        )
+        job = Job.objects.create(tenant_id="t1", job_type="quality", result_summary=summary)
         job.refresh_from_db()
         assert job.result_summary == summary
 
@@ -134,16 +130,12 @@ class TestJobModel:
 
     def test_job_max_length_source_id(self):
         """source_id respects max_length=36 (UUID string length)."""
-        job = Job.objects.create(
-            tenant_id="t1", job_type="ingest", source_id="a" * 36
-        )
+        job = Job.objects.create(tenant_id="t1", job_type="ingest", source_id="a" * 36)
         assert len(job.source_id) == 36
 
     def test_job_max_length_soma_session_id(self):
         """soma_session_id respects max_length=128."""
-        job = Job.objects.create(
-            tenant_id="t1", job_type="ingest", soma_session_id="s" * 128
-        )
+        job = Job.objects.create(tenant_id="t1", job_type="ingest", soma_session_id="s" * 128)
         assert len(job.soma_session_id) == 128
 
     def test_job_status_can_be_updated(self):
@@ -341,9 +333,7 @@ class TestArtifactModel:
             storage_path="/p3",
         )
 
-        json_profiles = Artifact.objects.filter(
-            artifact_type="profile", format="json"
-        )
+        json_profiles = Artifact.objects.filter(artifact_type="profile", format="json")
         assert json_profiles.count() == 1
         assert json_profiles.first().artifact_id == "a1"
 
@@ -418,31 +408,23 @@ class TestPresetJobModel:
 
     def test_preset_job_has_uuid_primary_key(self):
         """PresetJob uses a UUID primary key."""
-        preset = PresetJob.objects.create(
-            tenant_id="t1", preset_name="test", source_id="src-1"
-        )
+        preset = PresetJob.objects.create(tenant_id="t1", preset_name="test", source_id="src-1")
         assert isinstance(preset.id, uuid.UUID)
 
     def test_preset_job_id_alias(self):
         """job_id property returns string representation of UUID pk."""
-        preset = PresetJob.objects.create(
-            tenant_id="t1", preset_name="test", source_id="src-1"
-        )
+        preset = PresetJob.objects.create(tenant_id="t1", preset_name="test", source_id="src-1")
         assert preset.job_id == str(preset.id)
         assert isinstance(preset.job_id, str)
 
     def test_preset_job_default_status_is_queued(self):
         """New PresetJobs default to 'queued' status."""
-        preset = PresetJob.objects.create(
-            tenant_id="t1", preset_name="test", source_id="src-1"
-        )
+        preset = PresetJob.objects.create(tenant_id="t1", preset_name="test", source_id="src-1")
         assert preset.status == "queued"
 
     def test_preset_job_default_parameters_is_empty_dict(self):
         """New PresetJobs default to empty dict for parameters."""
-        preset = PresetJob.objects.create(
-            tenant_id="t1", preset_name="test", source_id="src-1"
-        )
+        preset = PresetJob.objects.create(tenant_id="t1", preset_name="test", source_id="src-1")
         assert preset.parameters == {}
 
     def test_preset_job_with_parameters(self):
@@ -463,17 +445,13 @@ class TestPresetJobModel:
 
     def test_preset_job_timestamps_auto_set(self):
         """created_at and updated_at are automatically set."""
-        preset = PresetJob.objects.create(
-            tenant_id="t1", preset_name="test", source_id="src-1"
-        )
+        preset = PresetJob.objects.create(tenant_id="t1", preset_name="test", source_id="src-1")
         assert preset.created_at is not None
         assert preset.updated_at is not None
 
     def test_preset_job_status_can_be_updated(self):
         """PresetJob status can transition."""
-        preset = PresetJob.objects.create(
-            tenant_id="t1", preset_name="test", source_id="src-1"
-        )
+        preset = PresetJob.objects.create(tenant_id="t1", preset_name="test", source_id="src-1")
         assert preset.status == "queued"
 
         preset.status = "running"
@@ -488,20 +466,14 @@ class TestPresetJobModel:
 
     def test_preset_job_tenant_isolation(self):
         """PresetJobs are isolated by tenant_id."""
-        PresetJob.objects.create(
-            tenant_id="tenant-a", preset_name="p1", source_id="s1"
-        )
-        PresetJob.objects.create(
-            tenant_id="tenant-b", preset_name="p2", source_id="s2"
-        )
+        PresetJob.objects.create(tenant_id="tenant-a", preset_name="p1", source_id="s1")
+        PresetJob.objects.create(tenant_id="tenant-b", preset_name="p2", source_id="s2")
 
         assert PresetJob.objects.count() == 2
 
     def test_preset_job_realm_default(self):
         """PresetJob realm defaults to 'default'."""
-        preset = PresetJob.objects.create(
-            tenant_id="t1", preset_name="test", source_id="src-1"
-        )
+        preset = PresetJob.objects.create(tenant_id="t1", preset_name="test", source_id="src-1")
         assert preset.realm == "default"
 
     def test_preset_job_source_id_max_length(self):

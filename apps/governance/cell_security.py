@@ -209,9 +209,7 @@ class CellSecurityEngine:
             return CellAccessDecision.ALLOW
 
         for policy in policies:
-            if self._matches_viewer(policy, user) and self._matches_row(
-                policy, user, row_data
-            ):
+            if self._matches_viewer(policy, user) and self._matches_row(policy, user, row_data):
                 decision = CellAccessDecision(policy.decision)
                 logger.debug(
                     "CellSecurity hit: policy=%s → %s (table=%s col=%s)",
@@ -268,9 +266,7 @@ class CellSecurityEngine:
             result.append(masked_row)
         return result
 
-    def get_policies_for_table(
-        self, table: str
-    ) -> list[CellSecurityPolicy]:
+    def get_policies_for_table(self, table: str) -> list[CellSecurityPolicy]:
         """Return all active policies for a given table."""
         return list(self._get_policies(table, column=None))
 
@@ -313,8 +309,7 @@ class CellSecurityEngine:
                     when_clauses = self._build_when_clauses(policy, user)
                     if when_clauses:
                         column_masks[col] = (
-                            f"CASE WHEN {when_clauses} "
-                            f"THEN '{safe_mask}' ELSE {col} END AS {col}"
+                            f"CASE WHEN {when_clauses} THEN '{safe_mask}' ELSE {col} END AS {col}"
                         )
                     else:
                         column_masks[col] = f"'{safe_mask}' AS {col}"
@@ -326,9 +321,7 @@ class CellSecurityEngine:
     # Internal helpers
     # ------------------------------------------------------------------
 
-    def _get_policies(
-        self, table: str, column: str | None
-    ) -> list[CellSecurityPolicy]:
+    def _get_policies(self, table: str, column: str | None) -> list[CellSecurityPolicy]:
         """Fetch active policies from DB for the given table (and optionally column)."""
         try:
             qs = CellSecurityPolicy.objects.filter(
@@ -353,16 +346,12 @@ class CellSecurityEngine:
     ) -> CellSecurityPolicy | None:
         """Return the first matching policy for mask_value extraction."""
         for policy in self._get_policies(table, column):
-            if self._matches_viewer(policy, user) and self._matches_row(
-                policy, user, row_data
-            ):
+            if self._matches_viewer(policy, user) and self._matches_row(policy, user, row_data):
                 return policy
         return None
 
     @staticmethod
-    def _matches_viewer(
-        policy: CellSecurityPolicy, user: dict[str, Any]
-    ) -> bool:
+    def _matches_viewer(policy: CellSecurityPolicy, user: dict[str, Any]) -> bool:
         """Check if the viewer satisfies the policy's viewer_condition."""
         vc = policy.viewer_condition
         if not vc:
@@ -400,7 +389,7 @@ class CellSecurityEngine:
         for col_name, expected_val in rc.items():
             actual = row_data.get(col_name)
             if isinstance(expected_val, str) and expected_val.startswith("$viewer."):
-                viewer_attr = expected_val[len("$viewer."):]
+                viewer_attr = expected_val[len("$viewer.") :]
                 expected_val = user.get(viewer_attr)
             if actual != expected_val:
                 return False
@@ -418,9 +407,7 @@ class CellSecurityEngine:
         """Escape a string value for safe SQL embedding."""
         return value.replace("'", "''")
 
-    def _build_when_clauses(
-        self, policy: CellSecurityPolicy, user: dict[str, Any]
-    ) -> str:
+    def _build_when_clauses(self, policy: CellSecurityPolicy, user: dict[str, Any]) -> str:
         """Build SQL WHERE fragment from row_condition."""
         rc = policy.row_condition
         if not rc:
@@ -429,7 +416,7 @@ class CellSecurityEngine:
         parts: list[str] = []
         for col, val in rc.items():
             if isinstance(val, str) and val.startswith("$viewer."):
-                viewer_attr = val[len("$viewer."):]
+                viewer_attr = val[len("$viewer.") :]
                 resolved = user.get(viewer_attr)
                 if resolved is None:
                     continue

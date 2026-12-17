@@ -93,4 +93,3 @@ class AirbyteHealth:
             "error_type": self.error_type,
             "details": dict(self.details),
         }
-

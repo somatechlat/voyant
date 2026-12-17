@@ -59,9 +59,7 @@ def mlflow_get_experiment(
     if experiment_id:
         exp = Experiment.objects.filter(id=experiment_id, tenant_id=tenant_id).first()
     elif experiment_name:
-        exp = Experiment.objects.filter(
-            name=experiment_name, tenant_id=tenant_id
-        ).first()
+        exp = Experiment.objects.filter(name=experiment_name, tenant_id=tenant_id).first()
     else:
         raise HttpError(400, "Either experiment_id or experiment_name is required")
 

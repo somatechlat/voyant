@@ -50,9 +50,7 @@ class ScraperConsumer(AsyncJsonWebsocketConsumer):
         """Handle WebSocket disconnection."""
         if self.browser_manager:
             await self.browser_manager.close_session(self.session_id)
-        logger.info(
-            "Scraper WebSocket disconnected: %s (code=%d)", self.session_id, close_code
-        )
+        logger.info("Scraper WebSocket disconnected: %s (code=%d)", self.session_id, close_code)
 
     async def receive_json(self, content: dict) -> None:  # type: ignore[reportIncompatibleMethodOverride]
         """Handle incoming messages from the client."""

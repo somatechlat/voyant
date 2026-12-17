@@ -70,9 +70,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "table_name",
-                    models.CharField(
-                        help_text="Table this policy applies to", max_length=255
-                    ),
+                    models.CharField(help_text="Table this policy applies to", max_length=255),
                 ),
                 (
                     "column_name",
@@ -214,9 +212,7 @@ class Migration(migrations.Migration):
                 ("requires_masking", models.BooleanField(default=False)),
                 (
                     "retention_days",
-                    models.IntegerField(
-                        blank=True, help_text="Data retention period", null=True
-                    ),
+                    models.IntegerField(blank=True, help_text="Data retention period", null=True),
                 ),
             ],
             options={
@@ -289,9 +285,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "table_name",
-                    models.CharField(
-                        help_text="Table this policy applies to", max_length=255
-                    ),
+                    models.CharField(help_text="Table this policy applies to", max_length=255),
                 ),
                 (
                     "column_name",

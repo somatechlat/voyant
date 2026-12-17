@@ -74,9 +74,7 @@ class IngestActivities:
         mode = params.get("mode", "full")
         tables = params.get("tables")
 
-        activity.logger.info(
-            f"Starting ingestion activity for job {job_id}, source {source_id}"
-        )
+        activity.logger.info(f"Starting ingestion activity for job {job_id}, source {source_id}")
 
         if mode not in ("full", "incremental"):
             raise ApplicationError(
@@ -227,13 +225,9 @@ class IngestActivities:
         except IngestionError as e:
             raise ApplicationError(f"Ingestion failed: {e}", non_retryable=True) from e
         except CircuitBreakerOpenError:
-            raise ApplicationError(
-                "Ingestion service circuit breaker is open", non_retryable=True
-            )
+            raise ApplicationError("Ingestion service circuit breaker is open", non_retryable=True)
         except ValueError as e:
-            raise ApplicationError(
-                f"Invalid ingestion parameters: {e}", non_retryable=True
-            )
+            raise ApplicationError(f"Invalid ingestion parameters: {e}", non_retryable=True)
         except Exception as e:
             activity.logger.error(f"Ingestion failed: {e}")
             raise
@@ -279,9 +273,7 @@ class IngestActivities:
             # --- UPTP Generic URI Resolution ---
             if generic_uri:
                 activity.heartbeat("Parsing UPTP generic URI configuration")
-                activity.logger.info(
-                    f"Deconstructing generic URI for tenant {tenant_id}"
-                )
+                activity.logger.info(f"Deconstructing generic URI for tenant {tenant_id}")
 
                 parsed_source = URIParser.parse_uri(generic_uri)
                 destination_namespace = f"tenant_{tenant_id}_iceberg"
@@ -348,9 +340,7 @@ class IngestActivities:
             raise
 
     @activity.defn(name="validate_contract_activity")
-    async def validate_contract_activity(
-        self, params: dict[str, Any]
-    ) -> dict[str, Any]:
+    async def validate_contract_activity(self, params: dict[str, Any]) -> dict[str, Any]:
         """
         Validate the data contract for the given source before ingestion.
 
@@ -364,9 +354,7 @@ class IngestActivities:
         contract = get_contract(source_id) if source_id else None
 
         if not contract:
-            activity.logger.info(
-                f"No contract found for {source_id}, skipping validation"
-            )
+            activity.logger.info(f"No contract found for {source_id}, skipping validation")
             return {"valid": True, "skipped": True}
 
         activity.logger.info(f"Validating contract for {source_id} v{contract.version}")

@@ -34,8 +34,12 @@ class TestSecretMetadata:
 
     def test_to_dict(self):
         meta = SecretMetadata(
-            key="k", created_at="t1", updated_at="t2",
-            expires_at="t3", version=2, tags={"env": "prod"},
+            key="k",
+            created_at="t1",
+            updated_at="t2",
+            expires_at="t3",
+            version=2,
+            tags={"env": "prod"},
         )
         d = meta.to_dict()
         assert d["key"] == "k"

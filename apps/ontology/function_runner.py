@@ -172,9 +172,7 @@ class FunctionRunner:
     # Public API
     # ------------------------------------------------------------------
 
-    def run(
-        self, tenant_id: str, function_id: str, input_data: dict[str, Any]
-    ) -> FunctionResult:
+    def run(self, tenant_id: str, function_id: str, input_data: dict[str, Any]) -> FunctionResult:
         """Execute a function and return a FunctionResult.
 
         ONT-F-029: Full lifecycle — load → validate input → execute → validate output.
@@ -275,9 +273,7 @@ class FunctionRunner:
     # Validation
     # ------------------------------------------------------------------
 
-    def validate_input(
-        self, function: Function, input_data: dict[str, Any]
-    ) -> list[str]:
+    def validate_input(self, function: Function, input_data: dict[str, Any]) -> list[str]:
         """Validate input_data against function.input_schema.
 
         ONT-F-032: Checks required fields and type constraints.

@@ -31,9 +31,7 @@ class TestClusterData:
     def test_cluster_basic(self, activities, env):
         """Basic clustering returns cluster assignments."""
         data = [{"x": float(i), "y": float(i * 2)} for i in range(30)]
-        result = env.run(
-            activities.cluster_data, {"data": data, "clusters": 3}
-        )
+        result = env.run(activities.cluster_data, {"data": data, "clusters": 3})
         assert "labels" in result or "clusters" in result or "total_records" in result
 
     def test_cluster_empty_data_raises(self, activities, env):
@@ -55,20 +53,13 @@ class TestClusterData:
     def test_cluster_two_clusters(self, activities, env):
         """Two clusters is valid (minimum for KMeans)."""
         data = [{"x": float(i), "y": float(i)} for i in range(20)]
-        result = env.run(
-            activities.cluster_data, {"data": data, "clusters": 2}
-        )
+        result = env.run(activities.cluster_data, {"data": data, "clusters": 2})
         assert result is not None
 
     def test_cluster_returns_silhouette(self, activities, env):
         """Clustering result includes silhouette score for quality assessment."""
-        data = [
-            {"x": float(i % 3 * 10 + i), "y": float(i % 3 * 10 + i * 2)}
-            for i in range(30)
-        ]
-        result = env.run(
-            activities.cluster_data, {"data": data, "clusters": 3}
-        )
+        data = [{"x": float(i % 3 * 10 + i), "y": float(i % 3 * 10 + i * 2)} for i in range(30)]
+        result = env.run(activities.cluster_data, {"data": data, "clusters": 3})
         if "silhouette_score" in result:
             assert -1 <= result["silhouette_score"] <= 1
 
@@ -109,9 +100,7 @@ class TestTrainClassifierModel:
         Note: feature_cols must be provided; empty feature_cols causes
         'No numeric feature columns found' error.
         """
-        data = [
-            {"feature1": float(i), "target": float(i % 2)} for i in range(20)
-        ]
+        data = [{"feature1": float(i), "target": float(i % 2)} for i in range(20)]
         result = env.run(
             activities.train_classifier_model,
             {"data": data, "feature_cols": ["feature1"]},
@@ -151,9 +140,7 @@ class TestTrainRegressionModel:
 
     def test_regression_perfect_correlation(self, activities, env):
         """Perfect linear relationship yields R-squared near 1.0."""
-        data = [
-            {"x": float(i), "target": float(i * 3 + 10)} for i in range(50)
-        ]
+        data = [{"x": float(i), "target": float(i * 3 + 10)} for i in range(50)]
         result = env.run(
             activities.train_regression_model,
             {"data": data, "target_col": "target", "feature_cols": ["x"]},

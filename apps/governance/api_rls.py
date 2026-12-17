@@ -70,9 +70,7 @@ def rls_check(request, payload: RLSCheckRequest):
     from apps.governance.models import RowSecurityPolicy
 
     tenant_id = get_tenant_id(request)
-    policies = list(
-        RowSecurityPolicy.objects.filter(tenant_id=tenant_id, status="active")
-    )
+    policies = list(RowSecurityPolicy.objects.filter(tenant_id=tenant_id, status="active"))
 
     if not policies:
         return RLSCheckResponse(allowed=True, applied_policies=0)
@@ -114,11 +112,7 @@ def rls_check(request, payload: RLSCheckRequest):
         applied_policies=applied,
         injected_filters=filters,
         modified_sql=modified_sql,
-        reason=(
-            f"{applied} RLS filter(s) would be applied"
-            if applied
-            else "No RLS filters apply"
-        ),
+        reason=(f"{applied} RLS filter(s) would be applied" if applied else "No RLS filters apply"),
     )
 
 

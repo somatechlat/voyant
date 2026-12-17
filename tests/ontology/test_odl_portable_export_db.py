@@ -81,9 +81,7 @@ def body() -> bytes:
 
 
 def post_document(cli: TestClient, query: str, data: bytes, content_type: str):
-    return cli.post(
-        f"/document{query}", data=data, headers={"Content-Type": content_type}
-    )
+    return cli.post(f"/document{query}", data=data, headers={"Content-Type": content_type})
 
 
 def about_iris(xml_bytes: bytes) -> set[str]:
@@ -233,9 +231,7 @@ class TestDocumentExport:
         data, _ = load_yaml_document(PACKAGE, filename="<uploaded>")
         json_body = json.dumps(data).encode("utf-8")
         yaml_resp = post_document(client(), "?format=owl", body(), "application/yaml")
-        json_resp = post_document(
-            client(), "?format=owl", json_body, "application/json"
-        )
+        json_resp = post_document(client(), "?format=owl", json_body, "application/json")
         assert json_resp.status_code == 200
         assert json_resp.content == yaml_resp.content
 
@@ -273,9 +269,9 @@ class TestDocumentExport:
             assert resp.status_code == 200, content_type
 
     def test_post_is_stateless_and_needs_no_tenant(self):
-        resp = client().post("/document?format=owl", data=body(), headers={
-            "Content-Type": "application/yaml"
-        })
+        resp = client().post(
+            "/document?format=owl", data=body(), headers={"Content-Type": "application/yaml"}
+        )
         assert resp.status_code == 200
         assert resp.content == export_owl(parse_odl(PACKAGE))
 

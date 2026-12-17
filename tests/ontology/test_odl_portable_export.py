@@ -189,9 +189,7 @@ def text(node: ET.Element, tag: str) -> str:
 
 
 def rdf_types(node: ET.Element) -> set[str]:
-    return {
-        child.get(RDF_RESOURCE, "") for child in node if child.tag == RDF_TYPE
-    }
+    return {child.get(RDF_RESOURCE, "") for child in node if child.tag == RDF_TYPE}
 
 
 # ---------------------------------------------------------------------------
@@ -207,9 +205,7 @@ class TestOwlOntologyNode:
         assert text(node, f"{{{RDFS_NS}}}comment") == "Fleet ops ontology"
         assert text(node, f"{{{OWL_NS}}}versionInfo") == "1.2.0"
         assert text(node, f"{{{VOYANT_NS}}}odlVersion") == "1"
-        markings = [
-            child.text for child in node if child.tag == f"{{{VOYANT_NS}}}marking"
-        ]
+        markings = [child.text for child in node if child.tag == f"{{{VOYANT_NS}}}marking"]
         assert markings == ["pii", "restricted"]
 
     def test_vocabulary_terms_are_declared(self):
@@ -234,9 +230,7 @@ class TestOwlObjectTypes:
         assert text(customer, f"{{{VOYANT_NS}}}backingDataset") == "lake.customer"
         assert text(customer, f"{{{VOYANT_NS}}}identityProperty") == "customer_id"
         parents = [
-            child.get(RDF_RESOURCE)
-            for child in customer
-            if child.tag == f"{{{RDFS_NS}}}subClassOf"
+            child.get(RDF_RESOURCE) for child in customer if child.tag == f"{{{RDFS_NS}}}subClassOf"
         ]
         assert parents == [f"{VOYANT_NS}interface/named"]
 
@@ -307,9 +301,9 @@ class TestOwlProperties:
         required = customer_id.find(f"{{{VOYANT_NS}}}required")
         assert required is not None and required.get(RDF_DATATYPE) == XSD_BOOLEAN
         assert required.text == "true"
-        assert about(root, f"{VOYANT_NS}prop/customer/label").find(
-            f"{{{VOYANT_NS}}}required"
-        ) is None
+        assert (
+            about(root, f"{VOYANT_NS}prop/customer/label").find(f"{{{VOYANT_NS}}}required") is None
+        )
 
 
 class TestOwlValueAndStructTypes:
@@ -409,9 +403,7 @@ class TestOwlDeterminismAndFailClosed:
                 ),
             ),
             link_types=(
-                LinkTypeDef(
-                    id="l", from_type="a", to_type="ghost", cardinality="one_to_many"
-                ),
+                LinkTypeDef(id="l", from_type="a", to_type="ghost", cardinality="one_to_many"),
             ),
         )
         with pytest.raises(OdlValidationError) as excinfo:
@@ -443,9 +435,7 @@ class TestOwlDeterminismAndFailClosed:
                     properties=(PropertyDef(id="i", type="string"),),
                 ),
             ),
-            link_types=(
-                LinkTypeDef(id="l", from_type="a", to_type="a", cardinality="several"),
-            ),
+            link_types=(LinkTypeDef(id="l", from_type="a", to_type="a", cardinality="several"),),
         )
         with pytest.raises(OdlExportError) as excinfo:
             export_owl(broken)

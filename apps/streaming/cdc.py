@@ -121,9 +121,7 @@ def _require_psycopg():
     try:
         import psycopg
     except ImportError as exc:
-        raise CDCError(
-            "psycopg is not installed; CDC capture requires psycopg 3."
-        ) from exc
+        raise CDCError("psycopg is not installed; CDC capture requires psycopg 3.") from exc
     return psycopg
 
 
@@ -229,31 +227,23 @@ def snapshot_table(
     _require_psycopg()
 
     now = time.time()
-    query = (
-        f"SELECT * FROM {quote_identifier(schema_name)}.{quote_identifier(table)}"
-    )
+    query = f"SELECT * FROM {quote_identifier(schema_name)}.{quote_identifier(table)}"
     with conn.cursor(name=f"voyant_snapshot_{table}") as cur:
         try:
             cur.execute(query)
         except Exception as exc:
-            raise CDCError(
-                f"Snapshot query failed for '{schema_name}.{table}': {exc}"
-            ) from exc
+            raise CDCError(f"Snapshot query failed for '{schema_name}.{table}': {exc}") from exc
         emitted = 0
         while emitted < max_rows:
             try:
                 rows = cur.fetchmany(min(batch_size, max_rows - emitted))
             except Exception as exc:
-                raise CDCError(
-                    f"Snapshot fetch failed for '{schema_name}.{table}': {exc}"
-                ) from exc
+                raise CDCError(f"Snapshot fetch failed for '{schema_name}.{table}': {exc}") from exc
             if not rows:
                 break
             columns = [desc.name for desc in cur.description]
             for row in rows:
-                after = {
-                    col: json_safe(val) for col, val in zip(columns, row)
-                }
+                after = {col: json_safe(val) for col, val in zip(columns, row)}
                 emitted += 1
                 yield ChangeEvent(
                     op="r",
@@ -282,9 +272,7 @@ def poll_table_changes(
     """
     # A None cursor (first run) starts from the oldest row; later polls only
     # see rows whose cursor value advanced past the last captured one.
-    table_ref = (
-        f"{quote_identifier(schema_name)}.{quote_identifier(table)}"
-    )
+    table_ref = f"{quote_identifier(schema_name)}.{quote_identifier(table)}"
     cursor_ref = quote_identifier(cursor_column)
     if last_cursor is None:
         query = (
@@ -294,8 +282,7 @@ def poll_table_changes(
         query_params: tuple[Any, ...] = (batch_size,)
     else:
         query = (
-            f"SELECT * FROM {table_ref} WHERE {cursor_ref} > %s "
-            f"ORDER BY {cursor_ref} ASC LIMIT %s"
+            f"SELECT * FROM {table_ref} WHERE {cursor_ref} > %s ORDER BY {cursor_ref} ASC LIMIT %s"
         )
         query_params = (last_cursor, batch_size)
 
@@ -306,9 +293,7 @@ def poll_table_changes(
             columns = [desc.name for desc in cur.description]
             rows = cur.fetchall()
     except Exception as exc:
-        raise CDCError(
-            f"Cursor poll failed for '{schema_name}.{table}': {exc}"
-        ) from exc
+        raise CDCError(f"Cursor poll failed for '{schema_name}.{table}': {exc}") from exc
 
     events: list[ChangeEvent] = []
     cursor = last_cursor

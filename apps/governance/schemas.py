@@ -88,9 +88,7 @@ class RLSCheckRequest(Schema):
 
     sql: str = Field(..., description="The SQL query to validate against RLS policies")
     user_id: str | None = Field(None, description="User ID to evaluate policies for")
-    user_roles: list[str] = Field(
-        default_factory=list, description="Roles of the requesting user"
-    )
+    user_roles: list[str] = Field(default_factory=list, description="Roles of the requesting user")
 
 
 class RLSCheckResponse(Schema):
@@ -337,6 +335,7 @@ class CellSecurityPolicyUpdateRequest(Schema):
 
 class CellAccessCheckRequest(Schema):
     """Request to evaluate cell-level access."""
+
     table_name: str = Field(..., description="Table name")
     column_name: str = Field(..., description="Column name")
     row_data: dict[str, Any] = Field(
@@ -350,6 +349,7 @@ class CellAccessCheckRequest(Schema):
 
 class CellAccessCheckResponse(Schema):
     """Response for cell-level access check."""
+
     decision: str
     policy_name: str | None = None
     table_name: str
@@ -397,6 +397,7 @@ class ABACPolicyUpdateRequest(Schema):
 
 class ABACEvaluateRequest(Schema):
     """Request to evaluate ABAC policies."""
+
     subject: dict[str, Any] = Field(
         default_factory=dict,
         description="Subject attributes (id, roles, department, etc.)",
@@ -413,6 +414,7 @@ class ABACEvaluateRequest(Schema):
 
 class ABACEvaluateResponse(Schema):
     """Response for ABAC evaluation."""
+
     decision: str
     subject: dict[str, Any] = Field(default_factory=dict)
     resource: dict[str, Any] = Field(default_factory=dict)

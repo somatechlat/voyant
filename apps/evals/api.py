@@ -244,10 +244,7 @@ def list_cases(request, suite_id: str):
 @evals_router.get("/evaluators")
 def list_evaluator_types(request):
     """The registered evaluator library (built-ins + custom registrations)."""
-    return [
-        {"key": spec.key, "description": spec.description}
-        for spec in list_evaluators()
-    ]
+    return [{"key": spec.key, "description": spec.description} for spec in list_evaluators()]
 
 
 @evals_router.get("/targets")

@@ -34,12 +34,8 @@ class SerperSearchClient:
         api_key: str | None = None,
         base_url: str | None = None,
     ) -> None:
-        self.api_key = (
-            django_settings.SERPER_API_KEY if api_key is None else api_key
-        )
-        self.base_url = (
-            django_settings.SERPER_SEARCH_URL if base_url is None else base_url
-        )
+        self.api_key = django_settings.SERPER_API_KEY if api_key is None else api_key
+        self.base_url = django_settings.SERPER_SEARCH_URL if base_url is None else base_url
 
     async def search(
         self,
@@ -68,8 +64,7 @@ class SerperSearchClient:
         """
         if not self.api_key:
             raise SearchSourceError(
-                "SERPER_API_KEY is not configured — cannot run Serper search "
-                f"for query: '{query}'"
+                f"SERPER_API_KEY is not configured — cannot run Serper search for query: '{query}'"
             )
         if not self.base_url:
             raise SearchSourceError(
@@ -86,9 +81,7 @@ class SerperSearchClient:
 
         try:
             async with httpx.AsyncClient(timeout=30.0) as client:
-                response = await client.post(
-                    self.base_url, headers=headers, json=payload
-                )
+                response = await client.post(self.base_url, headers=headers, json=payload)
         except httpx.RequestError as exc:
             raise SearchSourceError(
                 f"[SerperSearch] request error for query '{query}': {exc}"

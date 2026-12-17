@@ -213,9 +213,7 @@ class ModelServingEngine:
         # Fetch raw bytes from artifact store
         content = self._fetch_artifact_bytes(storage_path)
         if content is None:
-            raise RuntimeError(
-                f"Could not fetch model artifact from storage_path={storage_path}"
-            )
+            raise RuntimeError(f"Could not fetch model artifact from storage_path={storage_path}")
 
         fmt = _detect_format(storage_path)
         model_obj = _deserialize_model(content, fmt)
@@ -230,7 +228,10 @@ class ModelServingEngine:
 
         logger.info(
             "Loaded model %s (format=%s, %d bytes) — cache size: %d",
-            cache_key, fmt, len(content), _model_cache.size,
+            cache_key,
+            fmt,
+            len(content),
+            _model_cache.size,
         )
         return {
             "model_version_id": cache_key,
@@ -443,12 +444,8 @@ class ModelServingEngine:
             "cached_model_count": _model_cache.size,
             "max_cache_size": MAX_CACHED_MODELS,
             "cached_model_ids": cached_models,
-            "last_prediction_at": (
-                latest_metric.timestamp.isoformat() if latest_metric else None
-            ),
-            "current_error_rate": (
-                latest_metric.error_rate if latest_metric else 0.0
-            ),
+            "last_prediction_at": (latest_metric.timestamp.isoformat() if latest_metric else None),
+            "current_error_rate": (latest_metric.error_rate if latest_metric else 0.0),
             "timestamp": datetime.now(UTC).isoformat(),
         }
 
@@ -464,25 +461,19 @@ class ModelServingEngine:
     # ── Internal Helpers ─────────────────────────────────────────────────
 
     @staticmethod
-    def _update_endpoint_stats(
-        endpoint: Any, latency_ms: float, success: bool
-    ) -> None:
+    def _update_endpoint_stats(endpoint: Any, latency_ms: float, success: bool) -> None:
         """Update the ModelEndpoint's running counters."""
         try:
             endpoint.invocation_count += 1
             # Exponential moving average for latency
             alpha = 0.1
-            endpoint.avg_latency_ms = (
-                alpha * latency_ms + (1 - alpha) * endpoint.avg_latency_ms
-            )
+            endpoint.avg_latency_ms = alpha * latency_ms + (1 - alpha) * endpoint.avg_latency_ms
             endpoint.save(update_fields=["invocation_count", "avg_latency_ms", "updated_at"])
         except Exception:
             logger.debug("Failed to update endpoint stats", exc_info=True)
 
     @staticmethod
-    def _record_serving_metric(
-        endpoint: Any, latency_ms: float, success: bool
-    ) -> None:
+    def _record_serving_metric(endpoint: Any, latency_ms: float, success: bool) -> None:
         """Record a serving metric data point (best-effort)."""
         try:
             from apps.ml_platform.models import ServingMetric

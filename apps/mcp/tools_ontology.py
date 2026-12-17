@@ -28,9 +28,7 @@ def tool_ontology_types_list(tenant_id=None):
     from apps.ontology.models import Object, ObjectType, Property
 
     tid = _tenant(tenant_id)
-    types = ObjectType.objects.filter(tenant_id=tid, deleted_at__isnull=True).order_by(
-        "name"
-    )
+    types = ObjectType.objects.filter(tenant_id=tid, deleted_at__isnull=True).order_by("name")
     return [
         {
             "id": str(ot.id),
@@ -78,9 +76,7 @@ def tool_ontology_types_get(type_id: str, tenant_id=None):
 
 
 @mcp_app.tool(name="voyant.ontology.types.create")
-def tool_ontology_types_create(
-    name: str, description: str = "", properties=None, tenant_id=None
-):
+def tool_ontology_types_create(name: str, description: str = "", properties=None, tenant_id=None):
     """Create a new object type with optional property definitions."""
     from apps.ontology.services import ObjectTypeService
 
@@ -154,12 +150,12 @@ def tool_ontology_objects_get(object_id: str, tenant_id=None):
         return {"error": "Object not found"}
 
     # Fetch outgoing and incoming links for graph context
-    outgoing = Link.objects.filter(
-        source_object=obj, deleted_at__isnull=True
-    ).select_related("link_type", "target_object")
-    incoming = Link.objects.filter(
-        target_object=obj, deleted_at__isnull=True
-    ).select_related("link_type", "source_object")
+    outgoing = Link.objects.filter(source_object=obj, deleted_at__isnull=True).select_related(
+        "link_type", "target_object"
+    )
+    incoming = Link.objects.filter(target_object=obj, deleted_at__isnull=True).select_related(
+        "link_type", "source_object"
+    )
 
     return {
         "id": str(obj.id),
@@ -244,9 +240,7 @@ def tool_ontology_links_create(
 
     tid = _tenant(tenant_id)
     try:
-        link = LinkService.create(
-            tid, link_type_id, source_object_id, target_object_id, properties
-        )
+        link = LinkService.create(tid, link_type_id, source_object_id, target_object_id, properties)
         return {
             "id": str(link.id),
             "link_type": link.link_type.name,

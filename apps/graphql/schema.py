@@ -102,9 +102,7 @@ def _enforce_depth_limit(query: str, max_depth: int = 10) -> None:
             current -= 1
 
     if max_nesting > max_depth:
-        raise ValueError(
-            f"Query depth {max_nesting} exceeds maximum allowed depth of {max_depth}"
-        )
+        raise ValueError(f"Query depth {max_nesting} exceeds maximum allowed depth of {max_depth}")
 
 
 def get_schema() -> graphene.Schema:

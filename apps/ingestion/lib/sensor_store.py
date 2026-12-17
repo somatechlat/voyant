@@ -59,8 +59,7 @@ def _import_store_reading():
     fn = getattr(module, "store_reading", None)
     if not callable(fn):
         raise SensorStoreUnavailable(
-            f"Sensor store unavailable: '{_STORE_READING_MODULE}' has no "
-            "callable 'store_reading'."
+            f"Sensor store unavailable: '{_STORE_READING_MODULE}' has no callable 'store_reading'."
         )
     return fn
 
@@ -92,11 +91,7 @@ def resolve_sensor(external_id: str):
     if not external_id or not isinstance(external_id, str):
         raise ValueError("sensor_external_id must be a non-empty string")
     models = _import_sensor_models()
-    sensor = (
-        models.Sensor.objects.filter(external_id=external_id)
-        .order_by("pk")
-        .first()
-    )
+    sensor = models.Sensor.objects.filter(external_id=external_id).order_by("pk").first()
     if sensor is None:
         raise LookupError(f"No sensor registered with external_id={external_id!r}")
     return sensor
@@ -171,9 +166,7 @@ def iter_reading_rows(
         sensor = reading.sensor
         external_id = getattr(sensor, "external_id", None)
         if not external_id:
-            raise ValueError(
-                f"SensorReading {reading.pk} references a sensor without external_id"
-            )
+            raise ValueError(f"SensorReading {reading.pk} references a sensor without external_id")
         yield {
             "reading_id": str(reading.pk),
             "sensor_id": str(sensor.pk),

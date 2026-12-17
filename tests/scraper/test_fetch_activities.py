@@ -25,9 +25,7 @@ class TestFetchActivitiesEngineRouting:
 
         activity = FetchActivities()
         with pytest.raises(ApplicationError, match="Scrapy engine is not yet integrated"):
-            asyncio.run(
-                activity._fetch_scrapy("https://example.com", 30)
-            )
+            asyncio.run(activity._fetch_scrapy("https://example.com", 30))
 
 
 class TestFetchActivitiesParams:
@@ -36,11 +34,12 @@ class TestFetchActivitiesParams:
     def test_default_params_extraction(self):
         """Verify that default settings are used when params are minimal."""
         from apps.core.config import get_settings
+
         settings = get_settings()
 
         # Just verify the settings attributes exist
-        assert hasattr(settings, 'scraper_default_engine')
-        assert hasattr(settings, 'scraper_default_timeout_seconds')
-        assert hasattr(settings, 'scraper_playwright_wait_until')
-        assert hasattr(settings, 'scraper_playwright_settle_ms_default')
-        assert hasattr(settings, 'scraper_playwright_block_resources_default')
+        assert hasattr(settings, "scraper_default_engine")
+        assert hasattr(settings, "scraper_default_timeout_seconds")
+        assert hasattr(settings, "scraper_playwright_wait_until")
+        assert hasattr(settings, "scraper_playwright_settle_ms_default")
+        assert hasattr(settings, "scraper_playwright_block_resources_default")

@@ -7,7 +7,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = []
@@ -311,9 +310,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "started_at",
-                    models.DateTimeField(
-                        blank=True, help_text="When execution started", null=True
-                    ),
+                    models.DateTimeField(blank=True, help_text="When execution started", null=True),
                 ),
                 (
                     "finished_at",
@@ -370,9 +367,7 @@ class Migration(migrations.Migration):
                         fields=["workflow_instance_id"],
                         name="voyant_uptp_workflo_dd475d_idx",
                     ),
-                    models.Index(
-                        fields=["execution_urn"], name="voyant_uptp_executi_f9f587_idx"
-                    ),
+                    models.Index(fields=["execution_urn"], name="voyant_uptp_executi_f9f587_idx"),
                 ],
             },
         ),

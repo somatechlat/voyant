@@ -122,39 +122,29 @@ class TestSupersetClientInit:
             SupersetClient(base_url="", username="admin", password="s3cret")
 
     def test_token_initially_none(self):
-        client = SupersetClient(
-            base_url="http://test:8088", username="admin", password="s3cret"
-        )
+        client = SupersetClient(base_url="http://test:8088", username="admin", password="s3cret")
         assert client._token is None
 
     def test_client_initially_none(self):
-        client = SupersetClient(
-            base_url="http://test:8088", username="admin", password="s3cret"
-        )
+        client = SupersetClient(base_url="http://test:8088", username="admin", password="s3cret")
         assert client._client is None
 
 
 class TestSupersetClientGetClient:
     def test_creates_httpx_client(self):
-        client = SupersetClient(
-            base_url="http://test:8088", username="admin", password="s3cret"
-        )
+        client = SupersetClient(base_url="http://test:8088", username="admin", password="s3cret")
         http = client._get_client()
         assert http is not None
         assert client._client is http
 
     def test_reuses_existing_client(self):
-        client = SupersetClient(
-            base_url="http://test:8088", username="admin", password="s3cret"
-        )
+        client = SupersetClient(base_url="http://test:8088", username="admin", password="s3cret")
         http1 = client._get_client()
         http2 = client._get_client()
         assert http1 is http2
 
     def test_recreates_closed_client(self):
-        client = SupersetClient(
-            base_url="http://test:8088", username="admin", password="s3cret"
-        )
+        client = SupersetClient(base_url="http://test:8088", username="admin", password="s3cret")
         http1 = client._get_client()
         http1.close()
         http2 = client._get_client()

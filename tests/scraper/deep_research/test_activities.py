@@ -262,14 +262,10 @@ class TestSearchAllEngines:
         assert "serper=failed" in caplog.text
 
     @pytest.mark.asyncio
-    async def test_unavailable_source_is_recorded(
-        self, monkeypatch, http_server, caplog
-    ):
+    async def test_unavailable_source_is_recorded(self, monkeypatch, http_server, caplog):
         """An unconfigured source is recorded as unavailable, and the search is
         reported as degraded."""
-        sx_body = json.dumps(
-            {"results": [{"url": "https://a.com", "title": "A"}]}
-        ).encode()
+        sx_body = json.dumps({"results": [{"url": "https://a.com", "title": "A"}]}).encode()
         with http_server(200, sx_body) as (sx_url, _):
             self._configure(monkeypatch, searxng_url=sx_url, serper_key="")
             with caplog.at_level(logging.WARNING):
@@ -279,14 +275,13 @@ class TestSearchAllEngines:
         assert "DEGRADED" in caplog.text
 
     @pytest.mark.asyncio
-    async def test_genuine_zero_results_returns_empty_without_raise(
-        self, monkeypatch, http_server
-    ):
+    async def test_genuine_zero_results_returns_empty_without_raise(self, monkeypatch, http_server):
         """All sources succeeding with zero hits is a real empty search, not a
         failure — it must NOT raise."""
-        with http_server(200, b'{"results": []}') as (sx_url, _), http_server(
-            200, b'{"organic": []}'
-        ) as (sp_url, _):
+        with (
+            http_server(200, b'{"results": []}') as (sx_url, _),
+            http_server(200, b'{"organic": []}') as (sp_url, _),
+        ):
             self._configure(
                 monkeypatch,
                 searxng_url=sx_url,
@@ -297,9 +292,7 @@ class TestSearchAllEngines:
         assert out == []
 
     @pytest.mark.asyncio
-    async def test_merges_and_deduplicates_across_sources(
-        self, monkeypatch, http_server
-    ):
+    async def test_merges_and_deduplicates_across_sources(self, monkeypatch, http_server):
         sx_body = json.dumps(
             {
                 "results": [
@@ -316,9 +309,7 @@ class TestSearchAllEngines:
                 ]
             }
         ).encode()
-        with http_server(200, sx_body) as (sx_url, _), http_server(
-            200, sp_body
-        ) as (sp_url, _):
+        with http_server(200, sx_body) as (sx_url, _), http_server(200, sp_body) as (sp_url, _):
             self._configure(
                 monkeypatch,
                 searxng_url=sx_url,

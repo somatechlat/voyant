@@ -122,12 +122,14 @@ class TestFingerprintIsolation:
         self.fp_id = resp.json()["id"]
 
     def test_cross_tenant_read_denied(self):
-        assert _request(
-            self.client, "get", f"{BASE}/fingerprints/{self.fp_id}", TENANT_B
-        ).status_code == 404
-        assert _request(
-            self.client, "get", f"{BASE}/fingerprints/{self.fp_id}", TENANT_A
-        ).status_code == 200
+        assert (
+            _request(self.client, "get", f"{BASE}/fingerprints/{self.fp_id}", TENANT_B).status_code
+            == 404
+        )
+        assert (
+            _request(self.client, "get", f"{BASE}/fingerprints/{self.fp_id}", TENANT_A).status_code
+            == 200
+        )
 
     def test_cross_tenant_update_denied_and_row_unchanged(self):
         resp = _request(
@@ -143,9 +145,7 @@ class TestFingerprintIsolation:
         assert fp.tenant_id == TENANT_A
 
     def test_cross_tenant_delete_denied_and_row_still_exists(self):
-        resp = _request(
-            self.client, "delete", f"{BASE}/fingerprints/{self.fp_id}", TENANT_B
-        )
+        resp = _request(self.client, "delete", f"{BASE}/fingerprints/{self.fp_id}", TENANT_B)
         assert resp.status_code == 404, resp.content
         assert ScrapeFingerprint.objects.filter(id=self.fp_id).exists()
 
@@ -161,22 +161,29 @@ class TestFingerprintIsolation:
         fp_b_id = resp.json()["id"]
         assert ScrapeFingerprint.objects.get(id=fp_b_id).tenant_id == TENANT_B
 
-        ids_a = {row["id"] for row in _request(self.client, "get", f"{BASE}/fingerprints", TENANT_A).json()}
-        ids_b = {row["id"] for row in _request(self.client, "get", f"{BASE}/fingerprints", TENANT_B).json()}
+        ids_a = {
+            row["id"]
+            for row in _request(self.client, "get", f"{BASE}/fingerprints", TENANT_A).json()
+        }
+        ids_b = {
+            row["id"]
+            for row in _request(self.client, "get", f"{BASE}/fingerprints", TENANT_B).json()
+        }
         assert self.fp_id in ids_a
         assert fp_b_id not in ids_a
         assert fp_b_id in ids_b
         assert self.fp_id not in ids_b
 
     def test_generated_fingerprints_are_tenant_scoped(self):
-        resp = _request(
-            self.client, "post", f"{BASE}/fingerprints/generate", TENANT_B
-        )
+        resp = _request(self.client, "post", f"{BASE}/fingerprints/generate", TENANT_B)
         assert resp.status_code == 201, resp.content
         gen_id = resp.json()["id"]
         assert ScrapeFingerprint.objects.get(id=gen_id).tenant_id == TENANT_B
 
-        ids_a = {row["id"] for row in _request(self.client, "get", f"{BASE}/fingerprints", TENANT_A).json()}
+        ids_a = {
+            row["id"]
+            for row in _request(self.client, "get", f"{BASE}/fingerprints", TENANT_A).json()
+        }
         assert gen_id not in ids_a
         assert (
             _request(self.client, "get", f"{BASE}/fingerprints/{gen_id}", TENANT_A).status_code
@@ -222,15 +229,17 @@ class TestProxyIsolation:
         assert proxy.tenant_id == TENANT_A
 
     def test_cross_tenant_delete_denied_and_row_still_exists(self):
-        resp = _request(
-            self.client, "delete", f"{BASE}/proxies/{self.proxy_id}", TENANT_B
-        )
+        resp = _request(self.client, "delete", f"{BASE}/proxies/{self.proxy_id}", TENANT_B)
         assert resp.status_code == 404, resp.content
         assert ScrapeProxy.objects.filter(id=self.proxy_id).exists()
 
     def test_lists_are_tenant_scoped(self):
-        ids_a = {row["id"] for row in _request(self.client, "get", f"{BASE}/proxies", TENANT_A).json()}
-        ids_b = {row["id"] for row in _request(self.client, "get", f"{BASE}/proxies", TENANT_B).json()}
+        ids_a = {
+            row["id"] for row in _request(self.client, "get", f"{BASE}/proxies", TENANT_A).json()
+        }
+        ids_b = {
+            row["id"] for row in _request(self.client, "get", f"{BASE}/proxies", TENANT_B).json()
+        }
         assert self.proxy_id in ids_a
         assert self.proxy_id not in ids_b
 
@@ -239,9 +248,7 @@ class TestRunIsolation:
     @pytest.fixture(autouse=True)
     def setup(self):
         self.client = Client()
-        self.job_a = ScrapeJob.objects.create(
-            tenant_id=TENANT_A, urls=["https://example.com/a"]
-        )
+        self.job_a = ScrapeJob.objects.create(tenant_id=TENANT_A, urls=["https://example.com/a"])
         resp = _request(
             self.client,
             "post",
@@ -266,12 +273,10 @@ class TestRunIsolation:
 
     def test_cross_tenant_read_denied(self):
         assert (
-            _request(self.client, "get", f"{BASE}/runs/{self.run_id}", TENANT_B).status_code
-            == 404
+            _request(self.client, "get", f"{BASE}/runs/{self.run_id}", TENANT_B).status_code == 404
         )
         assert (
-            _request(self.client, "get", f"{BASE}/runs/{self.run_id}", TENANT_A).status_code
-            == 200
+            _request(self.client, "get", f"{BASE}/runs/{self.run_id}", TENANT_A).status_code == 200
         )
 
     def test_same_tenant_update_via_json_body_works(self):
@@ -300,9 +305,7 @@ class TestRunIsolation:
         assert ScrapeRun.objects.get(id=self.run_id).status == ScrapeRun.Status.QUEUED
 
     def test_cross_tenant_delete_denied_and_row_still_exists(self):
-        resp = _request(
-            self.client, "delete", f"{BASE}/runs/{self.run_id}", TENANT_B
-        )
+        resp = _request(self.client, "delete", f"{BASE}/runs/{self.run_id}", TENANT_B)
         assert resp.status_code == 404, resp.content
         assert ScrapeRun.objects.filter(id=self.run_id).exists()
 
@@ -319,9 +322,7 @@ class TestScheduleAndExportIsolation:
     @pytest.fixture(autouse=True)
     def setup(self):
         self.client = Client()
-        self.job_a = ScrapeJob.objects.create(
-            tenant_id=TENANT_A, urls=["https://example.com/a"]
-        )
+        self.job_a = ScrapeJob.objects.create(tenant_id=TENANT_A, urls=["https://example.com/a"])
 
     def _create(self, resource, payload, tenant):
         return _request(self.client, "post", f"{BASE}/{resource}", tenant, payload)
@@ -341,9 +342,7 @@ class TestScheduleAndExportIsolation:
             ),
         ],
     )
-    def test_cross_tenant_write_and_read_denied(
-        self, resource, payload, update_payload
-    ):
+    def test_cross_tenant_write_and_read_denied(self, resource, payload, update_payload):
         create_payload = dict(payload, task_id=str(self.job_a.job_id))
         resp = self._create(resource, create_payload, TENANT_A)
         assert resp.status_code == 201, resp.content
@@ -355,8 +354,7 @@ class TestScheduleAndExportIsolation:
 
         # Cross-tenant read / update / delete are denied.
         assert (
-            _request(self.client, "get", f"{BASE}/{resource}/{row_id}", TENANT_B).status_code
-            == 404
+            _request(self.client, "get", f"{BASE}/{resource}/{row_id}", TENANT_B).status_code == 404
         )
         assert (
             _request(
@@ -369,16 +367,14 @@ class TestScheduleAndExportIsolation:
             == 404
         )
         assert (
-            _request(self.client, "get", f"{BASE}/{resource}/{row_id}", TENANT_A).status_code
-            == 200
+            _request(self.client, "get", f"{BASE}/{resource}/{row_id}", TENANT_A).status_code == 200
         )
 
         # Lists are tenant-scoped.
         ids_b = _request(self.client, "get", f"{BASE}/{resource}", TENANT_B).json()
         assert ids_b == []
         ids_a = {
-            row["id"]
-            for row in _request(self.client, "get", f"{BASE}/{resource}", TENANT_A).json()
+            row["id"] for row in _request(self.client, "get", f"{BASE}/{resource}", TENANT_A).json()
         }
         assert row_id in ids_a
 
@@ -393,9 +389,7 @@ class TestAgentSkillIsolation:
     @pytest.fixture(autouse=True)
     def setup(self):
         self.client = Client()
-        resp = _request(
-            self.client, "post", f"{BASE}/agent-skills", TENANT_A, {"name": "skill-a"}
-        )
+        resp = _request(self.client, "post", f"{BASE}/agent-skills", TENANT_A, {"name": "skill-a"})
         assert resp.status_code == 201, resp.content
         self.skill_id = resp.json()["id"]
 
@@ -416,9 +410,7 @@ class TestAgentSkillIsolation:
         assert resp.status_code == 404, resp.content
         assert AgentSkill.objects.get(id=self.skill_id).name == "skill-a"
 
-        resp = _request(
-            self.client, "delete", f"{BASE}/agent-skills/{self.skill_id}", TENANT_B
-        )
+        resp = _request(self.client, "delete", f"{BASE}/agent-skills/{self.skill_id}", TENANT_B)
         assert resp.status_code == 404, resp.content
         assert AgentSkill.objects.filter(id=self.skill_id).exists()
 
@@ -438,9 +430,7 @@ class TestWorkflowStepIsolation:
     @pytest.fixture(autouse=True)
     def setup(self):
         self.client = Client()
-        resp = _request(
-            self.client, "post", f"{BASE}/workflows", TENANT_A, {"name": "wf-a"}
-        )
+        resp = _request(self.client, "post", f"{BASE}/workflows", TENANT_A, {"name": "wf-a"})
         assert resp.status_code == 201, resp.content
         self.wf_id = resp.json()["id"]
         resp = _request(
@@ -466,14 +456,10 @@ class TestWorkflowStepIsolation:
 
     def test_cross_tenant_step_list_is_empty(self):
         assert (
-            _request(
-                self.client, "get", f"{BASE}/workflows/{self.wf_id}/steps", TENANT_B
-            ).json()
+            _request(self.client, "get", f"{BASE}/workflows/{self.wf_id}/steps", TENANT_B).json()
             == []
         )
-        resp = _request(
-            self.client, "get", f"{BASE}/workflows/{self.wf_id}/steps", TENANT_A
-        )
+        resp = _request(self.client, "get", f"{BASE}/workflows/{self.wf_id}/steps", TENANT_A)
         assert [row["id"] for row in resp.json()] == [self.step_id]
 
     def test_cross_tenant_step_update_delete_denied(self):
@@ -487,9 +473,7 @@ class TestWorkflowStepIsolation:
         assert resp.status_code == 404, resp.content
         assert ScrapeStep.objects.get(id=self.step_id).step_type == "navigate"
 
-        resp = _request(
-            self.client, "delete", f"{BASE}/steps/{self.step_id}", TENANT_B
-        )
+        resp = _request(self.client, "delete", f"{BASE}/steps/{self.step_id}", TENANT_B)
         assert resp.status_code == 404, resp.content
         assert ScrapeStep.objects.filter(id=self.step_id).exists()
 

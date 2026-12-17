@@ -210,9 +210,7 @@ def create_template(request, payload: TemplateCreateRequest):
     tenant_id = get_tenant_id(request)
 
     # Check for duplicate name
-    if UPTPTemplate.objects.filter(
-        tenant_id=tenant_id, name=payload.name
-    ).exists():
+    if UPTPTemplate.objects.filter(tenant_id=tenant_id, name=payload.name).exists():
         raise HttpError(409, f"Template '{payload.name}' already exists")
 
     template = UPTPTemplate.objects.create(
@@ -284,9 +282,7 @@ def get_template(request, template_id: str):
     from apps.uptp_core.models import UPTPTemplate
 
     tenant_id = get_tenant_id(request)
-    template = UPTPTemplate.objects.filter(
-        id=template_id, tenant_id=tenant_id
-    ).first()
+    template = UPTPTemplate.objects.filter(id=template_id, tenant_id=tenant_id).first()
     if not template:
         raise HttpError(404, f"Template {template_id} not found")
     return _template_to_response(template)
@@ -302,9 +298,7 @@ def update_template(request, template_id: str, payload: TemplateUpdateRequest):
     from apps.uptp_core.models import UPTPTemplate
 
     tenant_id = get_tenant_id(request)
-    template = UPTPTemplate.objects.filter(
-        id=template_id, tenant_id=tenant_id
-    ).first()
+    template = UPTPTemplate.objects.filter(id=template_id, tenant_id=tenant_id).first()
     if not template:
         raise HttpError(404, f"Template {template_id} not found")
 
@@ -336,9 +330,7 @@ def delete_template(request, template_id: str):
     from apps.uptp_core.models import UPTPTemplate
 
     tenant_id = get_tenant_id(request)
-    template = UPTPTemplate.objects.filter(
-        id=template_id, tenant_id=tenant_id
-    ).first()
+    template = UPTPTemplate.objects.filter(id=template_id, tenant_id=tenant_id).first()
     if not template:
         raise HttpError(404, f"Template {template_id} not found")
 
@@ -348,8 +340,7 @@ def delete_template(request, template_id: str):
     if template.instances.filter(status="running").exists():
         raise HttpError(
             409,
-            "Cannot delete template with running instances. "
-            "Cancel running instances first.",
+            "Cannot delete template with running instances. Cancel running instances first.",
         )
 
     template.delete()
@@ -375,9 +366,7 @@ def validate_parameters(request, payload: ValidateParametersRequest):
     from apps.uptp_core.models import UPTPTemplate
 
     tenant_id = get_tenant_id(request)
-    template = UPTPTemplate.objects.filter(
-        id=payload.template_id, tenant_id=tenant_id
-    ).first()
+    template = UPTPTemplate.objects.filter(id=payload.template_id, tenant_id=tenant_id).first()
     if not template:
         raise HttpError(404, f"Template {payload.template_id} not found")
 
@@ -420,16 +409,12 @@ def create_instance(request, payload: InstanceCreateRequest):
 
     tenant_id = get_tenant_id(request)
 
-    template = UPTPTemplate.objects.filter(
-        id=payload.template_id, tenant_id=tenant_id
-    ).first()
+    template = UPTPTemplate.objects.filter(id=payload.template_id, tenant_id=tenant_id).first()
     if not template:
         raise HttpError(404, f"Template {payload.template_id} not found")
 
     if template.status not in ("active", "draft"):
-        raise HttpError(
-            400, f"Template is {template.status} and cannot be executed"
-        )
+        raise HttpError(400, f"Template is {template.status} and cannot be executed")
 
     # Validate parameters
     errors = template.validate_parameters(payload.parameters)
@@ -529,9 +514,11 @@ def get_instance(request, instance_id: str):
     from apps.uptp_core.models import UPTPInstance
 
     tenant_id = get_tenant_id(request)
-    instance = UPTPInstance.objects.filter(
-        id=instance_id, tenant_id=tenant_id
-    ).select_related("template").first()
+    instance = (
+        UPTPInstance.objects.filter(id=instance_id, tenant_id=tenant_id)
+        .select_related("template")
+        .first()
+    )
     if not instance:
         raise HttpError(404, f"Instance {instance_id} not found")
     return _instance_to_response(instance)
@@ -546,16 +533,12 @@ def cancel_instance(request, instance_id: str):
     from apps.uptp_core.models import UPTPInstance
 
     tenant_id = get_tenant_id(request)
-    instance = UPTPInstance.objects.filter(
-        id=instance_id, tenant_id=tenant_id
-    ).first()
+    instance = UPTPInstance.objects.filter(id=instance_id, tenant_id=tenant_id).first()
     if not instance:
         raise HttpError(404, f"Instance {instance_id} not found")
 
     if instance.status not in ("pending", "running"):
-        raise HttpError(
-            400, f"Instance is {instance.status} and cannot be cancelled"
-        )
+        raise HttpError(400, f"Instance is {instance.status} and cannot be cancelled")
 
     # Cancel Temporal workflow if applicable
     if instance.workflow_instance_id:
@@ -566,9 +549,7 @@ def cancel_instance(request, instance_id: str):
                 from temporalio.client import Client
 
                 client = await Client.connect("localhost:7233")
-                handle = client.get_workflow_handle(
-                    instance.workflow_instance_id
-                )
+                handle = client.get_workflow_handle(instance.workflow_instance_id)
                 await handle.cancel()
 
             run_async(_cancel)

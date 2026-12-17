@@ -127,7 +127,9 @@ class TestValidateUrlSsrf:
         assert "blocked host" in reason.lower() or "blocked" in reason.lower()
 
     def test_blocked_host_metadata_aws(self):
-        safe, reason = validate_url_ssrf("http://169.254.169.254/latest/meta-data/", resolve_dns=False)
+        safe, reason = validate_url_ssrf(
+            "http://169.254.169.254/latest/meta-data/", resolve_dns=False
+        )
         assert safe is False
 
     def test_blocked_extension_exe(self):

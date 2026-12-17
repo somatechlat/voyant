@@ -32,9 +32,7 @@ class TestJobModelAPIIntegration:
 
     def test_job_lifecycle_queued_to_completed(self):
         """Job can transition through its full lifecycle."""
-        job = Job.objects.create(
-            tenant_id="t1", job_type="profile", source_id="src-1"
-        )
+        job = Job.objects.create(tenant_id="t1", job_type="profile", source_id="src-1")
         assert job.status == "queued"
 
         # Transition to running
@@ -63,9 +61,7 @@ class TestJobModelAPIIntegration:
 
     def test_job_lifecycle_queued_to_failed(self):
         """Job can transition from queued to failed with error message."""
-        job = Job.objects.create(
-            tenant_id="t1", job_type="ingest", source_id="src-1"
-        )
+        job = Job.objects.create(tenant_id="t1", job_type="ingest", source_id="src-1")
         job.status = "failed"
         job.error_message = "Connection refused by source"
         job.save(update_fields=["status", "error_message"])
@@ -76,9 +72,7 @@ class TestJobModelAPIIntegration:
 
     def test_job_lifecycle_queued_to_cancelled(self):
         """Job can be cancelled."""
-        job = Job.objects.create(
-            tenant_id="t1", job_type="ingest", source_id="src-1"
-        )
+        job = Job.objects.create(tenant_id="t1", job_type="ingest", source_id="src-1")
         job.status = "cancelled"
         job.save(update_fields=["status"])
 
@@ -88,9 +82,7 @@ class TestJobModelAPIIntegration:
     def test_multiple_jobs_for_same_tenant(self):
         """Multiple jobs can exist for the same tenant."""
         for i in range(5):
-            Job.objects.create(
-                tenant_id="t1", job_type="ingest", source_id=f"src-{i}"
-            )
+            Job.objects.create(tenant_id="t1", job_type="ingest", source_id=f"src-{i}")
 
         jobs = Job.objects.filter(tenant_id="t1")
         assert jobs.count() == 5

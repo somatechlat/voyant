@@ -572,9 +572,7 @@ def get_error_catalog() -> dict[str, dict[str, Any]]:
 
 def get_errors_by_category(category: ErrorCategory) -> list[dict[str, Any]]:
     """Get all errors in a category."""
-    return [
-        defn.to_dict() for defn in ERROR_CATALOG.values() if defn.category == category
-    ]
+    return [defn.to_dict() for defn in ERROR_CATALOG.values() if defn.category == category]
 
 
 def list_error_codes() -> list[str]:

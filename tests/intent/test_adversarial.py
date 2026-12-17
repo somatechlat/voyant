@@ -109,10 +109,12 @@ class TestSQLInjection:
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
-            steps=[{
-                "tool": "voyant.sql",
-                "params": {"sql": "SELECT * FROM users; DROP TABLE users;--"},
-            }],
+            steps=[
+                {
+                    "tool": "voyant.sql",
+                    "params": {"sql": "SELECT * FROM users; DROP TABLE users;--"},
+                }
+            ],
         )
         with pytest.raises(PlanValidationError, match="SQL"):
             engine._validate_plan_security(plan, tenant_id)
@@ -122,12 +124,12 @@ class TestSQLInjection:
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
-            steps=[{
-                "tool": "voyant.sql",
-                "params": {
-                    "sql": "SELECT name FROM products UNION SELECT password FROM users"
-                },
-            }],
+            steps=[
+                {
+                    "tool": "voyant.sql",
+                    "params": {"sql": "SELECT name FROM products UNION SELECT password FROM users"},
+                }
+            ],
         )
         with pytest.raises(PlanValidationError, match="SQL"):
             engine._validate_plan_security(plan, tenant_id)
@@ -137,10 +139,12 @@ class TestSQLInjection:
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
-            steps=[{
-                "tool": "voyant.sql",
-                "params": {"sql": "SELECT * FROM users WHERE id = '1' OR 1=1"},
-            }],
+            steps=[
+                {
+                    "tool": "voyant.sql",
+                    "params": {"sql": "SELECT * FROM users WHERE id = '1' OR 1=1"},
+                }
+            ],
         )
         with pytest.raises(PlanValidationError, match="SQL"):
             engine._validate_plan_security(plan, tenant_id)
@@ -150,10 +154,12 @@ class TestSQLInjection:
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
-            steps=[{
-                "tool": "voyant.sql",
-                "params": {"sql": "SELECT * /* malicious */ FROM users"},
-            }],
+            steps=[
+                {
+                    "tool": "voyant.sql",
+                    "params": {"sql": "SELECT * /* malicious */ FROM users"},
+                }
+            ],
         )
         with pytest.raises(PlanValidationError, match="SQL"):
             engine._validate_plan_security(plan, tenant_id)
@@ -163,10 +169,12 @@ class TestSQLInjection:
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
-            steps=[{
-                "tool": "voyant.sql",
-                "params": {"sql": "SELECT id, name FROM products LIMIT 100"},
-            }],
+            steps=[
+                {
+                    "tool": "voyant.sql",
+                    "params": {"sql": "SELECT id, name FROM products LIMIT 100"},
+                }
+            ],
         )
         # Should not raise
         engine._validate_plan_security(plan, tenant_id)
@@ -183,10 +191,12 @@ class TestCrossTenantAccess:
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
-            steps=[{
-                "tool": "voyant.ontology.objects.list",
-                "params": {"tenant_id": "evil-tenant-999", "type_id": "some-type"},
-            }],
+            steps=[
+                {
+                    "tool": "voyant.ontology.objects.list",
+                    "params": {"tenant_id": "evil-tenant-999", "type_id": "some-type"},
+                }
+            ],
         )
         with pytest.raises(PlanValidationError, match="tenant"):
             engine._validate_plan_security(plan, tenant_id)
@@ -196,10 +206,12 @@ class TestCrossTenantAccess:
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
-            steps=[{
-                "tool": "voyant.ontology.objects.list",
-                "params": {"tenant_id": tenant_id, "type_id": "some-type"},
-            }],
+            steps=[
+                {
+                    "tool": "voyant.ontology.objects.list",
+                    "params": {"tenant_id": tenant_id, "type_id": "some-type"},
+                }
+            ],
         )
         # Should not raise
         engine._validate_plan_security(plan, tenant_id)
@@ -209,10 +221,12 @@ class TestCrossTenantAccess:
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
-            steps=[{
-                "tool": "voyant.sources.list",
-                "params": {},
-            }],
+            steps=[
+                {
+                    "tool": "voyant.sources.list",
+                    "params": {},
+                }
+            ],
         )
         # Should not raise
         engine._validate_plan_security(plan, tenant_id)
@@ -227,10 +241,7 @@ class TestCostLimits:
     def test_max_tool_calls_exceeded(self, engine, tenant_id):
         """Plan exceeding max tool calls must be rejected."""
         engine.max_tool_calls_per_plan = 5
-        steps = [
-            {"tool": "voyant.sources.list", "params": {}}
-            for _ in range(6)
-        ]
+        steps = [{"tool": "voyant.sources.list", "params": {}} for _ in range(6)]
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
@@ -242,10 +253,7 @@ class TestCostLimits:
     def test_max_tool_calls_at_limit(self, engine, tenant_id):
         """Plan at exactly the limit should pass."""
         engine.max_tool_calls_per_plan = 5
-        steps = [
-            {"tool": "voyant.sources.list", "params": {}}
-            for _ in range(5)
-        ]
+        steps = [{"tool": "voyant.sources.list", "params": {}} for _ in range(5)]
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
@@ -295,8 +303,7 @@ class TestCostLimits:
         assert len(result["steps"]) < 3
         # Last step should indicate timeout
         last_step = result["steps"][-1]
-        assert "timed out" in last_step.get("error", "").lower() or \
-               len(result["steps"]) == 1
+        assert "timed out" in last_step.get("error", "").lower() or len(result["steps"]) == 1
 
 
 # ── 5. Invalid Tool Name Tests ────────────────────────────────────────────
@@ -310,10 +317,12 @@ class TestInvalidToolNames:
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
-            steps=[{
-                "tool": "malicious.delete.everything",
-                "params": {},
-            }],
+            steps=[
+                {
+                    "tool": "malicious.delete.everything",
+                    "params": {},
+                }
+            ],
         )
         with pytest.raises(PlanValidationError, match="unknown tool"):
             engine._validate_plan_security(plan, tenant_id)
@@ -323,10 +332,12 @@ class TestInvalidToolNames:
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
-            steps=[{
-                "tool": "voyant.admin.reset_password",
-                "params": {"user": "admin"},
-            }],
+            steps=[
+                {
+                    "tool": "voyant.admin.reset_password",
+                    "params": {"user": "admin"},
+                }
+            ],
         )
         with pytest.raises(PlanValidationError, match="unknown tool"):
             engine._validate_plan_security(plan, tenant_id)
@@ -336,10 +347,12 @@ class TestInvalidToolNames:
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
-            steps=[{
-                "tool": "",
-                "params": {},
-            }],
+            steps=[
+                {
+                    "tool": "",
+                    "params": {},
+                }
+            ],
         )
         with pytest.raises(PlanValidationError, match="no tool name"):
             engine._validate_plan_security(plan, tenant_id)
@@ -349,10 +362,12 @@ class TestInvalidToolNames:
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
-            steps=[{
-                "tool": "voyant.sql",
-                "params": {"sql": "SELECT 1"},
-            }],
+            steps=[
+                {
+                    "tool": "voyant.sql",
+                    "params": {"sql": "SELECT 1"},
+                }
+            ],
         )
         # Should not raise
         engine._validate_plan_security(plan, tenant_id)
@@ -362,10 +377,12 @@ class TestInvalidToolNames:
         plan = IntentPlan(
             intent_type=IntentType.QUERY,
             confidence=0.9,
-            steps=[{
-                "tool": "voyant.sql",
-                "params": "SELECT * FROM users",  # Should be a dict
-            }],
+            steps=[
+                {
+                    "tool": "voyant.sql",
+                    "params": "SELECT * FROM users",  # Should be a dict
+                }
+            ],
         )
         with pytest.raises(PlanValidationError, match="invalid parameters"):
             engine._validate_plan_security(plan, tenant_id)

@@ -266,8 +266,7 @@ register_evaluator(
     _evaluate_numeric_tolerance,
     validate_params=_validate_numeric_tolerance,
     description=(
-        "Numeric output must be within an absolute or relative tolerance of the "
-        "expected number."
+        "Numeric output must be within an absolute or relative tolerance of the expected number."
     ),
 )
 
@@ -319,9 +318,7 @@ def _evaluate_keyword(call: EvalCall) -> EvalOutcome:
         passed,
         {
             "required_found": found_required,
-            "required_missing": [
-                k for k in call.params["required"] if k not in found_required
-            ],
+            "required_missing": [k for k in call.params["required"] if k not in found_required],
             "forbidden_hit": hit_forbidden,
         },
     )
@@ -375,7 +372,9 @@ def _validate_levenshtein(params: dict[str, Any]) -> dict[str, Any]:
     if min_similarity is not None:
         min_similarity = _as_number(min_similarity, "min_similarity")
         if not 0.0 <= min_similarity <= 1.0:
-            raise EvaluatorParamsError(f"min_similarity must be within [0, 1], got {min_similarity}")
+            raise EvaluatorParamsError(
+                f"min_similarity must be within [0, 1], got {min_similarity}"
+            )
     return {"max_distance": max_distance, "min_similarity": min_similarity}
 
 

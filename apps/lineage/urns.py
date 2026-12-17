@@ -55,9 +55,7 @@ def parse_urn(urn: str) -> tuple[str, str]:
     if not isinstance(urn, str) or not urn:
         raise InvalidLineageUrn("lineage URN must be a non-empty string")
     if len(urn) > MAX_URN_LENGTH:
-        raise InvalidLineageUrn(
-            f"lineage URN exceeds {MAX_URN_LENGTH} characters: {urn[:64]!r}..."
-        )
+        raise InvalidLineageUrn(f"lineage URN exceeds {MAX_URN_LENGTH} characters: {urn[:64]!r}...")
     kind, sep, identifier = urn.partition(":")
     if not sep:
         raise InvalidLineageUrn(
@@ -108,13 +106,9 @@ class NodeSpec:
                     f"node spec name for {self.urn!r} exceeds {MAX_NAME_LENGTH} characters"
                 )
         if not isinstance(self.description, str):
-            raise InvalidLineageRequest(
-                f"node spec description for {self.urn!r} must be a string"
-            )
+            raise InvalidLineageRequest(f"node spec description for {self.urn!r} must be a string")
         if not isinstance(self.metadata, Mapping):
-            raise InvalidLineageRequest(
-                f"node spec metadata for {self.urn!r} must be a mapping"
-            )
+            raise InvalidLineageRequest(f"node spec metadata for {self.urn!r} must be a mapping")
 
     @property
     def kind(self) -> str:

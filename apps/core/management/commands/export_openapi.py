@@ -45,15 +45,11 @@ class Command(BaseCommand):
                     f"{output} is out of date (live schema has {path_count} paths); "
                     "run 'python manage.py export_openapi'"
                 )
-            self.stdout.write(
-                self.style.SUCCESS(f"{output} is up to date ({path_count} paths)")
-            )
+            self.stdout.write(self.style.SUCCESS(f"{output} is up to date ({path_count} paths)"))
             return
 
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(rendered, encoding="utf-8")
         self.stdout.write(
-            self.style.SUCCESS(
-                f"Wrote {output} — {path_count} paths from live NinjaAPI schema"
-            )
+            self.style.SUCCESS(f"Wrote {output} — {path_count} paths from live NinjaAPI schema")
         )

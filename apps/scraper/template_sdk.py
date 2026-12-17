@@ -316,9 +316,7 @@ class TemplateBuilder:
 
     # ── Workflow Steps ──────────────────────────────────────────────────
 
-    def navigate(
-        self, url: str, wait_until: str = "domcontentloaded"
-    ) -> TemplateBuilder:
+    def navigate(self, url: str, wait_until: str = "domcontentloaded") -> TemplateBuilder:
         step: dict[str, Any] = {"action": "navigate", "url": url}
         if wait_until != "domcontentloaded":
             step["wait_until"] = wait_until
@@ -354,9 +352,7 @@ class TemplateBuilder:
         return self
 
     def enter_text(self, selector: str, text: str) -> TemplateBuilder:
-        self._data["workflow"].append(
-            {"action": "enter_text", "selector": selector, "text": text}
-        )
+        self._data["workflow"].append({"action": "enter_text", "selector": selector, "text": text})
         return self
 
     def hover(self, selector: str) -> TemplateBuilder:

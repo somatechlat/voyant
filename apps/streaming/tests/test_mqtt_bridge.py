@@ -14,9 +14,7 @@ import sys
 import time
 from pathlib import Path
 
-_BRIDGE_PATH = (
-    Path(__file__).resolve().parents[3] / "docker" / "mqtt_bridge" / "bridge.py"
-)
+_BRIDGE_PATH = Path(__file__).resolve().parents[3] / "docker" / "mqtt_bridge" / "bridge.py"
 _spec = importlib.util.spec_from_file_location("voyant_mqtt_bridge", _BRIDGE_PATH)
 bridge = importlib.util.module_from_spec(_spec)
 # Register before exec so @dataclass can resolve cls.__module__ during exec.
@@ -31,16 +29,13 @@ _spec.loader.exec_module(bridge)
 
 class TestValidatePayload:
     def test_valid_envelope(self):
-        raw = json.dumps(
-            {"ts": 1764931200.5, "values": {"a": 1.0}, "quality": "ok"}
-        ).encode()
+        raw = json.dumps({"ts": 1764931200.5, "values": {"a": 1.0}, "quality": "ok"}).encode()
         payload, reason = bridge.validate_payload(raw)
         assert reason is None
         assert payload["values"] == {"a": 1.0}
 
     def test_iso_ts_accepted(self):
-        raw = json.dumps(
-            {"ts": "2026-12-05T10:00:00Z", "values": {"a": 1}}).encode()
+        raw = json.dumps({"ts": "2026-12-05T10:00:00Z", "values": {"a": 1}}).encode()
         payload, reason = bridge.validate_payload(raw)
         assert reason is None
 
@@ -55,9 +50,7 @@ class TestValidatePayload:
         assert reason == "payload_not_object"
 
     def test_missing_ts(self):
-        payload, reason = bridge.validate_payload(
-            json.dumps({"values": {"a": 1}}).encode()
-        )
+        payload, reason = bridge.validate_payload(json.dumps({"values": {"a": 1}}).encode())
         assert reason == "missing_or_invalid_ts"
 
     def test_bool_ts_rejected(self):
@@ -67,9 +60,7 @@ class TestValidatePayload:
         assert reason == "missing_or_invalid_ts"
 
     def test_empty_values_rejected(self):
-        payload, reason = bridge.validate_payload(
-            json.dumps({"ts": 1.0, "values": {}}).encode()
-        )
+        payload, reason = bridge.validate_payload(json.dumps({"ts": 1.0, "values": {}}).encode())
         assert reason == "missing_or_empty_values"
 
     def test_non_numeric_metric_rejected(self):
@@ -135,9 +126,7 @@ class TestTokenResolution:
         assert config.resolve_token("g01") == "tok-1"
 
     def test_default_fallback(self):
-        config = bridge.BridgeConfig(
-            device_tokens={}, default_device_token="tok-default"
-        )
+        config = bridge.BridgeConfig(device_tokens={}, default_device_token="tok-default")
         assert config.resolve_token("unknown") == "tok-default"
 
     def test_unknown_device_fails_closed(self):
@@ -217,9 +206,7 @@ class TestIngestForwarder:
         assert forwarder.failed == 1
 
     def test_5xx_retries_then_dead_letters(self):
-        client = _StubClient(
-            [_StubResponse(503), _StubResponse(503), _StubResponse(503)]
-        )
+        client = _StubClient([_StubResponse(503), _StubResponse(503), _StubResponse(503)])
         forwarder = bridge.IngestForwarder(_fast_config(), client=client)
         assert forwarder.forward("g01", {"ts": 1.0, "values": {"a": 1}}) is False
         assert len(client.requests) == 3
@@ -240,22 +227,14 @@ class TestIngestForwarder:
 class TestHealthcheck:
     def test_fresh_connected_state_passes(self, tmp_path):
         health_file = tmp_path / "health.json"
-        health_file.write_text(
-            json.dumps({"connected": True, "ts": time.time()})
-        )
-        config = _fast_config(
-            health_file=str(health_file), health_max_age_seconds=30.0
-        )
+        health_file.write_text(json.dumps({"connected": True, "ts": time.time()}))
+        config = _fast_config(health_file=str(health_file), health_max_age_seconds=30.0)
         assert bridge.healthcheck(config) == 0
 
     def test_stale_state_fails(self, tmp_path):
         health_file = tmp_path / "health.json"
-        health_file.write_text(
-            json.dumps({"connected": True, "ts": time.time() - 120})
-        )
-        config = _fast_config(
-            health_file=str(health_file), health_max_age_seconds=30.0
-        )
+        health_file.write_text(json.dumps({"connected": True, "ts": time.time() - 120}))
+        config = _fast_config(health_file=str(health_file), health_max_age_seconds=30.0)
         assert bridge.healthcheck(config) == 1
 
     def test_missing_file_fails(self, tmp_path):

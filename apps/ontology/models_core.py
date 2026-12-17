@@ -241,9 +241,7 @@ class Object(TenantModel, UUIDModel):
         db_table = "ontology_object"
         indexes = [
             models.Index(fields=["object_type_id"], name="idx_obj_type"),
-            models.Index(
-                fields=["tenant_id", "object_type_id"], name="idx_obj_tenant_type"
-            ),
+            models.Index(fields=["tenant_id", "object_type_id"], name="idx_obj_tenant_type"),
             models.Index(
                 fields=["tenant_id", "-created_at"],
                 name="idx_obj_tenant_created",
@@ -251,11 +249,7 @@ class Object(TenantModel, UUIDModel):
         ]
 
     def __str__(self) -> str:
-        label = (
-            self.properties.get("name")
-            or self.properties.get("title")
-            or str(self.id)[:8]
-        )
+        label = self.properties.get("name") or self.properties.get("title") or str(self.id)[:8]
         return f"{self.object_type.name}:{label}"
 
 

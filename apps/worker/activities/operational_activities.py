@@ -54,9 +54,7 @@ class OperationalActivities:
         data = params.get("data", [])
         strategies = params.get("strategies", {})
 
-        activity.logger.info(
-            f"Cleaning {len(data)} records with strategies: {strategies}."
-        )
+        activity.logger.info(f"Cleaning {len(data)} records with strategies: {strategies}.")
         # Delegates to the DataCleaningPrimitives for the actual cleaning logic.
         return self.cleaner.clean_dataset(data, strategies)
 
@@ -173,12 +171,8 @@ class OperationalActivities:
                 # Auto-detect from first row
                 total_cols = len(data[0].keys()) if data else 0
 
-            total_cells_before = (
-                original_rows * total_cols if total_cols > 0 else original_rows
-            )
-            total_cells_after = (
-                cleaned_rows * total_cols if total_cols > 0 else cleaned_rows
-            )
+            total_cells_before = original_rows * total_cols if total_cols > 0 else original_rows
+            total_cells_after = cleaned_rows * total_cols if total_cols > 0 else cleaned_rows
 
             quality_score_before = (
                 (total_cells_before - missing_before) / total_cells_before

@@ -102,7 +102,9 @@ class RegisterSensorIn(Schema):
     metadata: dict[str, Any] = {}
 
 
-@sensors_router.post("", response={201: RegisterSensorOut}, auth=require_permission("write:sensors"))
+@sensors_router.post(
+    "", response={201: RegisterSensorOut}, auth=require_permission("write:sensors")
+)
 def register_sensor_endpoint(request, payload: RegisterSensorIn):
     """Register a sensor. Returns the device token once; only its hash is stored."""
     try:
@@ -128,9 +130,7 @@ def register_sensor_endpoint(request, payload: RegisterSensorIn):
 # ── Device push ─────────────────────────────────────────────────────────────
 
 
-@sensors_router.post(
-    "/{external_id}/readings", response={201: StoreReadingsOut}, auth=None
-)
+@sensors_router.post("/{external_id}/readings", response={201: StoreReadingsOut}, auth=None)
 def push_readings(request, external_id: str, payload: ReadingIn):
     """
     Device push: store one reading per metric.
@@ -275,6 +275,4 @@ def push_readings_batch(request, payload: BatchReadingsIn):
             message="Batch contains invalid readings; nothing was stored",
             errors=[BatchItemErrorOut(**error) for error in exc.errors],
         )
-    return 201, BatchResultOut(
-        accepted=len(results), stored=total_rows, results=results
-    )
+    return 201, BatchResultOut(accepted=len(results), stored=total_rows, results=results)

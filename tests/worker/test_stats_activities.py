@@ -41,7 +41,11 @@ class TestDescribeDistribution:
             assert "std_dev" in result
         except ApplicationError as e:
             # R-Engine may not be available in test environment
-            assert "R-Engine" in str(e) or "circuit breaker" in str(e).lower() or "Distribution analysis failed" in str(e)
+            assert (
+                "R-Engine" in str(e)
+                or "circuit breaker" in str(e).lower()
+                or "Distribution analysis failed" in str(e)
+            )
 
     def test_with_table_name_tracks_schema(self, activities):
         """table_name parameter triggers schema tracking."""
@@ -95,7 +99,11 @@ class TestCalculateCorrelation:
             result = activities.calculate_correlation({"data": data, "method": "pearson"})
             assert result is not None
         except ApplicationError as e:
-            assert "R-Engine" in str(e) or "circuit breaker" in str(e).lower() or "Correlation" in str(e)
+            assert (
+                "R-Engine" in str(e)
+                or "circuit breaker" in str(e).lower()
+                or "Correlation" in str(e)
+            )
 
     def test_spearman_method(self, activities):
         """Spearman method is passed through."""
@@ -162,9 +170,7 @@ class TestCalculateMarketShare:
     def test_both_empty_raises(self, activities):
         """Both empty raises non-retryable ApplicationError."""
         with pytest.raises(ApplicationError, match="Brand or competitor data cannot be empty"):
-            activities.calculate_market_share(
-                {"brand_data": [], "competitor_data": []}
-            )
+            activities.calculate_market_share({"brand_data": [], "competitor_data": []})
 
 
 class TestPerformHypothesisTest:
@@ -213,7 +219,11 @@ class TestPerformHypothesisTest:
             assert "method" in result
             assert 0 <= result["p_value"] <= 1
         except ApplicationError as e:
-            assert "R-Engine" in str(e) or "circuit breaker" in str(e).lower() or "Hypothesis test failed" in str(e)
+            assert (
+                "R-Engine" in str(e)
+                or "circuit breaker" in str(e).lower()
+                or "Hypothesis test failed" in str(e)
+            )
 
     def test_t_test_default_test_type(self, activities):
         """Default test_type is 't-test'."""

@@ -100,9 +100,7 @@ class DataHubClient:
                             "upstreams": [
                                 {
                                     "auditStamp": {
-                                        "time": int(
-                                            datetime.now(UTC).timestamp() * 1000
-                                        ),
+                                        "time": int(datetime.now(UTC).timestamp() * 1000),
                                         "actor": "urn:li:corpuser:voyant",  # Identity of the actor emitting lineage.
                                     },
                                     "dataset": upstream,
@@ -211,9 +209,7 @@ class DataHubClient:
             return True
 
         except Exception as e:
-            logger.error(
-                f"Failed to register dataset '{name}' (URN: {urn}) in DataHub: {e}"
-            )
+            logger.error(f"Failed to register dataset '{name}' (URN: {urn}) in DataHub: {e}")
             return False
 
     # =========================================================================

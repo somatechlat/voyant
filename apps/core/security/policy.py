@@ -44,9 +44,7 @@ class SpiceDBClient:
 
                 self._channel = grpc.secure_channel(
                     self.endpoint,
-                    ssl_channel_credentials(
-                        root_certificates=self._load_ca_bundle()
-                    ),
+                    ssl_channel_credentials(root_certificates=self._load_ca_bundle()),
                 )
             else:
                 self._channel = grpc.insecure_channel(self.endpoint)
@@ -74,9 +72,7 @@ class SpiceDBClient:
                 f"Cannot read SpiceDB CA bundle at {self._ca_cert_path!r}: {exc}"
             ) from exc
         if not bundle.strip():
-            raise RuntimeError(
-                f"SpiceDB CA bundle at {self._ca_cert_path!r} is empty"
-            )
+            raise RuntimeError(f"SpiceDB CA bundle at {self._ca_cert_path!r} is empty")
         return bundle
 
     @property
@@ -130,10 +126,7 @@ class SpiceDBClient:
                 ),
                 metadata=metadata,
             )
-            return (
-                resp.permissionship
-                == CheckPermissionResponse.PERMISSIONSHIP_HAS_PERMISSION
-            )
+            return resp.permissionship == CheckPermissionResponse.PERMISSIONSHIP_HAS_PERMISSION
         except Exception as e:
             logger.error(f"SpiceDB check failed: {e}")
             return False

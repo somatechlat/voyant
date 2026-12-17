@@ -4,7 +4,6 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("governance", "0003_add_security_policy_column_mask"),
     ]

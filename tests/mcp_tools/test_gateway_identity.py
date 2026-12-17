@@ -205,12 +205,16 @@ class TestToolPermissionFormat:
     def test_request_models_execute_on_tool_resource(self):
         request = tool_access_request(Caller(tenant_id="t", subject="u").to_viewer(), "gwtest.echo")
         assert request.action is AccessAction.EXECUTE
-        assert request.resource == ResourceRef(resource_type=TOOL_RESOURCE_TYPE, resource_id="gwtest.echo")
+        assert request.resource == ResourceRef(
+            resource_type=TOOL_RESOURCE_TYPE, resource_id="gwtest.echo"
+        )
 
     def test_default_deny_without_grant_and_allow_with_exact_permission(self):
         """Real gate semantics (pure, empty bundle): no grant → DENY."""
         viewer = Caller(tenant_id="t", subject="u").to_viewer()
-        denied = decide_access(tool_access_request(viewer, "gwtest.echo"), PolicyBundle(), tenant_id="t")
+        denied = decide_access(
+            tool_access_request(viewer, "gwtest.echo"), PolicyBundle(), tenant_id="t"
+        )
         assert denied.effect.value == "deny"
         assert not denied.allowed
         assert denied.audit.required_permission == "execute:tool:gwtest.echo"

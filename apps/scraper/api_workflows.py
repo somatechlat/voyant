@@ -197,9 +197,7 @@ def create_step(request, payload: StepCreateSchema):
     from .models import ScrapeStep, ScrapeWorkflow
 
     tenant_id = require_tenant_id(request)
-    wf = get_object_or_404(
-        ScrapeWorkflow, id=payload.workflow_id, tenant_id=tenant_id
-    )
+    wf = get_object_or_404(ScrapeWorkflow, id=payload.workflow_id, tenant_id=tenant_id)
     step = ScrapeStep.objects.create(
         workflow=wf,
         order=payload.order,
@@ -226,9 +224,7 @@ def list_steps(request, workflow_id: str):
     from .models import ScrapeStep
 
     tenant_id = require_tenant_id(request)
-    qs = ScrapeStep.objects.filter(
-        workflow_id=workflow_id, workflow__tenant_id=tenant_id
-    )
+    qs = ScrapeStep.objects.filter(workflow_id=workflow_id, workflow__tenant_id=tenant_id)
     return [
         {
             "id": str(s.id),
@@ -253,9 +249,7 @@ def update_step(request, step_id: str, payload: StepUpdateSchema):
     from .models import ScrapeStep
 
     tenant_id = require_tenant_id(request)
-    step = get_object_or_404(
-        ScrapeStep, id=step_id, workflow__tenant_id=tenant_id
-    )
+    step = get_object_or_404(ScrapeStep, id=step_id, workflow__tenant_id=tenant_id)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(step, field, value)
     step.save()
@@ -279,8 +273,6 @@ def delete_step(request, step_id: str):
     from .models import ScrapeStep
 
     tenant_id = require_tenant_id(request)
-    step = get_object_or_404(
-        ScrapeStep, id=step_id, workflow__tenant_id=tenant_id
-    )
+    step = get_object_or_404(ScrapeStep, id=step_id, workflow__tenant_id=tenant_id)
     step.delete()
     return {"deleted": True, "id": step_id}

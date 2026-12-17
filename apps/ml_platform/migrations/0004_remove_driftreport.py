@@ -4,7 +4,6 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("ml_platform", "0003_driftreport_servingmetric"),
     ]

@@ -92,9 +92,7 @@ def _unverifiable_effect(policy: Any) -> CellEvaluation:
             Effect.DENY, policy_ref=policy.name, reason=f"cell deny: {policy.name}"
         )
     mask = (
-        MaskSpec.literal(policy.mask_value)
-        if decision is CellAccessDecision.MASK
-        else MaskSpec()
+        MaskSpec.literal(policy.mask_value) if decision is CellAccessDecision.MASK else MaskSpec()
     )
     return CellEvaluation(
         Effect.MASK, mask=mask, policy_ref=policy.name, reason=f"cell mask: {policy.name}"
@@ -133,7 +131,9 @@ def cell_evaluation(
             continue
         decision = CellAccessDecision(policy.decision)
         if decision is CellAccessDecision.DENY:
-            return CellEvaluation(Effect.DENY, policy_ref=policy.name, reason=f"cell deny: {policy.name}")
+            return CellEvaluation(
+                Effect.DENY, policy_ref=policy.name, reason=f"cell deny: {policy.name}"
+            )
         if decision is CellAccessDecision.MASK:
             return CellEvaluation(
                 Effect.MASK,
@@ -141,7 +141,9 @@ def cell_evaluation(
                 policy_ref=policy.name,
                 reason=f"cell mask: {policy.name}",
             )
-        return CellEvaluation(Effect.ALLOW, policy_ref=policy.name, reason=f"cell allow: {policy.name}")
+        return CellEvaluation(
+            Effect.ALLOW, policy_ref=policy.name, reason=f"cell allow: {policy.name}"
+        )
     return CellEvaluation(None)
 
 
@@ -162,7 +164,9 @@ def _cell_effects(
             policies, request.viewer, request.resource.resource_id, col, request.row
         )
         if request.column == col and evaluation.effect is not None:
-            verdict = _LayerVerdict("cell_security", evaluation.effect, evaluation.reason, evaluation.policy_ref)
+            verdict = _LayerVerdict(
+                "cell_security", evaluation.effect, evaluation.reason, evaluation.policy_ref
+            )
         if evaluation.effect in (Effect.MASK, Effect.DENY):
             directives.append(
                 ColumnDirective(

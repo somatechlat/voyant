@@ -189,9 +189,7 @@ def upsert_readings(
             f"INSERT INTO {SENSOR_READINGS_TABLE} "
             f"SELECT {', '.join(_INSERT_COLUMNS)} FROM _incoming_sensor_readings"
         )
-        total = conn.execute(
-            f"SELECT COUNT(*) FROM {SENSOR_READINGS_TABLE}"
-        ).fetchone()
+        total = conn.execute(f"SELECT COUNT(*) FROM {SENSOR_READINGS_TABLE}").fetchone()
 
     rows_written = len(prepared)
     result = {
@@ -258,9 +256,7 @@ def sync_sensor_readings(
 
     with closing(_connect(db_path)) as conn:
         ensure_sensor_readings_table(conn)
-        total = conn.execute(
-            f"SELECT COUNT(*) FROM {SENSOR_READINGS_TABLE}"
-        ).fetchone()
+        total = conn.execute(f"SELECT COUNT(*) FROM {SENSOR_READINGS_TABLE}").fetchone()
 
     result = {
         "table": SENSOR_READINGS_TABLE,
@@ -287,9 +283,7 @@ def latest_per_sensor_metric(
     Returns rows: ``{sensor_external_id, metric, ts, value, quality}`` with
     ``ts`` the timestamp of the most recent point (ties broken by ``synced_at``).
     """
-    where, params = _filter_sql(
-        "", sensor_external_ids, metrics, ts_column="ts"
-    )
+    where, params = _filter_sql("", sensor_external_ids, metrics, ts_column="ts")
     sql = (
         "SELECT sensor_external_id, metric, ts, value, quality FROM ("
         "SELECT sensor_external_id, metric, ts, value, quality, "

@@ -24,9 +24,7 @@ from apps.ml_platform.models import (
 def list_models(request):
     """List all registered models."""
     tenant_id = get_tenant_id(request)
-    models_list = RegisteredModel.objects.filter(tenant_id=tenant_id).order_by(
-        "-created_at"
-    )
+    models_list = RegisteredModel.objects.filter(tenant_id=tenant_id).order_by("-created_at")
     return [
         {
             "id": str(m.id),
@@ -88,9 +86,7 @@ def create_model_version(request, model_id: str, payload: dict[str, Any]):
     if not model:
         raise HttpError(404, "Model not found")
 
-    last_version = (
-        ModelVersion.objects.filter(registered_model=model).order_by("-version").first()
-    )
+    last_version = ModelVersion.objects.filter(registered_model=model).order_by("-version").first()
     new_version = (last_version.version + 1) if last_version else 1
 
     mv = ModelVersion.objects.create(
@@ -105,9 +101,7 @@ def create_model_version(request, model_id: str, payload: dict[str, Any]):
     return {"id": str(mv.id), "version": new_version}
 
 
-@ml_router.put(
-    "/model-versions/{version_id}/stage", auth=require_permission("write:ml")
-)
+@ml_router.put("/model-versions/{version_id}/stage", auth=require_permission("write:ml"))
 def transition_stage(request, version_id: str, payload: dict[str, Any]):
     """Transition model version stage."""
     tenant_id = get_tenant_id(request)

@@ -65,17 +65,13 @@ class TestCleanData:
     def test_clean_with_missing_values(self, ops):
         """Missing values are handled per strategy."""
         data = [{"a": 1}, {"a": None}, {"a": 3}]
-        result = ops.clean_data(
-            {"data": data, "strategies": {"missing_values": "mean"}}
-        )
+        result = ops.clean_data({"data": data, "strategies": {"missing_values": "mean"}})
         assert len(result["cleaned_data"]) > 0
 
     def test_clean_with_duplicates(self, ops):
         """Duplicate rows are removed when strategy is 'drop'."""
         data = [{"a": 1}, {"a": 1}, {"a": 2}]
-        result = ops.clean_data(
-            {"data": data, "strategies": {"duplicates": "drop"}}
-        )
+        result = ops.clean_data({"data": data, "strategies": {"duplicates": "drop"}})
         assert result["report"]["duplicates_removed"] == 1
         assert len(result["cleaned_data"]) == 2
 

@@ -53,14 +53,10 @@ class TestTenantIsolation(TestCase):
 
     def test_edges_never_cross_tenants(self):
         assert set(
-            LineageEdge.objects.filter(tenant_id=TENANT_A).values_list(
-                "source__urn", "target__urn"
-            )
+            LineageEdge.objects.filter(tenant_id=TENANT_A).values_list("source__urn", "target__urn")
         ) == {("dataset:shared", "action:step"), ("action:step", "dataset:only_in_a")}
         assert set(
-            LineageEdge.objects.filter(tenant_id=TENANT_B).values_list(
-                "source__urn", "target__urn"
-            )
+            LineageEdge.objects.filter(tenant_id=TENANT_B).values_list("source__urn", "target__urn")
         ) == {("dataset:shared", "action:step"), ("action:step", "dataset:only_in_b")}
 
     def test_traversal_stops_at_tenant_boundary(self):

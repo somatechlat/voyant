@@ -1,6 +1,5 @@
 """Tests for apps.analysis.lib.forecasting — pure forecasting engine."""
 
-
 import pytest
 
 from apps.analysis.lib.forecasting import (
@@ -30,7 +29,9 @@ class TestForecastPoint:
         assert d["upper_bound"] == 13.0
 
     def test_to_dict_with_date(self):
-        p = ForecastPoint(period=1, value=10.0, lower_bound=8.0, upper_bound=12.0, date="2024-01-01")
+        p = ForecastPoint(
+            period=1, value=10.0, lower_bound=8.0, upper_bound=12.0, date="2024-01-01"
+        )
         d = p.to_dict()
         assert d["date"] == "2024-01-01"
 

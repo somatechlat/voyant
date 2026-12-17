@@ -90,9 +90,7 @@ class TestVersionNegotiationIntegration:
         in the `Accept` header using the custom vendor media type format
         (e.g., `application/vnd.voyant.v1+json`).
         """
-        response = client.get(
-            "/version", headers={"Accept": "application/vnd.voyant.v1+json"}
-        )
+        response = client.get("/version", headers={"Accept": "application/vnd.voyant.v1+json"})
         assert response.status_code == 200
         assert response.headers["X-API-Version"] == "v1"
 
@@ -109,9 +107,7 @@ class TestVersionNegotiationIntegration:
         """
         Ensures that requests for unsupported API versions result in a 406 Not Acceptable status.
         """
-        response = client.get(
-            "/version", headers={"Accept": "application/vnd.voyant.v99+json"}
-        )
+        response = client.get("/version", headers={"Accept": "application/vnd.voyant.v99+json"})
         assert response.status_code == 406
         data = response.json()
         assert data["error"] == "Not Acceptable"

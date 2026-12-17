@@ -6,7 +6,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("ontology", "0006_alter_piidetection_options_and_more"),
     ]
@@ -61,9 +60,7 @@ class Migration(migrations.Migration):
                 ("name", models.CharField(help_text="Group name", max_length=255)),
                 (
                     "description",
-                    models.TextField(
-                        blank=True, default="", help_text="Group description"
-                    ),
+                    models.TextField(blank=True, default="", help_text="Group description"),
                 ),
                 (
                     "color",
@@ -84,9 +81,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "order",
-                    models.PositiveIntegerField(
-                        default=0, help_text="Sort order for display"
-                    ),
+                    models.PositiveIntegerField(default=0, help_text="Sort order for display"),
                 ),
                 (
                     "object_types",

@@ -26,7 +26,7 @@ ANNEX = dict(annex_ac_records("docs/design/screens/08-ml-evals.md"))
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: the 08 Tune-panel row `Generar datos sintéticos` (Tune ★) is marked `spec-only · gap` (folds into `POST /evals/suites/{id}/cases`)',
+    reason="spec-only · gap: the 08 Tune-panel row `Generar datos sintéticos` (Tune ★) is marked `spec-only · gap` (folds into `POST /evals/suites/{id}/cases`)",
 )
 def test_ac_08_901_the_tune_panel_renders_failing_cases_with():
     """AC-08-901 — verbatim obligation of ANNEX["AC-08-901"].
@@ -35,13 +35,14 @@ def test_ac_08_901_the_tune_panel_renders_failing_cases_with():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'Generar datos sintéticos' in concat_named('eval'), (
-        f"AC-08-901: the criterion surface must render 'Generar datos sintéticos' — it does not")
+    assert "Generar datos sintéticos" in concat_named("eval"), (
+        "AC-08-901: the criterion surface must render 'Generar datos sintéticos' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: the 08 Tune-panel row `Ejecutar tuning` (Tune ★) is marked `spec-only · gap` — the tuning-run surface folds into `POST /evals/suites/{id}/cases`',
+    reason="spec-only · gap: the 08 Tune-panel row `Ejecutar tuning` (Tune ★) is marked `spec-only · gap` — the tuning-run surface folds into `POST /evals/suites/{id}/cases`",
 )
 def test_ac_08_902_ejecutar_tuning_produces_a_new_eval_run():
     """AC-08-902 — verbatim obligation of ANNEX["AC-08-902"].
@@ -50,13 +51,14 @@ def test_ac_08_902_ejecutar_tuning_produces_a_new_eval_run():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'Ejecutar tuning' in concat_named('eval'), (
-        f"AC-08-902: the criterion surface must render 'Ejecutar tuning' — it does not")
+    assert "Ejecutar tuning" in concat_named("eval"), (
+        "AC-08-902: the criterion surface must render 'Ejecutar tuning' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: the 08 feedback row `Rate output 1–5` + `Convertir en caso de regresión` is marked `spec-only · gap`',
+    reason="spec-only · gap: the 08 feedback row `Rate output 1–5` + `Convertir en caso de regresión` is marked `spec-only · gap`",
 )
 def test_ac_08_904_stakeholder_feedback_renders_a_1_5_rating():
     """AC-08-904 — verbatim obligation of ANNEX["AC-08-904"].
@@ -65,15 +67,17 @@ def test_ac_08_904_stakeholder_feedback_renders_a_1_5_rating():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'Rate output' in concat_dashboard(), (
-        f"AC-08-904: the criterion surface must render 'Rate output' — it does not")
-    assert 'Convertir en caso de regresión' in concat_dashboard(), (
-        f"AC-08-904: the criterion surface must render 'Convertir en caso de regresión' — it does not")
+    assert "Rate output" in concat_dashboard(), (
+        "AC-08-904: the criterion surface must render 'Rate output' — it does not"
+    )
+    assert "Convertir en caso de regresión" in concat_dashboard(), (
+        "AC-08-904: the criterion surface must render 'Convertir en caso de regresión' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: the 08 Tune-panel row `Proponer ajuste` (Tune ★) is marked `spec-only · gap` — tuning proposals write no receipt because the surface does not exist',
+    reason="spec-only · gap: the 08 Tune-panel row `Proponer ajuste` (Tune ★) is marked `spec-only · gap` — tuning proposals write no receipt because the surface does not exist",
 )
 def test_ac_08_905_every_tuning_proposal_tuning_run_rating_and():
     """AC-08-905 — verbatim obligation of ANNEX["AC-08-905"].
@@ -82,13 +86,14 @@ def test_ac_08_905_every_tuning_proposal_tuning_run_rating_and():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'Proponer ajuste' in concat_dashboard(), (
-        f"AC-08-905: the criterion surface must render 'Proponer ajuste' — it does not")
+    assert "Proponer ajuste" in concat_dashboard(), (
+        "AC-08-905: the criterion surface must render 'Proponer ajuste' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M3 · PKG-Ax: the scorer dialog 7-built-ins listing + human-authored-parameter + no-invented-scorer-keys law is unproven (zero `7 built-ins` strings in the scorer/eval views, verified 2026-12-16)',
+    reason="not-implemented · milestone M3 · PKG-Ax: the scorer dialog 7-built-ins listing + human-authored-parameter + no-invented-scorer-keys law is unproven (zero `7 built-ins` strings in the scorer/eval views, verified 2026-12-16)",
 )
 def test_ac_08_906_the_scorer_dialog_lists_the_built_in():
     """AC-08-906 — verbatim obligation of ANNEX["AC-08-906"].
@@ -97,13 +102,14 @@ def test_ac_08_906_the_scorer_dialog_lists_the_built_in():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert '7 built-ins' in concat_named('eval', 'judge', 'scorer'), (
-        f"AC-08-906: the criterion surface must render '7 built-ins' — it does not")
+    assert "7 built-ins" in concat_named("eval", "judge", "scorer"), (
+        "AC-08-906: the criterion surface must render '7 built-ins' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: 08 §7 — compare+diff is tagged `spec-only` (no `/evals/runs/compare` endpoint exists)',
+    reason="spec-only · gap: 08 §7 — compare+diff is tagged `spec-only` (no `/evals/runs/compare` endpoint exists)",
 )
 def test_ac_08_908_compare_renders_the_pass_rate_delta_per():
     """AC-08-908 — verbatim obligation of ANNEX["AC-08-908"].
@@ -112,13 +118,14 @@ def test_ac_08_908_compare_renders_the_pass_rate_delta_per():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'pass-rate delta' in concat_dashboard(), (
-        f"AC-08-908: the criterion surface must render 'pass-rate delta' — it does not")
+    assert "pass-rate delta" in concat_dashboard(), (
+        "AC-08-908: the criterion surface must render 'pass-rate delta' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M3 · PKG-Ax: the case×evaluator matrix endpoint `GET /evals/runs/{id}/metrics` ships nowhere (zero `{id}/metrics` strings in `apps/`, verified 2026-12-16)',
+    reason="not-implemented · milestone M3 · PKG-Ax: the case×evaluator matrix endpoint `GET /evals/runs/{id}/metrics` ships nowhere (zero `{id}/metrics` strings in `apps/`, verified 2026-12-16)",
 )
 def test_ac_08_001_a_run_s_matrix_renders_exactly_get():
     """AC-08-001 — verbatim obligation of ANNEX["AC-08-001"].
@@ -127,13 +134,14 @@ def test_ac_08_001_a_run_s_matrix_renders_exactly_get():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert '{id}/metrics' in concat_apps(), (
-        f"AC-08-001: the criterion surface must render '{{id}}/metrics' — it does not")
+    assert "{id}/metrics" in concat_apps(), (
+        "AC-08-001: the criterion surface must render '{id}/metrics' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='spec-only · gap: 08 §7 — no `/evals/runs/compare` endpoint (compare+diff is a UI composition over two runs `/metrics` and is tagged `spec-only`)',
+    reason="spec-only · gap: 08 §7 — no `/evals/runs/compare` endpoint (compare+diff is a UI composition over two runs `/metrics` and is tagged `spec-only`)",
 )
 def test_ac_08_003_compare_diff_lists_regressions_first_shows_e():
     """AC-08-003 — verbatim obligation of ANNEX["AC-08-003"].
@@ -142,15 +150,17 @@ def test_ac_08_003_compare_diff_lists_regressions_first_shows_e():
 
     Disclosed gap — asserts the annex spec-only surface exists (it does not; the xfail reason quotes the annex own gap marker).
     """
-    assert 'expected-vs-actual' in concat_dashboard(), (
-        f"AC-08-003: the criterion surface must render 'expected-vs-actual' — it does not")
-    assert 'suite mutations' in concat_dashboard(), (
-        f"AC-08-003: the criterion surface must render 'suite mutations' — it does not")
+    assert "expected-vs-actual" in concat_dashboard(), (
+        "AC-08-003: the criterion surface must render 'expected-vs-actual' — it does not"
+    )
+    assert "suite mutations" in concat_dashboard(), (
+        "AC-08-003: the criterion surface must render 'suite mutations' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M3 · PKG-Ax: the cross-tenant denial/404 render is unproven on the eval surfaces (zero `404` strings in the eval views, verified 2026-12-16)',
+    reason="not-implemented · milestone M3 · PKG-Ax: the cross-tenant denial/404 render is unproven on the eval surfaces (zero `404` strings in the eval views, verified 2026-12-16)",
 )
 def test_ac_08_004_cross_tenant_suite_run_metric_access_renders():
     """AC-08-004 — verbatim obligation of ANNEX["AC-08-004"].
@@ -159,8 +169,10 @@ def test_ac_08_004_cross_tenant_suite_run_metric_access_renders():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert '404' in concat_named('eval'), (
-        f"AC-08-004: the criterion surface must render '404' — it does not")
+    assert "404" in concat_named("eval"), (
+        "AC-08-004: the criterion surface must render '404' — it does not"
+    )
+
 
 def test_ac_08_005_rollback_affordance_and_endpoint_ship():
     """AC-08-005 — verbatim obligation of ANNEX["AC-08-005"].
@@ -172,17 +184,16 @@ def test_ac_08_005_rollback_affordance_and_endpoint_ship():
     `pending-approval` gating render is the paired xfail node.
     """
     src = read_source("dashboard/src/views/view-models.ts")
-    assert "rollbackDeployment" in src, (
-        "AC-08-005: the rollback affordance must ship")
-    assert "/deployments/${endpointId}/rollback" in src, (
-        "AC-08-005: the rollback binding must ship")
+    assert "rollbackDeployment" in src, "AC-08-005: the rollback affordance must ship"
+    assert "/deployments/${endpointId}/rollback" in src, "AC-08-005: the rollback binding must ship"
     assert "/deployments/{deployment_id}/rollback" in concat_apps(), (
-        "AC-08-005: the rollback endpoint must ship")
+        "AC-08-005: the rollback endpoint must ship"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M3 · PKG-Ax: the `pending-approval` deployment gating render is absent — zero `pending-approval` strings in `view-models.ts` (the deployment surface; the only console hit is the scraper publish-queue message `scraper.templates.publishPending`, a different surface — probe narrowed 2026-12-16 22:3x); the rollback half ships (`view-models.ts:154-156` button + `apps/ml_platform/api_predict.py:144` `/deployments/{deployment_id}/rollback`)',
+    reason="not-implemented · milestone M3 · PKG-Ax: the `pending-approval` deployment gating render is absent — zero `pending-approval` strings in `view-models.ts` (the deployment surface; the only console hit is the scraper publish-queue message `scraper.templates.publishPending`, a different surface — probe narrowed 2026-12-16 22:3x); the rollback half ships (`view-models.ts:154-156` button + `apps/ml_platform/api_predict.py:144` `/deployments/{deployment_id}/rollback`)",
 )
 def test_ac_08_005_model_deployment_renders_pending_approval_un():
     """AC-08-005 — verbatim obligation of ANNEX["AC-08-005"].
@@ -191,13 +202,14 @@ def test_ac_08_005_model_deployment_renders_pending_approval_un():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'pending-approval' in read_source('dashboard/src/views/view-models.ts'), (
-        f"AC-08-005: the criterion surface must render 'pending-approval' — it does not")
+    assert "pending-approval" in read_source("dashboard/src/views/view-models.ts"), (
+        "AC-08-005: the criterion surface must render 'pending-approval' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M3 · PKG-Ax: the feature-statistics/online-lookup UI ships nowhere in `dashboard/src` (zero `/features/online` strings, verified 2026-12-16) — the lookup endpoint itself ships (`apps/features`)',
+    reason="not-implemented · milestone M3 · PKG-Ax: the feature-statistics/online-lookup UI ships nowhere in `dashboard/src` (zero `/features/online` strings, verified 2026-12-16) — the lookup endpoint itself ships (`apps/features`)",
 )
 def test_ac_08_006_feature_group_statistics_and_online_lookup_f():
     """AC-08-006 — verbatim obligation of ANNEX["AC-08-006"].
@@ -206,13 +218,14 @@ def test_ac_08_006_feature_group_statistics_and_online_lookup_f():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert '/features/online' in concat_dashboard(), (
-        f"AC-08-006: the criterion surface must render '/features/online' — it does not")
+    assert "/features/online" in concat_dashboard(), (
+        "AC-08-006: the criterion surface must render '/features/online' — it does not"
+    )
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason='not-implemented · milestone M3 · PKG-Ax: the trust-rating + failure-taxonomy render is absent (zero `trust rating`/`failure taxonomy` strings, verified 2026-12-16; 08 §7 — no scorecard/trust-rating/drift API)',
+    reason="not-implemented · milestone M3 · PKG-Ax: the trust-rating + failure-taxonomy render is absent (zero `trust rating`/`failure taxonomy` strings, verified 2026-12-16; 08 §7 — no scorecard/trust-rating/drift API)",
 )
 def test_ac_08_007_the_agent_scorecard_shows_per_agent_eval():
     """AC-08-007 — verbatim obligation of ANNEX["AC-08-007"].
@@ -221,8 +234,9 @@ def test_ac_08_007_the_agent_scorecard_shows_per_agent_eval():
 
     Milestone-deferred — asserts the criterion surface ships (it does not; the xfail reason names the owed milestone + the code fact).
     """
-    assert 'trust rating' in concat_dashboard(), (
-        f"AC-08-007: the criterion surface must render 'trust rating' — it does not")
-    assert 'failure taxonomy' in concat_dashboard(), (
-        f"AC-08-007: the criterion surface must render 'failure taxonomy' — it does not")
-
+    assert "trust rating" in concat_dashboard(), (
+        "AC-08-007: the criterion surface must render 'trust rating' — it does not"
+    )
+    assert "failure taxonomy" in concat_dashboard(), (
+        "AC-08-007: the criterion surface must render 'failure taxonomy' — it does not"
+    )

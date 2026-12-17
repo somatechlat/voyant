@@ -9,6 +9,7 @@ _VADER_AVAILABLE = False
 if NLTK_AVAILABLE:
     try:
         import nltk
+
         try:
             nltk.data.find("sentiment/vader_lexicon.zip")
             _VADER_AVAILABLE = True
@@ -21,9 +22,7 @@ if NLTK_AVAILABLE:
     except Exception:
         pass
 
-_skip_no_vader = pytest.mark.skipif(
-    not _VADER_AVAILABLE, reason="NLTK VADER lexicon not available"
-)
+_skip_no_vader = pytest.mark.skipif(not _VADER_AVAILABLE, reason="NLTK VADER lexicon not available")
 
 
 @pytest.fixture

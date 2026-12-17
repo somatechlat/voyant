@@ -60,9 +60,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "name",
-                    models.CharField(
-                        help_text="Pipeline name (unique per tenant)", max_length=255
-                    ),
+                    models.CharField(help_text="Pipeline name (unique per tenant)", max_length=255),
                 ),
                 (
                     "description",
@@ -131,9 +129,7 @@ class Migration(migrations.Migration):
                 "db_table": "voyant_pipeline",
                 "abstract": False,
                 "indexes": [
-                    models.Index(
-                        fields=["tenant_id", "status"], name="idx_pipe_tenant_status"
-                    ),
+                    models.Index(fields=["tenant_id", "status"], name="idx_pipe_tenant_status"),
                     models.Index(
                         fields=["tenant_id", "-created_at"],
                         name="idx_pipe_tenant_created",
@@ -243,9 +239,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "started_at",
-                    models.DateTimeField(
-                        blank=True, help_text="When execution started", null=True
-                    ),
+                    models.DateTimeField(blank=True, help_text="When execution started", null=True),
                 ),
                 (
                     "completed_at",
@@ -257,9 +251,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "logs",
-                    models.TextField(
-                        blank=True, default="", help_text="Aggregated execution logs"
-                    ),
+                    models.TextField(blank=True, default="", help_text="Aggregated execution logs"),
                 ),
                 (
                     "result_summary",
@@ -279,9 +271,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "steps_completed",
-                    models.PositiveIntegerField(
-                        default=0, help_text="Number of steps completed"
-                    ),
+                    models.PositiveIntegerField(default=0, help_text="Number of steps completed"),
                 ),
                 (
                     "steps_total",
@@ -482,20 +472,14 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="pipelinerun",
-            index=models.Index(
-                fields=["tenant_id", "status"], name="idx_run_tenant_status"
-            ),
+            index=models.Index(fields=["tenant_id", "status"], name="idx_run_tenant_status"),
         ),
         migrations.AddIndex(
             model_name="pipelinestep",
-            index=models.Index(
-                fields=["pipeline_id", "order"], name="idx_step_pipeline_order"
-            ),
+            index=models.Index(fields=["pipeline_id", "order"], name="idx_step_pipeline_order"),
         ),
         migrations.AddIndex(
             model_name="pipelinesteprun",
-            index=models.Index(
-                fields=["pipeline_run_id", "step_id"], name="idx_steprun_run_step"
-            ),
+            index=models.Index(fields=["pipeline_run_id", "step_id"], name="idx_steprun_run_step"),
         ),
     ]

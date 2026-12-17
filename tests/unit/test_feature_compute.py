@@ -107,8 +107,6 @@ class TestComputeFeature:
     def test_engine_errors_propagate_instead_of_empty_success(self, feature):
         client = MagicMock()
         client.execute.side_effect = RuntimeError("Trino down")
-        with patch(
-            "apps.features.services.get_trino_client", return_value=client
-        ):
+        with patch("apps.features.services.get_trino_client", return_value=client):
             with pytest.raises(RuntimeError):
                 FeatureComputeService.compute_feature(feature)

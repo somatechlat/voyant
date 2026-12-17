@@ -145,9 +145,9 @@ class TestDiscoveryRepo:
         assert results[0].name == "Payments API"
 
     def test_search_by_description(self, repo):
-        repo.register(ServiceDef(
-            name="Auth", base_url="https://auth.io", description="OAuth2 provider"
-        ))
+        repo.register(
+            ServiceDef(name="Auth", base_url="https://auth.io", description="OAuth2 provider")
+        )
         repo.register(ServiceDef(name="Other", base_url="https://other.io"))
         results = repo.search("oauth2")
         assert len(results) == 1
@@ -205,6 +205,7 @@ class TestGetDiscoveryRepo:
     def test_returns_same_instance(self):
         # Reset global singleton for test isolation
         import apps.discovery.lib.catalog as mod
+
         original = mod._repo
         mod._repo = None
         try:
@@ -217,6 +218,7 @@ class TestGetDiscoveryRepo:
 
     def test_returns_discovery_repo_type(self):
         import apps.discovery.lib.catalog as mod
+
         original = mod._repo
         mod._repo = None
         try:

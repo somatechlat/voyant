@@ -37,9 +37,7 @@ def _isolate_database() -> None:
     time — before django_db_setup creates any connection — and pushed into any
     connection wrapper that was already built.
     """
-    secrets_dir = (
-        Path(__file__).resolve().parents[2] / "infra" / "standalone" / "secrets"
-    )
+    secrets_dir = Path(__file__).resolve().parents[2] / "infra" / "standalone" / "secrets"
     password_file = secrets_dir / "postgres_password"
     password = password_file.read_text().strip() if password_file.is_file() else ""
 
@@ -69,6 +67,7 @@ _isolate_database()
 def _service_available(host: str, port: int, timeout: float = 1.0) -> bool:
     """Check if a TCP service is reachable."""
     import socket
+
     try:
         with socket.create_connection((host, port), timeout=timeout):
             return True

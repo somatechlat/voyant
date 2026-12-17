@@ -337,11 +337,7 @@ class TimeTravelService:
         safe_schema = _validate_identifier(schema)
         safe_table = _validate_identifier(table)
 
-        sql = (
-            f"SELECT *\n"
-            f"FROM {safe_schema}.\"{safe_table}$snapshots\"\n"
-            f"ORDER BY committed_at DESC"
-        )
+        sql = f'SELECT *\nFROM {safe_schema}."{safe_table}$snapshots"\nORDER BY committed_at DESC'
 
         result = self._trino.execute(sql, limit=200)
 
@@ -373,8 +369,7 @@ class TimeTravelService:
                     # listed (with an empty timestamp) but the corruption is
                     # reported loudly instead of silently swallowed.
                     logger.warning(
-                        "Unparseable committed_at %r in time-travel version "
-                        "summary: %s",
+                        "Unparseable committed_at %r in time-travel version summary: %s",
                         committed_at,
                         exc,
                     )
