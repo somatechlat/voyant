@@ -86,22 +86,24 @@ DEFERRED_REASON_PREFIX = "not-implemented · milestone"
 
 
 def preset_env() -> None:
-    """Set the transport env pytest-django needs before settings import."""
+    """Set the transport env pytest-django needs before settings import.
+
+    VOY-ARCH-LAW-00 (no fallbacks): missing CA material is a HARD failure —
+    the harness refuses to measure without peer verification. There is no TLS
+    downgrade path; a machine without the internal CA cannot certify anything.
+    """
     secrets_dir = ROOT / "infra" / "standalone" / "secrets"
     ca_cert = secrets_dir / "tls" / "ca" / "ca.crt"
-    if ca_cert.is_file():
-        os.environ["VOYANT_SECURITY_DATABASE_SSL_REQUIRE"] = "true"
-        os.environ["VOYANT_SECURITY_DATABASE_SSL_ROOT_CERT"] = str(ca_cert)
-    else:
-        # No CA material on this host: without this, settings import raises and
-        # nothing measures at all. Downgrade is explicit + logged (tests then
-        # fail honestly on connection/TLS errors rather than silently passing).
-        os.environ["VOYANT_SECURITY_DATABASE_SSL_REQUIRE"] = "false"
-        logger.warning(
-            "CA %s absent — VOYANT_SECURITY_DATABASE_SSL_REQUIRE=false so the "
-            "harness can boot; DB-backed nodes will fail honestly.",
+    if not ca_cert.is_file():
+        logger.error(
+            "FAIL-CLOSED (VOY-ARCH-LAW-00): CA %s absent — refusing to measure "
+            "without peer verification. Provision the internal CA; there is no "
+            "TLS downgrade path.",
             ca_cert,
         )
+        sys.exit(2)
+    os.environ["VOYANT_SECURITY_DATABASE_SSL_REQUIRE"] = "true"
+    os.environ["VOYANT_SECURITY_DATABASE_SSL_ROOT_CERT"] = str(ca_cert)
 
 
 # ---------------------------------------------------------------------------

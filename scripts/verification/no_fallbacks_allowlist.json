@@ -1,0 +1,8 @@
+[
+  {
+    "pattern": "swallow",
+    "file": "apps/versioning/runner.py",
+    "line": 156,
+    "reason": "Existence check where an unborn ref is a legitimate state (branch created but no commit yet): resolve_ref is called to prove the ref EXISTS, UnbornRefError proves exactly that — the ref itself is never invented here (documented at the site). A missing ref raises DatasetRefNotFound and fails the run. Lead-adjudicated 2026-12-17 under ARCH §7.1 honest-state keep-rows."
+  }
+]
