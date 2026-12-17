@@ -29,7 +29,7 @@ harness. **Out of scope:** the decided CUTs recorded in `research/leading-system
 | [R4] | `docs/design/mockups/index.html` (38 screens) | Approved-target UI |
 | [R5] | `docs/design/11-STACK-STANDARD.md` | Vue 3 + TypeScript + Tauri 2 |
 | [R6] | `docs/design/research/leading-systems-benchmark.md` | Palantir §8 · Databricks §2.1/§2.1a · Octoparse §1 |
-| [R7] | `apps/core/api.py` + test harness | Live spine: 505 endpoints · 3,583 tests (measured) |
+| [R7] | `apps/core/api.py` + test harness | Live spine: 507 endpoints · 4,150 tests (measured) |
 | [R8] | ISO/IEC/IEEE 29148 · WCAG 2.2 AA · LOPDP/GDPR | Requirements quality · a11y · DSR clocks |
 
 ## 3. Definitions
@@ -128,7 +128,7 @@ Everything not connected sideways (D · A · W · O · X · V1…V6) is **parall
 
 ## 8. Verification & validation (V&V)
 
-- **PLAN-VV-01** Every AC in [R3] shall exist as an automated test (extend the 3,583-test harness).
+- **PLAN-VV-01** Every AC in [R3] shall exist as an automated test (extend the 4,150-test harness).
 - **PLAN-VV-02** Each screen shall pass: dual-lane parity · REJECT-SELF denial · fail-closed
   degradation · undo=inverse-receipt · tenant-binding 403 · string sweep (D-02) · WCAG 2.2 AA.
 - **PLAN-VV-03** UI↔spec button parity shall be checked mechanically against each spec §4.

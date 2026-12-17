@@ -62,7 +62,7 @@ ADR-004. It is NOT the standard for new work; the Vue 3 console in `docs/design/
 
 | Layer | Tool | Obligation |
 |---|---|---|
-| Backend unit/integration | pytest (3,583 test functions today; live count = CI) | every AC = ≥1 automated test |
+| Backend unit/integration | pytest (4,150 test functions today; live count = CI) | every AC = ≥1 automated test |
 | Frontend unit | Vitest + Vue Test Utils | every component state in the screen spec = test |
 | E2E | Playwright (`dashboard/e2e` pattern → Vue app `e2e/`) | every HITL gate exercised end-to-end |
 | Doc truth | `scripts/verification/check_doc_truth.py` + `verify_doc_counts.py` | every numeric doc claim measured against code |
@@ -166,7 +166,7 @@ module → test file.
 |---|---|---|
 | Doc truth | `python scripts/verification/check_doc_truth.py` | every numeric claim = measured code |
 | Doc counts | `python scripts/verification/verify_doc_counts.py` | pinned snapshot counts still true |
-| Test suite | pytest (Docker stack) | 3,583+ functions green; AC coverage grows with every feature |
+| Test suite | pytest (Docker stack) | 4,150+ functions green; AC coverage grows with every feature |
 | Frontend | vitest + playwright | component states + HITL gates |
 | Doc gates | ID · sections · ≤650 lines · hex · mermaid sweeps | ISO hygiene of every spec |
 
