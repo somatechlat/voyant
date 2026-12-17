@@ -189,11 +189,15 @@ Tenant: all sources/jobs are tenant-scoped through the JWT↔`X-Tenant-ID` bindi
 **Benchmark (Databricks-class)** — `research/leading-systems-benchmark.md`: §2.2 peer capability
 class "Ingestion connectors, job runs" (Databricks Lakeflow-class) → status **`partial`** with honesty
 note "verified feeds only" — every job/history row must trace to an endpoint in §9 (no synthesized
-runs); §2.1 register rows: "Lakeflow Jobs + Table Update Triggers" → **MISSING** (scheduler
-storage-only — schedule rows here are **summaries + deep link to `19`**, the sole gap authority and
-`ScrapeSchedule` semantics owner (O-23); the SAME gap string as `19` is displayed verbatim:
-`spec-only · gap: scheduler not implemented (storage-only)`, next-fire `—` — no affordance here may
-imply a cron fires and there is **no second writer on `ScrapeSchedule`**), "System tables (audit ·
+runs); §2.1 register rows: "Lakeflow Jobs + Table Update Triggers" → **MISSING** (the benchmark's
+job-scheduling class — table-update triggers + a jobs scheduler UI — is unimplemented; schedule rows
+here are **summaries + deep link to `19`**, the sole scheduler authority and `ScrapeSchedule`
+semantics owner (O-23); the SAME scheduler label as `19` is displayed verbatim: `implemented ·
+in-repo runner (SchedulerRunner.tick · exactly-once via ScheduleFiring unique slot)` (FLIP
+2026-12-17, PKG-W1; pre-fix record (kept): `spec-only · gap: scheduler not implemented
+(storage-only)` — pre-W1 law, superseded); next-fire renders `—` until a human enable decision and
+the wire `next_fire_utc` afterwards (AC-19-015) and there is **no second writer on
+`ScrapeSchedule`**), "System tables (audit ·
 billing · lineage)" → `partial` (History tab is receipts-backed but not SQL-queryable). **Where we
 exceed:** human-only credential binding is the agentic inversion neither benchmark expresses — the
 agent drafts the connector and *a human holds its secrets* (§4 exceed matrix "Agent drafts → human

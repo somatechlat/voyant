@@ -63,11 +63,14 @@ write the same receipts (`audit_id`, per-step events, before/after, undo handle)
 ledger (screen 15). VOY-UIUX-D-02 (LLM-agnostic law) applies: the agent's plan provenance is labeled
 (`agent-drafted` vs `human-authored`), never a model name; any LLM-dependent step label reads
 "LLM (configurable, System Settings)" (`18`). Schedule-related surfaces are additionally labeled
-`spec-only · gap: scheduler not implemented (storage-only)` — see §10; **no affordance anywhere may
-imply a cron fires** (T-03). **O-23 — this screen is the sole scheduler authority of record:** 02/05/
-27/06e render schedule summaries only and quote the same canonical gap string; the firing target is
-Kestra-backed (adoption decision, §10), with trigger-enable a human approval item and flows created
-`disabled: true`.
+`implemented · in-repo runner (SchedulerRunner.tick · exactly-once via ScheduleFiring unique slot)`
+(FLIP 2026-12-17, PKG-W1; pre-fix record (kept): `spec-only · gap: scheduler not implemented
+(storage-only)` — pre-W1 law, superseded) — see §10; **no affordance anywhere may claim a firing
+without a human enable decision** (T-03 · AC-19-015). **O-23 — this screen is the sole scheduler
+authority of record:** 02/06e render ScrapeSchedule summaries only and quote the same canonical
+scheduler label; 05/27 schedule rows carry the pipeline gap (`PIPELINE_SCHEDULER_GAP` — not wired to
+the runner); the firing target is Kestra-backed (adoption decision, §10), with trigger-enable a
+human approval item and flows created `disabled: true`.
 
 ### 1.2 Requirement register (shall)
 
@@ -158,7 +161,7 @@ change · permission · receipt written · undo behavior.
 | `New workflow` | `playlist_add` | enabled Admin/Operator; hidden (never disabled) Analyst/Viewer; disabled in `degraded` | Opens the New-workflow form (§5) over a blank DAG; on save a draft workflow v1 exists as `pending-approval` if agent-drafted, or `draft` if human-authored | `write:workflows` | `workflow.created` (+ `audit_id`) | `Undo = delete draft` (new receipt) |
 | `Validate DAG` | `task_alt` | enabled when a workflow/DAG is selected; disabled with no selection | Runs structural validation (§5 rules); result panel lists pass/fail per rule; a failing DAG cannot be published or run (fail-closed gate, parity `06 §5`) | `read:workflows` + `write:workflows` for save | `workflow.validated` (verdict + rule list) | read-only — no undo needed |
 | `Run now` | `play_arrow` | enabled for published workflows on Operator+; disabled while a run of the same workflow is `RETRY` (unless forced); hidden for Viewer | Starts a manual run (`trigger: manual`); row appears in runs table as `QUEUED`→`SUCCESS`/`RETRY`/`FAILED`; optimistic row never shows a final status before the service verdict (N-02) | `write:runs` | `run.triggered` + per-step events | `Undo = kill run` (new receipt) |
-| `Schedules` | `schedule` | enabled (opens the surface); firing toggles inside are `spec-only · gap` | Opens the Schedules list/form (§5) over `live` CRUD storage; the surface carries the standing gap label `spec-only · gap: scheduler not implemented (storage-only)` and next-fire renders `—`; trigger-enable is a human approval item (flows created `disabled: true`, VOY-19-013) | `read:schedules`, `write:schedules` for drafts | `schedule.drafted` / `schedule.stored` | `undo = delete schedule` (new receipt; parity mock transcript) |
+| `Schedules` | `schedule` | enabled (opens the surface); the enable control is approval-gated (AC-19-015 — never an instant enable) | Opens the Schedules list/form (§5) over `live` CRUD storage; the surface carries the canonical scheduler label `implemented · in-repo runner (SchedulerRunner.tick · exactly-once via ScheduleFiring unique slot)` (FLIP 2026-12-17) and next-fire renders the wire `next_fire_utc` after a human enable decision, `—` until then (AC-19-015); trigger-enable is a human approval item (flows created `disabled: true`, VOY-19-013) | `read:schedules`, `write:schedules` for drafts | `schedule.drafted` / `schedule.stored` | `undo = delete schedule` (new receipt; parity mock transcript) |
 | `SLA policies` | `notifications_active` | enabled Admin/Operator | Opens the SLA policy form (§5); applying a policy writes before/after and posts breach alerts to the shared inbox when a run exceeds the threshold | `write:policies` | `sla_policy.applied` | `Undo = restore previous policy` (new receipt) |
 | sheet collapse | `keyboard_arrow_down` | always enabled | Collapses the tool-sheet to its handle; state persists per user session | any | none | n/a |
 
@@ -331,12 +334,19 @@ under `/v1/`):
 | Run execution engine, SLA policy API, cost-attribution API, cron parser | — | **`[unverified] · pinned at implementation`** — no verified route exists | `Run now`, SLA apply, inspector cost, cron validation |
 
 **Gap register (honest, per inventory 2026-12-15 + adoption decision 2026-12-16):**
-- **Scheduler not implemented (storage-only):** `ScrapeSchedule` + full CRUD are `live`, but **no
-  scheduler parses cron or fires jobs** — dead config (06e §10). Real firing today is **API/CI**.
-  Every schedule/firing affordance on this screen is `spec-only · gap: scheduler not implemented
+- **Scheduler — W1 CLOSED (2026-12-16/17; pre-fix record kept):** `ScrapeSchedule` + full CRUD are
+  `live` and the in-repo scheduler (`apps/scraper/scheduler/` — `SchedulerRunner.tick`, Vixie cron
+  parser, exactly-once via `ScheduleFiring` unique slot) parses cron and fires jobs for real once a
+  human enable decision is applied (AC-19-015). Pre-fix record (kept, inventory 2026-12-15): "no
+  scheduler parses cron or fires jobs — dead config (06e §10); real firing today is **API/CI**;
+  every schedule/firing affordance on this screen is `spec-only · gap: scheduler not implemented
   (storage-only)` — the canonical gap string, quoted verbatim by 02/05/27/06e (O-23: this screen is
   the **sole scheduler authority** of record; those screens show summaries only); next-fire renders
-  `—`; the gap note (region G) is standing until the gap closes.
+  `—`; the gap note (region G) is standing until the gap closes" — **superseded** by the FLIP
+  2026-12-17: the canonical scheduler label is `implemented · in-repo runner (SchedulerRunner.tick ·
+  exactly-once via ScheduleFiring unique slot)`, quoted verbatim by 02/06e summaries (05/27 keep the
+  pipeline gap — their schedules are not wired to the runner); the Kestra adapter remains design
+  intent (`target: Kestra via PKG-W1 adapter (not shipped)`).
 - **Kestra-backed target (adoption decision; `research/competitive/vendor/kestra-adoption-study.md`
   PKG-W1):** firing will be realized by the `kestra-adapter` (REST adapter + receipt bridge +
   trigger-sync from `ScrapeSchedule`) — the adapter itself is `spec-only · gap` until shipped. The

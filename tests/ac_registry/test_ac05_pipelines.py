@@ -7,8 +7,9 @@ tables (column 2) and are outside the registry's doc-truth parser.
 Both registrable ACs describe forward surfaces (the proposal object and the
 declarative canvas⇄YAML round-trip have no backend — 05 gaps register), so they are
 ``spec-only · gap``. AC-05-907 carries one live sub-law that IS implemented: graph-level
-run policies (the schedule) render once at graph level as the canonical scheduler gap,
-never a fabricated firing.
+run policies (the schedule) render once at graph level as the pipeline scheduler gap
+(``PIPELINE_SCHEDULER_GAP`` — 05's ``Pipeline.schedule`` is not wired to the in-repo
+runner, ``ScrapeSchedule``-only), never a fabricated firing.
 """
 
 from __future__ import annotations
@@ -56,15 +57,23 @@ def test_ac_05_907_canvas_yaml_round_trips_without_divergence() -> None:
 
 
 def test_ac_05_907_run_policies_render_once_at_graph_level_as_scheduler_gap() -> None:
-    """AC-05-907 (live sub-law): graph-level run policies render once at graph level as the canonical
-    scheduler gap — never a fabricated firing and never silently re-declared per step."""
-    # The canonical storage-only scheduler gap is declared exactly once in dataops-api.
+    """AC-05-907 (live sub-law): graph-level run policies render once at graph level as the schedule
+    gap — never a fabricated firing and never silently re-declared per step. The 05 schedule column
+    is ``Pipeline.schedule`` — NOT wired to the in-repo runner (``ScrapeSchedule``-only; FLIP lead
+    ruling 2026-12-17) — so it carries the pipeline gap, never the implemented-runner claim (T-03)."""
+    # The canonical scrape scheduler label is declared exactly once in dataops-api
+    # (W1 flip wording; the pre-fix record lives in the constant's comment).
+    assert DATAOPS.count("export const SCHEDULER_GAP =") == 1
     assert (
-        DATAOPS.count("SCHEDULER_GAP = 'spec-only · gap: scheduler not implemented (storage-only)'")
-        == 1
+        "implemented · in-repo runner (SchedulerRunner.tick · exactly-once via ScheduleFiring unique slot)"
+        in DATAOPS
     )
+    # Pipeline/embedding schedules keep their own honest gap — declared exactly once.
+    assert DATAOPS.count("export const PIPELINE_SCHEDULER_GAP =") == 1
+    assert "pipeline schedules not wired to the in-repo runner (ScrapeSchedule-only)" in DATAOPS
     assert "SCHEDULER_CLAUSE" in DATAOPS and "trigger-enable = approval item" in DATAOPS
     # The 05 screen renders the schedule gap at graph level (the pipeline schedule column),
-    # once per row — not per step.
+    # once per row — not per step, and only the pipeline gap (never the implemented-runner claim).
     assert "data-scheduler-gap" in VIEW_PIPELINES
-    assert "SCHEDULER_GAP" in VIEW_PIPELINES
+    assert "PIPELINE_SCHEDULER_GAP" in VIEW_PIPELINES
+    assert "SCHEDULER_GAP" not in VIEW_PIPELINES.replace("PIPELINE_SCHEDULER_GAP", "")

@@ -1,7 +1,7 @@
 import { LitElement, html, nothing, svg } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { api } from '../lib/api';
-import { GAP_MARKER, SCHEDULER_CLAUSE, SCHEDULER_GAP, SCHEDULER_NEXT_FIRE } from '../lib/dataops-api';
+import { GAP_MARKER, PIPELINE_SCHEDULER_GAP, SCHEDULER_CLAUSE, pipelineSchedulerGapRow } from '../lib/dataops-api';
 import '../components/saas-sidebar';
 
 import type { Pipeline } from './view-pipelines-types';
@@ -62,8 +62,8 @@ export class ViewPipelines extends ViewPipelinesBase {
                         <input type="text" class="w-full px-3 py-2 text-sm border border-line rounded-lg font-mono"
                             placeholder="0 */6 * * *" .value=${this.createSchedule}
                             @input=${(e: Event) => { this.createSchedule = (e.target as HTMLInputElement).value; }} />
-                        <div class="mt-1 text-xs text-warning" data-scheduler-gap="${SCHEDULER_GAP}">
-                            ${SCHEDULER_GAP} · next fire ${SCHEDULER_NEXT_FIRE} · ${SCHEDULER_CLAUSE}
+                        <div class="mt-1 text-xs text-warning" data-scheduler-gap="${PIPELINE_SCHEDULER_GAP}">
+                            ${pipelineSchedulerGapRow()}
                         </div>
                     </div>
                 </div>
@@ -98,9 +98,9 @@ export class ViewPipelines extends ViewPipelinesBase {
                                 ${p.description ? html`<div class="text-xs text-ink-2">${p.description}</div>` : nothing}
                             </td>
                             <td class="px-4 py-3">${this.statusBadge(p.status)}</td>
-                            <td class="px-4 py-3 font-mono text-xs" data-scheduler-gap="${SCHEDULER_GAP}">
+                            <td class="px-4 py-3 font-mono text-xs" data-scheduler-gap="${PIPELINE_SCHEDULER_GAP}">
                                 ${p.schedule || 'Manual'}
-                                <span class="ml-1 text-warning" data-marker="${GAP_MARKER}" title="${SCHEDULER_GAP} · ${SCHEDULER_CLAUSE}">(${GAP_MARKER})</span>
+                                <span class="ml-1 text-warning" data-marker="${GAP_MARKER}" title="${PIPELINE_SCHEDULER_GAP} · ${SCHEDULER_CLAUSE}">(${GAP_MARKER})</span>
                             </td>
                             <td class="px-4 py-3 text-xs">${p.step_count} steps</td>
                             <td class="px-4 py-3 text-xs text-ink-2">v${p.version}</td>

@@ -47,12 +47,15 @@ drafts hub quick-start configs, run configs and schedule drafts within grants an
 human's needs-you item; the human runs, decides and administers stealth assets (never the agent).
 
 **Scheduler seam (O-23 — normative):** screen `19` is the **sole scheduler authority**; the
-Schedules tab is a summary + deep link only. Every schedule surface in this suite carries the
-canonical gap string — `spec-only · gap: scheduler not implemented (storage-only)` — identical to
-`19`'s string (owner-defined), plus the standard clause `target: Kestra via PKG-W1 adapter
+Schedules tab is a summary + deep link only. Every ScrapeSchedule-backed schedule surface in this
+suite carries the canonical scheduler label — `implemented · in-repo runner (SchedulerRunner.tick ·
+exactly-once via ScheduleFiring unique slot)` (FLIP 2026-12-17, PKG-W1; pre-fix record (kept):
+`spec-only · gap: scheduler not implemented (storage-only)` — pre-W1 law, superseded) — identical
+to `19`'s string (owner-defined), plus the standard clause `target: Kestra via PKG-W1 adapter
 (not shipped) · flows created disabled: true · trigger-enable = approval item` until the PKG-W1
-adapter ships; next-fire renders `—` and no affordance may imply a
-cron fires. Trigger-enable is an **approval item** (14, J4): agents may only create flows
+adapter ships. Next-fire renders `—` until a human enable decision is applied and the wire
+`next_fire_utc` afterwards (AC-19-015 — no firing claim without a decision; SR-08 never fabricates
+a time). Trigger-enable is an **approval item** (14, J4): agents may only create flows
 `disabled: true`.
 
 ### 1.2 Requirement register (shall) — re-homed `06A`/`06E` requirements (P-01/P-02)
@@ -267,11 +270,12 @@ Tenant rule: every route is tenant-scoped (`X-Tenant-ID` bound to JWT; mismatch 
 definitions (`templates/definitions_*.py`) are **never seeded** — the DB gallery is empty on a fresh
 install (design target = curated gallery + EC bundle); (b) `ScrapeWorkflow` executes only navigate
 URL(s) + selectors — click/scroll/pagination steps are stored but **not executed**; (c) `ScrapeSchedule`
-cron fields + `/v2/schedules` CRUD exist but **no scheduler fires them** (storage-only; unattended
-approval gates (J4) designed for when the scheduler lands) — **O-23 update (2026-12-16):** scheduler
-is **Kestra-backed per the adoption decision**; canonical gap string (identical to `19`):
-`spec-only · gap: scheduler not implemented (storage-only)` + standard clause `target: Kestra via
-PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable = approval item`;
+cron fields + `/v2/schedules` CRUD are `live` and the in-repo scheduler (`SchedulerRunner.tick`, W1)
+fires them after a human enable decision (AC-19-015); unattended approval gates (J4) stay
+designed-forward until the Kestra adapter lands — **O-23 update (2026-12-17):** the canonical
+scheduler label (identical to `19`): `implemented · in-repo runner (SchedulerRunner.tick ·
+exactly-once via ScheduleFiring unique slot)` (FLIP; pre-fix record kept at `06 §1.1`) + standard
+clause `target: Kestra via PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable = approval item`;
 (d) stealth is real **only** in Octopus
 ARM-2/3 (playwright-stealth · curl-cffi · camoufox) — `ProxyManager` + `BrowserFingerprint` are
 implemented but **unwired** in fetch paths, and **CAPTCHA solving does not exist** (deliberately

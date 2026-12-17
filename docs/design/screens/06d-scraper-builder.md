@@ -187,8 +187,9 @@ embeds it, no second run form exists. The **template catalog + publish** semanti
 goes through 06b's publish flow (`Use template → 06b` is the suite's one catalog entry). **Data
 exports** route through `21`'s export contract + the `06` Runs evidence surface (O-31) — workflow
 JSON export above is an authoring artifact, not a data export. **Schedules** are not authored here;
-screen `19` is the sole scheduler authority (O-23) with the shared gap string:
-`spec-only · gap: scheduler not implemented (storage-only)` + standard clause `target: Kestra via
+screen `19` is the sole scheduler authority (O-23) with the shared scheduler label:
+`implemented · in-repo runner (SchedulerRunner.tick · exactly-once via ScheduleFiring unique slot)`
+(FLIP 2026-12-17, PKG-W1; pre-fix record kept at `06 §1.1`) + standard clause `target: Kestra via
 PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable = approval item`.
 
 ## 6. State matrix (all nine states per `09 §8` + flow states)

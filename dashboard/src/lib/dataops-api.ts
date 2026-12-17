@@ -90,14 +90,31 @@ export const DATAOPS_ENDPOINTS = {
 export const GAP_MARKER = 'spec-only · gap';
 
 /**
- * Canonical scheduler gap (lead ruling; 02 § and 05 §). Rendered verbatim
- * wherever a schedule could imply firing. `ScrapeSchedule` has exactly one
- * writer (screen 19); no affordance here may imply a job will fire.
+ * Canonical scheduler label (O-23 one string, screen 19 owner; FLIP — lead
+ * ruling 2026-12-17). W1's in-repo runner fires `ScrapeSchedule` for real;
+ * pre-fix record (kept): `spec-only · gap: scheduler not implemented
+ * (storage-only)` — pre-W1 law, superseded. Rendered verbatim on
+ * ScrapeSchedule-backed schedule surfaces (02 summaries · 06 · 19).
+ * `ScrapeSchedule` still has exactly one writer (screen 19) and nothing fires
+ * without a human enable decision (AC-19-015).
  */
-export const SCHEDULER_GAP = 'spec-only · gap: scheduler not implemented (storage-only)';
+export const SCHEDULER_GAP =
+    'implemented · in-repo runner (SchedulerRunner.tick · exactly-once via ScheduleFiring unique slot)';
+
+/**
+ * Pipeline/embedding schedules (05 `Pipeline.schedule`, 27) are NOT wired to
+ * the runner (`ScrapeSchedule`-only): they keep an honest gap — T-03, no
+ * affordance may imply a cron fires.
+ */
+export const PIPELINE_SCHEDULER_GAP =
+    'spec-only · gap: pipeline schedules not wired to the in-repo runner (ScrapeSchedule-only)';
 export const SCHEDULER_CLAUSE =
     'target: Kestra via PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable = approval item';
-/** Next-fire is always unknown while the scheduler is storage-only. */
+/**
+ * Fail-closed next-fire default: `—` until a human enable decision is applied
+ * (AC-19-015). Granted schedules render the wire `next_fire_utc` — never a
+ * fabricated time (SR-08).
+ */
 export const SCHEDULER_NEXT_FIRE = '—';
 
 /**
@@ -155,11 +172,11 @@ export function freshnessRow(input: {
 }
 
 /**
- * The scheduler gap line, verbatim. Used in 02 (job/connector schedule) and 05
- * (graph run policy) wherever a schedule could imply a future firing.
+ * The pipeline-schedule gap line, verbatim (05 graph schedule column).
+ * Composed from `PIPELINE_SCHEDULER_GAP` — pipeline crons never fire (T-03).
  */
-export function schedulerGapRow(): string {
-    return `${SCHEDULER_GAP} · next fire ${SCHEDULER_NEXT_FIRE} · ${SCHEDULER_CLAUSE}`;
+export function pipelineSchedulerGapRow(): string {
+    return `${PIPELINE_SCHEDULER_GAP} · next fire ${SCHEDULER_NEXT_FIRE} · ${SCHEDULER_CLAUSE}`;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
