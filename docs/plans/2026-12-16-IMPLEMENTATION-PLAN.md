@@ -55,6 +55,19 @@ harness. **Out of scope:** the decided CUTs recorded in `research/leading-system
 - **PLAN-GOV-07** Work shall respect A2A claims (`docs/plans/a2a/CLAIMS.md`) and log commits in
   `docs/plans/a2a/LEDGER.md` (append-only).
 - **PLAN-GOV-08** Commits shall carry zero AI attribution; author identity = the project owner.
+- **PLAN-GOV-09 (VOY-ARCH-LAW-00 — no fallbacks, whole project):** no fakes, no bypasses, no
+  fallbacks — only real code; when something does not work it FAILS loudly, receipted,
+  fail-closed. Exactly ONE production path per concern; a second path that lets work continue when
+  the real path failed is a defect, not resilience. Honest empty states (`spec-only · gap` · `—` ·
+  `unavailable` · `unknown ≠ 0`) and bounded receipted `RetryPolicy` are NOT fallbacks and stay.
+  Enforced by `scripts/verification/verify_no_fallbacks.py` (CI gate beside the dep-pin gate) and
+  the removal worklist (wave P0). Full law + seam failure semantics + engine map:
+  `docs/architecture/2026-12-16-SYSTEM-ARCHITECTURE.md` §7.
+- **PLAN-GOV-10 (single engine per concern):** Kafka = event backbone · Kestra (adopted, improved
+  via upstreamable SPI plugins) = ALL job execution once W2 ships · Temporal = durable code
+  workflows · our code = law + product. No workload runs on two engines; engine absorption is an
+  atomic flip with the superseded dispatch path deleted in the same commit (never kept as a
+  fallback).
 
 ## 5. Work breakdown structure (WBS)
 
@@ -192,6 +205,26 @@ Everything not connected sideways (D · A · W · O · X · V1…V6) is **parall
 | M6 | not started | — |
 | M7 | not started | — |
 
+### Wave P0 — no-fallback removal (VOY-ARCH-LAW-00 enforcement · 2026-12-17)
+
+Enumeral of every known law-class violation to REMOVE (each removal ships a test asserting the
+failure now FAILS; honest states per ARCH §7.1 keep-rows are out of scope):
+
+| # | Violation | Location | Fix |
+|---|---|---|---|
+| P0-1 | `default_tenant_id` fallback (shared-tenant escape) | `apps/.../storage_activities.py:60` | REMOVE — tenant required, request refused without `X-Tenant-ID` |
+| P0-2 | `ScrapeTemplate.tenant_id` default `"system"` | `apps/scraper/...` model | REMOVE the default — tenant is required |
+| P0-3 | `execute_sql` non-strict tenant path | SQL surface | harden to `sql/api.py::_require_tenant_id` fail-closed pattern |
+| P0-4 | TLS run-command fallback (`VOYANT_SECURITY_DATABASE_SSL_REQUIRE=false`) | test/run invocations + docs | DELETE — TLS or the run fails |
+| P0-5 | `AgentSkill.name` global-unique collision auto-handling | `apps/` | collision = explicit error, never auto-suffix/rename |
+| P0-6 | malformed-UUID `or`-chain lookup defaults | API layers | strict 400 refusal shape everywhere |
+| P0-7 | pattern-class sweep: `except: pass` · `or "default"` · `or "system"` · swallowed returns · `continue_on_error` · dev-mode branches · `fallback` identifiers | `apps/` · `voyant_project/` · `dashboard/src/` | remove or convert to fail-closed; document any honest-state exemption in the gate allowlist |
+| P0-8 | `verify_no_fallbacks.py` gate + CI wiring beside `verify_deps_pins.py` | `scripts/verification/` | NEW — permanent enforcement |
+
+Scope rule: a code path that reports honest emptiness (`spec-only · gap`, `—`, `unavailable`,
+`unknown ≠ 0`, empty galleries) or performs a bounded receipted `RetryPolicy` retry is NOT in
+scope. Lead audits every removal (test evidence) before push.
+
 Changelog: 2026-12-16 · v1 · plan created (basis: 38 mockups + 39 specs + [R3] ~500 ACs ·
 [3] commits: `2779e7c`, `08c9878`, `13b0a72`).
 2026-12-16 · v2 · milestone boundary M0–M3 + W1 marked done per PLAN-CC-03 (working tree —
@@ -203,3 +236,9 @@ pending regen · 99 `spec-only · gap` · 33 `not-implemented · milestone`).
 232 xfailed / 0 failed** · scheduler-string FLIP + two-string honesty split `bb53283`
 (`SCHEDULER_GAP` implemented wording · `PIPELINE_SCHEDULER_GAP` for 05/27 — the W1 runner
 fires `ScrapeSchedule` only) · matrix `--write`×2 + `--gate` queued next.
+2026-12-17 · v4 · **VOY-ARCH-LAW-00 (PLAN-GOV-09/10) — the no-fallback law** adopted project-wide
+(no fakes · no bypasses · no fallbacks — fail closed and loud; single production path per concern;
+honest emptiness + bounded receipted retries excepted) · W2 **PKG-Kestra-adapter** shaped as
+improve-not-wrap (Kestra SPI plugins `voyant.receipt`/`voyant.approve`/`voyant.cost`/Vault-scoped
+secrets · `ScheduleFiring`-as-lock · runner absorption with no fallback) · wave P0 removal worklist
+(P0-1…P0-8) registered above — full law in `docs/architecture/2026-12-16-SYSTEM-ARCHITECTURE.md` §7.

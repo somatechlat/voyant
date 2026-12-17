@@ -206,8 +206,77 @@ criteria in `docs/plans/2026-12-16-IMPLEMENTATION-PLAN.md` and the features-in-c
 | Model-brand surfaces | LLM configurable in System Settings (D-02) | platform law |
 | Fake/placeholder code | no stubs, no TODOs — `spec-only · gap` markers only | RULES §5/§6 |
 
-## 7. Changelog
+## 7. VOY-ARCH-LAW-00 — the no-fallback law (normative, whole project)
+
+**Law.** No fakes. No bypasses. No fallbacks. Only real code. When something does not work it
+FAILS — loudly, receipted, fail-closed. Every concern has exactly ONE production path; a second
+path that lets work continue when the real path failed is a defect, not resilience. Stated at
+project start; re-affirmed 2026-12-17 as architecture law.
+
+### 7.1 Definitions (nothing honest is removed, nothing dishonest survives)
+
+| Class | Verdict | Examples |
+|---|---|---|
+| Fallback — a second path masking the first one's failure | **FORBIDDEN · delete** | `or "default"` tenant · `default_tenant_id` helper · shared/system-tenant escape · dev-mode engine · reroute to another engine · silent `except: pass` · degraded mode |
+| Bypass — skipping the law to make it work | **FORBIDDEN · delete** | schedule created enabled without the approval item · write without `X-Tenant-ID` · receipt-less mutation · seeded fabricated data |
+| Fake — invented values presented as real | **FORBIDDEN · delete** | fabricated metrics/counts · mock data in production paths · placeholder code pretending to be an engine |
+| Honest empty / fail-closed refusal | **REQUIRED · keep** | `spec-only · gap` · `—` / `unavailable` / `unknown ≠ 0` (SR-08) · 400/403 refusal with named reason · empty gallery (06b law) |
+| Contractual retry — bounded, receipted, same path | **ALLOWED · keep** | `RetryPolicy` fixed bounds + receipts; never a silent engine or tenant switch |
+
+One line: honest emptiness reports the truth; a fallback hides a failure.
+
+### 7.2 Seam failure semantics (single path per seam)
+
+| Seam | Failure | Behavior |
+|---|---|---|
+| Boot — DB/TLS/SECRET_KEY/secrets | missing or invalid | service refuses to boot; no defaults, no auto-generated keys |
+| Tenant resolution | missing or invalid `X-Tenant-ID` | request refused with a named reason; no default or shared tenant |
+| Kestra execution | engine unreachable or flow error | the job FAILS receipted; no reroute to any other engine — an outage is reported, never masked |
+| Temporal activity | retries exhausted | terminal failure + receipt; no shadow re-execution |
+| Kafka publish | broker unreachable | producer error surfaces; no silent DB staging |
+| Approval gate (enable/deploy/train/release) | no human grant or self-decision | denial receipt (REJECT-SELF); nothing proceeds |
+| Scraper target | selector or HTTP failure | failed run + receipt; no fabricated rows, no partial-success claims |
+
+### 7.3 Engine map — one job per engine, zero overlap
+
+| Engine | Owns | Never owns |
+|---|---|---|
+| Kafka (+Flink, CDC, MQTT) | event backbone — what happened; Kestra triggers consume its topics | orchestration · governance |
+| Kestra (adopted Apache-2.0, improved by us) | ALL job execution — 05 pipelines · 19 flows · 10 streaming jobs · 20 dispatch · 22 scans · verticals' scheduled jobs · scrape-schedule firing | receipts · approvals · tenancy · secrets of record · screens |
+| Temporal (live: 18 workflows / 63 activities) | durable code workflows — agent sessions · deep research · HITL sagas | user-authored data jobs |
+| Our code | the law + the product — receipts ledger · REJECT-SELF · `X-Tenant-ID` binding · Vault · cost attribution · all screens/i18n | pretending to be an execution engine |
+
+### 7.4 Kestra integration shape (W2 PKG-Kestra-adapter) — improve, never wrap
+
+- **Single engine, no fallback:** scrape-schedule firing moves onto Kestra in one atomic flip and
+  the in-repo `tick()` dispatch is deleted in the same commit. There is no dev engine and no
+  second path; if Kestra is down, scheduled work fails visibly.
+- **Improve the adopted engine** where it is weak — first-class plugins in its SPI
+  (upstreamable, Apache-2.0, never a fork, never a proxy shim): `voyant.receipt` ·
+  `voyant.approve` (REJECT-SELF over its built-in Approval task) · `voyant.cost` · a Vault-scoped
+  secrets plugin (fills the OSS gap — its `secret()` is base64 env vars with no
+  encryption/audit/ACL).
+- **Exactly-once firing:** the `ScheduleFiring` unique-slot law becomes the lock primitive inside
+  the plugin — the contract survives as law code, not as a second engine.
+- **Until W2 ships** every surface keeps `target: Kestra via PKG-W1 adapter (not shipped)`; the
+  product never pretends.
+
+### 7.5 Enforcement
+
+- `scripts/verification/verify_no_fallbacks.py` — CI gate beside `verify_deps_pins.py`: pattern
+  class sweep (`except.*: pass` · `or "default"` · `or "system"` · `default_tenant` · swallowed
+  returns · `continue_on_error` · dev-mode branches · `fallback` identifiers) with a documented
+  allowlist of honest states (§7.1 keep-rows).
+- Every removal ships with a test asserting the failure now **fails**.
+- The removal worklist is wave P0 (2026-12-17), enumerated in
+  `docs/plans/2026-12-16-IMPLEMENTATION-PLAN.md` §12.
+
+## 8. Changelog
 
 - 2026-12-16 · v1 · created from 12-ENGINEERING-STACK, the implementation plan, and the 2026-12-16
   competitive study wave (CR1–CR7 + vendor deep-dives). Kestra adoption decision recorded per the
   user mandate "use what they already built — do not reinvent the wheel".
+- 2026-12-17 · v2 · VOY-ARCH-LAW-00 added (no fallbacks · no fakes · no bypasses — fail closed and
+  loud) with definitions, seam failure semantics and the single-path engine map (§7.1–7.3). W2
+  PKG-Kestra-adapter shaped as improve-not-wrap: SPI plugins, ScheduleFiring-as-lock, runner
+  absorption with no fallback path (§7.4). Enforcement gate + P0 removal wave registered (§7.5).
