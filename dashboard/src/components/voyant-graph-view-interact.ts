@@ -3,6 +3,7 @@
 import type { GraphNode, SimNode } from './voyant-graph-view-types';
 import { MAX_ZOOM, MIN_ZOOM, TYPE_COLORS } from './voyant-graph-view-types';
 import { VoyantGraphViewSim } from './voyant-graph-view-sim';
+import { resolveColor, tokenColor } from '../lib/design-tokens';
 
 export class VoyantGraphViewInteract extends VoyantGraphViewSim {
     protected _onContainerMouseDown = (e: MouseEvent) => {
@@ -136,7 +137,7 @@ export class VoyantGraphViewInteract extends VoyantGraphViewSim {
         const url = URL.createObjectURL(blob);
         return new Promise<void>((resolve) => {
             img.onload = () => {
-                ctx.fillStyle = '#FAFAFA';
+                ctx.fillStyle = tokenColor('--vy-surface-card-hover');
                 ctx.fillRect(0, 0, this._canvasW, this._canvasH);
                 ctx.drawImage(img, 0, 0, this._canvasW, this._canvasH);
                 URL.revokeObjectURL(url);
@@ -195,7 +196,7 @@ export class VoyantGraphViewInteract extends VoyantGraphViewSim {
         bg.setAttribute('y', String(oy));
         bg.setAttribute('width', String(w));
         bg.setAttribute('height', String(h));
-        bg.setAttribute('fill', '#FAFAFA');
+        bg.setAttribute('fill', tokenColor('--vy-surface-card-hover'));
         svgEl.appendChild(bg);
 
         // Edges
@@ -213,7 +214,7 @@ export class VoyantGraphViewInteract extends VoyantGraphViewSim {
             const path = document.createElementNS(ns, 'path');
             path.setAttribute('d', `M ${s.x} ${s.y} Q ${mx + offX} ${my + offY} ${t.x} ${t.y}`);
             path.setAttribute('fill', 'none');
-            path.setAttribute('stroke', '#D1D5DB');
+            path.setAttribute('stroke', tokenColor('--vy-border-hover'));
             path.setAttribute('stroke-width', '2');
             svgEl.appendChild(path);
             if (edge.label) {
@@ -221,7 +222,7 @@ export class VoyantGraphViewInteract extends VoyantGraphViewSim {
                 text.setAttribute('x', String(mx + offX * 0.5));
                 text.setAttribute('y', String(my + offY * 0.5 - 4));
                 text.setAttribute('text-anchor', 'middle');
-                text.setAttribute('fill', '#9CA3AF');
+                text.setAttribute('fill', tokenColor('--vy-text-muted'));
                 text.setAttribute('font-size', '9');
                 text.setAttribute('font-family', 'Inter,sans-serif');
                 text.textContent = edge.label;
@@ -237,13 +238,13 @@ export class VoyantGraphViewInteract extends VoyantGraphViewSim {
             circle.setAttribute('cx', String(node.x));
             circle.setAttribute('cy', String(node.y));
             circle.setAttribute('r', String(r));
-            circle.setAttribute('fill', color);
+            circle.setAttribute('fill', resolveColor(color));
             svgEl.appendChild(circle);
             const text = document.createElementNS(ns, 'text');
             text.setAttribute('x', String(node.x));
             text.setAttribute('y', String(node.y + 4));
             text.setAttribute('text-anchor', 'middle');
-            text.setAttribute('fill', 'white');
+            text.setAttribute('fill', tokenColor('--vy-text-on-brand'));
             text.setAttribute('font-size', String(r > 35 ? '12' : '10'));
             text.setAttribute('font-weight', '700');
             text.setAttribute('font-family', 'Inter,sans-serif');

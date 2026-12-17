@@ -1,6 +1,6 @@
 import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { api, type TableInfo } from '../lib/api';
+import { api, ApiError, reportUnavailable, type TableInfo } from '../lib/api';
 import '../components/saas-sidebar';
 import '../components/voyant-monaco-editor';
 import '../components/voyant-data-table';
@@ -39,7 +39,11 @@ export class ViewSql extends LitElement {
     async connectedCallback() {
         super.connectedCallback();
         try {
-            const tablesRes = await api.get<TableInfo[] | { tables: TableInfo[] }>('/admin/sql/tables').catch(() => []);
+            const tablesRes = await api.get<TableInfo[] | { tables: TableInfo[] }>('/admin/sql/tables').catch((err: unknown) => {
+                // AC-13-002/005: fetch failure → `unavailable`, never a silent empty schema.
+                if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /admin/sql/tables', err);
+                return [] as TableInfo[];
+            });
             if (Array.isArray(tablesRes)) {
                 this.tables = tablesRes;
             } else if (tablesRes && typeof tablesRes === 'object' && 'tables' in tablesRes) {
@@ -55,7 +59,10 @@ export class ViewSql extends LitElement {
         try {
             const res = await api.get<SavedQuery[]>('/sql/saved');
             this.savedQueries = Array.isArray(res) ? res : [];
-        } catch { /* empty */ }
+        } catch (err) {
+            // AC-13-002/005: fetch failure → `unavailable`, never a silent empty list.
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /sql/saved', err);
+        }
     }
 
     async _runQuery() {
@@ -63,11 +70,16 @@ export class ViewSql extends LitElement {
         this.error = '';
         this.results = null;
         const start = performance.now();
+        // G-12 buffer restatement gate (AC-03-901 · PLAN-M2-03): the executed +
+        // receipted query is ALWAYS the exact buffer text the human sees and
+        // approves — never an as-you-type preview fragment. There is no preview
+        // execution path here; the whole buffer is what runs.
+        const bufferText = this.sql;
         try {
-            const res = await api.post('/sql/query', { sql: this.sql, limit: 1000 });
+            const res = await api.post('/sql/query', { sql: bufferText, limit: 1000 });
             const elapsed = Math.round(performance.now() - start);
             this.results = res as typeof this.results;
-            this.history = [{ sql: this.sql, time: elapsed, rows: (this.results?.row_count || 0) }, ...this.history.slice(0, 19)];
+            this.history = [{ sql: bufferText, time: elapsed, rows: (this.results?.row_count || 0) }, ...this.history.slice(0, 19)];
         } catch (e: unknown) {
             this.error = (e as Error).message || 'Query failed';
         }
@@ -276,7 +288,7 @@ export class ViewSql extends LitElement {
 
             <!-- Save Dialog -->
             ${this.saveDialogOpen ? html`
-            <div style="position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:1000"
+            <div style="position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:var(--vy-zindex-modal)"
                 @click=${this._closeSaveDialog}>
                 <div class="voyant-card" style="padding:24px;width:420px;max-width:90vw" @click=${(e: Event) => e.stopPropagation()}>
                     <h2 style="font-size:16px;font-weight:700;margin-bottom:16px">${this.activeSavedId ? 'Update Saved Query' : 'Save Query'}</h2>

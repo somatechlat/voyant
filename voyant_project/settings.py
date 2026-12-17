@@ -70,9 +70,7 @@ def _parse_database_url(url: str) -> dict[str, str | int | dict[str, str]]:
                 "DATABASE_URL. Refusing to connect without peer verification."
             )
         if not Path(_root).is_file():
-            raise RuntimeError(
-                f"Database SSL root certificate not readable: {_root!r}"
-            )
+            raise RuntimeError(f"Database SSL root certificate not readable: {_root!r}")
         ssl_options["sslmode"] = "verify-full"
         ssl_options["sslrootcert"] = _root
         if security_settings.database_ssl_cert:
@@ -160,6 +158,7 @@ INSTALLED_APPS = [
     "apps.intent",  # Intent Engine (LLM-powered intent translation)
     "apps.llm_providers",  # LLM Provider management (Groq, OpenAI, MiMo, etc.)
     "apps.evals",  # AIP Evals — agent assurance (suites, evaluators, runs)
+    "apps.agent_ops",  # Agent Ops — spend · rate · guardrail limit enforcement core
     "apps.lineage",  # Computed data lineage (persisted graph, impact analysis)
     "apps.pipelines",  # Pipeline Builder (multi-step data pipelines)
     "apps.versioning",  # Dataset versioning control plane (refs, snapshots, releases, runs)
@@ -175,6 +174,7 @@ INSTALLED_APPS = [
 # Add channels if installed (optional WebSocket support)
 try:
     import channels  # noqa: F401
+
     INSTALLED_APPS.append("channels")
 except ImportError:
     pass
@@ -235,9 +235,7 @@ DATABASE_URL = app_settings.database_url
 if not DATABASE_URL:
     # For testing, read from env var — never hardcode credentials.
     # Must be a real PostgreSQL URL (see infra/standalone).
-    if "pytest" in os.environ.get("_", "") or "test" in os.environ.get(
-        "VOYANT_ENV", ""
-    ):
+    if "pytest" in os.environ.get("_", "") or "test" in os.environ.get("VOYANT_ENV", ""):
         DATABASE_URL = os.environ.get("VOYANT_TEST_DATABASE_URL", "")
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL must be configured (PostgreSQL)")
@@ -340,9 +338,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Security Headers Configuration ---
 # Apply security headers based on security settings
-SECURE_HSTS_SECONDS = (
-    security_settings.hsts_max_age if security_settings.hsts_enabled else 0
-)
+SECURE_HSTS_SECONDS = security_settings.hsts_max_age if security_settings.hsts_enabled else 0
 SECURE_HSTS_INCLUDE_SUBDOMAINS = security_settings.hsts_include_subdomains
 SECURE_HSTS_PRELOAD = security_settings.hsts_preload
 SECURE_CONTENT_TYPE_NOSNIFF = security_settings.security_enabled

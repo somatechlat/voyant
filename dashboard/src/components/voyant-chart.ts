@@ -1,5 +1,6 @@
 import { LitElement, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { tokenColor, tokenColorAlpha } from '../lib/design-tokens';
 
 export type ChartType = 'line' | 'bar' | 'pie' | 'scatter' | 'gauge' | 'area' | 'radar';
 
@@ -73,7 +74,7 @@ export class VoyantChart extends LitElement {
     }
 
     private _getThemeColors() {
-        return ['#FF4D00', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#EF4444'];
+        return (['--vy-viz-1', '--vy-viz-2', '--vy-viz-3', '--vy-viz-4', '--vy-viz-5', '--vy-viz-6', '--vy-viz-7', '--vy-viz-8'] as const).map(tokenColor);
     }
 
     private _updateChart() {
@@ -83,16 +84,16 @@ export class VoyantChart extends LitElement {
         const base: Record<string, unknown> = {
             backgroundColor: 'transparent',
             color: colors,
-            textStyle: { fontFamily: 'Inter, system-ui, sans-serif', color: '#4B5563' },
+            textStyle: { fontFamily: 'Inter, system-ui, sans-serif', color: tokenColor('--vy-text-secondary') },
             grid: { left: 48, right: 24, top: 40, bottom: 40, containLabel: true },
             tooltip: {
                 trigger: this.type === 'pie' ? 'item' : 'axis',
-                backgroundColor: '#FFFFFF',
-                borderColor: '#E5E7EB',
-                textStyle: { color: '#050505', fontSize: 12 },
+                backgroundColor: tokenColor('--vy-surface-elevated'),
+                borderColor: tokenColor('--vy-border'),
+                textStyle: { color: tokenColor('--vy-text-primary'), fontSize: 12 },
             },
             legend: {
-                textStyle: { color: '#4B5563', fontSize: 11 },
+                textStyle: { color: tokenColor('--vy-text-secondary'), fontSize: 11 },
                 top: 4,
                 right: 4,
             },
@@ -101,8 +102,8 @@ export class VoyantChart extends LitElement {
         let typeConfig: Record<string, unknown> = {};
         if (this.type === 'line' || this.type === 'area') {
             typeConfig = {
-                xAxis: { type: 'category', data: this.data.labels as string[], axisLine: { lineStyle: { color: '#E5E7EB' } }, axisLabel: { color: '#4B5563' } },
-                yAxis: { type: 'value', splitLine: { lineStyle: { color: '#E5E7EB' } }, axisLabel: { color: '#4B5563' } },
+                xAxis: { type: 'category', data: this.data.labels as string[], axisLine: { lineStyle: { color: tokenColor('--vy-border') } }, axisLabel: { color: tokenColor('--vy-text-secondary') } },
+                yAxis: { type: 'value', splitLine: { lineStyle: { color: tokenColor('--vy-border') } }, axisLabel: { color: tokenColor('--vy-text-secondary') } },
                 series: (this.data.datasets as Array<Record<string, unknown>> || []).map(ds => ({
                     type: 'line',
                     name: ds.name,
@@ -115,8 +116,8 @@ export class VoyantChart extends LitElement {
             };
         } else if (this.type === 'bar') {
             typeConfig = {
-                xAxis: { type: 'category', data: this.data.labels as string[], axisLine: { lineStyle: { color: '#E5E7EB' } }, axisLabel: { color: '#4B5563' } },
-                yAxis: { type: 'value', splitLine: { lineStyle: { color: '#E5E7EB' } }, axisLabel: { color: '#4B5563' } },
+                xAxis: { type: 'category', data: this.data.labels as string[], axisLine: { lineStyle: { color: tokenColor('--vy-border') } }, axisLabel: { color: tokenColor('--vy-text-secondary') } },
+                yAxis: { type: 'value', splitLine: { lineStyle: { color: tokenColor('--vy-border') } }, axisLabel: { color: tokenColor('--vy-text-secondary') } },
                 series: (this.data.datasets as Array<Record<string, unknown>> || []).map(ds => ({
                     type: 'bar',
                     name: ds.name,
@@ -133,30 +134,30 @@ export class VoyantChart extends LitElement {
                     data: (this.data.items as Array<{ name: string; value: number }> || []).map((item, i) => ({
                         ...item, itemStyle: { color: colors[i % colors.length] },
                     })),
-                    label: { color: '#4B5563', fontSize: 11 },
-                    emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0,0,0,0.3)' } },
+                    label: { color: tokenColor('--vy-text-secondary'), fontSize: 11 },
+                    emphasis: { itemStyle: { shadowBlur: 10, shadowColor: tokenColorAlpha('--vy-color-ink-default', 0.3) } },
                 }],
             };
         } else if (this.type === 'gauge') {
             typeConfig = {
                 series: [{
                     type: 'gauge',
-                    progress: { show: true, width: 12, itemStyle: { color: '#FF4D00' } },
-                    axisLine: { lineStyle: { width: 12, color: [[1, '#E5E7EB']] } },
+                    progress: { show: true, width: 12, itemStyle: { color: tokenColor('--vy-brand') } },
+                    axisLine: { lineStyle: { width: 12, color: [[1, tokenColor('--vy-border')]] } },
                     axisTick: { show: false },
                     splitLine: { show: false },
                     axisLabel: { show: false },
                     pointer: { show: false },
                     anchor: { show: false },
-                    title: { fontSize: 12, color: '#4B5563', offsetCenter: [0, '70%'] },
-                    detail: { fontSize: 28, fontWeight: 'bold', color: '#050505', offsetCenter: [0, '0%'] },
+                    title: { fontSize: 12, color: tokenColor('--vy-text-secondary'), offsetCenter: [0, '70%'] },
+                    detail: { fontSize: 28, fontWeight: 'bold', color: tokenColor('--vy-text-primary'), offsetCenter: [0, '0%'] },
                     data: [{ value: (this.data.value as number) || 0, name: (this.data.name as string) || '' }],
                 }],
             };
         } else if (this.type === 'scatter') {
             typeConfig = {
-                xAxis: { type: 'value', splitLine: { lineStyle: { color: '#E5E7EB' } }, axisLabel: { color: '#4B5563' } },
-                yAxis: { type: 'value', splitLine: { lineStyle: { color: '#E5E7EB' } }, axisLabel: { color: '#4B5563' } },
+                xAxis: { type: 'value', splitLine: { lineStyle: { color: tokenColor('--vy-border') } }, axisLabel: { color: tokenColor('--vy-text-secondary') } },
+                yAxis: { type: 'value', splitLine: { lineStyle: { color: tokenColor('--vy-border') } }, axisLabel: { color: tokenColor('--vy-text-secondary') } },
                 series: (this.data.datasets as Array<Record<string, unknown>> || []).map(ds => ({
                     type: 'scatter',
                     name: ds.name,

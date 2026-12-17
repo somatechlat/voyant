@@ -1,16 +1,27 @@
-"""Scraper v4.0 — Template API endpoints. All operations are real, not mocked."""
+"""Scraper v4.0 — Template API endpoints. All operations are real, not mocked.
+
+Tenant law (fresh-tenant fail-closed contract): every data-plane lookup here
+is scoped to the caller's tenant (``X-Tenant-ID`` via
+``tenant_scope.require_tenant_id`` — missing/blank ⇒ 400 refusal, never a
+shared ``default`` fallback) and a foreign row is a 404 (the family refusal
+shape). The code-shipped template definitions (``templates/definitions*.py``)
+are product code, not tenant rows — they are read globally by the validator
+by design; every ``ScrapeTemplate``/``ScrapeJob`` saved query is scoped.
+"""
 
 from __future__ import annotations
 
 import logging
 from typing import Any
 
+from django.core.exceptions import ValidationError
 from ninja import Router, Schema
 from ninja.errors import HttpError
 
-from apps.core.middleware import get_tenant_id
 from apps.core.security.auth import require_permission
 from apps.scraper.models import ScrapeTemplate
+
+from .tenant_scope import require_tenant_id
 
 
 class RunTemplatePayload(Schema):
@@ -29,8 +40,9 @@ def list_templates(
     status: str | None = None,
     limit: int = 100,
 ):
-    """List all scraping templates."""
-    qs = ScrapeTemplate.objects.filter(status="active")
+    """List this tenant's active scraping templates."""
+    tenant_id = require_tenant_id(request)
+    qs = ScrapeTemplate.objects.filter(tenant_id=tenant_id, status="active")
     if category:
         qs = qs.filter(category=category)
     if status:
@@ -56,11 +68,12 @@ def list_templates(
 
 @template_router.get("/templates/categories")
 def list_categories(request):
-    """List all template categories with counts."""
+    """List this tenant's template categories with counts."""
     from django.db.models import Count
 
+    tenant_id = require_tenant_id(request)
     categories = (
-        ScrapeTemplate.objects.filter(status="active")
+        ScrapeTemplate.objects.filter(tenant_id=tenant_id, status="active")
         .values("category")
         .annotate(count=Count("id"))
         .order_by("-count")
@@ -69,11 +82,10 @@ def list_categories(request):
 
 
 @template_router.get("/templates/search")
-def search_templates(
-    request, q: str = "", category: str | None = None, limit: int = 50
-):
-    """Search templates by name, description, or site pattern."""
-    qs = ScrapeTemplate.objects.filter(status="active")
+def search_templates(request, q: str = "", category: str | None = None, limit: int = 50):
+    """Search this tenant's templates by name, description, or site pattern."""
+    tenant_id = require_tenant_id(request)
+    qs = ScrapeTemplate.objects.filter(tenant_id=tenant_id, status="active")
     if q:
         from django.db.models import Q
 
@@ -104,9 +116,14 @@ def search_templates(
 
 @template_router.get("/templates/validate")
 def validate_templates(request):
-    """Validate that all templates load correctly. Returns count and any errors."""
+    """Validate that all templates load correctly. Returns count and any errors.
+
+    The code definitions (``TEMPLATES``) are product code and are counted
+    globally by design; the DB count is this tenant's gallery size.
+    """
     from apps.scraper.templates.definitions import TEMPLATES
 
+    tenant_id = require_tenant_id(request)
     errors = []
     for i, tpl in enumerate(TEMPLATES):
         if not tpl.get("name"):
@@ -126,7 +143,7 @@ def validate_templates(request):
 
     return {
         "total_definitions": len(TEMPLATES),
-        "total_in_db": ScrapeTemplate.objects.filter(status="active").count(),
+        "total_in_db": ScrapeTemplate.objects.filter(tenant_id=tenant_id, status="active").count(),
         "categories": categories,
         "errors": errors,
         "valid": len(errors) == 0,
@@ -135,10 +152,9 @@ def validate_templates(request):
 
 @template_router.get("/templates/{template_id}")
 def get_template(request, template_id: str):
-    """Get template details including selectors and workflow."""
-    t = ScrapeTemplate.objects.filter(id=template_id).first()
-    if not t:
-        raise HttpError(404, "Template not found")
+    """Get template details including selectors and workflow (tenant-scoped)."""
+    tenant_id = require_tenant_id(request)
+    t = _template_or_404(template_id, tenant_id)
 
     return {
         "id": str(t.id),
@@ -159,12 +175,10 @@ def get_template(request, template_id: str):
     }
 
 
-@template_router.post(
-    "/templates/{template_id}/run", auth=require_permission("write:jobs")
-)
+@template_router.post("/templates/{template_id}/run", auth=require_permission("write:jobs"))
 def run_template(request, template_id: str, payload: RunTemplatePayload):
     """Execute a template with parameter substitution. Starts a real Temporal workflow."""
-    tenant_id = get_tenant_id(request) or "default"
+    tenant_id = require_tenant_id(request)
     return execute_template(template_id, payload.parameters or {}, tenant_id)
 
 
@@ -173,17 +187,25 @@ def execute_template(
 ) -> dict[str, Any]:
     """Execute a scrape template with parameter substitution.
 
-    Starts the real Temporal ``ScrapeWorkflow`` (``apps.scraper.workflow``);
-    if Temporal is unavailable, runs the scrape inline with Playwright.
-    Shared by the template API and the intent engine's
-    ``voyant.scraper.template.run`` tool.
+    Starts the real Temporal ``ScrapeWorkflow`` (``apps.scraper.workflow``)
+    — and nothing else: there is no inline fallback. If the workflow cannot
+    be started the job is recorded ``FAILED`` and the caller is refused 503
+    (honest — never a fake success). Shared by the template API and the
+    intent engine's ``voyant.scraper.template.run`` tool.
+
+    Tenant law: ``tenant_id`` must state the caller's tenant (blank ⇒ 400
+    refusal — never a shared ``default``) and the template lookup is scoped
+    to it: a foreign template is a 404, never executed. The created job rows
+    carry the same tenant.
     """
     from apps.scraper.models import ScrapeJob
     from apps.scraper.security import SSRFError, validate_urls
 
-    t = ScrapeTemplate.objects.filter(id=template_id, status="active").first()
-    if not t:
-        raise HttpError(404, "Template not found")
+    tenant_id = (tenant_id or "").strip()
+    if not tenant_id:
+        raise HttpError(400, "tenant_id is required")
+
+    t = _template_or_404(template_id, tenant_id, active_only=True)
 
     params = parameters or {}
 
@@ -250,9 +272,7 @@ def execute_template(
         job.status = ScrapeJob.Status.FAILED
         job.save(update_fields=["status"])
         logger.error("Temporal workflow start failed for job %s: %s", job.job_id, exc)
-        raise HttpError(
-            503, f"Execution failed to start: Temporal unavailable ({exc})"
-        ) from exc
+        raise HttpError(503, f"Execution failed to start: Temporal unavailable ({exc})") from exc
 
     # Update template stats
     t.use_count = (t.use_count or 0) + 1
@@ -273,9 +293,8 @@ def preview_template(request, template_id: str, params: str = ""):
     """Preview what a template would extract without running it. Returns resolved workflow."""
     import json as json_mod
 
-    t = ScrapeTemplate.objects.filter(id=template_id).first()
-    if not t:
-        raise HttpError(404, "Template not found")
+    tenant_id = require_tenant_id(request)
+    t = _template_or_404(template_id, tenant_id)
 
     # Parse params from query string
     param_dict = {}
@@ -301,6 +320,39 @@ def preview_template(request, template_id: str, params: str = ""):
 
 
 # ── Helpers ─────────────────────────────────────────────────────────────────
+
+
+def _template_or_404(template_id: str, tenant_id: str, *, active_only: bool = False):
+    """Tenant-scoped template lookup with the family's id-error shape.
+
+    A malformed id is the family's 400 bad-id refusal (never a raw queryset
+    ``ValidationError`` 500); a foreign or absent row is the family's 404
+    not-found — the two are never conflated with existence leakage.
+    """
+    try:
+        qs = ScrapeTemplate.objects.filter(id=template_id, tenant_id=tenant_id)
+        if active_only:
+            qs = qs.filter(status="active")
+        t = qs.first()
+    except (ValueError, ValidationError) as exc:
+        raise HttpError(400, f"invalid template_id {template_id!r}: not a valid UUID") from exc
+    if not t:
+        raise HttpError(404, "Template not found")
+    return t
+
+
+def _job_or_404(job_id: str, tenant_id: str):
+    """Tenant-scoped job lookup with the family's id-error shape (see
+    ``_template_or_404``): malformed id ⇒ 400, foreign/absent ⇒ 404."""
+    from apps.scraper.models import ScrapeJob
+
+    try:
+        job = ScrapeJob.objects.filter(job_id=job_id, tenant_id=tenant_id).first()
+    except (ValueError, ValidationError) as exc:
+        raise HttpError(400, f"invalid job_id {job_id!r}: not a valid UUID") from exc
+    if not job:
+        raise HttpError(404, "Job not found")
+    return job
 
 
 def _substitute_workflow(workflow: list[dict], params: dict[str, Any]) -> list[dict]:
@@ -349,9 +401,15 @@ def _start_workflow_sync(workflow_run, args, workflow_id, task_queue):
 
 @template_router.get("/jobs/{job_id}/audit")
 def get_job_audit(request, job_id: str):
-    """Get the full audit trail for a scrape job — every step, timing, details."""
+    """Get the full audit trail for a scrape job — every step, timing, details.
+
+    Tenant-scoped: the job row must exist within the caller's tenant before
+    any audit data (live or persisted) is served — a foreign job is a 404.
+    """
     from apps.scraper.audit import get_audit_log
-    from apps.scraper.models import ScrapeJob
+
+    tenant_id = require_tenant_id(request)
+    job = _job_or_404(job_id, tenant_id)
 
     # Check active logs first
     active_log = get_audit_log(job_id)
@@ -359,10 +417,6 @@ def get_job_audit(request, job_id: str):
         return active_log.to_dict()
 
     # Fall back to persisted log in job options
-    job = ScrapeJob.objects.filter(job_id=job_id).first()
-    if not job:
-        raise HttpError(404, "Job not found")
-
     audit_data = (job.options or {}).get("audit")
     if audit_data:
         return audit_data
@@ -372,8 +426,18 @@ def get_job_audit(request, job_id: str):
 
 @template_router.get("/jobs/{job_id}/audit/live")
 def get_job_audit_live(request, job_id: str):
-    """Get live audit feed — human-readable step-by-step progress."""
+    """Get live audit feed — human-readable step-by-step progress.
+
+    Tenant-scoped like ``get_job_audit``: the in-memory live feed is keyed by
+    job id alone, so the tenant-scoped job row is the ownership proof — no
+    row in the caller's tenant, no feed (404).
+    """
     from apps.scraper.audit import get_audit_log
+
+    tenant_id = require_tenant_id(request)
+    # Ownership guard only: the live feed is keyed by bare job id, so the
+    # tenant-scoped lookup (404 on foreign/absent) is the whole enforcement.
+    _job_or_404(job_id, tenant_id)
 
     log = get_audit_log(job_id)
     if not log:
@@ -395,10 +459,11 @@ def list_scraper_jobs(
     status: str | None = None,
     limit: int = 50,
 ):
-    """List scraper jobs with optional status filter."""
+    """List this tenant's scraper jobs with optional status filter."""
     from apps.scraper.models import ScrapeJob
 
-    qs = ScrapeJob.objects.all()
+    tenant_id = require_tenant_id(request)
+    qs = ScrapeJob.objects.filter(tenant_id=tenant_id)
     if status:
         qs = qs.filter(status=status)
 
@@ -421,12 +486,11 @@ def list_scraper_jobs(
 
 @template_router.get("/jobs/{job_id}/results")
 def get_job_results(request, job_id: str):
-    """Get extracted results for a job — the actual data payload."""
-    from apps.scraper.models import ScrapeArtifact, ScrapeJob
+    """Get extracted results for a job — the actual data payload (tenant-scoped)."""
+    from apps.scraper.models import ScrapeArtifact
 
-    job = ScrapeJob.objects.filter(job_id=job_id).first()
-    if not job:
-        raise HttpError(404, "Job not found")
+    tenant_id = require_tenant_id(request)
+    job = _job_or_404(job_id, tenant_id)
 
     artifacts = ScrapeArtifact.objects.filter(job=job)
     result_data: dict[str, Any] = {}

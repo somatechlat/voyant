@@ -25,7 +25,7 @@ human activation approval there); this screen never owns it.
 - **US-08-C** *ML engineer:* "As an ML engineer, I register models/versions, deploy to an endpoint, watch latency percentiles, and roll back a bad deployment."
 - **US-08-D** *Data scientist:* "As a data scientist, I query feature values per entity, inspect feature-group statistics, and recompute a group's features."
 - **US-08-E** *Auditor:* "As an auditor, I trace any score to its run, case, evaluator params and target config; nothing is anonymous."
-- **US-08-F** *Agent owner:* "When cases fail, I open the **Tune** panel — synthetic-data generation for failing cases, proposed prompt/config adjustments, and tuning runs that PRODUCE a new eval run; the gate is always human-activated and never auto-passes (`spec-only · gap`)."
+- **US-08-F** *Agent owner:* "When cases fail, I open the **Tune** panel — synthetic-data generation for failing cases, proposed prompt/config adjustments, and tuning runs that PRODUCE a new eval run; the gate is always human-activated and never auto-passes (**RESOLVED 2026-12-16** for the human-activation half — the two-step law is live: `apps/ml_platform/activation.py::request_activation` opens ONE `action_execution` item carrying the gate verdict and `apply_activation` applies only on an approved, human-decided item, REJECT-SELF refused by `decision_gate`; pre-fix marker kept: the human-activation half rendered `spec-only · gap`) — the Tune loop itself stays `spec-only · gap`."
 - **US-08-G** *Stakeholder:* "I rate agent outputs 1–5 with a comment and turn rated outputs into regression cases — my feedback feeds the suite, never the agent's self-rating."
 
 ### 1.1 DUAL-DRIVE (VOY-UIUX-D-01) — agent lane / human lane / meeting points
@@ -99,7 +99,7 @@ table + predict panel + metrics drawer; groups table + entity query + statistics
 | `Set drift threshold` (Scorecards) | Per-agent regression alerting into `/alerting` | `spec-only` (no API yet) |
 | `Generar datos sintéticos` (Tune ★) | Generates synthetic variants of failing cases (labelled `datos sintéticos` · shape `[inferred]`) | `spec-only · gap` → folds into `POST /evals/suites/{id}/cases` |
 | `Proponer ajuste` (Tune ★) | Agent-proposed prompt/config adjustment (rubric v3→v4, evaluator params) for human review | `spec-only · gap` |
-| `Ejecutar tuning` (Tune ★) | Runs the tuning loop → **produces a new eval run** (never auto-passes; the gate is human-activated — REJECT-SELF) | `spec-only · gap` |
+| `Ejecutar tuning` (Tune ★) | Runs the tuning loop → **produces a new eval run** (never auto-passes; the gate is human-activated — REJECT-SELF, **live 2026-12-16** on the activation half: the two-step law of 07 G-03 ships `request_activation` → ONE approval item → `apply_activation`; the tuning loop itself stays gap) | `spec-only · gap` |
 | `Rate output 1–5` + `Convertir en caso de regresión` (feedback ★) | Stakeholder rating + comment → derived regression case (input/expected prefilled) | `spec-only · gap` |
 
 ## 5. Forms & fields

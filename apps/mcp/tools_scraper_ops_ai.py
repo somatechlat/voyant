@@ -12,6 +12,8 @@ from urllib.parse import urlparse
 
 from django_mcp import mcp_app
 
+from apps.mcp.tools_core import _tenant
+
 logger = logging.getLogger("apps.mcp.tools_scraper_ops")
 
 
@@ -47,15 +49,16 @@ def tool_scraper_ai_generate(
     """
     from apps.scraper.models import ScrapeTemplate
 
+    tid = _tenant(tenant_id)
     try:
         desc_lower = description.lower()
 
         # Extract domain hints from description
         domain_keywords = _extract_domain_hints(desc_lower)
 
-        # Find matching templates
+        # Find matching templates (tenant-scoped catalog only)
         matched_templates = []
-        templates = ScrapeTemplate.objects.filter(status="active")
+        templates = ScrapeTemplate.objects.filter(tenant_id=tid, status="active")
 
         for t in templates:
             pattern = (t.site_pattern or "").lower()
@@ -93,9 +96,7 @@ def tool_scraper_ai_generate(
             resolved = json.dumps(workflow)
             if search_terms:
                 primary_param = (
-                    best_template.parameters[0]["name"]
-                    if best_template.parameters
-                    else "query"
+                    best_template.parameters[0]["name"] if best_template.parameters else "query"
                 )
                 resolved = resolved.replace(f"{{{{{primary_param}}}}}", search_terms)
 
@@ -129,9 +130,7 @@ def tool_scraper_ai_generate(
             ]
         else:
             # No template matched — generate a generic config
-            result["generated_config"] = _generate_generic_config(
-                description, domain_keywords
-            )
+            result["generated_config"] = _generate_generic_config(description, domain_keywords)
 
         return result
     except Exception as exc:
@@ -326,12 +325,13 @@ def tool_scraper_ai_match(
     """
     from apps.scraper.models import ScrapeTemplate
 
+    tid = _tenant(tenant_id)
     try:
         parsed = urlparse(url)
         domain = parsed.netloc.replace("www.", "").lower()
         _path = parsed.path.lower()
 
-        templates = ScrapeTemplate.objects.filter(status="active")
+        templates = ScrapeTemplate.objects.filter(tenant_id=tid, status="active")
         scored = []
 
         for t in templates:
@@ -353,9 +353,7 @@ def tool_scraper_ai_match(
                 pattern_parts = set(pattern.replace(".", " ").split())
                 overlap = domain_parts & pattern_parts
                 if overlap:
-                    score = (
-                        3.0 * len(overlap) / max(len(domain_parts), len(pattern_parts))
-                    )
+                    score = 3.0 * len(overlap) / max(len(domain_parts), len(pattern_parts))
 
             if score > 0:
                 # Boost by success rate

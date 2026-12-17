@@ -46,9 +46,13 @@ from apps.workspaces.api import workspaces_router
 # Use a unique namespace during testing to avoid NinjaAPI registry collisions
 urls_namespace = "v1"
 if "pytest" in sys.modules:
-    # NinjaAPI._registry always exists on the supported django-ninja
-    # (ninja/main.py); no guard needed.
-    NinjaAPI._registry.clear()  # type: ignore[attr-defined]
+    # Not every supported django-ninja release exposes a shared class registry;
+    # clear it only when present so test imports cannot collide across API
+    # instances. The unique namespace below is what actually prevents the
+    # collision — the registry clear is best-effort hygiene on top.
+    _registry = getattr(NinjaAPI, "_registry", None)
+    if _registry is not None:
+        _registry.clear()
     urls_namespace = f"v1_{uuid.uuid4().hex}"
 
 api = NinjaAPI(

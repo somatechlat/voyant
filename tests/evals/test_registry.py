@@ -13,7 +13,7 @@ from apps.evals.registry import (
     list_evaluators,
     register_evaluator,
 )
-from evals.support import run_eval
+from tests.evals.support import run_eval
 
 
 def _unique_key(prefix: str = "test_custom") -> str:

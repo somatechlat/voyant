@@ -3,7 +3,10 @@ Concurrent load tests for the Voyant API.
 
 Uses pytest + asyncio + httpx.AsyncClient to fire concurrent requests and
 assert that the backend handles them without errors.  These tests are
-designed to run against a live dev/staging server (default: http://localhost:8000).
+designed to run against a live dev/staging server (default: http://localhost:8000)
+and SKIP with an explicit reason when no stack is reachable at the target —
+connection-refused must never be reported as a test failure, and an absent
+stack must never be measured as if it were.
 
 Set the VOYANT_BASE_URL env-var to point at a different target.
 Set the VOYANT_API_TOKEN env-var to provide a Bearer token (or omit for
@@ -31,6 +34,23 @@ API_TOKEN = os.environ.get("VOYANT_API_TOKEN", "")
 
 TIMEOUT = httpx.Timeout(30.0, connect=10.0)
 
+pytestmark = pytest.mark.benchmark
+
+
+def _require_live_target() -> None:
+    """Module precondition: the target stack must be up (see docstring)."""
+    try:
+        resp = httpx.get(f"{BASE_URL}/health", timeout=5.0)
+        resp.raise_for_status()
+    except Exception as exc:
+        pytest.skip(
+            f"live stack required at {BASE_URL} (set VOYANT_BASE_URL): {exc}",
+            allow_module_level=True,
+        )
+
+
+_require_live_target()
+
 
 def _headers() -> dict[str, str]:
     """Build request headers with optional auth token."""
@@ -47,11 +67,11 @@ def _headers() -> dict[str, str]:
 
 @pytest.mark.asyncio
 async def test_concurrent_api_requests() -> None:
-    """Fire 100 concurrent requests to /v1/health and assert all return 200."""
+    """Fire 100 concurrent requests to /health and assert all return 200."""
     concurrency = 100
 
     async with httpx.AsyncClient(base_url=BASE_URL, timeout=TIMEOUT) as client:
-        tasks = [client.get("/v1/health") for _ in range(concurrency)]
+        tasks = [client.get("/health") for _ in range(concurrency)]
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
     successes = 0
@@ -65,8 +85,7 @@ async def test_concurrent_api_requests() -> None:
             failures.append(f"[{i}] error={res}")
 
     assert successes == concurrency, (
-        f"Expected {concurrency} 200s, got {successes}. "
-        f"Failures: {failures[:10]}"
+        f"Expected {concurrency} 200s, got {successes}. Failures: {failures[:10]}"
     )
 
 
@@ -85,9 +104,7 @@ async def test_concurrent_ontology_crud() -> None:
     """
     concurrency = 50
 
-    async with httpx.AsyncClient(
-        base_url=BASE_URL, timeout=TIMEOUT, headers=_headers()
-    ) as client:
+    async with httpx.AsyncClient(base_url=BASE_URL, timeout=TIMEOUT, headers=_headers()) as client:
 
         async def crud_cycle(idx: int) -> str | None:
             """Create → read → update → delete. Returns error string or None."""
@@ -137,14 +154,10 @@ async def test_concurrent_ontology_crud() -> None:
             except Exception as exc:
                 return f"exception: {exc}"
 
-        results = await asyncio.gather(
-            *[crud_cycle(i) for i in range(concurrency)]
-        )
+        results = await asyncio.gather(*[crud_cycle(i) for i in range(concurrency)])
 
     errors = [r for r in results if r is not None]
-    assert len(errors) == 0, (
-        f"{len(errors)}/{concurrency} CRUD cycles failed: {errors[:10]}"
-    )
+    assert len(errors) == 0, f"{len(errors)}/{concurrency} CRUD cycles failed: {errors[:10]}"
 
 
 # ---------------------------------------------------------------------------
@@ -168,9 +181,7 @@ async def test_concurrent_sql_queries() -> None:
         "SELECT TRUE AS flag",
     ]
 
-    async with httpx.AsyncClient(
-        base_url=BASE_URL, timeout=TIMEOUT, headers=_headers()
-    ) as client:
+    async with httpx.AsyncClient(base_url=BASE_URL, timeout=TIMEOUT, headers=_headers()) as client:
 
         async def run_query(idx: int) -> str | None:
             sql = queries[idx % len(queries)]
@@ -185,14 +196,10 @@ async def test_concurrent_sql_queries() -> None:
             except Exception as exc:
                 return f"query[{idx}] exception: {exc}"
 
-        results = await asyncio.gather(
-            *[run_query(i) for i in range(concurrency)]
-        )
+        results = await asyncio.gather(*[run_query(i) for i in range(concurrency)])
 
     errors = [r for r in results if r is not None]
-    assert len(errors) == 0, (
-        f"{len(errors)}/{concurrency} SQL queries failed: {errors[:10]}"
-    )
+    assert len(errors) == 0, f"{len(errors)}/{concurrency} SQL queries failed: {errors[:10]}"
 
 
 # ---------------------------------------------------------------------------
@@ -209,9 +216,7 @@ async def test_concurrent_scraper_jobs() -> None:
     """
     concurrency = 10
 
-    async with httpx.AsyncClient(
-        base_url=BASE_URL, timeout=TIMEOUT, headers=_headers()
-    ) as client:
+    async with httpx.AsyncClient(base_url=BASE_URL, timeout=TIMEOUT, headers=_headers()) as client:
 
         async def submit_job(idx: int) -> str | None:
             try:
@@ -230,9 +235,7 @@ async def test_concurrent_scraper_jobs() -> None:
             except Exception as exc:
                 return f"submit[{idx}] exception: {exc}"
 
-        results = await asyncio.gather(
-            *[submit_job(i) for i in range(concurrency)]
-        )
+        results = await asyncio.gather(*[submit_job(i) for i in range(concurrency)])
 
     errors = [r for r in results if r is not None]
     assert len(errors) == 0, (

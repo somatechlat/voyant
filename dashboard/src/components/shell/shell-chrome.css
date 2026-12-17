@@ -1,0 +1,941 @@
+/**
+ * Shell chrome styles (PLAN-M0-02 regions).
+ *
+ * Named tokens only (`globals.css` `--saas-*`) — zero raw hex (AC-00-008).
+ * All classes are namespaced `voyant-*` / `shell-*` to avoid colliding with the
+ * views. Body state classes are owned by `shell-chrome.ts`:
+ *   .voyant-shell-active      — chrome mounted on an authenticated route
+ *   .voyant-shell-nav-hidden  — sidebar collapsed (topbar `Menú` toggle)
+ *   .voyant-shell-detail-open — inspector pane open (content gets its margin)
+ */
+
+body.voyant-shell-active {
+    padding-top: 52px;
+}
+
+body.voyant-shell-nav-hidden saas-sidebar {
+    display: none;
+}
+
+body.voyant-shell-nav-hidden saas-sidebar + main {
+    margin-left: 0;
+}
+
+body.voyant-shell-detail-open saas-sidebar + main {
+    margin-right: 340px;
+}
+
+/* ── Focus law: visible ring ≥ 2px at every stop (WCAG 2.4.7 / 2.4.11) ── */
+.voyant-shell-skip:focus-visible,
+[class^="voyant-"]:focus-visible,
+[class^="voyant-"] *:focus-visible {
+    outline: 2px solid var(--saas-border-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+/* ── Z-ladder policy (lead rule 2026-12-16) ─────────────────────────────────
+   Interactive chrome always stacks above passive status surfaces; the command
+   palette is the topmost interactive surface; status (bands, toasts) never
+   occludes interactive chrome.
+   · Status (this lane's toast; the peer fail-closed band is `--vy-zindex-toast`
+     in styles/globals.css): the toast rung (500).
+   · Every interactive surface here: `--vy-zindex-palette` (550) — the only
+     ladder rung above the status rungs. Paint order WITHIN the rung is DOM
+     order in `shell-chrome.ts`: topbar < skip link < detail < sheet < inbox/
+     agent windows < palette < freeze/help dialogs — matching the historical
+     relative order (dialogs over palette over windows over sheet). The palette
+     renders last of the interactive chrome, so it stays the topmost.
+   · A distinct `--vy-zindex-chrome` rung (~525) is WARRANTED for the chrome
+     stack below the palette — REPORTED to the lead, not added (the SSOT edit
+     was authorized for `--vy-zindex-palette` only).
+   · The skip link renders AFTER the topbar in the host template so its focused
+     state (top: sp-3, over the topbar) paints above the topbar at equal rung. */
+.voyant-shell-skip {
+    position: fixed;
+    top: -100px;
+    left: var(--sp-3);
+    z-index: var(--vy-zindex-palette);
+    padding: var(--sp-2) var(--sp-4);
+    background: var(--saas-bg-card);
+    color: var(--saas-text-primary);
+    border: 1px solid var(--saas-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: top 120ms ease;
+}
+
+.voyant-shell-skip:focus {
+    top: var(--sp-3);
+}
+
+/* ── Topbar ── */
+.voyant-shell-topbar {
+    position: fixed;
+    top: 0;
+    left: 240px;
+    right: 0;
+    height: 52px;
+    z-index: var(--vy-zindex-palette);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: 0 var(--sp-4);
+    background: var(--saas-bg-card);
+    border-bottom: 1px solid var(--saas-border);
+}
+
+body.voyant-shell-nav-hidden .voyant-shell-topbar {
+    left: 0;
+}
+
+.voyant-shell-topbar .voyant-topbar-title {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.voyant-shell-topbar .voyant-topbar-title .t {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--saas-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.voyant-shell-topbar .voyant-topbar-title .s {
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 11px;
+    color: var(--saas-text-muted);
+}
+
+.voyant-shell-topbar .voyant-topbar-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+}
+
+.voyant-pane-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    height: 32px;
+    padding: 0 var(--sp-3);
+    border: 1px solid var(--saas-border);
+    border-radius: var(--radius-md);
+    background: var(--saas-bg-card);
+    color: var(--saas-text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.voyant-pane-toggle:hover {
+    background: var(--saas-bg-hover);
+    color: var(--saas-text-primary);
+    border-color: var(--saas-border-hover);
+}
+
+.voyant-pane-toggle[aria-pressed="true"] {
+    background: var(--saas-brand-light);
+    border-color: var(--saas-brand);
+    color: var(--saas-brand);
+}
+
+.voyant-icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--saas-border);
+    border-radius: var(--radius-md);
+    background: var(--saas-bg-card);
+    color: var(--saas-text-secondary);
+    cursor: pointer;
+}
+
+.voyant-icon-btn:hover {
+    background: var(--saas-bg-hover);
+    color: var(--saas-text-primary);
+}
+
+.voyant-icon-btn .voyant-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: var(--radius-full);
+    background: var(--saas-brand);
+    color: var(--saas-bg-card);
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.voyant-palette-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    height: 32px;
+    min-width: 220px;
+    padding: 0 var(--sp-3);
+    border: 1px solid var(--saas-border);
+    border-radius: var(--radius-md);
+    background: var(--saas-bg-surface);
+    color: var(--saas-text-muted);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.voyant-palette-trigger:hover {
+    border-color: var(--saas-border-hover);
+    color: var(--saas-text-secondary);
+}
+
+.voyant-palette-trigger .kbd {
+    margin-left: auto;
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 11px;
+}
+
+/* ── Chips ── */
+.voyant-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 var(--sp-2);
+    border-radius: var(--radius-full);
+    border: 1px solid var(--saas-border);
+    background: var(--saas-bg-surface);
+    color: var(--saas-text-secondary);
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.voyant-chip.gap {
+    border-color: var(--saas-warning);
+    color: var(--saas-warning);
+    background: var(--saas-warning-bg);
+}
+
+.voyant-chip.danger {
+    border-color: var(--saas-danger);
+    color: var(--saas-danger);
+    background: var(--saas-danger-bg);
+}
+
+.voyant-chip.ok {
+    border-color: var(--saas-success);
+    color: var(--saas-success);
+    background: var(--saas-success-bg);
+}
+
+/* ── Detail pane (inspector) ── */
+.voyant-shell-detail {
+    position: fixed;
+    top: 52px;
+    right: 0;
+    bottom: 0;
+    width: 340px;
+    z-index: var(--vy-zindex-palette);
+    overflow-y: auto;
+    background: var(--saas-bg-elevated);
+    border-left: 1px solid var(--saas-border);
+    padding: var(--sp-4);
+}
+
+.voyant-shell-detail .voyant-detail-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-3);
+}
+
+.voyant-shell-detail .voyant-detail-head .t {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--saas-text-primary);
+}
+
+.voyant-kv {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding: 6px 0;
+    border-bottom: 1px solid var(--saas-border);
+    font-size: 12px;
+}
+
+.voyant-kv .k {
+    color: var(--saas-text-secondary);
+    white-space: nowrap;
+}
+
+.voyant-kv .v {
+    color: var(--saas-text-primary);
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 11px;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.voyant-detail-section {
+    margin-top: var(--sp-4);
+}
+
+.voyant-detail-section .eyebrow {
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--saas-text-muted);
+    margin-bottom: var(--sp-2);
+}
+
+.voyant-map-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding: 8px var(--sp-2);
+    border-bottom: 1px solid var(--saas-border);
+    font-size: 12px;
+}
+
+.voyant-map-row .desc {
+    color: var(--saas-text-primary);
+    min-width: 0;
+}
+
+.voyant-map-row .seq {
+    display: block;
+    color: var(--saas-text-muted);
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 10px;
+}
+
+/* ── Buttons ── */
+.voyant-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    height: 30px;
+    padding: 0 var(--sp-3);
+    border: 1px solid var(--saas-border);
+    border-radius: var(--radius-md);
+    background: var(--saas-bg-card);
+    color: var(--saas-text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.voyant-btn:hover {
+    background: var(--saas-bg-hover);
+    border-color: var(--saas-border-hover);
+}
+
+.voyant-btn.primary {
+    background: var(--saas-brand);
+    border-color: var(--saas-brand);
+    color: var(--saas-bg-card);
+}
+
+.voyant-btn.primary:hover {
+    background: var(--saas-brand-hover);
+    border-color: var(--saas-brand-hover);
+}
+
+.voyant-btn.ghost {
+    background: transparent;
+    color: var(--saas-text-secondary);
+}
+
+.voyant-btn.danger {
+    border-color: var(--saas-danger);
+    color: var(--saas-danger);
+    background: var(--saas-danger-bg);
+}
+
+.voyant-btn.xs {
+    height: 24px;
+    padding: 0 var(--sp-2);
+    font-size: 11px;
+}
+
+.voyant-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ── Overlay windows (inbox · agent) ── */
+.voyant-window-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--vy-zindex-palette);
+    background: var(--saas-text-primary);
+    opacity: 0.28;
+}
+
+.voyant-window {
+    position: fixed;
+    top: 8vh;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(720px, 92vw);
+    max-height: 80vh;
+    z-index: var(--vy-zindex-palette);
+    display: flex;
+    flex-direction: column;
+    background: var(--saas-bg-elevated);
+    border: 1px solid var(--saas-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+}
+
+.voyant-window.maximized {
+    top: 0;
+    left: 0;
+    transform: none;
+    width: 100vw;
+    height: 100vh;
+    max-height: none;
+    border-radius: 0;
+}
+
+.voyant-window .voyant-window-handle {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: var(--sp-3) var(--sp-4);
+    border-bottom: 1px solid var(--saas-border);
+    background: var(--saas-bg-card);
+}
+
+.voyant-window .voyant-window-handle .t {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--saas-text-primary);
+}
+
+.voyant-window .voyant-window-handle .s {
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 10px;
+    color: var(--saas-text-muted);
+}
+
+.voyant-window .voyant-win-controls {
+    margin-left: auto;
+    display: flex;
+    gap: var(--sp-2);
+}
+
+.voyant-window .voyant-window-body {
+    overflow-y: auto;
+    padding: var(--sp-4);
+    flex: 1;
+}
+
+/* ── Inbox pane ── */
+.voyant-inbox-group {
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--saas-text-muted);
+    margin: var(--sp-3) 0 var(--sp-2);
+}
+
+.voyant-inbox-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+    border: 1px solid var(--saas-border);
+    border-radius: var(--radius-md);
+    background: var(--saas-bg-card);
+    margin-bottom: var(--sp-2);
+}
+
+.voyant-inbox-item.unread {
+    border-left: 3px solid var(--saas-brand);
+}
+
+.voyant-inbox-item .body {
+    flex: 1;
+    min-width: 0;
+}
+
+.voyant-inbox-item .body .t {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--saas-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.voyant-inbox-item .body .s {
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 10px;
+    color: var(--saas-text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.voyant-inbox-item .acts {
+    display: flex;
+    gap: var(--sp-2);
+    flex-shrink: 0;
+}
+
+.voyant-inbox-empty {
+    padding: var(--sp-4);
+    color: var(--saas-text-muted);
+    font-style: italic;
+    font-size: 12px;
+}
+
+.voyant-honesty-note {
+    margin-top: var(--sp-3);
+    padding: var(--sp-2) var(--sp-3);
+    border: 1px dashed var(--saas-warning);
+    border-radius: var(--radius-md);
+    background: var(--saas-warning-bg);
+    color: var(--saas-warning);
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+/* ── Tool sheet (bottom) ── */
+.voyant-sheet {
+    position: fixed;
+    bottom: 0;
+    left: 240px;
+    right: 0;
+    z-index: var(--vy-zindex-palette);
+    background: var(--saas-bg-elevated);
+    border-top: 1px solid var(--saas-border);
+    box-shadow: var(--shadow-lg);
+    /* HUD surface — must never swallow clicks meant for table rows beneath it
+       (AC-00-012 lane pointer-events law: pass-through surface, `auto` only on
+       real controls — the failclosed governance-strip pattern). */
+    pointer-events: none;
+}
+
+body.voyant-shell-nav-hidden .voyant-sheet {
+    left: 0;
+}
+
+.voyant-sheet .voyant-sheet-handle {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    width: 100%;
+    padding: var(--sp-2) var(--sp-4);
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    /* The handle is a full-width button: its empty surface is NOT a control —
+       only its visible interactive spans (grip · title · chevron) capture, so
+       clicks in the bar's padding fall through to content beneath. */
+    pointer-events: none;
+}
+
+.voyant-sheet .voyant-sheet-handle > span {
+    pointer-events: auto;
+}
+
+.voyant-sheet .voyant-sheet-handle .grip {
+    width: 28px;
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--saas-border-hover);
+}
+
+.voyant-sheet .voyant-sheet-handle .t {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--saas-text-primary);
+}
+
+.voyant-sheet .voyant-sheet-handle .s {
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 10px;
+    color: var(--saas-text-muted);
+}
+
+.voyant-sheet .voyant-sheet-handle .collapse {
+    margin-left: auto;
+    color: var(--saas-text-secondary);
+}
+
+.voyant-sheet .voyant-tool-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: 0 var(--sp-4) var(--sp-3);
+}
+
+/* Real controls re-enable their own hits; the `spec-only · gap` chips beside
+   them are display-only markers and stay click-through. */
+.voyant-sheet .voyant-tool-body .voyant-btn {
+    pointer-events: auto;
+}
+
+.voyant-sheet:not(.open) .voyant-tool-body {
+    display: none;
+}
+
+/* ── Agent fab ── */
+.voyant-fab {
+    position: fixed;
+    right: var(--sp-6);
+    bottom: var(--sp-6);
+    z-index: var(--vy-zindex-palette);
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--saas-brand);
+    background: var(--saas-brand);
+    color: var(--saas-bg-card);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: grab;
+    box-shadow: var(--shadow-brand);
+    touch-action: none;
+}
+
+.voyant-fab:active {
+    cursor: grabbing;
+}
+
+/* ── Agent transcript ── */
+.voyant-agent-msg {
+    display: flex;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-3);
+}
+
+.voyant-agent-msg .avatar {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    background: var(--saas-bg-surface);
+    color: var(--saas-text-secondary);
+    border: 1px solid var(--saas-border);
+}
+
+.voyant-agent-msg.me .avatar {
+    background: var(--saas-brand-light);
+    color: var(--saas-brand);
+    border-color: var(--saas-brand);
+}
+
+.voyant-agent-msg .bubble {
+    max-width: 85%;
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--radius-md);
+    background: var(--saas-bg-surface);
+    color: var(--saas-text-primary);
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.voyant-agent-msg.me .bubble {
+    background: var(--saas-brand-light);
+}
+
+.voyant-agent-msg .mark {
+    display: block;
+    margin-top: var(--sp-1);
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 9px;
+    color: var(--saas-text-muted);
+}
+
+.voyant-plan-block {
+    margin-top: var(--sp-2);
+    border: 1px solid var(--saas-border);
+    border-radius: var(--radius-md);
+    background: var(--saas-bg-card);
+    padding: var(--sp-2) var(--sp-3);
+}
+
+.voyant-plan-block .step {
+    display: flex;
+    gap: var(--sp-2);
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 10px;
+    color: var(--saas-text-secondary);
+    padding: 2px 0;
+    overflow-wrap: anywhere;
+}
+
+.voyant-composer {
+    display: flex;
+    gap: var(--sp-2);
+    padding: var(--sp-3) var(--sp-4);
+    border-top: 1px solid var(--saas-border);
+    background: var(--saas-bg-card);
+}
+
+.voyant-composer input {
+    flex: 1;
+    height: 34px;
+    padding: 0 var(--sp-3);
+    border: 1px solid var(--saas-border);
+    border-radius: var(--radius-md);
+    background: var(--saas-bg-input);
+    color: var(--saas-text-primary);
+    font-size: 12px;
+}
+
+.voyant-composer input:focus {
+    border-color: var(--saas-border-focus);
+    outline: none;
+}
+
+.voyant-tool-list {
+    border: 1px solid var(--saas-border);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--sp-3);
+}
+
+.voyant-tool-list .tool {
+    padding: var(--sp-2) var(--sp-3);
+    border-bottom: 1px solid var(--saas-border);
+}
+
+.voyant-tool-list .tool:last-child {
+    border-bottom: 0;
+}
+
+.voyant-tool-list .tool .n {
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 11px;
+    color: var(--saas-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.voyant-tool-list .tool .d {
+    font-size: 10px;
+    color: var(--saas-text-secondary);
+    overflow-wrap: anywhere;
+}
+
+/* ── Toast (tool-sheet feedback) ── */
+.voyant-toast {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: var(--vy-zindex-toast);
+    padding: var(--sp-2) var(--sp-4);
+    border: 1px solid var(--saas-border);
+    border-radius: var(--radius-md);
+    background: var(--saas-bg-elevated);
+    color: var(--saas-text-primary);
+    box-shadow: var(--shadow-lg);
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 11px;
+    /* Pure `role="status"` HUD chip — zero controls — never intercepts clicks
+       for the table rows beneath it. */
+    pointer-events: none;
+}
+
+/* ── Palette ── */
+.voyant-palette-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--vy-zindex-palette);
+    background: var(--saas-text-primary);
+    opacity: 0.28;
+}
+
+.voyant-palette {
+    position: fixed;
+    top: 12vh;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(640px, 92vw);
+    max-height: 70vh;
+    z-index: var(--vy-zindex-palette);
+    display: flex;
+    flex-direction: column;
+    background: var(--saas-bg-elevated);
+    border: 1px solid var(--saas-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+}
+
+.voyant-palette input {
+    height: 48px;
+    padding: 0 var(--sp-4);
+    border: 0;
+    border-bottom: 1px solid var(--saas-border);
+    background: transparent;
+    color: var(--saas-text-primary);
+    font-size: 14px;
+}
+
+.voyant-palette input:focus {
+    outline: none;
+}
+
+.voyant-palette .voyant-palette-results {
+    overflow-y: auto;
+    padding: var(--sp-2) 0;
+    flex: 1;
+}
+
+.voyant-palette .voyant-palette-group {
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--saas-text-muted);
+    padding: var(--sp-2) var(--sp-4) var(--sp-1);
+}
+
+.voyant-palette .voyant-palette-item {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    width: 100%;
+    padding: var(--sp-2) var(--sp-4);
+    border: 0;
+    background: transparent;
+    color: var(--saas-text-primary);
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.voyant-palette .voyant-palette-item.active {
+    background: var(--saas-brand-light);
+}
+
+.voyant-palette .voyant-palette-item .path {
+    margin-left: auto;
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 10px;
+    color: var(--saas-text-muted);
+}
+
+.voyant-palette .voyant-palette-item.danger {
+    color: var(--saas-danger);
+}
+
+.voyant-palette .voyant-palette-hint {
+    padding: var(--sp-2) var(--sp-4);
+    border-top: 1px solid var(--saas-border);
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 10px;
+    color: var(--saas-text-muted);
+}
+
+/* ── Dialogs (freeze typed confirm · help overlay) ── */
+.voyant-dialog-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--vy-zindex-palette);
+    background: var(--saas-text-primary);
+    opacity: 0.32;
+}
+
+.voyant-dialog {
+    position: fixed;
+    top: 16vh;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(560px, 92vw);
+    max-height: 72vh;
+    z-index: var(--vy-zindex-palette);
+    overflow-y: auto;
+    background: var(--saas-bg-elevated);
+    border: 1px solid var(--saas-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
+    padding: var(--sp-5);
+}
+
+.voyant-dialog h2 {
+    margin: 0 0 var(--sp-2);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--saas-text-primary);
+}
+
+.voyant-dialog .voyant-dialog-note {
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 10px;
+    color: var(--saas-text-secondary);
+    line-height: 1.7;
+    margin-bottom: var(--sp-3);
+}
+
+.voyant-dialog .phrase {
+    display: block;
+    margin: var(--sp-2) 0;
+    padding: var(--sp-2) var(--sp-3);
+    border: 1px solid var(--saas-danger);
+    border-radius: var(--radius-md);
+    background: var(--saas-danger-bg);
+    color: var(--saas-danger);
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.voyant-dialog input[type="text"] {
+    width: 100%;
+    height: 36px;
+    padding: 0 var(--sp-3);
+    border: 1px solid var(--saas-border);
+    border-radius: var(--radius-md);
+    background: var(--saas-bg-input);
+    color: var(--saas-text-primary);
+    font-family: var(--saas-font-mono, monospace);
+    font-size: 12px;
+}
+
+.voyant-dialog input[type="text"]:focus {
+    border-color: var(--saas-border-focus);
+    outline: none;
+}
+
+.voyant-dialog .voyant-dialog-actions {
+    display: flex;
+    gap: var(--sp-2);
+    margin-top: var(--sp-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .voyant-shell-skip {
+        transition: none;
+    }
+}

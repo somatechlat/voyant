@@ -43,9 +43,7 @@ class RowSecurityPolicy(TenantModel, UUIDModel):
     )
 
     # Target
-    table_name = models.CharField(
-        max_length=255, help_text="Table this policy applies to"
-    )
+    table_name = models.CharField(max_length=255, help_text="Table this policy applies to")
     column_name = models.CharField(
         max_length=255,
         blank=True,
@@ -136,9 +134,7 @@ class ColumnMaskPolicy(TenantModel, UUIDModel):
     )
 
     # Target
-    table_name = models.CharField(
-        max_length=255, help_text="Table this policy applies to"
-    )
+    table_name = models.CharField(max_length=255, help_text="Table this policy applies to")
     column_name = models.CharField(max_length=255, help_text="Column to mask")
 
     # Masking
@@ -194,9 +190,7 @@ class DataClassification(TenantModel, UUIDModel):
         max_length=255,
         help_text="Classification name (e.g. 'PII', 'Financial')",
     )
-    level = models.CharField(
-        max_length=20, choices=LEVEL_CHOICES, default=LEVEL_INTERNAL
-    )
+    level = models.CharField(max_length=20, choices=LEVEL_CHOICES, default=LEVEL_INTERNAL)
     description = models.TextField(blank=True, default="")
 
     # Target (what this classification applies to)
@@ -216,9 +210,7 @@ class DataClassification(TenantModel, UUIDModel):
     # Compliance
     requires_encryption = models.BooleanField(default=False)
     requires_masking = models.BooleanField(default=False)
-    retention_days = models.IntegerField(
-        null=True, blank=True, help_text="Data retention period"
-    )
+    retention_days = models.IntegerField(null=True, blank=True, help_text="Data retention period")
 
     class Meta(TenantModel.Meta, UUIDModel.Meta):
         db_table = "governance_classification"
@@ -382,3 +374,10 @@ class ColumnMask(TenantModel, UUIDModel):
 # ---------------------------------------------------------------------------
 from apps.governance.abac import ABACPolicy  # noqa: E402, F401
 from apps.governance.cell_security import CellSecurityPolicy  # noqa: E402, F401
+
+# ---------------------------------------------------------------------------
+# Receipts ledger · stored policy decisions · DSR (PKG-G M1 Trust engine)
+# ---------------------------------------------------------------------------
+from apps.governance.models_dsr import DSRRequest  # noqa: E402, F401
+from apps.governance.models_policy_decisions import PolicyDecision  # noqa: E402, F401
+from apps.governance.models_receipts import Receipt  # noqa: E402, F401

@@ -12,6 +12,13 @@ Single-point configuration (RULES §13/§14):
   :func:`apps.core.lib.ai_config.resolve_api_key` — never from an env var, a
   plaintext DB column, or code.
 
+Model resolution (D-02 — zero brand strings, never a silent fallback): the
+working model is the **explicit** ``judge_model`` the caller supplied (the
+governed config id carried on the run config), or else the governed config's
+model. If neither resolves a model, the call REFUSES with
+:class:`LLMChatError` and the eval run fails honestly — never a brand default,
+never a fabricated score.
+
 Fail-closed: a missing credential, a non-2xx response, or a response without a
 usable message raises :class:`LLMChatError`. There is exactly ONE configured
 provider and NO silent model failover — an eval judge must score against the
@@ -42,8 +49,13 @@ class ChatModelConfig:
     timeout_seconds: int
 
 
-def resolve_chat_model_config() -> ChatModelConfig:
-    """Build the chat-call config from settings + the provider registry + secrets."""
+def resolve_chat_model_config(*, model_override: str | None = None) -> ChatModelConfig:
+    """Build the chat-call config from settings + the provider registry + secrets.
+
+    ``model_override`` is the explicit ``judge_model`` id supplied by the caller
+    (a governed config id from screen 18's registry). It wins over the governed
+    default; when neither resolves a model the call refuses fail-closed.
+    """
     cfg = resolve_ai_config()
     if cfg.provider == "none":
         raise LLMChatError(
@@ -51,6 +63,15 @@ def resolve_chat_model_config() -> ChatModelConfig:
             "the eval LLM client refuses to run without a provider (fail-closed)."
         )
     api_key = resolve_api_key(cfg.provider)
+
+    model = (model_override or "").strip() or cfg.model
+    if not model:
+        raise LLMChatError(
+            "No judge model resolves: the governed config (screen 18 · "
+            "/v1/llm/models) supplies no model and no explicit judge_model was "
+            "supplied. Refusing to call without a model (fail-closed) — never a "
+            "brand fallback, never a fabricated score."
+        )
 
     from apps.llm_providers.models import LLMProvider
 
@@ -60,7 +81,7 @@ def resolve_chat_model_config() -> ChatModelConfig:
 
     return ChatModelConfig(
         provider_slug=cfg.provider,
-        model=cfg.model,
+        model=model,
         api_url=api_url.rstrip("/"),
         api_key=api_key,
         temperature=cfg.temperature,
@@ -86,7 +107,8 @@ class LLMChatClient(Protocol):
 
 
 class DefaultLLMClient:
-    """OpenAI-compatible ``/chat/completions`` call against the configured provider."""
+    """Industry-standard ``/chat/completions`` wire-protocol call against the
+    configured provider (provider-agnostic transport contract)."""
 
     def __init__(self, config: ChatModelConfig) -> None:
         self._config = config
@@ -144,6 +166,10 @@ class DefaultLLMClient:
         return content
 
 
-def get_default_llm_client() -> DefaultLLMClient:
-    """Client for the single configured provider (resolved on every call)."""
-    return DefaultLLMClient(resolve_chat_model_config())
+def get_default_llm_client(*, model_override: str | None = None) -> DefaultLLMClient:
+    """Client for the single configured provider (resolved on every call).
+
+    ``model_override`` is an explicit caller-supplied judge/model id; it wins
+    over the governed default and never silently falls back to a brand string.
+    """
+    return DefaultLLMClient(resolve_chat_model_config(model_override=model_override))

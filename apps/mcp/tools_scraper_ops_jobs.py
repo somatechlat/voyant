@@ -47,8 +47,9 @@ def tool_scraper_template_list(
     """
     from apps.scraper.models import ScrapeTemplate
 
+    tid = _tenant(tenant_id)
     try:
-        qs = ScrapeTemplate.objects.filter(status="active")
+        qs = ScrapeTemplate.objects.filter(tenant_id=tid, status="active")
         if category:
             qs = qs.filter(category=category)
         templates = qs.order_by("category", "name")[:limit]
@@ -98,8 +99,9 @@ def tool_scraper_template_run(
     """
     from apps.scraper.models import ScrapeJob, ScrapeTemplate
 
+    tid = _tenant(tenant_id)
     try:
-        t = ScrapeTemplate.objects.filter(id=template_id).first()
+        t = ScrapeTemplate.objects.filter(id=template_id, tenant_id=tid).first()
         if not t:
             return {"error": "Template not found", "template_id": template_id}
 
@@ -112,8 +114,7 @@ def tool_scraper_template_run(
             workflow_str = workflow_str.replace(f"{{{{{key}}}}}", str(value))
         resolved_workflow = json.loads(workflow_str)
 
-        # Create ScrapeJob
-        tid = _tenant(tenant_id)
+        # Create ScrapeJob (tenant already resolved — stamps the caller's tenant)
         # Derive URLs from resolved workflow
         urls = []
         for step in resolved_workflow:
@@ -201,13 +202,13 @@ def tool_scraper_task_create(
     from apps.scraper.models import ScrapeJob
     from apps.scraper.security import SSRFError, validate_urls
 
+    tid = _tenant(tenant_id)
     try:
         validated_urls = validate_urls(urls)
     except SSRFError as exc:
         return {"error": f"SSRF validation failed: {exc}"}
 
     try:
-        tid = _tenant(tenant_id)
         job = ScrapeJob.objects.create(
             tenant_id=tid,
             urls=validated_urls,
@@ -250,8 +251,8 @@ def tool_scraper_task_run(
     from apps.scraper.models import ScrapeJob
     from apps.scraper.workflow import ScrapeWorkflow
 
+    tid = _tenant(tenant_id)
     try:
-        tid = _tenant(tenant_id)
         job = ScrapeJob.objects.filter(job_id=job_id, tenant_id=tid).first()
         if not job:
             return {"error": "Job not found", "job_id": job_id}
@@ -317,11 +318,10 @@ def tool_scraper_task_status(
     """
     from apps.scraper.models import ScrapeJob, ScrapeRun
 
+    tid = _tenant(tenant_id)
     try:
-        tid = _tenant(tenant_id)
-
         if run_id:
-            run = ScrapeRun.objects.filter(id=run_id).first()
+            run = ScrapeRun.objects.filter(id=run_id, tenant_id=tid).first()
             if not run:
                 return {"error": "Run not found", "run_id": run_id}
             return {
@@ -332,9 +332,7 @@ def tool_scraper_task_status(
                 "duration_ms": run.duration_ms,
                 "trace_id": run.trace_id,
                 "started_at": run.started_at.isoformat() if run.started_at else None,
-                "completed_at": (
-                    run.completed_at.isoformat() if run.completed_at else None
-                ),
+                "completed_at": (run.completed_at.isoformat() if run.completed_at else None),
             }
 
         if job_id:
@@ -344,7 +342,7 @@ def tool_scraper_task_status(
 
             # Include latest run if available
             latest_run = (
-                ScrapeRun.objects.filter(task=job).order_by("-created_at").first()
+                ScrapeRun.objects.filter(task=job, tenant_id=tid).order_by("-created_at").first()
             )
             result = {
                 "job_id": str(job.job_id),
@@ -408,8 +406,8 @@ def tool_scraper_workflow_create(
     """
     from apps.scraper.models import ScrapeWorkflow
 
+    tid = _tenant(tenant_id)
     try:
-        tid = _tenant(tenant_id)
         wf = ScrapeWorkflow.objects.create(
             name=name,
             description=description,
@@ -460,8 +458,8 @@ def tool_scraper_workflow_run(
     """
     from apps.scraper.models import ScrapeJob, ScrapeWorkflow
 
+    tid = _tenant(tenant_id)
     try:
-        tid = _tenant(tenant_id)
         wf = ScrapeWorkflow.objects.filter(id=workflow_id, tenant_id=tid).first()
         if not wf:
             return {"error": "Workflow not found", "workflow_id": workflow_id}

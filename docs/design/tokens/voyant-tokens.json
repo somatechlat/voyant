@@ -367,6 +367,7 @@
     "overlay": { "$value": 300 },
     "modal": { "$value": 400 },
     "toast": { "$value": 500 },
+    "palette": { "$value": 550, "$description": "Shell command surface (palette scrim + dialog) and interactive chrome: above status rungs (band/toast) so status never occludes interactive chrome; the palette is the topmost interactive surface." },
     "tooltip": { "$value": 600 }
   },
 

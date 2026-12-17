@@ -252,26 +252,26 @@ export class VoyantPivotTable extends LitElement {
         // Number of column header levels
         const colLevels = cf.length || 1;
 
-        const cellStyle = 'padding:6px 12px;border:1px solid #1A1A1A;font-size:12px;white-space:nowrap';
-        const headerStyle = 'padding:6px 12px;border:1px solid #262626;font-size:11px;font-weight:600;color:#9CA3AF;background:#0D0D0D;cursor:pointer;user-select:none;white-space:nowrap';
-        const rowHeaderStyle = 'padding:6px 12px;border:1px solid #1A1A1A;font-size:12px;color:#D1D5DB;font-weight:500;cursor:pointer;user-select:none;white-space:nowrap;background:#0F0F0F';
-        const totalCellStyle = 'padding:6px 12px;border:1px solid #262626;font-size:12px;font-weight:700;color:#FAFAFA;background:#111;white-space:nowrap';
+        const cellStyle = 'padding:6px 12px;border:1px solid var(--vy-border);font-size:12px;white-space:nowrap';
+        const headerStyle = 'padding:6px 12px;border:1px solid var(--vy-border);font-size:11px;font-weight:600;color:var(--vy-text-muted);background:var(--vy-surface-card);cursor:pointer;user-select:none;white-space:nowrap';
+        const rowHeaderStyle = 'padding:6px 12px;border:1px solid var(--vy-border);font-size:12px;color:var(--vy-text-secondary);font-weight:500;cursor:pointer;user-select:none;white-space:nowrap;background:var(--vy-surface-card)';
+        const totalCellStyle = 'padding:6px 12px;border:1px solid var(--vy-border);font-size:12px;font-weight:700;color:var(--vy-text-primary);background:var(--vy-surface-card);white-space:nowrap';
 
         if (!this.data.length && !rows.length) {
-            return html`<div style="text-align:center;padding:48px;color:#6B7280;font-family:Inter,system-ui,sans-serif;font-size:13px">No data to pivot</div>`;
+            return html`<div style="text-align:center;padding:48px;color:var(--vy-text-secondary);font-family:Inter,system-ui,sans-serif;font-size:13px">No data to pivot</div>`;
         }
 
         return html`
             <div style="font-family:Inter,system-ui,sans-serif">
                 <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">
-                    <span style="font-size:12px;color:#6B7280">Rows: ${rf.join(', ') || '—'} · Columns: ${cf.join(', ') || '—'} · Values: ${vf.map(v => `${v.agg}(${v.field})`).join(', ') || '—'}</span>
+                    <span style="font-size:12px;color:var(--vy-text-secondary)">Rows: ${rf.join(', ') || '—'} · Columns: ${cf.join(', ') || '—'} · Values: ${vf.map(v => `${v.agg}(${v.field})`).join(', ') || '—'}</span>
                     <span style="flex:1"></span>
                     <button @click=${() => this._exportCSV(colKeys, sortedRows)}
-                        style="padding:6px 14px;border-radius:8px;border:1px solid #262626;background:#141414;color:#9CA3AF;font-size:11px;cursor:pointer">
+                        style="padding:6px 14px;border-radius:8px;border:1px solid var(--vy-border);background:var(--vy-surface-card);color:var(--vy-text-muted);font-size:11px;cursor:pointer">
                         📥 Export CSV
                     </button>
                 </div>
-                <div style="overflow-x:auto;border-radius:12px;border:1px solid #262626;background:#0A0A0A">
+                <div style="overflow-x:auto;border-radius:12px;border:1px solid var(--vy-border);background:var(--vy-surface-page)">
                     <table style="border-collapse:collapse;min-width:100%">
                         <thead>
                             ${hasCols ? this._renderColHeaders(colKeys, vf, headerStyle, rowHeaderStyle, makeCellKey, hasRows, rf.length || 1) : ''}
@@ -290,7 +290,7 @@ export class VoyantPivotTable extends LitElement {
                         <tbody>
                             ${sortedRows.map(row => html`
                             <tr style="transition:background 0.1s"
-                                @mouseenter=${(e: Event) => ((e.target as HTMLElement).closest('tr')!.style.background = '#141414')}
+                                @mouseenter=${(e: Event) => ((e.target as HTMLElement).closest('tr')!.style.background = 'var(--vy-surface-card-hover)')}
                                 @mouseleave=${(e: Event) => ((e.target as HTMLElement).closest('tr')!.style.background = 'transparent')}>
                                 ${hasRows ? row.rowKey.map((v, i) => html`
                                     <td style="${rowHeaderStyle}" @click=${() => this._toggleSortRow(i)}>${v || '—'}</td>
@@ -300,7 +300,7 @@ export class VoyantPivotTable extends LitElement {
                                     return vf.map(vfItem => {
                                         const cellKey = ckStr + '\x01' + makeCellKey(vfItem);
                                         const cell = row.cells.get(cellKey);
-                                        return html`<td style="${cellStyle};text-align:right;color:#D1D5DB">${cell?.formatted ?? '—'}</td>`;
+                                        return html`<td style="${cellStyle};text-align:right;color:var(--vy-text-secondary)">${cell?.formatted ?? '—'}</td>`;
                                     });
                                 })}
                                 ${vf.map(vfItem => {
@@ -310,11 +310,11 @@ export class VoyantPivotTable extends LitElement {
                             </tr>`)}
                             ${sortedRows.length === 0 ? html`
                             <tr><td colspan=${(hasRows ? rf.length : 0) + colKeys.length * vfCount + vfCount}
-                                style="text-align:center;padding:32px;color:#6B7280;font-size:12px">No data</td></tr>
+                                style="text-align:center;padding:32px;color:var(--vy-text-secondary);font-size:12px">No data</td></tr>
                             ` : ''}
                         </tbody>
                         <tfoot>
-                            <tr style="border-top:2px solid #262626;background:#111">
+                            <tr style="border-top:2px solid var(--vy-border);background:var(--vy-surface-card)">
                                 ${hasRows ? html`
                                     <td style="${totalCellStyle};font-size:11px;text-transform:uppercase;letter-spacing:0.05em" colspan=${rf.length}>Grand Total</td>
                                 ` : ''}
@@ -327,13 +327,13 @@ export class VoyantPivotTable extends LitElement {
                                 })}
                                 ${vf.map(vfItem => {
                                     const gt = grandTotals.get('__grand__' + makeCellKey(vfItem));
-                                    return html`<td style="${totalCellStyle};text-align:right;border:2px solid #333">${gt?.formatted ?? '—'}</td>`;
+                                    return html`<td style="${totalCellStyle};text-align:right;border:2px solid var(--vy-border-hover)">${gt?.formatted ?? '—'}</td>`;
                                 })}
                             </tr>
                         </tfoot>
                     </table>
                 </div>
-                <div style="font-size:11px;color:#4B5563;margin-top:8px">${sortedRows.length} rows × ${colKeys.length} columns</div>
+                <div style="font-size:11px;color:var(--vy-text-secondary);margin-top:8px">${sortedRows.length} rows × ${colKeys.length} columns</div>
             </div>
         `;
     }
@@ -370,7 +370,7 @@ export class VoyantPivotTable extends LitElement {
                         return vf.map(vfItem => {
                             const cellKey = ckStr + '\x01' + makeCellKey(vfItem);
                             const isActive = this._sortColKey === cellKey;
-                            return html`<th style="${headerStyle};text-align:right;font-size:10px;font-weight:500;${isActive ? 'color:#FF4D00' : ''}"
+                            return html`<th style="${headerStyle};text-align:right;font-size:10px;font-weight:500;${isActive ? 'color:var(--vy-brand)' : ''}"
                                 @click=${() => this._toggleSortCell(cellKey)}>
                                 ${vfItem.agg}(${vfItem.field})${isActive ? (this._sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
                             </th>`;
@@ -400,7 +400,7 @@ export class VoyantPivotTable extends LitElement {
                     return vf.map(vfItem => {
                         const cellKey = ckStr + '\x01' + makeCellKey(vfItem);
                         const isActive = this._sortColKey === cellKey;
-                        return html`<th style="${headerStyle};text-align:right;font-size:10px;${isActive ? 'color:#FF4D00' : ''}"
+                        return html`<th style="${headerStyle};text-align:right;font-size:10px;${isActive ? 'color:var(--vy-brand)' : ''}"
                             @click=${() => this._toggleSortCell(cellKey)}>
                             ${vfItem.agg}(${vfItem.field})${isActive ? (this._sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
                         </th>`;

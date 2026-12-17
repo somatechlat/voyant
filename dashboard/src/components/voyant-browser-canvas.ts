@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { tokenColorAlpha } from '../lib/design-tokens';
 
 interface ElementInfo {
     tag: string;
@@ -185,12 +186,12 @@ export class VoyantBrowserCanvas extends LitElement {
                 if (w < 2 || h < 2) continue;
 
                 // Highlight interactive elements
-                this.ctx.strokeStyle = el.is_clickable ? 'rgba(255,77,0,0.4)' : 'rgba(59,130,246,0.2)';
+                this.ctx.strokeStyle = el.is_clickable ? tokenColorAlpha('--vy-brand', 0.4) : tokenColorAlpha('--vy-info', 0.2);
                 this.ctx.lineWidth = 1;
                 this.ctx.strokeRect(x, y, w, h);
 
                 if (el === this.hoveredElement) {
-                    this.ctx.fillStyle = 'rgba(255,77,0,0.15)';
+                    this.ctx.fillStyle = tokenColorAlpha('--vy-brand', 0.15);
                     this.ctx.fillRect(x, y, w, h);
                 }
             }
@@ -292,32 +293,32 @@ export class VoyantBrowserCanvas extends LitElement {
         return html`
             <div style="display:flex;flex-direction:column;height:100%;font-family:Inter,system-ui,sans-serif">
                 <!-- URL Bar -->
-                <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#FAFAFA;border-bottom:1px solid #E5E7EB">
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--vy-surface-card-hover);border-bottom:1px solid var(--vy-border)">
                     <div style="display:flex;gap:4px">
-                        <button class="nav-btn" @click=${this.goBack} title="Back" style="width:28px;height:28px;border-radius:6px;border:1px solid #E5E7EB;background:white;cursor:pointer;font-size:12px">←</button>
-                        <button class="nav-btn" @click=${() => this.scroll('up')} title="Scroll up" style="width:28px;height:28px;border-radius:6px;border:1px solid #E5E7EB;background:white;cursor:pointer;font-size:12px">↑</button>
-                        <button class="nav-btn" @click=${() => this.scroll('down')} title="Scroll down" style="width:28px;height:28px;border-radius:6px;border:1px solid #E5E7EB;background:white;cursor:pointer;font-size:12px">↓</button>
+                        <button class="nav-btn" @click=${this.goBack} title="Back" style="width:28px;height:28px;border-radius:6px;border:1px solid var(--vy-border);background:var(--vy-surface-input);cursor:pointer;font-size:12px">←</button>
+                        <button class="nav-btn" @click=${() => this.scroll('up')} title="Scroll up" style="width:28px;height:28px;border-radius:6px;border:1px solid var(--vy-border);background:var(--vy-surface-input);cursor:pointer;font-size:12px">↑</button>
+                        <button class="nav-btn" @click=${() => this.scroll('down')} title="Scroll down" style="width:28px;height:28px;border-radius:6px;border:1px solid var(--vy-border);background:var(--vy-surface-input);cursor:pointer;font-size:12px">↓</button>
                     </div>
-                    <div style="flex:1;display:flex;align-items:center;gap:8px;padding:4px 12px;border-radius:8px;border:1px solid #E5E7EB;background:white">
-                        <span style="color:#9CA3AF;font-size:12px">🔒</span>
-                        <input style="flex:1;border:none;outline:none;font-size:12px;font-family:JetBrains Mono,monospace;color:#050505"
+                    <div style="flex:1;display:flex;align-items:center;gap:8px;padding:4px 12px;border-radius:8px;border:1px solid var(--vy-border);background:var(--vy-surface-input)">
+                        <span style="color:var(--vy-text-muted);font-size:12px">🔒</span>
+                        <input style="flex:1;border:none;outline:none;font-size:12px;font-family:JetBrains Mono,monospace;color:var(--vy-text-primary)"
                             placeholder="Enter URL..." .value=${this.pageUrl || this.url}
                             @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter') this.navigateTo((e.target as HTMLInputElement).value); }}>
                     </div>
                     <div style="display:flex;gap:4px">
-                        <button style="padding:4px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:all 120ms;border:1px solid ${this.mode === 'browse' ? '#FF4D00' : '#E5E7EB'};background:${this.mode === 'browse' ? '#FF4D00' : 'white'};color:${this.mode === 'browse' ? 'white' : '#6B7280'}"
+                        <button style="padding:4px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:all 120ms;border:1px solid ${this.mode === 'browse' ? 'var(--vy-brand)' : 'var(--vy-border)'};background:${this.mode === 'browse' ? 'var(--vy-brand)' : 'var(--vy-surface-input)'};color:${this.mode === 'browse' ? 'var(--vy-text-on-brand)' : 'var(--vy-text-secondary)'}"
                             @click=${() => { this.mode = 'browse'; this._drawCanvas(); }}>Browse</button>
-                        <button style="padding:4px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:all 120ms;border:1px solid ${this.mode === 'select' ? '#FF4D00' : '#E5E7EB'};background:${this.mode === 'select' ? '#FF4D00' : 'white'};color:${this.mode === 'select' ? 'white' : '#6B7280'}"
+                        <button style="padding:4px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;transition:all 120ms;border:1px solid ${this.mode === 'select' ? 'var(--vy-brand)' : 'var(--vy-border)'};background:${this.mode === 'select' ? 'var(--vy-brand)' : 'var(--vy-surface-input)'};color:${this.mode === 'select' ? 'var(--vy-text-on-brand)' : 'var(--vy-text-secondary)'}"
                             @click=${() => { this.mode = 'select'; this._drawCanvas(); }}>🎯 Select</button>
                     </div>
-                    <span style="font-size:10px;color:${this.connected ? '#22C55E' : '#EF4444'}">${this.connected ? '● Connected' : '○ Disconnected'}</span>
+                    <span style="font-size:10px;color:${this.connected ? 'var(--vy-success)' : 'var(--vy-danger)'}">${this.connected ? '● Connected' : '○ Disconnected'}</span>
                 </div>
 
                 <!-- Browser Viewport -->
-                <div style="flex:1;position:relative;overflow:hidden;background:#F5F5F5">
+                <div style="flex:1;position:relative;overflow:hidden;background:var(--vy-surface-page);z-index:var(--vy-zindex-base)">
                     ${this.loading ? html`
-                    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.8);z-index:10">
-                        <div style="font-size:13px;color:#6B7280">Loading...</div>
+                    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb, var(--vy-surface-card) 80%, transparent);z-index:var(--vy-zindex-base)">
+                        <div style="font-size:13px;color:var(--vy-text-secondary)">Loading...</div>
                     </div>` : ''}
 
                     ${this.screenshot ? html`
@@ -327,11 +328,11 @@ export class VoyantBrowserCanvas extends LitElement {
                     ` : html`
                     <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:16px">
                         <div style="font-size:48px;opacity:0.15">🌐</div>
-                        <div style="font-size:14px;color:#9CA3AF">Enter a URL above to load the page</div>
+                        <div style="font-size:14px;color:var(--vy-text-muted)">Enter a URL above to load the page</div>
                         <div style="display:flex;gap:8px">
-                            <button style="padding:6px 16px;border-radius:8px;border:1px solid #E5E7EB;background:white;font-size:12px;cursor:pointer"
+                            <button style="padding:6px 16px;border-radius:8px;border:1px solid var(--vy-border);background:var(--vy-surface-input);font-size:12px;cursor:pointer"
                                 @click=${() => this.navigateTo('https://xtrim.com.ec')}>xtrim.com.ec</button>
-                            <button style="padding:6px 16px;border-radius:8px;border:1px solid #E5E7EB;background:white;font-size:12px;cursor:pointer"
+                            <button style="padding:6px 16px;border-radius:8px;border:1px solid var(--vy-border);background:var(--vy-surface-input);font-size:12px;cursor:pointer"
                                 @click=${() => this.navigateTo('https://news.ycombinator.com')}>Hacker News</button>
                         </div>
                     </div>
@@ -339,9 +340,9 @@ export class VoyantBrowserCanvas extends LitElement {
 
                     <!-- Hover tooltip -->
                     ${this.hoveredElement && this.mode === 'select' ? html`
-                    <div style="position:absolute;top:8px;left:8px;padding:6px 10px;border-radius:6px;background:#141414;color:#FAFAFA;font-size:11px;z-index:20;pointer-events:none;max-width:300px">
+                    <div style="position:absolute;top:8px;left:8px;padding:6px 10px;border-radius:6px;background:var(--vy-surface-elevated);color:var(--vy-text-primary);font-size:11px;z-index:var(--vy-zindex-sticky);pointer-events:none;max-width:300px">
                         <div style="font-weight:600">${this.hoveredElement.tag} ${this.hoveredElement.selector}</div>
-                        ${this.hoveredElement.text ? html`<div style="color:#9CA3AF;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px">${this.hoveredElement.text.slice(0, 80)}</div>` : ''}
+                        ${this.hoveredElement.text ? html`<div style="color:var(--vy-text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px">${this.hoveredElement.text.slice(0, 80)}</div>` : ''}
                     </div>` : ''}
                 </div>
             </div>

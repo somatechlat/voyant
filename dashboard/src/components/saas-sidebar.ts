@@ -78,12 +78,12 @@ export class SaaSSidebar extends LitElement {
 
     render() {
         return html`
-        <aside class="fixed left-0 top-0 bottom-0 w-60 bg-white border-r border-gray-100 flex flex-col z-30">
+        <aside class="fixed left-0 top-0 bottom-0 w-60 bg-card border-r border-line flex flex-col" style="z-index:var(--vy-zindex-sticky)">
             <!-- Logo -->
-            <div class="h-16 flex items-center px-6 border-b border-gray-100">
+            <div class="h-16 flex items-center px-6 border-b border-line">
                 <div class="flex items-center gap-3">
-                    <div class="h-8 w-8 rounded-lg bg-gray-900 flex items-center justify-center">
-                        <svg class="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <div class="h-8 w-8 rounded-lg bg-obsidiana-800 flex items-center justify-center">
+                        <svg class="h-4 w-4 text-on-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/>
                             <line x1="12" y1="22" x2="12" y2="15.5"/>
                             <polyline points="22 8.5 12 15.5 2 8.5"/>
@@ -91,7 +91,7 @@ export class SaaSSidebar extends LitElement {
                     </div>
                     <div>
                         <div class="font-semibold text-sm">Voyant</div>
-                        <div class="text-xs text-gray-400">v${this.version} · ${this.env}</div>
+                        <div class="text-xs text-ink-muted">v${this.version} · ${this.env}</div>
                     </div>
                 </div>
             </div>
@@ -105,11 +105,11 @@ export class SaaSSidebar extends LitElement {
                     <button
                         class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm mb-0.5 transition-colors
                             ${isActive
-                                ? 'bg-brand text-white'
-                                : 'text-gray-600 hover:bg-gray-50 hover:text-ink'}"
+                                ? 'bg-brand text-on-brand'
+                                : 'text-ink-2 hover:bg-card-hover hover:text-ink'}"
                         @click=${() => this.navigate(item.path)}
                     >
-                        <svg class="h-4 w-4 ${isActive ? 'text-white' : 'text-gray-400'}" viewBox="0 0 24 24"
+                        <svg class="h-4 w-4 ${isActive ? 'text-on-brand' : 'text-ink-muted'}" viewBox="0 0 24 24"
                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             ${unsafeSVG(ICONS[item.icon] || ICONS.grid)}
                         </svg>
@@ -119,9 +119,9 @@ export class SaaSSidebar extends LitElement {
             </nav>
 
             <!-- Footer -->
-            <div class="p-3 border-t border-gray-100">
+            <div class="p-3 border-t border-line">
                 <button
-                    class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-500 hover:bg-gray-50 hover:text-red-600 transition-colors"
+                    class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-ink-2 hover:bg-card-hover hover:text-danger transition-colors"
                     @click=${this.logout}
                 >
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"

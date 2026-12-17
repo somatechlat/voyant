@@ -116,8 +116,7 @@ class ApprovalRequest(TenantModel, UUIDModel):
 
     def __str__(self) -> str:
         return (
-            f"Approval({self.request_type} {self.resource_type}:{self.resource_id} "
-            f"[{self.status}])"
+            f"Approval({self.request_type} {self.resource_type}:{self.resource_id} [{self.status}])"
         )
 
     @property
@@ -155,7 +154,7 @@ class ApprovalRule(TenantModel, UUIDModel):
         default=dict,
         blank=True,
         help_text=(
-            'Conditions for auto-approval: '
+            "Conditions for auto-approval: "
             '{"max_risk_score": 3, "allowed_stages": ["staging"], "tags": ["low-risk"]}'
         ),
     )

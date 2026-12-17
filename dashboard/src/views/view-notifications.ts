@@ -1,6 +1,7 @@
 import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { api } from '../lib/api';
+import { api, ApiError, reportUnavailable } from '../lib/api';
+import { t as vt, tWith as vtWith } from './view-notifications-strings';
 import '../components/saas-sidebar';
 
 /* ── Types ─────────────────────────────────────────────────────────────────── */
@@ -44,17 +45,17 @@ const TYPE_ICONS: Record<string, string> = {
 };
 
 const TYPE_COLORS: Record<string, string> = {
-    information: 'bg-blue-50 text-blue-600 border-blue-200',
-    warning: 'bg-amber-50 text-amber-600 border-amber-200',
-    error: 'bg-red-50 text-red-600 border-red-200',
-    success: 'bg-green-50 text-green-600 border-green-200',
+    information: 'bg-info-bg text-info border-info/30',
+    warning: 'bg-warning-bg text-warning border-warning/30',
+    error: 'bg-danger-bg text-danger border-danger/30',
+    success: 'bg-success-bg text-success border-success/30',
 };
 
 const TYPE_DOT_COLORS: Record<string, string> = {
-    information: 'bg-blue-500',
-    warning: 'bg-amber-500',
-    error: 'bg-red-500',
-    success: 'bg-green-500',
+    information: 'bg-info',
+    warning: 'bg-warning',
+    error: 'bg-danger',
+    success: 'bg-success',
 };
 
 const CHANNELS = ['in_app', 'email', 'slack'] as const;
@@ -97,10 +98,10 @@ export class ViewNotifications extends LitElement {
             if (this.readFilter === 'read') path += '&is_read=true';
             if (this.typeFilter) path += `&notification_type=${this.typeFilter}`;
             const data = await api.get<NotificationListOut>(path);
-            this.notifications = data.items;
+            this.notifications = data.items ?? [];
             this.totalCount = data.total;
             this.unreadCount = data.unread_count;
-        } catch { this.notifications = []; }
+        } catch (err) { this.notifications = []; if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /notifications', err); }
         finally { this.loading = false; }
     }
 
@@ -108,7 +109,7 @@ export class ViewNotifications extends LitElement {
         this.prefsLoading = true;
         try {
             this.preferences = await api.get<NotificationPreference[]>('/notifications/preferences');
-        } catch { this.preferences = []; }
+        } catch (err) { this.preferences = []; if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /notifications/preferences', err); }
         finally { this.prefsLoading = false; }
     }
 
@@ -124,9 +125,9 @@ export class ViewNotifications extends LitElement {
     async markAllRead() {
         try {
             await api.put('/notifications/read-all');
-            this.showToast('All notifications marked as read');
+            this.showToast(vt('notifications.toast.markedAll'));
             await this.loadNotifications();
-        } catch { this.showToast('Failed to mark all as read'); }
+        } catch { this.showToast(vt('notifications.toast.markAllFailed')); }
     }
 
     async handleNotificationClick(n: Notification) {
@@ -174,12 +175,12 @@ export class ViewNotifications extends LitElement {
     private relativeTime(iso: string): string {
         const diff = Date.now() - new Date(iso).getTime();
         const mins = Math.floor(diff / 60000);
-        if (mins < 1) return 'just now';
-        if (mins < 60) return `${mins}m ago`;
+        if (mins < 1) return vt('notifications.rel.now');
+        if (mins < 60) return vtWith('notifications.rel.minutes', { n: mins });
         const hrs = Math.floor(mins / 60);
-        if (hrs < 24) return `${hrs}h ago`;
+        if (hrs < 24) return vtWith('notifications.rel.hours', { n: hrs });
         const days = Math.floor(hrs / 24);
-        return `${days}d ago`;
+        return vtWith('notifications.rel.days', { n: days });
     }
 
     private get readCount() {
@@ -191,36 +192,36 @@ export class ViewNotifications extends LitElement {
     render() {
         return html`
         <saas-sidebar currentPath="/admin/notifications"></saas-sidebar>
-        <main class="ml-60 min-h-screen bg-gray-50 p-8" role="main" aria-label="Notification Center">
+        <main class="ml-60 min-h-screen bg-surface p-8" role="main" aria-label=${vt('notifications.landmark')}>
             <!-- Header -->
             <div class="flex items-center justify-between mb-6">
                 <div>
-                    <h1 class="text-2xl font-black font-display tracking-tight">Notifications</h1>
-                    <p class="text-sm text-gray-500 mt-1">Stay informed about system events and updates</p>
+                    <h1 class="text-2xl font-black font-display tracking-tight">${vt('notifications.title')}</h1>
+                    <p class="text-sm text-ink-2 mt-1">${vt('notifications.subtitle')}</p>
                 </div>
                 <div class="flex gap-2">
                     ${this.tab === 'notifications' ? html`
-                    <button class="px-4 py-1.5 text-sm font-semibold bg-brand text-white rounded-lg hover:bg-black transition-colors"
-                        aria-label="Mark all notifications as read" @click=${() => this.markAllRead()}>
-                        Mark All Read
+                    <button class="px-4 py-1.5 text-sm font-semibold bg-brand text-on-brand rounded-lg hover:bg-brand-hover transition-colors"
+                        aria-label=${vt('notifications.markAllReadAria')} @click=${() => this.markAllRead()}>
+                        ${vt('notifications.markAllRead')}
                     </button>` : ''}
                 </div>
             </div>
 
             <!-- Tabs -->
-            <div class="flex gap-1 mb-6 bg-white rounded-lg p-1 border border-gray-100 w-fit" role="tablist">
+            <div class="flex gap-1 mb-6 bg-card rounded-lg p-1 border border-line w-fit" role="tablist">
                 ${(['notifications', 'preferences'] as const).map(t => html`
-                <button class="px-4 py-2 text-sm font-semibold rounded-md transition-colors ${this.tab === t ? 'bg-brand text-white' : 'text-gray-500 hover:text-ink'}"
+                <button class="px-4 py-2 text-sm font-semibold rounded-md transition-colors ${this.tab === t ? 'bg-brand text-on-brand' : 'text-ink-2 hover:text-ink'}"
                     role="tab" aria-selected=${this.tab === t}
                     @click=${() => { this.tab = t; if (t === 'preferences') this.loadPreferences(); }}>
-                    ${t === 'notifications' ? 'Notifications' : 'Preferences'}
+                    ${t === 'notifications' ? vt('notifications.tab.notifications') : vt('notifications.tab.preferences')}
                 </button>`)}
             </div>
 
             ${this.tab === 'notifications' ? this.renderNotificationsTab() : this.renderPreferencesTab()}
 
             ${this.toast ? html`
-            <div class="fixed bottom-6 right-6 px-4 py-3 rounded-xl shadow-lg text-sm font-semibold z-50 bg-green-600 text-white">
+            <div class="fixed bottom-6 right-6 px-4 py-3 rounded-xl shadow-lg text-sm font-semibold bg-success text-on-brand" style="z-index:var(--vy-zindex-toast)">
                 ${this.toast}
             </div>` : ''}
         </main>`;
@@ -232,51 +233,51 @@ export class ViewNotifications extends LitElement {
         return html`
             <!-- Summary Cards -->
             <div class="grid grid-cols-3 gap-4 mb-6">
-                <div class="bg-white rounded-xl border border-gray-100 p-5">
-                    <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Total</div>
+                <div class="bg-card rounded-xl border border-line p-5">
+                    <div class="text-xs text-ink-2 uppercase tracking-wider mb-1">${vt('notifications.summary.total')}</div>
                     <div class="text-2xl font-bold">${this.totalCount}</div>
                 </div>
-                <div class="bg-white rounded-xl border border-gray-100 p-5">
-                    <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Unread</div>
-                    <div class="text-2xl font-bold text-blue-600">${this.unreadCount}</div>
+                <div class="bg-card rounded-xl border border-line p-5">
+                    <div class="text-xs text-ink-2 uppercase tracking-wider mb-1">${vt('notifications.summary.unread')}</div>
+                    <div class="text-2xl font-bold text-info">${this.unreadCount}</div>
                 </div>
-                <div class="bg-white rounded-xl border border-gray-100 p-5">
-                    <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Read</div>
-                    <div class="text-2xl font-bold text-gray-500">${this.readCount}</div>
+                <div class="bg-card rounded-xl border border-line p-5">
+                    <div class="text-xs text-ink-2 uppercase tracking-wider mb-1">${vt('notifications.summary.read')}</div>
+                    <div class="text-2xl font-bold text-ink-2">${this.readCount}</div>
                 </div>
             </div>
 
             <!-- Filters -->
             <div class="flex gap-2 mb-4">
-                <select class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg bg-white"
-                    aria-label="Filter by read status"
+                <select class="px-3 py-1.5 text-sm border border-line rounded-lg bg-card"
+                    aria-label=${vt('notifications.filter.readAria')}
                     @change=${(e: Event) => { this.readFilter = (e.target as HTMLSelectElement).value as 'all' | 'unread' | 'read'; this.loadNotifications(); }}>
-                    <option value="all">All</option>
-                    <option value="unread">Unread</option>
-                    <option value="read">Read</option>
+                    <option value="all">${vt('notifications.filter.all')}</option>
+                    <option value="unread">${vt('notifications.filter.unread')}</option>
+                    <option value="read">${vt('notifications.filter.read')}</option>
                 </select>
-                <select class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg bg-white"
-                    aria-label="Filter by notification type"
+                <select class="px-3 py-1.5 text-sm border border-line rounded-lg bg-card"
+                    aria-label=${vt('notifications.filter.typeAria')}
                     @change=${(e: Event) => { this.typeFilter = (e.target as HTMLSelectElement).value; this.loadNotifications(); }}>
-                    <option value="">All Types</option>
-                    <option value="information">Information</option>
-                    <option value="warning">Warning</option>
-                    <option value="error">Error</option>
-                    <option value="success">Success</option>
+                    <option value="">${vt('notifications.filter.allTypes')}</option>
+                    <option value="information">${vt('notifications.typeFilter.information')}</option>
+                    <option value="warning">${vt('notifications.typeFilter.warning')}</option>
+                    <option value="error">${vt('notifications.typeFilter.error')}</option>
+                    <option value="success">${vt('notifications.typeFilter.success')}</option>
                 </select>
-                <button class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg bg-white hover:bg-gray-50"
-                    aria-label="Refresh notifications" @click=${() => this.loadNotifications()}>Refresh</button>
+                <button class="px-3 py-1.5 text-sm border border-line rounded-lg bg-card hover:bg-card-hover"
+                    aria-label=${vt('notifications.filter.refreshAria')} @click=${() => this.loadNotifications()}>${vt('notifications.refresh')}</button>
             </div>
 
-            ${this.loading ? html`<div class="text-center text-gray-500 py-16" role="status" aria-live="polite">Loading...</div>` : html`
+            ${this.loading ? html`<div class="text-center text-ink-2 py-16" role="status" aria-live="polite">${vt('notifications.loading')}</div>` : html`
             <div class="space-y-2" aria-live="polite">
                 ${this.notifications.length === 0 ? html`
-                <div class="bg-white rounded-xl border border-gray-100 p-12 text-center text-gray-500">
-                    No notifications found
+                <div class="bg-card rounded-xl border border-line p-12 text-center text-ink-2">
+                    ${vt('notifications.empty')}
                 </div>` : ''}
                 ${this.notifications.map(n => html`
-                <div class="bg-white rounded-xl border border-gray-100 p-4 hover:border-gray-200 transition-all cursor-pointer flex items-start gap-4 ${!n.is_read ? 'border-l-4 border-l-blue-500' : ''}"
-                    role="button" tabindex="0" aria-label="${n.title}${!n.is_read ? ' (unread)' : ''}"
+                <div class="bg-card rounded-xl border border-line p-4 hover:border-line transition-all cursor-pointer flex items-start gap-4 ${!n.is_read ? 'border-l-4 border-l-info' : ''}"
+                    role="button" tabindex="0" aria-label="${n.title}${!n.is_read ? vt('notifications.unreadSuffix') : ''}"
                     @click=${() => this.handleNotificationClick(n)}
                     @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.handleNotificationClick(n); } }}>
                     <!-- Type Icon -->
@@ -288,11 +289,11 @@ export class ViewNotifications extends LitElement {
                     <!-- Content -->
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-2">
-                            <h3 class="text-sm font-semibold ${!n.is_read ? 'text-ink' : 'text-gray-600'}">${n.title}</h3>
-                            ${!n.is_read ? html`<span class="w-2 h-2 rounded-full ${TYPE_DOT_COLORS[n.type] || 'bg-blue-500'}"></span>` : ''}
+                            <h3 class="text-sm font-semibold ${!n.is_read ? 'text-ink' : 'text-ink-2'}">${n.title}</h3>
+                            ${!n.is_read ? html`<span class="w-2 h-2 rounded-full ${TYPE_DOT_COLORS[n.type] || 'bg-info'}"></span>` : ''}
                         </div>
-                        <p class="text-xs text-gray-500 mt-0.5 line-clamp-2">${n.message}</p>
-                        <div class="flex items-center gap-3 mt-2 text-xs text-gray-500">
+                        <p class="text-xs text-ink-2 mt-0.5 line-clamp-2">${n.message}</p>
+                        <div class="flex items-center gap-3 mt-2 text-xs text-ink-2">
                             <span class="px-1.5 py-0.5 rounded ${TYPE_COLORS[n.type] || TYPE_COLORS.information}">${n.type}</span>
                             ${n.resource_type ? html`<span>${n.resource_type}</span>` : ''}
                             <span>${this.relativeTime(n.created_at)}</span>
@@ -301,10 +302,10 @@ export class ViewNotifications extends LitElement {
                     <!-- Actions -->
                     <div class="flex-shrink-0">
                         ${!n.is_read ? html`
-                        <button class="text-xs text-blue-600 hover:underline px-2 py-1"
-                            aria-label="Mark as read"
-                            @click=${(e: Event) => { e.stopPropagation(); this.markRead(n.id); }}>Mark Read</button>` : html`
-                        <span class="text-xs text-gray-500 px-2 py-1">Read</span>`}
+                        <button class="text-xs text-info hover:underline px-2 py-1"
+                            aria-label=${vt('notifications.markRead')}
+                            @click=${(e: Event) => { e.stopPropagation(); this.markRead(n.id); }}>${vt('notifications.markRead')}</button>` : html`
+                        <span class="text-xs text-ink-2 px-2 py-1">${vt('notifications.readState')}</span>`}
                     </div>
                 </div>`)}
             </div>`}
@@ -315,7 +316,7 @@ export class ViewNotifications extends LitElement {
 
     private renderPreferencesTab() {
         if (this.prefsLoading) {
-            return html`<div class="text-center text-gray-500 py-16" role="status" aria-live="polite">Loading preferences...</div>`;
+            return html`<div class="text-center text-ink-2 py-16" role="status" aria-live="polite">${vt('notifications.prefs.loading')}</div>`;
         }
 
         // Group preferences by event_type
@@ -327,31 +328,31 @@ export class ViewNotifications extends LitElement {
         }
 
         return html`
-            <div class="bg-white rounded-xl border border-gray-100 overflow-hidden">
-                <div class="px-5 py-4 border-b border-gray-100">
-                    <h2 class="text-sm font-bold">Notification Preferences</h2>
-                    <p class="text-xs text-gray-500 mt-0.5">Control which channels receive notifications for each event type</p>
+            <div class="bg-card rounded-xl border border-line overflow-hidden">
+                <div class="px-5 py-4 border-b border-line">
+                    <h2 class="text-sm font-bold">${vt('notifications.prefs.title')}</h2>
+                    <p class="text-xs text-ink-2 mt-0.5">${vt('notifications.prefs.lead')}</p>
                 </div>
                 ${grouped.size === 0 ? html`
-                <div class="px-5 py-12 text-center text-gray-500">No preferences configured</div>` : html`
-                <table class="w-full text-sm" role="table" aria-label="Notification preferences">
-                    <thead><tr class="border-b border-gray-100 text-left text-xs text-gray-500 uppercase">
-                        <th class="px-5 py-3">Event Type</th>
+                <div class="px-5 py-12 text-center text-ink-2">${vt('notifications.prefs.empty')}</div>` : html`
+                <table class="w-full text-sm" role="table" aria-label=${vt('notifications.prefs.tableAria')}>
+                    <thead><tr class="border-b border-line text-left text-xs text-ink-2 uppercase">
+                        <th class="px-5 py-3">${vt('notifications.prefs.eventType')}</th>
                         ${CHANNELS.map(ch => html`<th class="px-5 py-3 text-center">${ch.replace('_', '-')}</th>`)}
                     </tr></thead>
                     <tbody>
                     ${Array.from(grouped.entries()).map(([eventType, prefs]) => html`
-                    <tr class="border-b border-gray-50 hover:bg-gray-50">
+                    <tr class="border-b border-line hover:bg-card-hover">
                         <td class="px-5 py-3 font-mono text-xs font-semibold">${eventType}</td>
                         ${CHANNELS.map(ch => {
                             const pref = prefs.find(p => p.channel === ch);
-                            if (!pref) return html`<td class="px-5 py-3 text-center text-gray-500">—</td>`;
+                            if (!pref) return html`<td class="px-5 py-3 text-center text-ink-2">—</td>`;
                             return html`
                             <td class="px-5 py-3 text-center">
-                                <button class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${pref.enabled ? 'bg-brand' : 'bg-gray-200'}"
-                                    role="switch" aria-checked=${pref.enabled} aria-label="Toggle ${eventType} ${ch}"
+                                <button class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${pref.enabled ? 'bg-brand' : 'bg-line'}"
+                                    role="switch" aria-checked=${pref.enabled} aria-label="${vtWith('notifications.prefs.toggleAria', { eventType, channel: ch })}"
                                     @click=${() => this.togglePreference(pref)}>
-                                    <span class="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${pref.enabled ? 'translate-x-4.5' : 'translate-x-0.5'}"></span>
+                                    <span class="inline-block h-3.5 w-3.5 transform rounded-full bg-card transition-transform ${pref.enabled ? 'translate-x-4.5' : 'translate-x-0.5'}"></span>
                                 </button>
                             </td>`;
                         })}

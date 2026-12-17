@@ -2,7 +2,7 @@
 
 import { LitElement, html } from 'lit';
 import { state } from 'lit/decorators.js';
-import { api } from '../lib/api';
+import { api, ApiError, reportUnavailable } from '../lib/api';
 import type { DAGEdge, DAGNode, DAGValidationResult, Pipeline, PipelineStep, TransformInfo } from './view-pipelines-types';
 import { NODE_COLORS, NODE_H, NODE_W, PALETTE_ITEMS } from './view-pipelines-types';
 
@@ -56,8 +56,10 @@ export class ViewPipelinesBase extends LitElement {
         this.loading = true;
         try {
             this.pipelines = await api.get<Pipeline[]>('/pipelines');
-        } catch {
+        } catch (err) {
+            // AC-13-002/005: a fetch failure renders `unavailable`, never a silent empty list.
             this.pipelines = [];
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /pipelines', err);
         } finally {
             this.loading = false;
         }
@@ -66,8 +68,10 @@ export class ViewPipelinesBase extends LitElement {
     async loadTransforms() {
         try {
             this.transforms = await api.get<TransformInfo[]>('/pipelines/transforms/catalog');
-        } catch {
+        } catch (err) {
+            // AC-13-002/005: a fetch failure renders `unavailable`, never a silent empty list.
             this.transforms = [];
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /pipelines/transforms/catalog', err);
         }
     }
 
@@ -135,9 +139,11 @@ export class ViewPipelinesBase extends LitElement {
                     }
                 }
             }
-        } catch {
+        } catch (err) {
+            // AC-13-002/005: a fetch failure renders `unavailable`, never a silent empty list.
             this.dagNodes = [];
             this.dagEdges = [];
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /pipelines/{id}/steps', err);
         }
     }
 
@@ -424,15 +430,15 @@ export class ViewPipelinesBase extends LitElement {
 
     protected statusBadge(s: string) {
         const colors: Record<string, string> = {
-            active: 'bg-green-50 text-green-700 border-green-200',
-            draft: 'bg-gray-50 text-gray-600 border-gray-200',
-            running: 'bg-blue-50 text-blue-700 border-blue-200',
-            queued: 'bg-blue-50 text-blue-600 border-blue-200',
-            succeeded: 'bg-green-50 text-green-700 border-green-200',
-            paused: 'bg-amber-50 text-amber-700 border-amber-200',
-            failed: 'bg-red-50 text-red-700 border-red-200',
-            cancelled: 'bg-gray-50 text-gray-500 border-gray-200',
-            inactive: 'bg-gray-50 text-gray-500 border-gray-200',
+            active: 'bg-success-bg text-success border-success/30',
+            draft: 'bg-surface text-ink-2 border-line',
+            running: 'bg-info-bg text-info border-info/30',
+            queued: 'bg-info-bg text-info border-info/30',
+            succeeded: 'bg-success-bg text-success border-success/30',
+            paused: 'bg-warning-bg text-warning border-warning/30',
+            failed: 'bg-danger-bg text-danger border-danger/30',
+            cancelled: 'bg-surface text-ink-2 border-line',
+            inactive: 'bg-surface text-ink-2 border-line',
         };
         return html`<span class="px-2 py-0.5 text-xs font-medium rounded border ${colors[s] || colors.inactive}">${s}</span>`;
     }

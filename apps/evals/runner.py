@@ -50,6 +50,7 @@ class SuiteRunner:
         if not callable(target):
             raise EvalRunError(f"target must be callable, got {type(target).__name__}")
         self._target = target
+        self._judge_client = judge_client
         self._runtime = EvalRuntime(judge_client=judge_client)
 
     # ── Public entry point ────────────────────────────────────────────────
@@ -73,6 +74,13 @@ class SuiteRunner:
         cases = list(suite.test_cases.order_by("order", "created_at"))
         if not cases:
             raise EvalRunError(f"suite {suite.name!r} has no test cases")
+
+        # The run config may carry an explicit judge_model (governed config id);
+        # empty means "resolve from the governed config" (fail-closed if none).
+        self._runtime = EvalRuntime(
+            judge_client=self._judge_client,
+            judge_model=str((config or {}).get("judge_model") or ""),
+        )
         planned = self._plan_evaluators(suite)
 
         run = EvalRun.objects.create(
@@ -100,6 +108,7 @@ class SuiteRunner:
                         scope=EvalMetric.Scope.CASE,
                         score=outcome.score,
                         passed=outcome.passed,
+                        output=output,
                         details=outcome.details,
                     )
                     outcomes.append((evaluator, outcome))
@@ -117,9 +126,7 @@ class SuiteRunner:
             "aggregates": aggregates,
         }
         run.finished_at = tz.now()
-        run.save(
-            update_fields=["status", "summary", "finished_at", "updated_at"]
-        )
+        run.save(update_fields=["status", "summary", "finished_at", "updated_at"])
         logger.info(
             "eval run %s completed: suite=%s cases=%d evaluators=%d",
             run.id,
@@ -152,8 +159,7 @@ class SuiteRunner:
             return self._target(case_input)
         except Exception as exc:
             raise EvalExecutionError(
-                f"run {run.id}: target {run.target_label!r} raised for case "
-                f"{case_name!r}: {exc}"
+                f"run {run.id}: target {run.target_label!r} raised for case {case_name!r}: {exc}"
             ) from exc
 
     def _call_evaluator(

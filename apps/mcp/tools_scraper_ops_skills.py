@@ -45,8 +45,9 @@ def tool_scraper_skill_list(
     """
     from apps.scraper.models import AgentSkill
 
+    tid = _tenant(tenant_id)
     try:
-        skills = AgentSkill.objects.all()[:limit]
+        skills = AgentSkill.objects.filter(tenant_id=tid)[:limit]
         return [
             {
                 "id": str(s.id),
@@ -93,9 +94,9 @@ def tool_scraper_skill_execute(
     """
     from apps.scraper.models import AgentSkill
 
+    tid = _tenant(tenant_id)
     try:
-        tid = _tenant(tenant_id)
-        skill = AgentSkill.objects.filter(id=skill_id).first()
+        skill = AgentSkill.objects.filter(id=skill_id, tenant_id=tid).first()
         if not skill:
             return {"error": "Skill not found", "skill_id": skill_id}
 
@@ -141,9 +142,7 @@ def tool_scraper_skill_execute(
                     )
                     step_result["task_result"] = task_result
                 else:
-                    step_result["note"] = (
-                        f"Action '{action}' recorded but not directly executed"
-                    )
+                    step_result["note"] = f"Action '{action}' recorded but not directly executed"
             except Exception as step_exc:
                 step_result["status"] = "failed"
                 step_result["error"] = str(step_exc)

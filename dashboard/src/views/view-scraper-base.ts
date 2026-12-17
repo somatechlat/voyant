@@ -1,23 +1,32 @@
 // Structural split (650-line rule): members moved verbatim from view-scraper.ts.
+// The PLAN-M4-01 surface machines live in the `ViewScraperM4` parent.
 
-import { LitElement } from 'lit';
+import { html } from 'lit';
 import { state } from 'lit/decorators.js';
 import { api } from '../lib/api';
-import type { AuditStep, Category, DetectedElement, ScraperJob, Template, WorkflowStep } from './view-scraper-types';
+import { t as st } from './view-scraper-strings';
+import type {
+    AuditStep,
+    Category,
+    DetectedElement,
+    ScraperJob,
+    ScraperTab,
+    Template,
+    WorkflowStep,
+} from './view-scraper-types';
+import { ViewScraperM4 } from './view-scraper-m4';
 
-export class ViewScraperBase extends LitElement {
-    // Tab state
-    @state() tab: 'templates' | 'builder' | 'jobs' | 'results' = 'templates';
+export type { ScraperTab } from './view-scraper-types';
 
+export class ViewScraperBase extends ViewScraperM4 {
     // Templates tab
     @state() templates: Template[] = [];
     @state() categories: Category[] = [];
     @state() loading = true;
-    @state() selectedTemplate: Template | null = null;
-    @state() detailOpen = false;
-    @state() activeCategory = 'all';
     @state() searchQuery = '';
     @state() searchLoading = false;
+    /** Fail-closed reason per surface (`''` = feed healthy). */
+    @state() templatesError = '';
 
     // Run state
     @state() paramValues: Record<string, string> = {};
@@ -30,22 +39,22 @@ export class ViewScraperBase extends LitElement {
     @state() pollTimer = 0;
 
     // Builder tab
-    @state() builderSteps: WorkflowStep[] = [];
     @state() selectedStepIndex = -1;
     @state() browserUrl = '';
     @state() showBrowser = false;
-    @state() builderName = 'My Workflow';
     @state() workflowJson = '';
 
     // Jobs tab
     @state() jobs: ScraperJob[] = [];
     @state() jobsLoading = false;
     @state() jobsFilter = '';
+    @state() jobsError = '';
 
     // Results tab
     @state() selectedJobResults: Record<string, unknown> | null = null;
     @state() selectedJobId = '';
     @state() resultsLoading = false;
+    @state() resultsError = '';
 
     private _searchDebounce = 0;
 
@@ -53,15 +62,11 @@ export class ViewScraperBase extends LitElement {
 
     async connectedCallback() {
         super.connectedCallback();
-        try {
-            const [tplRes, catRes] = await Promise.all([
-                api.get('/scraper/templates').catch(() => []),
-                api.get('/scraper/templates/categories').catch(() => []),
-            ]);
-            this.templates = (tplRes as Template[]) || [];
-            this.categories = (catRes as Category[]) || [];
-        } catch { /* empty */ }
-        finally { this.loading = false; }
+        await this._loadTemplatesCatalog();
+        this._applyDeepLink();
+        // First paint: run the per-tab loaders (fail-closed surfaces never
+        // render a silent empty list while their feed is still loading).
+        this._switchTab(this.tab);
     }
 
     disconnectedCallback() {
@@ -99,7 +104,10 @@ export class ViewScraperBase extends LitElement {
                     if (Array.isArray(res) && res.length > 0) {
                         this.templates = res as Template[];
                     }
-                } catch { /* ignore */ }
+                    this.templatesError = '';
+                } catch (err) {
+                    this.templatesError = err instanceof Error ? err.message : String(err);
+                }
                 finally { this.searchLoading = false; }
             }, 400);
         } else if (val.trim().length === 0) {
@@ -108,7 +116,10 @@ export class ViewScraperBase extends LitElement {
                 try {
                     const res = await api.get('/scraper/templates');
                     this.templates = (res as Template[]) || [];
-                } catch { /* ignore */ }
+                    this.templatesError = '';
+                } catch (err) {
+                    this.templatesError = err instanceof Error ? err.message : String(err);
+                }
             }, 300);
         }
     }
@@ -204,14 +215,20 @@ export class ViewScraperBase extends LitElement {
         const newIndex = index + direction;
         if (newIndex < 0 || newIndex >= this.builderSteps.length) return;
         const arr = [...this.builderSteps];
-        [arr[index], arr[newIndex]] = [arr[newIndex], arr[index]];
+        const moved = arr[index];
+        const swapped = arr[newIndex];
+        if (!moved || !swapped) return;
+        arr[index] = swapped;
+        arr[newIndex] = moved;
         this.builderSteps = arr;
         this.selectedStepIndex = newIndex;
     }
 
     protected _updateStep(index: number, field: string, value: unknown) {
         const arr = [...this.builderSteps];
-        arr[index] = { ...arr[index], [field]: value };
+        const current = arr[index];
+        if (!current) return;
+        arr[index] = { ...current, [field]: value };
         this.builderSteps = arr;
     }
 
@@ -277,10 +294,55 @@ export class ViewScraperBase extends LitElement {
         const el = e.detail as DetectedElement;
         if (this.selectedStepIndex >= 0 && this.selectedStepIndex < this.builderSteps.length) {
             const step = this.builderSteps[this.selectedStepIndex];
-            if (step.action === 'click' || step.action === 'extract' || step.action === 'enter_text' || step.action === 'hover') {
+            if (step && (step.action === 'click' || step.action === 'extract' || step.action === 'enter_text' || step.action === 'hover')) {
                 this._updateStep(this.selectedStepIndex, 'selector', el.selector);
             }
         }
+    }
+
+    // ── Fail-closed surfaces (§9 state matrix · SR-08) ─────────────────────
+
+    /** Gallery + category pills catalog (live `GET /scraper/templates[...]`). */
+    protected async _loadTemplatesCatalog() {
+        try {
+            const [tplRes, catRes] = await Promise.all([
+                api.get('/scraper/templates').catch((err: unknown) => {
+                    // Fail-closed per-surface: `unavailable` + reason + retry,
+                    // never a silent empty gallery.
+                    this.templatesError = err instanceof Error ? err.message : String(err);
+                    return [] as Template[];
+                }),
+                api.get('/scraper/templates/categories').catch((err: unknown) => {
+                    this.templatesError = this.templatesError || (err instanceof Error ? err.message : String(err));
+                    return [] as Category[];
+                }),
+            ]);
+            this.templates = (tplRes as Template[]) || [];
+            this.categories = (catRes as Category[]) || [];
+        } catch { /* empty */ }
+        finally { this.loading = false; }
+    }
+
+    /** Fail-closed card: what failed, why, and how to retry (never silent). */
+    protected _renderSurfaceUnavailable(name: string, reason: string) {
+        return html`
+        <div style="background:var(--saas-bg-card);border:1px solid color-mix(in srgb, var(--vy-danger) 30%, transparent);border-radius:12px;padding:24px" data-surface-state="unavailable" data-surface-name=${name}>
+            <div style="font-size:13px;font-weight:700;color:var(--vy-danger);margin-bottom:6px">${st('scraper.gap.specOnly')} · unavailable</div>
+            <div style="font-size:12px;color:var(--saas-text-secondary);margin-bottom:12px" data-surface-reason>${reason}</div>
+            <button class="voyant-btn" style="font-size:12px;padding:6px 16px;border:1px solid var(--saas-border);border-radius:6px;background:white;cursor:pointer"
+                data-surface-retry=${name}
+                @click=${() => this._retrySurface(name)}>
+                ${st('scraper.agent.retry')}
+            </button>
+        </div>`;
+    }
+
+    /** Retry re-attempts the REAL endpoint behind the failed surface. */
+    protected _retrySurface(name: string) {
+        if (name === 'templates') return this._loadTemplatesCatalog();
+        if (name === 'jobs') return this._loadJobs();
+        if (name === 'results' && this.selectedJobId) return this._loadJobResults(this.selectedJobId);
+        return this._loadJobs();
     }
 
     // ── Jobs Helpers ────────────────────────────────────────────────────────
@@ -293,7 +355,12 @@ export class ViewScraperBase extends LitElement {
                 : '/scraper/jobs';
             const res = await api.get(url);
             this.jobs = (res as ScraperJob[]) || [];
-        } catch { this.jobs = []; }
+            this.jobsError = '';
+        } catch (err) {
+            // Fail-closed: `unavailable` + reason + retry — never `no jobs`.
+            this.jobs = [];
+            this.jobsError = err instanceof Error ? err.message : String(err);
+        }
         finally { this.jobsLoading = false; }
     }
 
@@ -303,7 +370,11 @@ export class ViewScraperBase extends LitElement {
         try {
             const res = await api.get(`/scraper/jobs/${jobId}/results`);
             this.selectedJobResults = res as Record<string, unknown>;
-        } catch { this.selectedJobResults = null; }
+            this.resultsError = '';
+        } catch (err) {
+            this.selectedJobResults = null;
+            this.resultsError = err instanceof Error ? err.message : String(err);
+        }
         finally { this.resultsLoading = false; }
     }
 
@@ -339,11 +410,11 @@ export class ViewScraperBase extends LitElement {
     // ── Render Helpers ──────────────────────────────────────────────────────
 
     protected _statusColor(status: string): string {
-        if (status === 'succeeded') return '#22C55E';
-        if (status === 'failed') return '#EF4444';
-        if (status === 'running') return '#3B82F6';
-        if (status === 'queued') return '#F59E0B';
-        return '#9CA3AF';
+        if (status === 'succeeded') return 'var(--vy-success)';
+        if (status === 'failed') return 'var(--vy-danger)';
+        if (status === 'running') return 'var(--vy-info)';
+        if (status === 'queued') return 'var(--vy-warning)';
+        return 'var(--vy-text-muted)';
     }
 
     protected _actionIcon(action: string): string {
@@ -382,11 +453,25 @@ export class ViewScraperBase extends LitElement {
 
     // ── Tab switch with data loading ────────────────────────────────────────
 
-    protected _switchTab(t: 'templates' | 'builder' | 'jobs' | 'results') {
+    protected _switchTab(t: ScraperTab) {
         this.tab = t;
         if (t === 'jobs' && this.jobs.length === 0) {
             this._loadJobs();
         }
+        if (t === 'hub') {
+            this._loadRuns();
+            this._loadSchedules();
+            this._loadWorkflows();
+            this._loadRunningFeed();
+        }
+        if (t === 'runs') {
+            this._loadRuns();
+            if (this.jobs.length === 0) this._loadJobs();
+        }
+        if (t === 'schedules') {
+            this._loadSchedules();
+            this._loadExports();
+            if (this.jobs.length === 0) this._loadJobs();
+        }
     }
-
 }

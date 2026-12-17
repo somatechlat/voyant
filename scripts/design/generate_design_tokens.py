@@ -50,9 +50,7 @@ def load_tokens() -> dict[str, Any]:
         return json.load(handle)
 
 
-def collect_leaves(
-    node: Any, path: str, out: dict[str, Any], group_types: list[str]
-) -> None:
+def collect_leaves(node: Any, path: str, out: dict[str, Any], group_types: list[str]) -> None:
     """Walk the token tree; out maps dotted path -> {value, type}."""
     if not isinstance(node, dict):
         return
@@ -137,8 +135,7 @@ def build_css(leaves: dict[str, Any]) -> str:
     # Light theme: canonical names without the theme.light prefix.
     for theme_name, selector in (("light", ":root"), ("dark", '[data-theme="dark"]')):
         lines.append("")
-        if theme_name == "dark":
-            lines.append(f"{selector} {{")
+        lines.append(f"{selector} {{")
         for path in sorted(leaves):
             if not path.startswith(f"theme.{theme_name}."):
                 continue
@@ -149,7 +146,7 @@ def build_css(leaves: dict[str, Any]) -> str:
         lines.append("}")
     lines.append("")
     lines.append("/* Motion + a11y posture: reduced motion collapses durations. */")
-    lines.append('@media (prefers-reduced-motion: reduce) {')
+    lines.append("@media (prefers-reduced-motion: reduce) {")
     lines.append("  :root {")
     for path in sorted(leaves):
         if path.startswith("motion.duration."):
@@ -207,9 +204,7 @@ def build_all() -> dict[Path, str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--check", action="store_true", help="exit 1 if committed artifacts drift"
-    )
+    parser.add_argument("--check", action="store_true", help="exit 1 if committed artifacts drift")
     args = parser.parse_args()
     outputs = build_all()
     drift = []

@@ -132,11 +132,20 @@ Everything not connected sideways (D · A · W · O · X · V1…V6) is **parall
 - **PLAN-VV-02** Each screen shall pass: dual-lane parity · REJECT-SELF denial · fail-closed
   degradation · undo=inverse-receipt · tenant-binding 403 · string sweep (D-02) · WCAG 2.2 AA.
 - **PLAN-VV-03** UI↔spec button parity shall be checked mechanically against each spec §4.
-- **PLAN-VV-04** Regression: the 505 measured endpoints shall remain green at every merge.
+- **PLAN-VV-04** Regression: the 506 measured endpoints shall remain green at every merge.
 - **PLAN-VV-05** Docs gates (`check_doc_truth`, `verify_doc_counts`) shall stay green when specs
   or counts change.
 - **PLAN-VV-06** Honesty audit per milestone: no fabricated data, no stubs, no TODOs; `spec-only ·
   gap` markers removed only when the backend truly lands.
+- **PLAN-VV-07** Dependency pin hygiene: every third-party dependency whose drift can break a build
+  gate, a test lane, or a runtime API contract shall carry a bounded range (`>=floor,<ceiling`) in
+  `requirements.txt`; CI tooling shall install from that file, never bare `pip install <tool>`.
+  Enforced by `scripts/verification/verify_deps_pins.py` (locked in the pytest lane). Precedent:
+  four silent breakages in one day (unpinned CI ruff reformatted the tree · django-ninja 1.6
+  removed internals code assumed · unpinned numpy broke the pyarrow/sklearn ABI chain · a removed
+  docker-py kwarg). The format/lint gate tool itself shall be pinned exactly (`==`): even a range
+  can re-render the tree on a new patch. One-time tree normalizations for formatter version
+  changes shall land in their own commit, never mixed into feature batches.
 
 ## 9. Traceability (milestone → screens → AC ranges → benchmark)
 
@@ -173,14 +182,18 @@ Everything not connected sideways (D · A · W · O · X · V1…V6) is **parall
 
 | Milestone | State | Evidence |
 |---|---|---|
-| M0 | not started | — |
-| M1 | not started | — |
-| M2 | not started | — |
-| M3 | not started | — |
-| M4 | not started | — |
-| M5 | not started | — |
+| M0 | done (uncommitted) | PLAN-M0-01/02 · shell chrome + palette + keyboard map (e2e serial 109/111 — 2 flakes pass in isolation) · design-token SSOT gate 0 findings · z-ladder SSOT rung `--vy-zindex-palette` |
+| M1 | done (uncommitted) | PLAN-M1-01 REJECT-SELF refused service-side + denial receipt (`apps/approvals/decision_gate.py`) · receipts/policy_decisions/DSR (`apps/governance`) · approvals queue + decision bar on the frozen verdict contract (`can_decide`/`decide_block_reason`) |
+| M2 | done (uncommitted) | PLAN-M2-01 screens 02–05 bind only live [R7] endpoints · PLAN-M2-02 secrets never render (redaction) · e2e green |
+| M3 | done (uncommitted) | PLAN-M3-01 tool-sheet ↔ registered MCP tools (tool-map registry · `e2e/tool-sheet-mapping.spec.ts` 16/16) · PLAN-M3-02 CRUCIBLE gate fail-closed (`apps/evals/gate.py`) + two-step human activation (07 G-03 · AC-08-903) + limits gate (`apps/agent_ops`) + MCP gateway (split) · 520 backend tests green |
+| M4 | next (PKG-W 06 family) | — |
+| W1 (async; M5 enabler) | done (uncommitted) | in-repo scheduler runner (Vixie cron parser · exactly-once via `ScheduleFiring` unique slot · approval-gated enable, `enabled` default fail-closed) · 309 `tests/scraper` green · **PLAN-M5-02 proven** |
+| M5 | queued (W1 done) | — |
 | M6 | not started | — |
 | M7 | not started | — |
 
 Changelog: 2026-12-16 · v1 · plan created (basis: 38 mockups + 39 specs + [R3] ~500 ACs ·
 [3] commits: `2779e7c`, `08c9878`, `13b0a72`).
+2026-12-16 · v2 · milestone boundary M0–M3 + W1 marked done per PLAN-CC-03 (working tree —
+integration commit pending; matrix: 572 captured · 193 registered · 63 pass · 1 red fixed
+pending regen · 99 `spec-only · gap` · 33 `not-implemented · milestone`).

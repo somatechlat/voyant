@@ -1,11 +1,35 @@
-"""ScrapeSchedule and ScrapeExport endpoints for the v4.0 scraper API."""
+"""ScrapeSchedule and ScrapeExport endpoints for the v4.0 scraper API.
+
+Schedule writes carry the trigger-enable contract (VOY-19-013 · AC-19-015):
+flows are created ``disabled: true``, enabling is a human approval item routed
+through the ONE approvals queue (O-11) and only a granted, human-decided
+approval enables a trigger — fail-closed with a denial receipt otherwise.
+Every schedule write path emits a receipt (PLAN-GOV-02).
+
+Schedule reads serve the scheduler↔UI read contract (the timing contract in
+``scheduler/__init__`` · AC-19-015 · AC-06E-007, previously prose only):
+``GET /schedules/{id}/firings`` serves the ``ScheduleFiring`` ledger rows and
+every schedule response carries ``next_fire_utc`` (computed by the real cron
+parser — never guessed) and ``enable_approval`` (the ONE enable-approval
+linkage, fail-closed). Response schemas never serialize secrets/credentials.
+"""
 
 from django.shortcuts import get_object_or_404
 from ninja import Schema
 
 from apps.core.security.auth import require_permission
+from apps.governance.models_receipts import Receipt
+from apps.governance.receipts import ReceiptLedger
 
 from .api_core import scraper_v2_router
+from .scheduler.cron import CronExpression, CronExpressionError, InvalidTimezoneError
+from .scheduler.read_state import enable_approval_state, firing_row, next_fire_utc
+from .scheduler.service import (
+    SCHEDULE_RESOURCE_TYPE,
+    ScheduleEnableRefused,
+    apply_enable,
+    request_enable,
+)
 from .tenant_scope import require_tenant_id
 
 # ---------------------------------------------------------------------------
@@ -17,7 +41,6 @@ class ScheduleCreateSchema(Schema):
     task_id: str
     cron_expr: str
     timezone: str = "UTC"
-    enabled: bool = True
 
 
 class ScheduleUpdateSchema(Schema):
@@ -27,13 +50,72 @@ class ScheduleUpdateSchema(Schema):
 
 
 class ScheduleResponseSchema(Schema):
+    """One schedule as the dashboard renders it — read contract included.
+
+    ``next_fire_utc`` — the computed next cron slot (ISO-8601 UTC) or null
+    when no next fire can be honestly promised (enable not in effect / no
+    computable future slot); never a guessed value.
+    ``enable_approval`` — the ONE enable-approval linkage state, fail-closed:
+    ``none`` | ``pending`` | ``approved`` | ``rejected`` (``approved`` only
+    for a live, applied, human-decided grant).
+    """
+
     id: str
     task_id: str
     cron_expr: str
     timezone: str
     enabled: bool
+    next_fire_utc: str | None
+    enable_approval: str
     created_at: str
     updated_at: str
+
+
+class FiringResponseSchema(Schema):
+    """One ``ScheduleFiring`` ledger row (newest slot first from the list).
+
+    ``slot_utc`` — the claimed cron slot; ``fired_at`` — when the firing
+    reached its recorded outcome (null while the slot is still claimed and
+    unexecuted); ``run_id`` — the per-firing ``ScrapeRun`` PK (null until a
+    run record exists) travelling separately from ``job_id``, the stored
+    ``ScrapeJob`` PK (identity law).
+    """
+
+    slot_utc: str
+    status: str
+    fired_at: str | None
+    run_id: str | None
+    job_id: str
+
+
+def _serialize_schedule(schedule) -> dict:
+    """The response object of ``ScheduleResponseSchema`` for one schedule."""
+    return {
+        "id": str(schedule.id),
+        "task_id": str(schedule.task_id),  # type: ignore[attr-defined]
+        "cron_expr": schedule.cron_expr,
+        "timezone": schedule.timezone,
+        "enabled": schedule.enabled,
+        "next_fire_utc": next_fire_utc(schedule),
+        "enable_approval": enable_approval_state(schedule),
+        "created_at": schedule.created_at.isoformat(),
+        "updated_at": schedule.updated_at.isoformat(),
+    }
+
+
+def _actor(request) -> str:
+    """The API principal (human/CLI surface; agent tools carry their own lane)."""
+    return getattr(request.auth, "user_id", None) or "unknown-api-principal"
+
+
+def _validate_schedule_config(cron_expr: str, timezone_name: str) -> None:
+    """Fail-closed config check — the PKG-W1 cron parser is pinned (19 §10)."""
+    try:
+        CronExpression.parse(cron_expr, timezone_name)
+    except (CronExpressionError, InvalidTimezoneError) as exc:
+        from ninja.errors import HttpError
+
+        raise HttpError(400, f"invalid schedule config: {exc}") from exc
 
 
 @scraper_v2_router.post(
@@ -45,25 +127,35 @@ def create_schedule(request, payload: ScheduleCreateSchema):
     from .models import ScrapeJob, ScrapeSchedule
 
     tenant_id = require_tenant_id(request)
-    task = get_object_or_404(
-        ScrapeJob, job_id=payload.task_id, tenant_id=tenant_id
-    )
+    _validate_schedule_config(payload.cron_expr, payload.timezone)
+    task = get_object_or_404(ScrapeJob, job_id=payload.task_id, tenant_id=tenant_id)
+    # Flows are created `disabled: true` (VOY-19-013 · AC-19-015) — a new
+    # schedule never fires until a human-approved enable is applied.
     schedule = ScrapeSchedule.objects.create(
         task=task,
         tenant_id=tenant_id,
         cron_expr=payload.cron_expr,
         timezone=payload.timezone,
-        enabled=payload.enabled,
+        enabled=False,
     )
-    return 201, {
-        "id": str(schedule.id),
-        "task_id": str(schedule.task_id),  # type: ignore[attr-defined]
-        "cron_expr": schedule.cron_expr,
-        "timezone": schedule.timezone,
-        "enabled": schedule.enabled,
-        "created_at": schedule.created_at.isoformat(),
-        "updated_at": schedule.updated_at.isoformat(),
-    }
+    ReceiptLedger.write(
+        tenant_id,
+        kind=Receipt.Kind.MUTATION,
+        action="schedule.created",
+        actor=_actor(request),
+        actor_lane=Receipt.Lane.USER,
+        resource_type=SCHEDULE_RESOURCE_TYPE,
+        resource_id=str(schedule.id),
+        outcome=Receipt.Outcome.SUCCESS,
+        before=None,
+        after={
+            "enabled": False,
+            "cron_expr": schedule.cron_expr,
+            "timezone": schedule.timezone,
+        },
+        undo={"undoable": False},
+    )
+    return 201, _serialize_schedule(schedule)
 
 
 @scraper_v2_router.get("/schedules")
@@ -74,18 +166,7 @@ def list_schedules(request, enabled: bool | None = None, limit: int = 100):
     qs = ScrapeSchedule.objects.filter(tenant_id=tenant_id)
     if enabled is not None:
         qs = qs.filter(enabled=enabled)
-    return [
-        {
-            "id": str(s.id),
-            "task_id": str(s.task_id),  # type: ignore[attr-defined]
-            "cron_expr": s.cron_expr,
-            "timezone": s.timezone,
-            "enabled": s.enabled,
-            "created_at": s.created_at.isoformat(),
-            "updated_at": s.updated_at.isoformat(),
-        }
-        for s in qs[:limit]
-    ]
+    return [_serialize_schedule(s) for s in qs[:limit]]
 
 
 @scraper_v2_router.get("/schedules/{schedule_id}", response=ScheduleResponseSchema)
@@ -93,18 +174,33 @@ def get_schedule(request, schedule_id: str):
     from .models import ScrapeSchedule
 
     tenant_id = require_tenant_id(request)
-    schedule = get_object_or_404(
-        ScrapeSchedule, id=schedule_id, tenant_id=tenant_id
+    schedule = get_object_or_404(ScrapeSchedule, id=schedule_id, tenant_id=tenant_id)
+    return _serialize_schedule(schedule)
+
+
+@scraper_v2_router.get(
+    "/schedules/{schedule_id}/firings",
+    response=list[FiringResponseSchema],
+)
+def list_schedule_firings(request, schedule_id: str, limit: int = 100):
+    """The firing ledger of one schedule — newest claimed slot first.
+
+    Tenant-scoped + owner-scoped: the schedule is resolved within the
+    caller's tenant (a foreign schedule is a 404, the family refusal shape —
+    never a hint that it exists elsewhere) and only that owner's ledger rows
+    are served. An empty ledger is served as an empty list (honest empty —
+    never a placeholder row).
+    """
+    from .models import ScheduleFiring, ScrapeSchedule
+
+    tenant_id = require_tenant_id(request)
+    schedule = get_object_or_404(ScrapeSchedule, id=schedule_id, tenant_id=tenant_id)
+    firings = (
+        ScheduleFiring.objects.filter(schedule=schedule, tenant_id=tenant_id)
+        .select_related("schedule__task")
+        .order_by("-due_at")[:limit]
     )
-    return {
-        "id": str(schedule.id),
-        "task_id": str(schedule.task_id),  # type: ignore[attr-defined]
-        "cron_expr": schedule.cron_expr,
-        "timezone": schedule.timezone,
-        "enabled": schedule.enabled,
-        "created_at": schedule.created_at.isoformat(),
-        "updated_at": schedule.updated_at.isoformat(),
-    }
+    return [firing_row(f) for f in firings]
 
 
 @scraper_v2_router.put(
@@ -116,21 +212,70 @@ def update_schedule(request, schedule_id: str, payload: ScheduleUpdateSchema):
     from .models import ScrapeSchedule
 
     tenant_id = require_tenant_id(request)
-    schedule = get_object_or_404(
-        ScrapeSchedule, id=schedule_id, tenant_id=tenant_id
-    )
-    for field, value in payload.model_dump(exclude_unset=True).items():
-        setattr(schedule, field, value)
-    schedule.save()
-    return {
-        "id": str(schedule.id),
-        "task_id": str(schedule.task_id),  # type: ignore[attr-defined]
+    schedule = get_object_or_404(ScrapeSchedule, id=schedule_id, tenant_id=tenant_id)
+    changes = payload.model_dump(exclude_unset=True)
+    enable = changes.pop("enabled", None)
+    if "cron_expr" in changes or "timezone" in changes:
+        _validate_schedule_config(
+            changes.get("cron_expr", schedule.cron_expr),
+            changes.get("timezone", schedule.timezone),
+        )
+    before = {
         "cron_expr": schedule.cron_expr,
         "timezone": schedule.timezone,
         "enabled": schedule.enabled,
-        "created_at": schedule.created_at.isoformat(),
-        "updated_at": schedule.updated_at.isoformat(),
     }
+    for field, value in changes.items():
+        setattr(schedule, field, value)
+    schedule.save()
+
+    if enable is False and schedule.enabled:
+        schedule.enabled = False
+        schedule.save(update_fields=["enabled", "updated_at"])
+    elif enable is True:
+        # Trigger-enable is a human approval item (VOY-19-013): this opens
+        # the ONE `action_execution` item in `/approvals` + inbox. The
+        # schedule stays `disabled` until a human decision lands and is
+        # applied — without a grant the enable is refused fail-closed with
+        # a denial receipt (never a silent flip).
+        request_enable(
+            tenant_id,
+            str(schedule.id),
+            _actor(request),
+            request_id=request.headers.get("X-Request-ID", ""),
+        )
+        try:
+            apply_enable(
+                tenant_id,
+                str(schedule.id),
+                actor=_actor(request),
+                actor_lane=Receipt.Lane.USER,
+                request_id=request.headers.get("X-Request-ID", ""),
+            )
+        except ScheduleEnableRefused:
+            pass  # denial receipt written; the schedule stays disabled (honest)
+        schedule.refresh_from_db()
+
+    ReceiptLedger.write(
+        tenant_id,
+        kind=Receipt.Kind.MUTATION,
+        action="schedule.updated",
+        actor=_actor(request),
+        actor_lane=Receipt.Lane.USER,
+        resource_type=SCHEDULE_RESOURCE_TYPE,
+        resource_id=str(schedule.id),
+        outcome=Receipt.Outcome.SUCCESS,
+        before=before,
+        after={
+            "cron_expr": schedule.cron_expr,
+            "timezone": schedule.timezone,
+            "enabled": schedule.enabled,
+        },
+        request_id=request.headers.get("X-Request-ID", ""),
+        details={"enable_requested": bool(enable is True)},
+        undo={"undoable": False},
+    )
+    return _serialize_schedule(schedule)
 
 
 @scraper_v2_router.delete(
@@ -141,10 +286,29 @@ def delete_schedule(request, schedule_id: str):
     from .models import ScrapeSchedule
 
     tenant_id = require_tenant_id(request)
-    schedule = get_object_or_404(
-        ScrapeSchedule, id=schedule_id, tenant_id=tenant_id
-    )
+    schedule = get_object_or_404(ScrapeSchedule, id=schedule_id, tenant_id=tenant_id)
+    before = {
+        "cron_expr": schedule.cron_expr,
+        "timezone": schedule.timezone,
+        "enabled": schedule.enabled,
+    }
     schedule.delete()
+    # The receipt outlives the subject (forward-only ledger): the trigger
+    # history of a deleted schedule stays readable (AC-19-013 family).
+    ReceiptLedger.write(
+        tenant_id,
+        kind=Receipt.Kind.MUTATION,
+        action="schedule.deleted",
+        actor=_actor(request),
+        actor_lane=Receipt.Lane.USER,
+        resource_type=SCHEDULE_RESOURCE_TYPE,
+        resource_id=schedule_id,
+        outcome=Receipt.Outcome.SUCCESS,
+        before=before,
+        after=None,
+        request_id=request.headers.get("X-Request-ID", ""),
+        undo={"undoable": False},
+    )
     return {"deleted": True, "id": schedule_id}
 
 
@@ -185,9 +349,7 @@ def create_export(request, payload: ExportCreateSchema):
     from .models import ScrapeExport, ScrapeJob
 
     tenant_id = require_tenant_id(request)
-    task = get_object_or_404(
-        ScrapeJob, job_id=payload.task_id, tenant_id=tenant_id
-    )
+    task = get_object_or_404(ScrapeJob, job_id=payload.task_id, tenant_id=tenant_id)
     export = ScrapeExport.objects.create(
         task=task,
         tenant_id=tenant_id,

@@ -17,7 +17,7 @@ export class ViewDashboards extends ViewDashboardsList {
     render() {
         return html`
         <saas-sidebar currentPath="/admin/dashboards"></saas-sidebar>
-        <main class="ml-60 min-h-screen bg-gray-50 p-8" role="main" aria-label="Dashboards management">
+        <main class="ml-60 min-h-screen bg-surface p-8" role="main" aria-label="Dashboards management">
             ${this.selectedDashboard && this.editMode
                 ? this.renderEditor()
                 : this.renderList()}
@@ -31,26 +31,26 @@ export class ViewDashboards extends ViewDashboardsList {
             <!-- Editor Header -->
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-3">
-                    <button class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg bg-white hover:bg-gray-50"
+                    <button class="px-3 py-1.5 text-sm border border-line rounded-lg bg-card hover:bg-card-hover"
                         @click=${() => { this.editMode = false; }}>
                         &larr; Back
                     </button>
                     <h1 class="text-xl font-black font-display tracking-tight">${d.name}</h1>
                     ${this.wsConnected
-                        ? html`<span class="inline-flex items-center gap-1 text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
-                            <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>Live</span>`
+                        ? html`<span class="inline-flex items-center gap-1 text-xs text-success bg-success-bg px-2 py-0.5 rounded-full">
+                            <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>Live</span>`
                         : nothing}
                 </div>
                 <div class="flex gap-2">
-                    <button class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg bg-white hover:bg-gray-50 flex items-center gap-1.5"
+                    <button class="px-3 py-1.5 text-sm border border-line rounded-lg bg-card hover:bg-card-hover flex items-center gap-1.5"
                         @click=${() => { this.showWidgetPalette = !this.showWidgetPalette; }}>
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                         Widget Palette
                     </button>
-                    <button class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg bg-white hover:bg-gray-50 flex items-center gap-1.5 ${this.exporting ? 'opacity-50' : ''}"
+                    <button class="px-3 py-1.5 text-sm border border-line rounded-lg bg-card hover:bg-card-hover flex items-center gap-1.5 ${this.exporting ? 'opacity-50' : ''}"
                         ?disabled=${this.exporting}
                         @click=${() => this.exportDashboard('pdf')}>PDF</button>
-                    <button class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg bg-white hover:bg-gray-50 flex items-center gap-1.5 ${this.exporting ? 'opacity-50' : ''}"
+                    <button class="px-3 py-1.5 text-sm border border-line rounded-lg bg-card hover:bg-card-hover flex items-center gap-1.5 ${this.exporting ? 'opacity-50' : ''}"
                         ?disabled=${this.exporting}
                         @click=${() => this.exportDashboard('png')}>PNG</button>
                 </div>
@@ -60,23 +60,23 @@ export class ViewDashboards extends ViewDashboardsList {
                 <!-- Widget Palette Sidebar -->
                 ${this.showWidgetPalette ? html`
                 <div class="w-56 flex-shrink-0">
-                    <div class="bg-white rounded-xl border border-gray-100 p-4 sticky top-4">
-                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Widgets</h3>
-                        <p class="text-xs text-gray-500 mb-3">Drag a widget onto the grid</p>
+                    <div class="bg-card rounded-xl border border-line p-4 sticky top-4">
+                        <h3 class="text-xs font-semibold text-ink-2 uppercase tracking-wider mb-3">Widgets</h3>
+                        <p class="text-xs text-ink-2 mb-3">Drag a widget onto the grid</p>
                         <div class="space-y-2">
                             ${WIDGET_PALETTE.map(item => html`
-                            <div class="flex items-center gap-3 p-3 rounded-lg border border-gray-100 bg-gray-50 cursor-grab hover:border-brand hover:bg-brand/5 transition-colors"
+                            <div class="flex items-center gap-3 p-3 rounded-lg border border-line bg-surface cursor-grab hover:border-brand hover:bg-brand/5 transition-colors"
                                 draggable="true"
                                 @dragstart=${(e: DragEvent) => this.handlePaletteDragStart(e, item)}>
-                                <div class="h-8 w-8 rounded bg-white border border-gray-200 flex items-center justify-center flex-shrink-0">
-                                    <svg class="h-4 w-4 text-gray-500" viewBox="0 0 24 24" fill="none"
+                                <div class="h-8 w-8 rounded bg-card border border-line flex items-center justify-center flex-shrink-0">
+                                    <svg class="h-4 w-4 text-ink-2" viewBox="0 0 24 24" fill="none"
                                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="${item.icon}"/>
                                     </svg>
                                 </div>
                                 <div>
-                                    <div class="text-sm font-semibold text-gray-700">${item.label}</div>
-                                    <div class="text-xs text-gray-500">${item.defaultW}x${item.defaultH} default</div>
+                                    <div class="text-sm font-semibold text-ink">${item.label}</div>
+                                    <div class="text-xs text-ink-2">${item.defaultW}x${item.defaultH} default</div>
                                 </div>
                             </div>`)}
                         </div>
@@ -85,85 +85,85 @@ export class ViewDashboards extends ViewDashboardsList {
 
                 <!-- 12-Column Grid -->
                 <div class="flex-1 min-w-0">
-                    <div class="bg-white rounded-xl border border-gray-100 p-4"
+                    <div class="bg-card rounded-xl border border-line p-4"
                         @dragover=${(e: DragEvent) => this.handleGridDragOver(e)}
                         @drop=${(e: DragEvent) => this.handleGridDrop(e)}>
                         <!-- Grid Header -->
                         <div class="flex items-center justify-between mb-3">
                             <div class="flex items-center gap-2">
-                                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                <h3 class="text-xs font-semibold text-ink-2 uppercase tracking-wider">
                                     Grid Layout
                                 </h3>
-                                <span class="text-xs text-gray-500">${GRID_COLUMNS}-column</span>
+                                <span class="text-xs text-ink-2">${GRID_COLUMNS}-column</span>
                             </div>
-                            <span class="text-xs text-gray-500">${(d.widgets || []).length} widgets</span>
+                            <span class="text-xs text-ink-2">${(d.widgets || []).length} widgets</span>
                         </div>
 
                         <!-- Column Guide -->
                         <div class="grid gap-1 mb-4" style="grid-template-columns: repeat(${GRID_COLUMNS}, 1fr);">
                             ${Array.from({ length: GRID_COLUMNS }, (_, i) => html`
-                            <div class="h-4 bg-gray-50 rounded text-center text-[9px] text-gray-500 leading-4">${i + 1}</div>`)}
+                            <div class="h-4 bg-surface rounded text-center text-[9px] text-ink-2 leading-4">${i + 1}</div>`)}
                         </div>
 
                         <!-- Widget Grid -->
                         ${(d.widgets || []).length === 0
                             ? html`
-                            <div class="text-center py-16 border-2 border-dashed border-gray-200 rounded-lg">
-                                <svg class="h-8 w-8 text-gray-500 mx-auto mb-2" viewBox="0 0 24 24" fill="none"
+                            <div class="text-center py-16 border-2 border-dashed border-line rounded-lg">
+                                <svg class="h-8 w-8 text-ink-2 mx-auto mb-2" viewBox="0 0 24 24" fill="none"
                                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M12 5v14M5 12h14"/>
                                 </svg>
-                                <p class="text-sm text-gray-500">Drag widgets from the palette to build your dashboard</p>
-                                <p class="text-xs text-gray-500 mt-1">Or click "Widget Palette" to get started</p>
+                                <p class="text-sm text-ink-2">Drag widgets from the palette to build your dashboard</p>
+                                <p class="text-xs text-ink-2 mt-1">Or click "Widget Palette" to get started</p>
                             </div>`
                             : html`
                             <div class="space-y-2">
                                 ${(d.widgets || []).map((w, idx) => html`
-                                <div class="relative group rounded-lg border border-gray-200 bg-gray-50 overflow-hidden"
+                                <div class="relative group rounded-lg border border-line bg-surface overflow-hidden"
                                     style="min-height: ${w.position.h * CELL_HEIGHT}px;"
                                     draggable="true"
                                     @dragstart=${(e: DragEvent) => this.handleWidgetDragStart(e, w, idx)}
                                     @dragover=${(e: DragEvent) => this.handleWidgetDragOver(e)}
                                     @drop=${(e: DragEvent) => this.handleWidgetDrop(e, idx)}>
                                     <!-- Widget Header -->
-                                    <div class="flex items-center justify-between px-4 py-2 bg-white border-b border-gray-100">
+                                    <div class="flex items-center justify-between px-4 py-2 bg-card border-b border-line">
                                         <div class="flex items-center gap-2">
-                                            <svg class="h-4 w-4 text-gray-500 cursor-grab" viewBox="0 0 24 24" fill="none"
+                                            <svg class="h-4 w-4 text-ink-2 cursor-grab" viewBox="0 0 24 24" fill="none"
                                                 stroke="currentColor" stroke-width="2">
                                                 <circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/>
                                                 <circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/>
                                                 <circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>
                                             </svg>
-                                            <svg class="h-4 w-4 text-gray-500" viewBox="0 0 24 24" fill="none"
+                                            <svg class="h-4 w-4 text-ink-2" viewBox="0 0 24 24" fill="none"
                                                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                 <path d="${this.widgetIcon(w.type)}"/>
                                             </svg>
-                                            <span class="text-sm font-semibold text-gray-700">${w.title}</span>
-                                            <span class="text-[10px] text-gray-500 px-1.5 py-0.5 bg-gray-100 rounded">${w.type}</span>
-                                            <span class="text-[10px] text-gray-500">${w.position.w}x${w.position.h}</span>
+                                            <span class="text-sm font-semibold text-ink">${w.title}</span>
+                                            <span class="text-[10px] text-ink-2 px-1.5 py-0.5 bg-surface rounded">${w.type}</span>
+                                            <span class="text-[10px] text-ink-2">${w.position.w}x${w.position.h}</span>
                                         </div>
                                         <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <button class="p-1 rounded hover:bg-gray-100 text-gray-500 hover:text-gray-600"
+                                            <button class="p-1 rounded hover:bg-card-hover text-ink-2 hover:text-ink-2"
                                                 title="Shrink width" @click=${() => this.resizeWidget(w.id, -1, 0)}>
                                                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8"/></svg>
                                             </button>
-                                            <button class="p-1 rounded hover:bg-gray-100 text-gray-500 hover:text-gray-600"
+                                            <button class="p-1 rounded hover:bg-card-hover text-ink-2 hover:text-ink-2"
                                                 title="Grow width" @click=${() => this.resizeWidget(w.id, 1, 0)}>
                                                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                                             </button>
-                                            <button class="p-1 rounded hover:bg-gray-100 text-gray-500 hover:text-gray-600"
+                                            <button class="p-1 rounded hover:bg-card-hover text-ink-2 hover:text-ink-2"
                                                 title="Shrink height" @click=${() => this.resizeWidget(w.id, 0, -1)}>
                                                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8v8"/></svg>
                                             </button>
-                                            <button class="p-1 rounded hover:bg-gray-100 text-gray-500 hover:text-gray-600"
+                                            <button class="p-1 rounded hover:bg-card-hover text-ink-2 hover:text-ink-2"
                                                 title="Grow height" @click=${() => this.resizeWidget(w.id, 0, 1)}>
                                                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/></svg>
                                             </button>
-                                            <button class="p-1 rounded hover:bg-blue-50 text-gray-500 hover:text-blue-600"
+                                            <button class="p-1 rounded hover:bg-info-bg text-ink-2 hover:text-info"
                                                 title="Configure" @click=${() => this.openWidgetConfig(w)}>
                                                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
                                             </button>
-                                            <button class="p-1 rounded hover:bg-red-50 text-gray-500 hover:text-red-600"
+                                            <button class="p-1 rounded hover:bg-danger-bg text-ink-2 hover:text-danger"
                                                 title="Remove" @click=${() => this.removeWidget(w.id)}>
                                                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
                                             </button>
@@ -197,10 +197,10 @@ export class ViewDashboards extends ViewDashboardsList {
         const source = config.dataSource || config.endpoint || config.url || '';
         return html`
         <div class="text-center">
-            <svg class="h-6 w-6 text-gray-500 mx-auto mb-1" viewBox="0 0 24 24" fill="none"
+            <svg class="h-6 w-6 text-ink-2 mx-auto mb-1" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
-            <div class="text-xs text-gray-500">No data yet</div>
-            ${source ? html`<div class="text-[10px] text-gray-500 mt-1">Source: ${source}</div>` : nothing}
+            <div class="text-xs text-ink-2">No data yet</div>
+            ${source ? html`<div class="text-[10px] text-ink-2 mt-1">Source: ${source}</div>` : nothing}
         </div>`;
     }
 
@@ -209,28 +209,28 @@ export class ViewDashboards extends ViewDashboardsList {
     private renderWidgetConfigPanel() {
         const w = this.editingWidget!;
         return html`
-        <div class="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Configure widget">
-            <div class="absolute inset-0 bg-black/20" @click=${() => this.closeWidgetConfig()}></div>
-            <div class="relative w-96 bg-white h-full overflow-y-auto shadow-2xl border-l border-gray-200" tabindex="-1">
-                <div class="sticky top-0 bg-white border-b border-gray-100 px-5 py-4 flex items-center justify-between z-10">
+        <div class="fixed inset-0 flex justify-end" style="z-index:var(--vy-zindex-overlay)" role="dialog" aria-modal="true" aria-label="Configure widget">
+            <div class="absolute inset-0 bg-ink-default/20" @click=${() => this.closeWidgetConfig()}></div>
+            <div class="relative w-96 bg-card h-full overflow-y-auto shadow-2xl border-l border-line" tabindex="-1">
+                <div class="sticky top-0 bg-card border-b border-line px-5 py-4 flex items-center justify-between" style="z-index:var(--vy-zindex-sticky)">
                     <h3 class="font-bold text-sm">Configure Widget</h3>
-                    <button class="text-gray-500 hover:text-ink" @click=${() => this.closeWidgetConfig()}>&#10005;</button>
+                    <button class="text-ink-2 hover:text-ink" @click=${() => this.closeWidgetConfig()}>&#10005;</button>
                 </div>
                 <div class="p-5 space-y-5">
                     <!-- Widget Type Badge -->
                     <div class="flex items-center gap-2">
-                        <svg class="h-5 w-5 text-gray-500" viewBox="0 0 24 24" fill="none"
+                        <svg class="h-5 w-5 text-ink-2" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="${this.widgetIcon(w.type)}"/>
                         </svg>
-                        <span class="text-sm font-semibold text-gray-700">${w.type}</span>
-                        <span class="text-xs text-gray-500">${w.position.w}x${w.position.h}</span>
+                        <span class="text-sm font-semibold text-ink">${w.type}</span>
+                        <span class="text-xs text-ink-2">${w.position.w}x${w.position.h}</span>
                     </div>
 
                     <!-- Title -->
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Title</label>
-                        <input type="text" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg"
+                        <label class="block text-xs font-medium text-ink-2 mb-1">Title</label>
+                        <input type="text" class="w-full px-3 py-2 text-sm border border-line rounded-lg"
                             .value=${this.widgetFormTitle}
                             @input=${(e: Event) => { this.widgetFormTitle = (e.target as HTMLInputElement).value; }} />
                     </div>
@@ -238,8 +238,8 @@ export class ViewDashboards extends ViewDashboardsList {
                     <!-- Type-specific config fields -->
                     ${w.type === 'chart' ? html`
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Data Source</label>
-                        <input type="text" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg"
+                        <label class="block text-xs font-medium text-ink-2 mb-1">Data Source</label>
+                        <input type="text" class="w-full px-3 py-2 text-sm border border-line rounded-lg"
                             placeholder="SQL query or endpoint URL"
                             .value=${(w.config as Record<string, string>)?.dataSource || ''}
                             @input=${(e: Event) => {
@@ -247,8 +247,8 @@ export class ViewDashboards extends ViewDashboardsList {
                             }} />
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Chart Type</label>
-                        <select class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg"
+                        <label class="block text-xs font-medium text-ink-2 mb-1">Chart Type</label>
+                        <select class="w-full px-3 py-2 text-sm border border-line rounded-lg"
                             @change=${(e: Event) => {
                                 try { this.widgetFormConfig = JSON.stringify({ ...JSON.parse(this.widgetFormConfig), chartType: (e.target as HTMLSelectElement).value }); } catch {}
                             }}>
@@ -262,8 +262,8 @@ export class ViewDashboards extends ViewDashboardsList {
 
                     ${w.type === 'iframe' ? html`
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Embed URL</label>
-                        <input type="url" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg"
+                        <label class="block text-xs font-medium text-ink-2 mb-1">Embed URL</label>
+                        <input type="url" class="w-full px-3 py-2 text-sm border border-line rounded-lg"
                             placeholder="https://example.com/embed"
                             .value=${(w.config as Record<string, string>)?.url || ''}
                             @input=${(e: Event) => {
@@ -273,8 +273,8 @@ export class ViewDashboards extends ViewDashboardsList {
 
                     ${w.type === 'kpi' ? html`
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Metric Endpoint</label>
-                        <input type="text" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg"
+                        <label class="block text-xs font-medium text-ink-2 mb-1">Metric Endpoint</label>
+                        <input type="text" class="w-full px-3 py-2 text-sm border border-line rounded-lg"
                             placeholder="/metrics/my-kpi"
                             .value=${(w.config as Record<string, string>)?.endpoint || ''}
                             @input=${(e: Event) => {
@@ -282,8 +282,8 @@ export class ViewDashboards extends ViewDashboardsList {
                             }} />
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Format</label>
-                        <select class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg"
+                        <label class="block text-xs font-medium text-ink-2 mb-1">Format</label>
+                        <select class="w-full px-3 py-2 text-sm border border-line rounded-lg"
                             @change=${(e: Event) => {
                                 try { this.widgetFormConfig = JSON.stringify({ ...JSON.parse(this.widgetFormConfig), format: (e.target as HTMLSelectElement).value }); } catch {}
                             }}>
@@ -295,19 +295,19 @@ export class ViewDashboards extends ViewDashboardsList {
 
                     <!-- Raw JSON config (advanced) -->
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">
+                        <label class="block text-xs font-medium text-ink-2 mb-1">
                             Config JSON
-                            <span class="text-gray-500 font-normal">(advanced)</span>
+                            <span class="text-ink-2 font-normal">(advanced)</span>
                         </label>
-                        <textarea class="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-lg h-32 resize-y"
+                        <textarea class="w-full px-3 py-2 text-xs font-mono border border-line rounded-lg h-32 resize-y"
                             .value=${this.widgetFormConfig}
                             @input=${(e: Event) => { this.widgetFormConfig = (e.target as HTMLTextAreaElement).value; }}></textarea>
                     </div>
 
                     <div class="flex justify-end gap-2 pt-2">
-                        <button class="px-4 py-2 text-sm border border-gray-200 rounded-lg bg-white hover:bg-gray-50"
+                        <button class="px-4 py-2 text-sm border border-line rounded-lg bg-card hover:bg-card-hover"
                             @click=${() => this.closeWidgetConfig()}>Cancel</button>
-                        <button class="px-4 py-2 text-sm font-bold bg-brand text-white rounded-lg hover:bg-black transition-colors"
+                        <button class="px-4 py-2 text-sm font-bold bg-brand text-on-brand rounded-lg hover:bg-brand-hover transition-colors"
                             @click=${() => this.saveWidgetConfig()}>Save</button>
                     </div>
                 </div>

@@ -73,22 +73,22 @@ const NODE_H = 64;
 const PORT_R = 7;
 
 const NODE_COLORS: Record<string, string> = {
-    source: '#3B82F6',
-    ingest: '#3B82F6',
-    transform: '#8B5CF6',
-    filter: '#F59E0B',
-    aggregate: '#EC4899',
-    join: '#06B6D4',
-    sort: '#84CC16',
-    dedup: '#F97316',
-    flatten: '#6366F1',
-    map: '#A855F7',
-    export: '#22C55E',
-    quality_check: '#EF4444',
-    profile: '#14B8A6',
-    custom: '#6B7280',
-    scrape: '#D946EF',
-    sql_query: '#0EA5E9',
+    source: 'var(--vy-viz-1)',
+    ingest: 'var(--vy-viz-1)',
+    transform: 'var(--vy-viz-2)',
+    filter: 'var(--vy-viz-3)',
+    aggregate: 'var(--vy-viz-4)',
+    join: 'var(--vy-viz-5)',
+    sort: 'var(--vy-viz-6)',
+    dedup: 'var(--vy-viz-7)',
+    flatten: 'var(--vy-viz-8)',
+    map: 'var(--vy-viz-9)',
+    export: 'var(--vy-viz-10)',
+    quality_check: 'var(--vy-viz-11)',
+    profile: 'var(--vy-viz-12)',
+    custom: 'var(--vy-viz-1)',
+    scrape: 'var(--vy-viz-2)',
+    sql_query: 'var(--vy-viz-3)',
 };
 
 const PALETTE_ITEMS = [

@@ -1,5 +1,6 @@
 import { LitElement, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { tokenColor, tokenColorAlpha, tokenMonaco } from '../lib/design-tokens';
 
 let monacoPromise: Promise<typeof import('monaco-editor')> | null = null;
 function loadMonaco() {
@@ -33,29 +34,29 @@ export class VoyantMonacoEditor extends LitElement {
             base: 'vs-dark',
             inherit: true,
             rules: [
-                { token: 'keyword', foreground: 'FF4D00', fontStyle: 'bold' },
-                { token: 'string', foreground: '10B981' },
-                { token: 'number', foreground: 'F59E0B' },
-                { token: 'comment', foreground: '6B7280', fontStyle: 'italic' },
-                { token: 'operator', foreground: '3B82F6' },
-                { token: 'type', foreground: '8B5CF6' },
-                { token: 'function', foreground: '06B6D4' },
+                { token: 'keyword', foreground: tokenMonaco('--vy-brand'), fontStyle: 'bold' },
+                { token: 'string', foreground: tokenMonaco('--vy-success') },
+                { token: 'number', foreground: tokenMonaco('--vy-warning') },
+                { token: 'comment', foreground: tokenMonaco('--vy-text-secondary'), fontStyle: 'italic' },
+                { token: 'operator', foreground: tokenMonaco('--vy-info') },
+                { token: 'type', foreground: tokenMonaco('--vy-viz-4') },
+                { token: 'function', foreground: tokenMonaco('--vy-viz-8') },
             ],
             colors: {
-                'editor.background': '#0A0A0A',
-                'editor.foreground': '#FAFAFA',
-                'editor.lineHighlightBackground': '#141414',
-                'editor.selectionBackground': '#FF4D0033',
-                'editorCursor.foreground': '#FF4D00',
-                'editorLineNumber.foreground': '#3A3A3A',
-                'editorLineNumber.activeForeground': '#9CA3AF',
-                'editor.inactiveSelectionBackground': '#FF4D001A',
-                'editorWidget.background': '#141414',
-                'editorWidget.border': '#262626',
-                'editorSuggestWidget.background': '#141414',
-                'editorSuggestWidget.border': '#262626',
-                'editorSuggestWidget.selectedBackground': '#1A1A1A',
-                'minimap.background': '#0A0A0A',
+                'editor.background': tokenColor('--vy-surface-page'),
+                'editor.foreground': tokenColor('--vy-text-primary'),
+                'editor.lineHighlightBackground': tokenColor('--vy-surface-card-hover'),
+                'editor.selectionBackground': tokenColorAlpha('--vy-brand', 0.2),
+                'editorCursor.foreground': tokenColor('--vy-brand'),
+                'editorLineNumber.foreground': tokenColor('--vy-text-muted'),
+                'editorLineNumber.activeForeground': tokenColor('--vy-text-secondary'),
+                'editor.inactiveSelectionBackground': tokenColorAlpha('--vy-brand', 0.1),
+                'editorWidget.background': tokenColor('--vy-surface-elevated'),
+                'editorWidget.border': tokenColor('--vy-border'),
+                'editorSuggestWidget.background': tokenColor('--vy-surface-elevated'),
+                'editorSuggestWidget.border': tokenColor('--vy-border'),
+                'editorSuggestWidget.selectedBackground': tokenColor('--vy-surface-card-hover'),
+                'minimap.background': tokenColor('--vy-surface-page'),
             },
         });
 
@@ -105,10 +106,10 @@ export class VoyantMonacoEditor extends LitElement {
 
     render() {
         if (this._loading) {
-            return html`<div style="width:100%;height:${this.height};display:flex;align-items:center;justify-content:center;background:#0A0A0A;border-radius:8px;border:1px solid #262626;color:#6B7280;font-size:13px">Loading editor...</div>`;
+            return html`<div style="width:100%;height:${this.height};display:flex;align-items:center;justify-content:center;background:var(--vy-surface-page);border-radius:8px;border:1px solid var(--vy-border);color:var(--vy-text-secondary);font-size:13px">Loading editor...</div>`;
         }
         return html`
-            <div class="editor-container" style="width:100%;height:${this.height};border-radius:8px;overflow:hidden;border:1px solid #262626"></div>
+            <div class="editor-container" style="width:100%;height:${this.height};border-radius:8px;overflow:hidden;border:1px solid var(--vy-border)"></div>
         `;
     }
 }

@@ -276,7 +276,7 @@ Telemetry: `approval.queued` (type, risk, age), `approval.decided` (decision, re
 
 | AC | Requirement | Verifiable behavior |
 |---|---|---|
-| AC-14-001 | VOY-UIUX-F-14-01/02 | Approve/Reject persist via `PUT /v1/approvals/{id}/approve|reject` and the item moves to History with approver + reason (shipped serializer fields). |
+| AC-14-001 | VOY-UIUX-F-14-01/02 | Approve/Reject persist via `PUT /v1/approvals/{id}/approve\|reject` and the item moves to History with approver + reason (shipped serializer fields). |
 | AC-14-002 | `09` §4 item payload | Every decision surface renders all four payloads — diff, blast radius, lineage impact, policy trace — each with its own "unavailable + reason" fallback; never a bare Approve button. |
 | AC-14-003 | `09` AC-AG-003 | **An agent can never approve its own grant**: UI hides decision affordances when `requester_id == subject`, and the API-side refusal is a **REQUIRED implementation item** (T-05, G-10 class) — absent today (see gap register a) and never claimed "enforced API-side" as current fact. |
 | AC-14-004 | `09` AC-AG-005 | With policy store down: degraded banner on affected items, Approve disabled, no optimistic queue rendering. |

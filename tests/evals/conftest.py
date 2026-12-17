@@ -22,7 +22,7 @@ if "apps.evals" not in settings.INSTALLED_APPS:
         "already exists and is consistent."
     )
 
-from evals.support import ScriptedJudgeClient, verdict  # noqa: E402
+from tests.evals.support import ScriptedJudgeClient, verdict  # noqa: E402
 
 
 @pytest.fixture

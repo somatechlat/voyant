@@ -28,9 +28,7 @@ _spec_parser = SpecParser()
 
 
 class DiscoverRequest(Schema):
-    hint: str = Field(
-        ..., description="A string that provides a hint about the data source."
-    )
+    hint: str = Field(..., description="A string that provides a hint about the data source.")
 
 
 class DiscoverResponse(Schema):
@@ -79,9 +77,7 @@ def discover_source(request, payload: DiscoverRequest):
     )
 
 
-@sources_router.post(
-    "", response={201: SourceResponse}, auth=require_permission("write:sources")
-)
+@sources_router.post("", response={201: SourceResponse}, auth=require_permission("write:sources"))
 def create_source(request, payload: CreateSourceRequest):
     tenant_id = get_tenant_id(request)
     source = Source.objects.create(
@@ -201,6 +197,19 @@ def delete_source(request, source_id: str):
 # Discovery Router
 # =============================================================================
 
+# /services registry scope — INTENTIONALLY DEPLOYMENT-GLOBAL (verified 2026-12-16).
+# This catalog holds external-service discovery metadata only (name, base URL,
+# OpenAPI-derived endpoints, version, owner, tags) in the in-memory `DiscoveryRepo`
+# cache — no tenant rows, credentials, or per-tenant business data (credentials
+# live on the tenant-scoped `Source` model above). It is therefore served to all
+# tenants as one registry, the way a service registry (Consul et al.) is
+# deployment-wide: there is no tenant dimension to scope, and inventing one here
+# would fragment a catalog whose entries are shared infrastructure. MUST NOT
+# carry tenant-identifying payloads. Caveat for the persistence follow-up (the
+# deprecated `ServiceDefinition` model): service names share one namespace and
+# same-name registrations by different tenants overwrite each other — when this
+# catalog becomes durable it needs per-tenant keying or a uniqueness ruling.
+
 
 class ServiceRegisterRequest(Schema):
     name: str
@@ -215,9 +224,7 @@ class SpecScanRequest(Schema):
     url: str
 
 
-@discovery_router.post(
-    "/services", response=ServiceDef, auth=require_permission("write:sources")
-)
+@discovery_router.post("/services", response=ServiceDef, auth=require_permission("write:sources"))
 def register_service(request, payload: ServiceRegisterRequest):
     try:
         service = ServiceDef(
@@ -240,9 +247,7 @@ def register_service(request, payload: ServiceRegisterRequest):
         return service
     except Exception as exc:
         logger.exception("Failed to register service")
-        raise HttpError(
-            500, get_message("ERR_SERVICE_REGISTER_FAILED", error=str(exc))
-        ) from exc
+        raise HttpError(500, get_message("ERR_SERVICE_REGISTER_FAILED", error=str(exc))) from exc
 
 
 @discovery_router.get("/services", response=list[ServiceDef])
@@ -252,9 +257,7 @@ def list_services(request, tag: str | None = None):
             return _discovery_repo.search(tag)
         return _discovery_repo.list_services()
     except Exception as exc:
-        raise HttpError(
-            500, get_message("ERR_SERVICE_LIST_FAILED", error=str(exc))
-        ) from exc
+        raise HttpError(500, get_message("ERR_SERVICE_LIST_FAILED", error=str(exc))) from exc
 
 
 @discovery_router.get("/services/{name}", response=ServiceDef)
@@ -267,14 +270,10 @@ def get_service(request, name: str):
     except HttpError:
         raise
     except Exception as exc:
-        raise HttpError(
-            500, get_message("ERR_SERVICE_RETR_FAILED", error=str(exc))
-        ) from exc
+        raise HttpError(500, get_message("ERR_SERVICE_RETR_FAILED", error=str(exc))) from exc
 
 
-@discovery_router.post(
-    "/scan", response=dict[str, Any], auth=require_permission("write:sources")
-)
+@discovery_router.post("/scan", response=dict[str, Any], auth=require_permission("write:sources"))
 def scan_spec(request, payload: SpecScanRequest):
     try:
         spec = _spec_parser.parse_from_url(payload.url)

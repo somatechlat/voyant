@@ -5,11 +5,16 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from django.db.models import Q
 from ninja import Router
 from ninja.errors import HttpError
 
+from apps.approvals.decision_gate import (
+    WRITE_APPROVALS,
+    decision_block_reason,
+)
 from apps.approvals.models import ApprovalRequest, ApprovalRule
-from apps.approvals.services import ApprovalService
+from apps.approvals.services import ApprovalRefused, ApprovalService
 from apps.core.middleware import get_tenant_id
 from apps.core.security.auth import get_current_user, require_permission
 
@@ -24,10 +29,23 @@ approval_router = Router(tags=["approvals"], auth=require_permission("read:*"))
 @approval_router.get("")
 def list_pending_approvals(request):
     """
-    List pending approval requests for the current user.
+    List pending approval requests visible to the current user.
 
-    Returns approvals where the current user is the requester or
-    where the user could act as an approver (all pending in the tenant).
+    Scope (lead ruling 2026-12-16 — O-11 "sole approvals queue of record" +
+    the mockup policy-trace row ``queued: write:approvals, 1 approver
+    required``), union semantics where roles overlap:
+
+    * admins see all pending items in the tenant;
+    * principals holding ``write:approvals`` see the pending items they may
+      decide — the queued-for-permission set (the same REJECT-SELF predicate
+      the gate refuses on; self-requested items arrive via the requester
+      branch, never via "may decide");
+    * requesters see their own items regardless of permission (status
+      visibility).
+
+    Cross-tenant scoping is unchanged: only the caller's tenant is ever
+    queried. Every item carries the server decision verdict
+    (``can_decide`` / ``decide_block_reason``).
     """
     tenant_id = get_tenant_id(request)
     user = get_current_user(request)
@@ -37,14 +55,15 @@ def list_pending_approvals(request):
         status=ApprovalRequest.Status.PENDING,
     ).order_by("-created_at")
 
-    # If not admin, show only requests the user made or can approve
     if "voyant-admin" not in user.roles:
-        qs = qs.filter(requester_id=user.user_id)
+        # Union: own items (any permission) ∪ items they may decide
+        # (write:approvals holders, minus self — T-05 predicate).
+        scope = Q(requester_id=user.user_id)
+        if user.has_permission(WRITE_APPROVALS):
+            scope |= ~Q(requester_id=user.user_id)
+        qs = qs.filter(scope)
 
-    return [
-        _serialize_request(r)
-        for r in qs[:100]
-    ]
+    return [_serialize_request(r, user) for r in qs[:100]]
 
 
 @approval_router.post("", auth=require_permission("write:approvals"))
@@ -85,7 +104,7 @@ def create_approval_request(request, payload: dict[str, Any]):
         metadata=payload.get("metadata", {}),
     )
 
-    return _serialize_request(approval)
+    return _serialize_request(approval, user)
 
 
 @approval_router.put(
@@ -111,10 +130,14 @@ def approve_request(request, approval_id: str, payload: dict[str, Any] | None = 
         )
     except ApprovalRequest.DoesNotExist:
         raise HttpError(404, "Approval request not found")
+    except ApprovalRefused as exc:
+        # Fail-closed refusals (REJECT-SELF, policy store outage): the denial
+        # receipt id is exposed so the caller can cite the ledger entry.
+        raise HttpError(403, f"{exc} (denial receipt {exc.denial_receipt_id})")
     except ValueError as exc:
         raise HttpError(400, str(exc))
 
-    return _serialize_request(approval)
+    return _serialize_request(approval, user)
 
 
 @approval_router.put(
@@ -140,10 +163,14 @@ def reject_request(request, approval_id: str, payload: dict[str, Any]):
         )
     except ApprovalRequest.DoesNotExist:
         raise HttpError(404, "Approval request not found")
+    except ApprovalRefused as exc:
+        # Fail-closed refusals (REJECT-SELF, policy store outage): the denial
+        # receipt id is exposed so the caller can cite the ledger entry.
+        raise HttpError(403, f"{exc} (denial receipt {exc.denial_receipt_id})")
     except ValueError as exc:
         raise HttpError(400, str(exc))
 
-    return _serialize_request(approval)
+    return _serialize_request(approval, user)
 
 
 @approval_router.get("/history")
@@ -154,17 +181,19 @@ def list_approval_history(request):
     Returns all resolved (approved/rejected/expired) requests for the tenant.
     """
     tenant_id = get_tenant_id(request)
+    user = get_current_user(request)
 
-    qs = ApprovalRequest.objects.filter(
-        tenant_id=tenant_id,
-    ).exclude(
-        status=ApprovalRequest.Status.PENDING,
-    ).order_by("-approved_at")[:200]
+    qs = (
+        ApprovalRequest.objects.filter(
+            tenant_id=tenant_id,
+        )
+        .exclude(
+            status=ApprovalRequest.Status.PENDING,
+        )
+        .order_by("-approved_at")[:200]
+    )
 
-    return [
-        _serialize_request(r)
-        for r in qs
-    ]
+    return [_serialize_request(r, user) for r in qs]
 
 
 # ── Approval Rules ───────────────────────────────────────────────────────────
@@ -176,10 +205,7 @@ def list_rules(request):
     tenant_id = get_tenant_id(request)
 
     rules = ApprovalRule.objects.filter(tenant_id=tenant_id).order_by("-created_at")
-    return [
-        _serialize_rule(r)
-        for r in rules
-    ]
+    return [_serialize_rule(r) for r in rules]
 
 
 @approval_router.post(
@@ -225,8 +251,16 @@ def create_rule(request, payload: dict[str, Any]):
 # ── Serializers ──────────────────────────────────────────────────────────────
 
 
-def _serialize_request(r: ApprovalRequest) -> dict[str, Any]:
-    """Serialize an ApprovalRequest to a dict."""
+def _serialize_request(r: ApprovalRequest, principal: Any | None = None) -> dict[str, Any]:
+    """Serialize an ApprovalRequest to a dict.
+
+    Every item carries the per-item server decision verdict (SR-08):
+    ``can_decide`` + ``decide_block_reason``, computed from the decision
+    gate's own predicates (``apps/approvals/decision_gate.py``) — never
+    client logic. A call without a verified principal serializes the
+    fail-closed verdict ``identity_unverified``.
+    """
+    block = decision_block_reason(r, principal)
     return {
         "id": str(r.id),
         "request_type": r.request_type,
@@ -239,6 +273,8 @@ def _serialize_request(r: ApprovalRequest) -> dict[str, Any]:
         "approved_at": r.approved_at.isoformat() if r.approved_at else None,
         "expires_at": r.expires_at.isoformat() if r.expires_at else None,
         "metadata": r.metadata,
+        "can_decide": block is None,
+        "decide_block_reason": block,
         "created_at": r.created_at.isoformat(),
         "updated_at": r.updated_at.isoformat(),
     }

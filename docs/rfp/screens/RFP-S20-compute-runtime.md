@@ -34,7 +34,9 @@ authority is `09 §6`; explainable-stop is **09-02** (O-31); the freeze executio
 **Live spine (annex §10, verified 2026-12-15):** `/governance` quota tiers + usage + limits + set-tier
 `live` (tiers cover jobs/day · artifacts GB · sources/workflows · concurrent jobs) ·
 `/admin/governance` (`/quotas` `/policies` `/contracts`) `live` · `/alerting` rules/notifications
-`live` (budget alarms ride it but **block nothing** — 12 gap G9) · `/v1/auth` (`GET /me`,
+`live` (budget alarms ride it but **block nothing** — by design; the enforcement half of 12 gap G9
+went **live 2026-12-16** at dispatch: `apps/agent_ops/limits_gate.py::evaluate_limits` DENY's
+over-quota dispatches fail-closed with a DENIAL receipt, PLAN-M3-03) · `/v1/auth` (`GET /me`,
 `POST /token`) `live`. Compute/pricing, autoscale, sandbox runtime, lease/clock and cost-attribution
 APIs are **`[unverified] · pinned at implementation`**.
 
@@ -73,7 +75,7 @@ APIs are **`[unverified] · pinned at implementation`**.
 |---|---|---|---|---|
 | 1 | Both lanes address the SAME compute surface with identical request/grant artifact and receipt shape | requests a runtime/tool set (e.g. 9 → 12 tools) | grants · terminates · caps | VOY-UIUX-D-01 · AC-20-008 |
 | 2 | No compute control plane verified | never fabricates a target or a price | same | **`spec-only · gap`** — warehouse/pool lifecycle, autoscale and pricing have no mounted routes; mock values are illustrative; live values render only from a verified feed or `unavailable` (AC-20-004/011) |
-| 3 | No LLM-spend quota (12, gap G9) | never claims spend is "protected" | same | quota tiers cover jobs/storage/workflows/concurrent jobs only; budget alarms are UI-spec and **block nothing**; the budget link renders the *quota* truth it has and labels the rest `spec-only · gap` |
+| 3 | No LLM-spend quota (12, gap G9) | never claims spend is "protected" | same | quota tiers cover jobs/storage/workflows/concurrent jobs only; budget alarms are UI-spec and **block nothing** (**enforcement half of G9 RESOLVED 2026-12-16**, PLAN-M3-03: over-budget dispatch is DENY'd fail-closed with a DENIAL receipt by `apps/agent_ops/limits_gate.py::evaluate_limits`, tests `tests/agent_ops/test_limits_gate.py::TestSpendLimits`); the budget link renders the *quota* truth it has and labels the rest `spec-only · gap` |
 | 4 | Sandboxes are RFP target | — | — | the verified product has no sandbox/lease runtime; `10-FLOWS.md` J4 is titled "Connector minting" and the J4 label on the mock's sandboxes is `[unverified]` (label overload) — this chapter defines the sandbox semantics as the RFP contract (lease 2 h · isolation · tools-per-grant · quota 2/4 · secrets never mounted) and marks enforcement `spec-only · gap` |
 | 5 | Freeze-all orchestration | never | typed-confirmation contract | `spec-only` execution wiring pinned at implementation (`01`); the endpoint is design-traced (`01` AC-01-003, one server-side transaction) `[unverified]` |
 | 6 | Quota rendering | same render both lanes | same | "cuota 2/4" maps to the verified concurrent-jobs tier semantics `[inferred]` — exact counter binding pinned at implementation |
@@ -114,7 +116,9 @@ The annex's remaining `VOY-*` tokens are cross-references (`VOY-UIUX-D-01`/`D-02
 AC bindings: the annex AC table binds AC-20-001…016 and every one is carried (001–012 → rows 001–012
 1:1 · 013 → §5 row 017 · 014 → rows 011/014 · 015 → row 013 · 016 → row 014). Flags for the REPORT
 (never chapter rows): no compute control plane is verified (targets, autoscale, pricing are
-`spec-only · gap`); there is **no LLM-spend quota** (12 gap G9) and budget alarms block nothing;
+`spec-only · gap`); there is **no LLM-spend quota** (12 gap G9) and budget alarms block nothing
+(blocking half **RESOLVED 2026-12-16** at dispatch, PLAN-M3-03: `apps/agent_ops/limits_gate.py::
+evaluate_limits`; alarms stay non-enforcing by design);
 sandboxes are RFP-target with a `[unverified]` J4 label overload; the lease/clock API is
 `[unverified]` (countdown renders `—`); quota counters and cost aggregation are `[inferred]` (pinned
 at implementation); the freeze endpoint is design-traced `[unverified]`.

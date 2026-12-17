@@ -1,6 +1,6 @@
 import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { api } from '../lib/api';
+import { api, ApiError, reportUnavailable } from '../lib/api';
 import '../components/saas-sidebar';
 import '../components/voyant-chart';
 
@@ -120,16 +120,28 @@ export class ViewStreaming extends LitElement {
         try {
             const [detail, verticesResp, checkpoints, metrics] = await Promise.all([
                 api.get<JobDetail>(`/streaming/jobs/${jobId}`),
-                api.get<{ job_id: string; vertices: JobVertex[] }>(`/streaming/jobs/${jobId}/vertices`).catch(() => ({ job_id: jobId, vertices: [] })),
-                api.get<CheckpointStats>(`/streaming/jobs/${jobId}/checkpoints`).catch(() => null),
-                api.get<JobMetrics>(`/streaming/jobs/${jobId}/metrics`).catch(() => null),
+                api.get<{ job_id: string; vertices: JobVertex[] }>(`/streaming/jobs/${jobId}/vertices`).catch((err: unknown) => {
+                    // AC-13-002/005: fetch failure → `unavailable`, never a silent empty list.
+                    if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /streaming/jobs/:id/vertices', err);
+                    return { job_id: jobId, vertices: [] as JobVertex[] };
+                }),
+                api.get<CheckpointStats>(`/streaming/jobs/${jobId}/checkpoints`).catch((err: unknown) => {
+                    if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /streaming/jobs/:id/checkpoints', err);
+                    return null;
+                }),
+                api.get<JobMetrics>(`/streaming/jobs/${jobId}/metrics`).catch((err: unknown) => {
+                    if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /streaming/jobs/:id/metrics', err);
+                    return null;
+                }),
             ]);
             this.selectedJob = detail;
             this.selectedVertices = verticesResp.vertices || [];
             this.selectedCheckpoints = checkpoints;
             this.selectedMetrics = metrics;
-        } catch {
+        } catch (err) {
+            // AC-13-002/005: fetch failure → `unavailable`, never a silent empty state.
             this.selectedJob = null;
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /streaming/jobs/:id', err);
         } finally {
             this.detailLoading = false;
         }
@@ -164,16 +176,16 @@ export class ViewStreaming extends LitElement {
 
     private stateBadge(state: string) {
         const colors: Record<string, string> = {
-            RUNNING: 'bg-green-50 text-green-700 border-green-200',
-            FINISHED: 'bg-blue-50 text-blue-700 border-blue-200',
-            FAILED: 'bg-red-50 text-red-700 border-red-200',
-            CANCELED: 'bg-gray-50 text-gray-500 border-gray-200',
-            CANCELLING: 'bg-amber-50 text-amber-700 border-amber-200',
-            CREATED: 'bg-gray-50 text-gray-500 border-gray-200',
-            RESTARTING: 'bg-amber-50 text-amber-700 border-amber-200',
-            SUSPENDED: 'bg-purple-50 text-purple-700 border-purple-200',
+            RUNNING: 'bg-success-bg text-success border-success/30',
+            FINISHED: 'bg-success-bg text-success border-success/30',
+            FAILED: 'bg-danger-bg text-danger border-danger/30',
+            CANCELED: 'bg-surface text-ink-2 border-line',
+            CANCELLING: 'bg-warning-bg text-warning border-warning/30',
+            CREATED: 'bg-surface text-ink-2 border-line',
+            RESTARTING: 'bg-warning-bg text-warning border-warning/30',
+            SUSPENDED: 'bg-warning-bg text-warning border-warning/30',
         };
-        return html`<span class="px-2 py-0.5 text-xs font-medium rounded border ${colors[state] || 'bg-gray-50 text-gray-700 border-gray-200'}">${state}</span>`;
+        return html`<span class="px-2 py-0.5 text-xs font-medium rounded border ${colors[state] || 'bg-surface text-ink border-line'}">${state}</span>`;
     }
 
     private formatDuration(ms: number): string {
@@ -196,19 +208,19 @@ export class ViewStreaming extends LitElement {
     render() {
         return html`
         <saas-sidebar currentPath="/admin/streaming"></saas-sidebar>
-        <main class="ml-60 min-h-screen bg-gray-50 p-8" role="main" aria-label="Streaming Monitor">
+        <main class="ml-60 min-h-screen bg-surface p-8" role="main" aria-label="Streaming Monitor">
             <div class="flex items-center justify-between mb-6">
                 <div>
                     <h1 class="text-2xl font-black font-display tracking-tight">Streaming Monitor</h1>
-                    <p class="text-sm text-gray-500 mt-1">Manage Flink cluster, streaming jobs, checkpoints, and metrics</p>
+                    <p class="text-sm text-ink-2 mt-1">Manage Flink cluster, streaming jobs, checkpoints, and metrics</p>
                 </div>
                 <div class="flex gap-2">
-                    <button class="px-4 py-1.5 text-sm font-semibold border border-gray-200 rounded-lg bg-white hover:bg-gray-50 transition-colors flex items-center gap-2"
+                    <button class="px-4 py-1.5 text-sm font-semibold border border-line rounded-lg bg-card hover:bg-card-hover transition-colors flex items-center gap-2"
                         @click=${() => this.loadData()}>
                         <svg class="w-4 h-4 ${this.loading ? 'animate-spin' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
                         Refresh
                     </button>
-                    <button class="px-4 py-1.5 text-sm font-semibold bg-gray-900 text-white rounded-lg hover:bg-black transition-colors"
+                    <button class="px-4 py-1.5 text-sm font-semibold bg-obsidiana-800 text-on-brand rounded-lg hover:bg-obsidiana-900 transition-colors"
                         @click=${() => { this.showSubmitModal = true; }}>
                         + Submit Job
                     </button>
@@ -216,18 +228,18 @@ export class ViewStreaming extends LitElement {
             </div>
 
             ${this.error ? html`
-            <div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-6 flex items-center justify-between">
+            <div class="bg-danger-bg border border-danger/30 rounded-xl p-4 mb-6 flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <svg class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-                    <span class="text-sm text-red-700">${this.error}</span>
+                    <svg class="w-5 h-5 text-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                    <span class="text-sm text-danger">${this.error}</span>
                 </div>
-                <button class="text-sm text-red-600 hover:underline" @click=${() => this.loadData()}>Retry</button>
+                <button class="text-sm text-danger hover:underline" @click=${() => this.loadData()}>Retry</button>
             </div>` : ''}
 
             ${this.loading ? html`
             <div class="text-center py-16" role="status" aria-live="polite">
-                <div class="inline-block w-8 h-8 border-2 border-gray-200 border-t-gray-600 rounded-full animate-spin mb-3"></div>
-                <div class="text-sm text-gray-500">Connecting to Flink cluster...</div>
+                <div class="inline-block w-8 h-8 border-2 border-line border-t-ink-2 rounded-full animate-spin mb-3"></div>
+                <div class="text-sm text-ink-2">Connecting to Flink cluster...</div>
             </div>` : html`
             <!-- Cluster Overview -->
             ${this.renderClusterOverview()}
@@ -250,19 +262,19 @@ export class ViewStreaming extends LitElement {
         if (!this.cluster) return html``;
         const c = this.cluster;
         const cards = [
-            { label: 'TaskManagers', value: c.taskmanagers, color: 'text-gray-900' },
-            { label: 'Jobs Running', value: c.jobs_running, color: c.jobs_running > 0 ? 'text-green-600' : 'text-gray-500' },
-            { label: 'Jobs Finished', value: c.jobs_finished, color: 'text-blue-600' },
-            { label: 'Jobs Failed', value: c.jobs_failed, color: c.jobs_failed > 0 ? 'text-red-600' : 'text-gray-500' },
-            { label: 'Total Slots', value: c.slots_total, color: 'text-gray-900' },
-            { label: 'Available Slots', value: c.slots_available, color: c.slots_available > 0 ? 'text-green-600' : 'text-amber-600' },
+            { label: 'TaskManagers', value: c.taskmanagers, color: 'text-ink' },
+            { label: 'Jobs Running', value: c.jobs_running, color: c.jobs_running > 0 ? 'text-success' : 'text-ink-2' },
+            { label: 'Jobs Finished', value: c.jobs_finished, color: 'text-info' },
+            { label: 'Jobs Failed', value: c.jobs_failed, color: c.jobs_failed > 0 ? 'text-danger' : 'text-ink-2' },
+            { label: 'Total Slots', value: c.slots_total, color: 'text-ink' },
+            { label: 'Available Slots', value: c.slots_available, color: c.slots_available > 0 ? 'text-success' : 'text-warning' },
         ];
 
         return html`
         <div class="grid grid-cols-6 gap-3 mb-6">
             ${cards.map(card => html`
-            <div class="bg-white rounded-xl border border-gray-100 p-4">
-                <div class="text-xs font-medium text-gray-500 uppercase tracking-wider">${card.label}</div>
+            <div class="bg-card rounded-xl border border-line p-4">
+                <div class="text-xs font-medium text-ink-2 uppercase tracking-wider">${card.label}</div>
                 <div class="text-2xl font-black font-display mt-1 ${card.color}">${card.value}</div>
             </div>`)}
         </div>`;
@@ -272,13 +284,13 @@ export class ViewStreaming extends LitElement {
 
     private renderJobsTable() {
         return html`
-        <div class="bg-white rounded-xl border border-gray-100 overflow-hidden" aria-live="polite">
-            <div class="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
-                <h2 class="text-sm font-semibold text-gray-700">Flink Jobs</h2>
-                <span class="text-xs text-gray-500">${this.jobs.length} jobs</span>
+        <div class="bg-card rounded-xl border border-line overflow-hidden" aria-live="polite">
+            <div class="px-5 py-3 border-b border-line flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-ink">Flink Jobs</h2>
+                <span class="text-xs text-ink-2">${this.jobs.length} jobs</span>
             </div>
             <table class="w-full text-sm" role="table" aria-label="Flink jobs">
-                <thead><tr class="border-b border-gray-100 text-left text-xs text-gray-500 uppercase">
+                <thead><tr class="border-b border-line text-left text-xs text-ink-2 uppercase">
                     <th class="px-5 py-3">Job ID</th>
                     <th class="px-5 py-3">Name</th>
                     <th class="px-5 py-3">Status</th>
@@ -287,29 +299,29 @@ export class ViewStreaming extends LitElement {
                 </tr></thead>
                 <tbody>
                 ${this.jobs.length === 0 ? html`
-                <tr><td colspan="5" class="px-5 py-16 text-center text-gray-500">
-                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-gray-100 mb-4">
-                        <svg class="w-7 h-7 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                <tr><td colspan="5" class="px-5 py-16 text-center text-ink-2">
+                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-surface mb-4">
+                        <svg class="w-7 h-7 text-ink-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                     </div>
-                    <div class="text-sm font-semibold text-gray-600">No streaming jobs</div>
-                    <div class="text-xs mt-2 text-gray-500">Submit a Flink job to start streaming analytics.</div>
+                    <div class="text-sm font-semibold text-ink-2">No streaming jobs</div>
+                    <div class="text-xs mt-2 text-ink-2">Submit a Flink job to start streaming analytics.</div>
                 </td></tr>` : ''}
                 ${this.jobs.map(j => html`
-                <tr class="border-b border-gray-50 hover:bg-gray-50 cursor-pointer"
+                <tr class="border-b border-line hover:bg-card-hover cursor-pointer"
                     role="button" tabindex="0"
                     @click=${() => this.loadJobDetail(j.job_id)}
                     @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.loadJobDetail(j.job_id); } }}>
                     <td class="px-5 py-3">
-                        <span class="text-xs font-mono text-gray-500">${j.job_id.substring(0, 12)}...</span>
+                        <span class="text-xs font-mono text-ink-2">${j.job_id.substring(0, 12)}...</span>
                     </td>
                     <td class="px-5 py-3 font-semibold">${j.name || '—'}</td>
                     <td class="px-5 py-3">${this.stateBadge(j.state)}</td>
-                    <td class="px-5 py-3 text-xs text-gray-500">${this.formatTimestamp(j.start_time)}</td>
+                    <td class="px-5 py-3 text-xs text-ink-2">${this.formatTimestamp(j.start_time)}</td>
                     <td class="px-5 py-3" @click=${(e: Event) => e.stopPropagation()}>
                         <div class="flex gap-2">
-                            <button class="text-xs text-blue-600 hover:underline" @click=${() => this.loadJobDetail(j.job_id)}>Details</button>
+                            <button class="text-xs text-info hover:underline" @click=${() => this.loadJobDetail(j.job_id)}>Details</button>
                             ${j.state === 'RUNNING' ? html`
-                            <button class="text-xs text-red-600 hover:underline" @click=${() => this.cancelJob(j.job_id)}>Cancel</button>` : ''}
+                            <button class="text-xs text-danger hover:underline" @click=${() => this.cancelJob(j.job_id)}>Cancel</button>` : ''}
                         </div>
                     </td>
                 </tr>`)}
@@ -323,10 +335,10 @@ export class ViewStreaming extends LitElement {
     private renderDetailPanel() {
         if (this.detailLoading) {
             return html`
-            <div class="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true">
-                <div class="absolute inset-0 bg-black/20" @click=${() => { this.selectedJob = null; }}></div>
-                <div class="relative w-[720px] bg-white h-full flex items-center justify-center shadow-2xl border-l border-gray-200">
-                    <div class="text-gray-500" role="status">Loading job details...</div>
+            <div class="fixed inset-0 flex justify-end" style="z-index:var(--vy-zindex-overlay)" role="dialog" aria-modal="true">
+                <div class="absolute inset-0 bg-ink-default/20" @click=${() => { this.selectedJob = null; }}></div>
+                <div class="relative w-[720px] bg-card h-full flex items-center justify-center shadow-2xl border-l border-line">
+                    <div class="text-ink-2" role="status">Loading job details...</div>
                 </div>
             </div>`;
         }
@@ -334,72 +346,72 @@ export class ViewStreaming extends LitElement {
         const job = this.selectedJob!;
 
         return html`
-        <div class="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Job: ${job.name}"
+        <div class="fixed inset-0 flex justify-end" style="z-index:var(--vy-zindex-overlay)" role="dialog" aria-modal="true" aria-label="Job: ${job.name}"
             @keydown=${(e: KeyboardEvent) => { if (e.key === 'Escape') this.selectedJob = null; }}>
-            <div class="absolute inset-0 bg-black/20" @click=${() => { this.selectedJob = null; }}></div>
-            <div class="relative w-[720px] bg-white h-full overflow-y-auto shadow-2xl border-l border-gray-200" tabindex="-1">
-                <div class="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between z-10">
+            <div class="absolute inset-0 bg-ink-default/20" @click=${() => { this.selectedJob = null; }}></div>
+            <div class="relative w-[720px] bg-card h-full overflow-y-auto shadow-2xl border-l border-line" tabindex="-1">
+                <div class="sticky top-0 bg-card border-b border-line px-6 py-4 flex items-center justify-between" style="z-index:var(--vy-zindex-sticky)">
                     <div>
                         <h2 class="font-bold text-lg">${job.name || 'Unnamed Job'}</h2>
                         <div class="flex items-center gap-2 mt-1">
                             ${this.stateBadge(job.state)}
-                            <span class="text-xs font-mono text-gray-500">${job.job_id}</span>
+                            <span class="text-xs font-mono text-ink-2">${job.job_id}</span>
                         </div>
                     </div>
-                    <button class="text-gray-500 hover:text-ink" @click=${() => { this.selectedJob = null; }}>✕</button>
+                    <button class="text-ink-2 hover:text-ink" @click=${() => { this.selectedJob = null; }}>✕</button>
                 </div>
 
                 <div class="p-6 space-y-8">
                     <!-- Job Info -->
                     <div class="grid grid-cols-3 gap-4">
-                        <div class="p-3 bg-gray-50 rounded-lg">
-                            <div class="text-xs text-gray-500">Start Time</div>
+                        <div class="p-3 bg-surface rounded-lg">
+                            <div class="text-xs text-ink-2">Start Time</div>
                             <div class="text-sm mt-1">${this.formatTimestamp(job.start_time)}</div>
                         </div>
-                        <div class="p-3 bg-gray-50 rounded-lg">
-                            <div class="text-xs text-gray-500">Duration</div>
+                        <div class="p-3 bg-surface rounded-lg">
+                            <div class="text-xs text-ink-2">Duration</div>
                             <div class="text-sm font-semibold mt-1">${this.formatDuration(job.duration)}</div>
                         </div>
-                        <div class="p-3 bg-gray-50 rounded-lg">
-                            <div class="text-xs text-gray-500">Tasks</div>
+                        <div class="p-3 bg-surface rounded-lg">
+                            <div class="text-xs text-ink-2">Tasks</div>
                             <div class="text-sm font-semibold mt-1">${job.tasks_running} / ${job.tasks_total} running</div>
                         </div>
                     </div>
 
                     <!-- Task Breakdown -->
                     <div class="grid grid-cols-4 gap-3">
-                        <div class="p-3 bg-green-50 rounded-lg text-center">
-                            <div class="text-lg font-bold text-green-700">${job.tasks_running}</div>
-                            <div class="text-xs text-green-600">Running</div>
+                        <div class="p-3 bg-success-bg rounded-lg text-center">
+                            <div class="text-lg font-bold text-success">${job.tasks_running}</div>
+                            <div class="text-xs text-success">Running</div>
                         </div>
-                        <div class="p-3 bg-blue-50 rounded-lg text-center">
-                            <div class="text-lg font-bold text-blue-700">${job.tasks_finished}</div>
-                            <div class="text-xs text-blue-600">Finished</div>
+                        <div class="p-3 bg-info-bg rounded-lg text-center">
+                            <div class="text-lg font-bold text-info">${job.tasks_finished}</div>
+                            <div class="text-xs text-info">Finished</div>
                         </div>
-                        <div class="p-3 bg-red-50 rounded-lg text-center">
-                            <div class="text-lg font-bold text-red-700">${job.tasks_failed}</div>
-                            <div class="text-xs text-red-600">Failed</div>
+                        <div class="p-3 bg-danger-bg rounded-lg text-center">
+                            <div class="text-lg font-bold text-danger">${job.tasks_failed}</div>
+                            <div class="text-xs text-danger">Failed</div>
                         </div>
-                        <div class="p-3 bg-gray-50 rounded-lg text-center">
-                            <div class="text-lg font-bold text-gray-700">${job.tasks_total}</div>
-                            <div class="text-xs text-gray-600">Total</div>
+                        <div class="p-3 bg-surface rounded-lg text-center">
+                            <div class="text-lg font-bold text-ink">${job.tasks_total}</div>
+                            <div class="text-xs text-ink-2">Total</div>
                         </div>
                     </div>
 
                     <!-- Vertices -->
                     ${this.selectedVertices.length > 0 ? html`
                     <div>
-                        <h3 class="text-xs font-semibold text-gray-500 uppercase mb-3">Vertices (Operators)</h3>
-                        <div class="bg-white rounded-lg border border-gray-100 overflow-hidden">
+                        <h3 class="text-xs font-semibold text-ink-2 uppercase mb-3">Vertices (Operators)</h3>
+                        <div class="bg-card rounded-lg border border-line overflow-hidden">
                             <table class="w-full text-sm">
-                                <thead><tr class="border-b border-gray-100 text-left text-xs text-gray-500 uppercase">
+                                <thead><tr class="border-b border-line text-left text-xs text-ink-2 uppercase">
                                     <th class="px-4 py-2.5">Name</th>
                                     <th class="px-4 py-2.5">Parallelism</th>
                                     <th class="px-4 py-2.5">Status</th>
                                 </tr></thead>
                                 <tbody>
                                 ${this.selectedVertices.map(v => html`
-                                <tr class="border-b border-gray-50">
+                                <tr class="border-b border-line">
                                     <td class="px-4 py-2.5 font-medium">${v.name || v.id}</td>
                                     <td class="px-4 py-2.5 text-xs">${v.parallelism}</td>
                                     <td class="px-4 py-2.5">${this.stateBadge(v.status)}</td>
@@ -412,25 +424,25 @@ export class ViewStreaming extends LitElement {
                     <!-- Checkpoints -->
                     ${this.selectedCheckpoints ? html`
                     <div>
-                        <h3 class="text-xs font-semibold text-gray-500 uppercase mb-3">Checkpoints</h3>
+                        <h3 class="text-xs font-semibold text-ink-2 uppercase mb-3">Checkpoints</h3>
                         <div class="grid grid-cols-3 gap-3 mb-3">
-                            <div class="p-3 bg-gray-50 rounded-lg">
-                                <div class="text-xs text-gray-500">Latest Completed</div>
+                            <div class="p-3 bg-surface rounded-lg">
+                                <div class="text-xs text-ink-2">Latest Completed</div>
                                 <div class="text-sm font-mono mt-1">#${this.selectedCheckpoints.latest_completed_id}</div>
                             </div>
-                            <div class="p-3 bg-gray-50 rounded-lg">
-                                <div class="text-xs text-gray-500">Duration</div>
+                            <div class="p-3 bg-surface rounded-lg">
+                                <div class="text-xs text-ink-2">Duration</div>
                                 <div class="text-sm font-mono mt-1">${this.selectedCheckpoints.latest_completed_duration}ms</div>
                             </div>
-                            <div class="p-3 bg-gray-50 rounded-lg">
-                                <div class="text-xs text-gray-500">Size</div>
+                            <div class="p-3 bg-surface rounded-lg">
+                                <div class="text-xs text-ink-2">Size</div>
                                 <div class="text-sm font-mono mt-1">${(this.selectedCheckpoints.latest_completed_size / 1024).toFixed(1)}KB</div>
                             </div>
                         </div>
                         ${this.selectedCheckpoints.history.length > 0 ? html`
-                        <div class="bg-white rounded-lg border border-gray-100 overflow-hidden">
+                        <div class="bg-card rounded-lg border border-line overflow-hidden">
                             <table class="w-full text-sm">
-                                <thead><tr class="border-b border-gray-100 text-left text-xs text-gray-500 uppercase">
+                                <thead><tr class="border-b border-line text-left text-xs text-ink-2 uppercase">
                                     <th class="px-4 py-2.5">ID</th>
                                     <th class="px-4 py-2.5">Status</th>
                                     <th class="px-4 py-2.5">Duration</th>
@@ -438,7 +450,7 @@ export class ViewStreaming extends LitElement {
                                 </tr></thead>
                                 <tbody>
                                 ${this.selectedCheckpoints.history.map(h => html`
-                                <tr class="border-b border-gray-50">
+                                <tr class="border-b border-line">
                                     <td class="px-4 py-2.5 font-mono">#${h.id}</td>
                                     <td class="px-4 py-2.5 text-xs">${h.status}</td>
                                     <td class="px-4 py-2.5 font-mono text-xs">${h.duration}ms</td>
@@ -452,21 +464,21 @@ export class ViewStreaming extends LitElement {
                     <!-- Metrics -->
                     ${this.selectedMetrics && Object.keys(this.selectedMetrics.metrics || {}).length > 0 ? html`
                     <div>
-                        <h3 class="text-xs font-semibold text-gray-500 uppercase mb-3">Metrics</h3>
+                        <h3 class="text-xs font-semibold text-ink-2 uppercase mb-3">Metrics</h3>
                         <div class="grid grid-cols-2 gap-2">
                             ${Object.entries(this.selectedMetrics.metrics).slice(0, 12).map(([k, v]) => html`
-                            <div class="p-2 bg-gray-50 rounded text-xs">
-                                <span class="text-gray-500">${k}</span>
+                            <div class="p-2 bg-surface rounded text-xs">
+                                <span class="text-ink-2">${k}</span>
                                 <span class="float-right font-mono font-semibold">${typeof v === 'number' ? v.toLocaleString() : String(v)}</span>
                             </div>`)}
                         </div>
                     </div>` : ''}
 
-                    <div class="flex gap-2 pt-4 border-t border-gray-100">
+                    <div class="flex gap-2 pt-4 border-t border-line">
                         ${job.state === 'RUNNING' ? html`
-                        <button class="px-4 py-2 text-sm font-semibold bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                        <button class="px-4 py-2 text-sm font-semibold bg-danger text-on-brand rounded-lg hover:bg-danger transition-colors"
                             @click=${() => this.cancelJob(job.job_id)}>Cancel Job</button>` : ''}
-                        <button class="px-4 py-2 text-sm border border-gray-200 rounded-lg bg-white hover:bg-gray-50"
+                        <button class="px-4 py-2 text-sm border border-line rounded-lg bg-card hover:bg-card-hover"
                             @click=${() => { this.selectedJob = null; }}>Close</button>
                     </div>
                 </div>
@@ -478,48 +490,48 @@ export class ViewStreaming extends LitElement {
 
     private renderSubmitModal() {
         return html`
-        <div class="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label="Submit job"
+        <div class="fixed inset-0 flex items-center justify-center" style="z-index:var(--vy-zindex-modal)" role="dialog" aria-modal="true" aria-label="Submit job"
             @keydown=${(e: KeyboardEvent) => { if (e.key === 'Escape') this.showSubmitModal = false; }}>
-            <div class="absolute inset-0 bg-black/30" @click=${() => { this.showSubmitModal = false; }}></div>
-            <div class="relative bg-white rounded-2xl shadow-2xl w-[520px]" tabindex="-1">
-                <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+            <div class="absolute inset-0 bg-ink-default/30" @click=${() => { this.showSubmitModal = false; }}></div>
+            <div class="relative bg-card rounded-2xl shadow-2xl w-[520px]" tabindex="-1">
+                <div class="px-6 py-4 border-b border-line flex items-center justify-between">
                     <h2 class="font-bold text-lg">Submit Streaming Job</h2>
-                    <button class="text-gray-500 hover:text-ink" @click=${() => { this.showSubmitModal = false; }}>✕</button>
+                    <button class="text-ink-2 hover:text-ink" @click=${() => { this.showSubmitModal = false; }}>✕</button>
                 </div>
                 <div class="p-6 space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 mb-1">JAR ID *</label>
-                        <input type="text" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                        <label class="block text-xs font-semibold text-ink-2 mb-1">JAR ID *</label>
+                        <input type="text" class="w-full px-3 py-2 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-focus/10"
                             placeholder="JAR file ID on the Flink cluster"
                             .value=${this.submitForm.jar_id}
                             @input=${(e: Event) => { this.submitForm = { ...this.submitForm, jar_id: (e.target as HTMLInputElement).value }; }}>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 mb-1">Entry Class</label>
-                        <input type="text" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                        <label class="block text-xs font-semibold text-ink-2 mb-1">Entry Class</label>
+                        <input type="text" class="w-full px-3 py-2 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-focus/10"
                             placeholder="com.example.MainClass"
                             .value=${this.submitForm.entry_class}
                             @input=${(e: Event) => { this.submitForm = { ...this.submitForm, entry_class: (e.target as HTMLInputElement).value }; }}>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 mb-1">Program Arguments</label>
-                        <input type="text" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                        <label class="block text-xs font-semibold text-ink-2 mb-1">Program Arguments</label>
+                        <input type="text" class="w-full px-3 py-2 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-focus/10"
                             placeholder="--source-topic events --sink-topic results"
                             .value=${this.submitForm.program_args}
                             @input=${(e: Event) => { this.submitForm = { ...this.submitForm, program_args: (e.target as HTMLInputElement).value }; }}>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 mb-1">Parallelism</label>
-                        <input type="number" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10"
+                        <label class="block text-xs font-semibold text-ink-2 mb-1">Parallelism</label>
+                        <input type="number" class="w-full px-3 py-2 text-sm border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-focus/10"
                             placeholder="Default"
                             .value=${this.submitForm.parallelism}
                             @input=${(e: Event) => { this.submitForm = { ...this.submitForm, parallelism: (e.target as HTMLInputElement).value }; }}>
                     </div>
                 </div>
-                <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-end gap-2">
-                    <button class="px-4 py-2 text-sm border border-gray-200 rounded-lg bg-white hover:bg-gray-50"
+                <div class="px-6 py-4 border-t border-line flex items-center justify-end gap-2">
+                    <button class="px-4 py-2 text-sm border border-line rounded-lg bg-card hover:bg-card-hover"
                         @click=${() => { this.showSubmitModal = false; }}>Cancel</button>
-                    <button class="px-4 py-2 text-sm font-semibold bg-gray-900 text-white rounded-lg hover:bg-black transition-colors ${this.submitting ? 'opacity-50' : ''}"
+                    <button class="px-4 py-2 text-sm font-semibold bg-obsidiana-800 text-on-brand rounded-lg hover:bg-obsidiana-900 transition-colors ${this.submitting ? 'opacity-50' : ''}"
                         ?disabled=${this.submitting || !this.submitForm.jar_id.trim()}
                         @click=${() => this.submitJob()}>
                         ${this.submitting ? 'Submitting...' : 'Submit Job'}

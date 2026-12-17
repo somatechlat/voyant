@@ -25,7 +25,7 @@ class OctopusARM(StrEnum):
     API_INTERCEPT = "api_intercept"  # ARM-5: Playwright XHR/JSON capture
     DOCUMENT = "document"  # ARM-6: pdfplumber + unstructured
     OCR = "ocr"  # ARM-7a: Tesseract image OCR
-    TRANSCRIBE = "transcribe"  # ARM-7b: Whisper audio/video transcription
+    TRANSCRIBE = "transcribe"  # ARM-7b: speech-to-text audio/video transcription
     ARCHIVE = "archive"  # ARM-8: Playwright interactive deep archiving
 
 
@@ -113,7 +113,7 @@ class OctopusRequest(BaseModel):
     output_format: str = "json"  # "text" | "json" | "markdown"
 
     # ── ARM-7: OCR / Transcription ─────────────────────────────────────
-    language: str = "eng"  # Tesseract lang or Whisper language code
+    language: str = "eng"  # Tesseract lang or speech-to-text language code
     whisper_model: str = "base"  # "tiny"|"base"|"small"|"medium"|"large"
     transcription_format: str = "text"  # "text" | "json" | "srt"
     ocr_confidence_threshold: int = 60

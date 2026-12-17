@@ -6,6 +6,7 @@ import './styles/globals.css';
 
 // Components
 import './components/saas-sidebar';
+import './components/shell/shell-chrome';
 
 // Views
 import './views/view-login';
@@ -80,3 +81,7 @@ router.setRoutes([
 if (window.location.pathname === '/' || window.location.pathname === '') {
     window.history.replaceState({}, '', '/admin/login');
 }
+
+// PLAN-M0-02 shell chrome — mounted once; the host hides itself on
+// /admin/login and unauthenticated routes (see shell-chrome.ts).
+document.body.append(document.createElement('voyant-shell-chrome'));

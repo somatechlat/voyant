@@ -17,6 +17,7 @@ from datetime import timedelta
 from typing import Any
 
 from temporalio import workflow
+from temporalio.common import RetryPolicy
 from temporalio.exceptions import ApplicationError
 
 # This context manager is necessary to allow importing non-workflow/activity
@@ -24,6 +25,14 @@ from temporalio.exceptions import ApplicationError
 # import system directly, bypassing Temporal's default import handling.
 with workflow.unsafe.imports_passed_through():
     from apps.core.config import get_settings
+
+#: Bounded activity retries (the policy is set explicitly on every activity
+#: below). An activity that cannot succeed within these attempts SURFACES to
+#: the per-URL error path — Temporal's default retry policy is unlimited, and
+#: with it a permanently failing activity (e.g. a bookkeeping write that
+#: violates a FK) wedges the workflow inside one URL forever, unreachable for
+#: the error collection below.
+ACTIVITY_MAX_ATTEMPTS = 5
 
 
 @workflow.defn
@@ -44,7 +53,12 @@ class ScrapeWorkflow:
 
         Args:
             params: A dictionary containing the scraping job configuration:
-                - `job_id` (str): Unique identifier for the scraping job.
+                - `job_id` (str): Unique identifier for the scraping job — the
+                  ``ScrapeJob`` PK, the key every activity-side bookkeeping row
+                  writes against.
+                - `run_id` (str): Per-firing ``ScrapeRun`` PK (scheduler path;
+                  empty on the API path). ``finalize_job`` transitions that run
+                  to a terminal state exactly once.
                 - `urls` (List[str]): A list of URLs to scrape.
                 - `selectors` (Dict): Agent-provided CSS/XPath selectors for data extraction.
                 - `options` (Dict): Configuration for the scraping engine
@@ -56,16 +70,16 @@ class ScrapeWorkflow:
             fetched page counts, processed bytes, artifact references, and any errors encountered.
         """
         job_id = params.get("job_id")
+        run_id = params.get("run_id", "")
         urls = params.get("urls", [])
         selectors = params.get("selectors")  # These selectors are agent-provided.
         options = params.get("options", {})
         tenant_id = params.get("tenant_id", "default")
         settings = get_settings()
+        retry_policy = RetryPolicy(maximum_attempts=ACTIVITY_MAX_ATTEMPTS)
 
         if not urls:
-            raise ApplicationError(
-                "List of URLs is required for scraping.", non_retryable=True
-            )
+            raise ApplicationError("List of URLs is required for scraping.", non_retryable=True)
 
         pages_fetched = 0
         bytes_processed = 0
@@ -87,6 +101,7 @@ class ScrapeWorkflow:
                         "scroll": options.get("scroll", False),
                         "timeout": options.get("timeout", 30),
                     },
+                    retry_policy=retry_policy,
                     start_to_close_timeout=timedelta(minutes=5),
                 )
 
@@ -104,6 +119,7 @@ class ScrapeWorkflow:
                             "selectors": selectors,
                             "url": url,
                         },
+                        retry_policy=retry_policy,
                         start_to_close_timeout=timedelta(minutes=1),
                     )
                 else:
@@ -122,6 +138,7 @@ class ScrapeWorkflow:
                             "images": extract_result.get("images", []),
                             "language": options.get("ocr_language", "spa+eng"),
                         },
+                        retry_policy=retry_policy,
                         start_to_close_timeout=timedelta(minutes=5),
                     )
                     extract_result["ocr_text"] = ocr_result.get("text", "")
@@ -138,11 +155,10 @@ class ScrapeWorkflow:
                             "media_urls": extract_result.get("media_urls", []),
                             "language": options.get("media_language", "es"),
                         },
+                        retry_policy=retry_policy,
                         start_to_close_timeout=timedelta(minutes=10),
                     )
-                    extract_result["transcriptions"] = media_result.get(
-                        "transcriptions", []
-                    )
+                    extract_result["transcriptions"] = media_result.get("transcriptions", [])
 
                 # 5. Store Artifact Activity: Persists the processed data/artifacts.
                 artifact = await workflow.execute_activity(
@@ -153,6 +169,7 @@ class ScrapeWorkflow:
                         "url": url,
                         "data": extract_result,
                     },
+                    retry_policy=retry_policy,
                     start_to_close_timeout=timedelta(minutes=2),
                 )
                 artifacts.append(artifact)
@@ -166,11 +183,13 @@ class ScrapeWorkflow:
             "finalize_job",
             {
                 "job_id": job_id,
+                "run_id": run_id,
                 "pages_fetched": pages_fetched,
                 "bytes_processed": bytes_processed,
                 "artifact_count": len(artifacts),
                 "error_count": len(errors),
             },
+            retry_policy=retry_policy,
             start_to_close_timeout=timedelta(minutes=1),
         )
 

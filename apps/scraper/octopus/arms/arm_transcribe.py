@@ -1,5 +1,5 @@
 """
-ARM-7b: Audio/video transcription with OpenAI Whisper.
+ARM-7b: Audio/video transcription via the scraper speech-to-text pipeline.
 
 Transcribes media files into text, JSON, or SRT formats.
 """
@@ -26,9 +26,7 @@ settings = get_settings()
 async def _fetch_media(url: str) -> str:
     """Download media to a temporary file and return its path."""
     validate_url(url)
-    async with httpx.AsyncClient(
-        timeout=settings.scraper_default_timeout_seconds
-    ) as client:
+    async with httpx.AsyncClient(timeout=settings.scraper_default_timeout_seconds) as client:
         resp = await client.get(url)
         resp.raise_for_status()
         ct = resp.headers.get("content-type", "")
@@ -54,7 +52,7 @@ def _srt_time(seconds: float) -> str:
 
 
 def _format_transcription(result: dict[str, Any], fmt: str) -> str:
-    """Format a Whisper result into text, JSON, or SRT."""
+    """Format a transcription result into text, JSON, or SRT."""
     if fmt == "json":
         import json
 
@@ -79,7 +77,7 @@ async def execute(request: OctopusRequest) -> OctopusResult:
     Execute ARM-7b transcription.
 
     Downloads the media file and transcribes it with the requested
-    Whisper model and language.
+    speech-to-text model and language.
 
     Args:
         request: The OctopusRequest pointing to a media file.

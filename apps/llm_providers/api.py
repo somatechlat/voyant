@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from django.db import transaction
 from ninja import Router
 from ninja.errors import HttpError
 
@@ -63,53 +64,69 @@ def list_providers(request):
     ]
 
 
+def _create_model_row(provider: LLMProvider, data: dict[str, Any]) -> LLMModel:
+    """Create one provider model row — the single write path for models.
+
+    Deterministic truth law: ``is_default=True`` MOVES the default — the same
+    caller transaction clears ``is_default`` on the provider's other rows (last
+    explicit write wins, deterministic and auditable), so a write can never
+    leave two defaults for one provider.
+    """
+    model = LLMModel.objects.create(
+        provider=provider,
+        name=data.get("name", ""),
+        display_name=data.get("display_name", ""),
+        description=data.get("description", ""),
+        context_window=data.get("context_window", 4096),
+        max_output_tokens=data.get("max_output_tokens", 4096),
+        supports_vision=data.get("supports_vision", False),
+        supports_function_calling=data.get("supports_function_calling", False),
+        supports_json_mode=data.get("supports_json_mode", False),
+        supports_reasoning=data.get("supports_reasoning", False),
+        input_price=data.get("input_price", 0.0),
+        output_price=data.get("output_price", 0.0),
+        is_default=data.get("is_default", False),
+    )
+    if model.is_default:
+        provider.models.exclude(pk=model.pk).update(is_default=False)  # type: ignore[attr-defined]
+    return model
+
+
 @llm_router.post("/providers", auth=require_permission("write:settings"))
 def create_provider(request, payload: dict[str, Any]):
     """Create a new LLM provider."""
-    import slugify
+    from django.utils.text import slugify
 
     name = payload.get("name", "")
     if not name:
         raise HttpError(400, "name is required")
 
-    slug = payload.get("slug") or slugify.slugify(name)
+    slug = payload.get("slug") or slugify(name)
 
     if LLMProvider.objects.filter(slug=slug).exists():
         raise HttpError(409, f"Provider with slug '{slug}' already exists")
 
-    provider = LLMProvider.objects.create(
-        name=name,
-        slug=slug,
-        description=payload.get("description", ""),
-        api_base_url=payload.get("api_base_url", ""),
-        supports_chat=payload.get("supports_chat", True),
-        supports_streaming=payload.get("supports_streaming", True),
-        supports_json_mode=payload.get("supports_json_mode", False),
-        supports_function_calling=payload.get("supports_function_calling", False),
-        supports_vision=payload.get("supports_vision", False),
-        default_headers=payload.get("default_headers", {}),
-        rate_limit_rpm=payload.get("rate_limit_rpm", 0),
-        timeout_seconds=payload.get("timeout_seconds", 30),
-    )
-
-    # Seed models if provided
-    models_data = payload.get("models", [])
-    for m in models_data:
-        LLMModel.objects.create(
-            provider=provider,
-            name=m.get("name", ""),
-            display_name=m.get("display_name", ""),
-            description=m.get("description", ""),
-            context_window=m.get("context_window", 4096),
-            max_output_tokens=m.get("max_output_tokens", 4096),
-            supports_vision=m.get("supports_vision", False),
-            supports_function_calling=m.get("supports_function_calling", False),
-            supports_json_mode=m.get("supports_json_mode", False),
-            supports_reasoning=m.get("supports_reasoning", False),
-            input_price=m.get("input_price", 0.0),
-            output_price=m.get("output_price", 0.0),
-            is_default=m.get("is_default", False),
+    # One transaction per write: provider + its models land together, and a
+    # default move (see _create_model_row) is atomic with the row it moves.
+    with transaction.atomic():
+        provider = LLMProvider.objects.create(
+            name=name,
+            slug=slug,
+            description=payload.get("description", ""),
+            api_base_url=payload.get("api_base_url", ""),
+            supports_chat=payload.get("supports_chat", True),
+            supports_streaming=payload.get("supports_streaming", True),
+            supports_json_mode=payload.get("supports_json_mode", False),
+            supports_function_calling=payload.get("supports_function_calling", False),
+            supports_vision=payload.get("supports_vision", False),
+            default_headers=payload.get("default_headers", {}),
+            rate_limit_rpm=payload.get("rate_limit_rpm", 0),
+            timeout_seconds=payload.get("timeout_seconds", 30),
         )
+
+        models_data = payload.get("models", [])
+        for m in models_data:
+            _create_model_row(provider, m)
 
     return {
         "id": str(provider.id),
@@ -146,9 +163,7 @@ def update_provider(request, provider_id: str, payload: dict[str, Any]):
     return {"id": str(provider.id), "name": provider.name, "status": "updated"}
 
 
-@llm_router.delete(
-    "/providers/{provider_id}", auth=require_permission("write:settings")
-)
+@llm_router.delete("/providers/{provider_id}", auth=require_permission("write:settings"))
 def delete_provider(request, provider_id: str):
     """Delete an LLM provider (system providers cannot be deleted)."""
     provider = LLMProvider.objects.filter(id=provider_id).first()
@@ -195,30 +210,15 @@ def list_models(request, provider_id: str | None = None):
     ]
 
 
-@llm_router.post(
-    "/providers/{provider_id}/models", auth=require_permission("write:settings")
-)
+@llm_router.post("/providers/{provider_id}/models", auth=require_permission("write:settings"))
 def add_model(request, provider_id: str, payload: dict[str, Any]):
-    """Add a model to a provider."""
+    """Add a model to a provider (``is_default=True`` moves the default)."""
     provider = LLMProvider.objects.filter(id=provider_id).first()
     if not provider:
         raise HttpError(404, "Provider not found")
 
-    model = LLMModel.objects.create(
-        provider=provider,
-        name=payload.get("name", ""),
-        display_name=payload.get("display_name", ""),
-        description=payload.get("description", ""),
-        context_window=payload.get("context_window", 4096),
-        max_output_tokens=payload.get("max_output_tokens", 4096),
-        supports_vision=payload.get("supports_vision", False),
-        supports_function_calling=payload.get("supports_function_calling", False),
-        supports_json_mode=payload.get("supports_json_mode", False),
-        supports_reasoning=payload.get("supports_reasoning", False),
-        input_price=payload.get("input_price", 0.0),
-        output_price=payload.get("output_price", 0.0),
-        is_default=payload.get("is_default", False),
-    )
+    with transaction.atomic():
+        model = _create_model_row(provider, payload)
 
     return {"id": str(model.id), "name": model.name, "provider": provider.name}
 
@@ -250,9 +250,7 @@ def set_active_config(request, purpose: str, payload: dict[str, Any]):
     provider_id = payload.get("provider_id")
     model_id = payload.get("model_id")
 
-    provider = (
-        LLMProvider.objects.filter(id=provider_id).first() if provider_id else None
-    )
+    provider = LLMProvider.objects.filter(id=provider_id).first() if provider_id else None
     model = LLMModel.objects.filter(id=model_id).first() if model_id else None
 
     config, _ = ActiveLLMConfig.objects.update_or_create(
@@ -301,15 +299,22 @@ def test_provider(request, payload: dict[str, Any]):
     provider_id = payload.get("provider_id")
     model_id = payload.get("model_id")
 
-    provider = (
-        LLMProvider.objects.filter(id=provider_id).first() if provider_id else None
-    )
+    provider = LLMProvider.objects.filter(id=provider_id).first() if provider_id else None
     model = LLMModel.objects.filter(id=model_id).first() if model_id else None
 
     if not provider:
         raise HttpError(404, "Provider not found")
 
-    model_name = model.name if model else payload.get("model", "gpt-3.5-turbo")
+    model_name = (model.name if model else "") or str(payload.get("model") or "").strip()
+    if not model_name:
+        # Never a brand default (D-02 · never-seed-a-default): with neither a
+        # registered model row nor an explicit operator-supplied model id, the
+        # connection test refuses honestly instead of inventing a model.
+        raise HttpError(
+            400,
+            "no model resolves for the connection test: pass a registered "
+            "model_id or an explicit model id — never a brand default (fail-closed)",
+        )
 
     # Credential comes from the single point (settings.LLM_API_KEY) — never a
     # plaintext DB column. Fail-closed: no key means the test cannot run.

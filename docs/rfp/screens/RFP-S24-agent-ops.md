@@ -37,7 +37,7 @@ spend = **20** · serving cost slice = **26**.
 | RFP ID | Obligation (shall) | VOY-* | AC-* | Mockup element | Competitive evidence |
 |---|---|---|---|---|---|
 | RFP-S24-001 | The spend ledger shall render per-LLM (configurable, System Settings) / per-agent / per-MCP-tool tokens, cost and budget bars, and shall never name a model brand | VOY-24-001 | AC-24-001 | `24 · Spend ledger · LLM · agent · MCP tool · 182.40 USD/mes` | benchmark §2.1a Unity Gateway row: "control plane for access, security and cost across models, agents, MCPs, tools and coding agents" — register `partial`; `V4` Unity AI Gateway |
-| RFP-S24-002 | The rate-limit + quota surface shall render per-agent limits (calls/min, burst, tokens/day) and enforce over-quota **fail-closed** DENY + receipt | VOY-24-002 | AC-24-002 | `24 · Rate limits · quotas · presupuestos · 60 calls/min · burst 20` | benchmark §2.1 "Budgets & cluster policies" — `partial — 12 cost ops + quotas; enforcement = fail-closed spec`; `V3`/`V4` budgets |
+| RFP-S24-002 | The rate-limit + quota surface shall render per-agent limits (calls/min, burst, tokens/day) and enforce over-quota **fail-closed** DENY + receipt | VOY-24-002 | AC-24-002 | `24 · Rate limits · quotas · presupuestos · 60 calls/min · burst 20` | benchmark §2.1 "Budgets & cluster policies" — `partial — 12 cost ops + quotas; enforcement = fail-closed spec` (register quote, pre-fix — enforcement **RESOLVED 2026-12-16**: `apps/agent_ops/limits_gate.py::evaluate_limits` blocks over-quota at dispatch with receipt-first DENY); `V3`/`V4` budgets |
 | RFP-S24-003 | Guardrail policies shall render allow/deny tool classes and egress rules; a denied class or non-matching egress host is refused **fail-closed** with zero result leakage | VOY-24-003 | AC-24-003 | `24 · Guardrails · allow/deny tool classes · egress` | same budgets/guardrails row (`partial`); register §1.1 fail-closed law |
 | RFP-S24-004 | The on-behalf-of matrix shall show which agent acts as which principal under user-level permissions, and shall refuse agent→admin escalation `fail-closed` | VOY-24-004 | AC-24-004 | `24 · on-behalf-of matrix · 100% calls on-behalf-of` | benchmark §2.1a AI-governance class: on-behalf-of access; `CR5` |
 | RFP-S24-005 | The **standing** (always-on runtime) anomaly feed shall render prompt-injection · jailbreak · unusual-access detections with severity + triage actions; anomaly closure is **human-only** | VOY-24-005 | AC-24-005 | `24 · open anomalies · 2 prompt-injection · 1 acceso inusual · [Triage]` | benchmark §2.1a AI-governance class: "detect anomalies like prompt injection, jailbreaks or unusual access patterns in real time" — register `partial — 09 policies + receipts + REJECT-SELF; no runtime anomaly detection` |
@@ -80,10 +80,13 @@ cost is governed as "LLM (configurable, System Settings)" (mockup HONESTY band).
 
 - `spec-only · gap` on the spend/rate/guardrail/anomaly plane backend (new surfaces; register
   status `partial — no per-model/agent cost + rate-limit plane`, `no runtime anomaly detection`).
-- **Budgets block-usage / per-agent rows gap marker (RFP-00 §6):** the block-usage enforcement and
-  the per-agent budget rows render `spec-only · gap` until the enforcement wiring ships — matching
-  the register's "enforcement = fail-closed spec" status; over-budget DENY is specified, never
-  claimed as shipped.
+- **Budgets block-usage / per-agent rows gap marker (RFP-00 §6):** enforcement **RESOLVED
+  2026-12-16** — block-usage over-budget DENY is live at dispatch (`apps/agent_ops/limits_gate.py`,
+  receipt-first, per-tenant-purpose and per-agent budgets — pre-fix marker kept: the enforcement
+  and per-agent rows rendered `spec-only · gap` until the wiring shipped, matching the register's
+  "enforcement = fail-closed spec" status); the per-agent budget **rows UI** remains `spec-only ·
+  gap` (24 ships no module REST/UI — over-budget DENY is enforced at the dispatcher, never claimed
+  as a UI).
 - **80-vs-82 tool catalog discrepancy honesty (RFP-00 §6, flagged here as 24's honesty register
   entry):** the system-of-record catalog renders `80 tools verificados` (`live`, `07 §9`) and labels
   the benchmark-register "82 tools" figure `[unverified]`; the discrepancy stays visible until the

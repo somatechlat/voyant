@@ -10,12 +10,12 @@ export class ViewOntologyModals extends ViewOntologyDetail {
     protected _renderTypeBuilderModal() {
         if (!this.typeBuilderOpen) return html``;
         return html`
-        <div style="position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center" role="dialog" aria-modal="true" aria-label="Create object type"
+        <div style="position:fixed;inset:0;z-index:var(--vy-zindex-modal);display:flex;align-items:center;justify-content:center" role="dialog" aria-modal="true" aria-label="Create object type"
             @keydown=${(e: KeyboardEvent) => { if (e.key === 'Escape') this._closeTypeBuilder(); }}>
             <div style="position:fixed;inset:0;background:rgba(0,0,0,0.5)" @click=${() => this._closeTypeBuilder()}></div>
-            <div style="position:relative;width:780px;max-height:85vh;background:var(--saas-bg-card);border-radius:var(--radius-lg);border:1px solid var(--saas-border);box-shadow:0 24px 48px rgba(0,0,0,0.3);overflow-y:auto;z-index:1" tabindex="-1">
+            <div style="position:relative;width:780px;max-height:85vh;background:var(--saas-bg-card);border-radius:var(--radius-lg);border:1px solid var(--saas-border);box-shadow:0 24px 48px rgba(0,0,0,0.3);overflow-y:auto;z-index:var(--vy-zindex-base)" tabindex="-1">
                 <!-- Header -->
-                <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--saas-border);position:sticky;top:0;background:var(--saas-bg-card);z-index:1">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--saas-border);position:sticky;top:0;background:var(--saas-bg-card);z-index:var(--vy-zindex-sticky)">
                     <h3 style="font-size:16px;font-weight:700">Create Object Type</h3>
                     <button style="background:none;border:none;color:var(--saas-text-muted);cursor:pointer;font-size:18px" aria-label="Close create type dialog" @click=${() => this._closeTypeBuilder()}>✕</button>
                 </div>
@@ -112,12 +112,12 @@ export class ViewOntologyModals extends ViewOntologyDetail {
     protected _renderActionBuilderModal() {
         if (!this.actionBuilderOpen) return html``;
         return html`
-        <div style="position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center" role="dialog" aria-modal="true" aria-label="Create action type"
+        <div style="position:fixed;inset:0;z-index:var(--vy-zindex-modal);display:flex;align-items:center;justify-content:center" role="dialog" aria-modal="true" aria-label="Create action type"
             @keydown=${(e: KeyboardEvent) => { if (e.key === 'Escape') this._closeActionBuilder(); }}>
             <div style="position:fixed;inset:0;background:rgba(0,0,0,0.5)" @click=${() => this._closeActionBuilder()}></div>
-            <div style="position:relative;width:800px;max-height:85vh;background:var(--saas-bg-card);border-radius:var(--radius-lg);border:1px solid var(--saas-border);box-shadow:0 24px 48px rgba(0,0,0,0.3);overflow-y:auto;z-index:1" tabindex="-1">
+            <div style="position:relative;width:800px;max-height:85vh;background:var(--saas-bg-card);border-radius:var(--radius-lg);border:1px solid var(--saas-border);box-shadow:0 24px 48px rgba(0,0,0,0.3);overflow-y:auto;z-index:var(--vy-zindex-base)" tabindex="-1">
                 <!-- Header -->
-                <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--saas-border);position:sticky;top:0;background:var(--saas-bg-card);z-index:1">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--saas-border);position:sticky;top:0;background:var(--saas-bg-card);z-index:var(--vy-zindex-sticky)">
                     <h3 style="font-size:16px;font-weight:700">Create Action Type</h3>
                     <button style="background:none;border:none;color:var(--saas-text-muted);cursor:pointer;font-size:18px" aria-label="Close create action dialog" @click=${() => this._closeActionBuilder()}>✕</button>
                 </div>
@@ -260,10 +260,10 @@ export class ViewOntologyModals extends ViewOntologyDetail {
     protected _renderFunctionEditorModal() {
         if (!this.functionEditorOpen) return html``;
         return html`
-        <div style="position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center" role="dialog" aria-modal="true" aria-label="Function editor"
+        <div style="position:fixed;inset:0;z-index:var(--vy-zindex-modal);display:flex;align-items:center;justify-content:center" role="dialog" aria-modal="true" aria-label="Function editor"
             @keydown=${(e: KeyboardEvent) => { if (e.key === 'Escape') this._closeFunctionEditor(); }}>
             <div style="position:fixed;inset:0;background:rgba(0,0,0,0.5)" @click=${() => this._closeFunctionEditor()}></div>
-            <div style="position:relative;width:900px;max-height:90vh;background:var(--saas-bg-card);border-radius:var(--radius-lg);border:1px solid var(--saas-border);box-shadow:0 24px 48px rgba(0,0,0,0.3);display:flex;flex-direction:column;z-index:1" tabindex="-1">
+            <div style="position:relative;width:900px;max-height:90vh;background:var(--saas-bg-card);border-radius:var(--radius-lg);border:1px solid var(--saas-border);box-shadow:0 24px 48px rgba(0,0,0,0.3);display:flex;flex-direction:column;z-index:var(--vy-zindex-base)" tabindex="-1">
                 <!-- Header -->
                 <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--saas-border)">
                     <h3 style="font-size:16px;font-weight:700">Function Editor</h3>
@@ -334,7 +334,7 @@ export class ViewOntologyModals extends ViewOntologyDetail {
                         <div style="flex:1;padding:12px">
                             <label style="font-size:11px;font-weight:600;color:var(--saas-text-muted);display:block;margin-bottom:6px">Output</label>
                             ${this.functionError ? html`
-                            <pre style="background:#1a0000;color:#ef4444;padding:10px;border-radius:6px;font-size:11px;font-family:monospace;max-height:200px;overflow:auto;white-space:pre-wrap">${this.functionError}</pre>
+                            <pre style="background:var(--vy-danger-bg);color:var(--vy-danger);padding:10px;border-radius:6px;font-size:11px;font-family:monospace;max-height:200px;overflow:auto;white-space:pre-wrap">${this.functionError}</pre>
                             ` : this.functionOutput ? html`
                             <pre style="background:var(--saas-bg-hover);padding:10px;border-radius:6px;font-size:11px;font-family:monospace;max-height:200px;overflow:auto;white-space:pre-wrap">${this.functionOutput}</pre>
                             ` : html`
@@ -362,12 +362,12 @@ export class ViewOntologyModals extends ViewOntologyDetail {
         const inst = this.editInstanceData;
         const entries = Object.entries(this.editInstanceProps);
         return html`
-        <div style="position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center" role="dialog" aria-modal="true" aria-label="Edit instance"
+        <div style="position:fixed;inset:0;z-index:var(--vy-zindex-modal);display:flex;align-items:center;justify-content:center" role="dialog" aria-modal="true" aria-label="Edit instance"
             @keydown=${(e: KeyboardEvent) => { if (e.key === 'Escape') this._closeEditInstance(); }}>
             <div style="position:fixed;inset:0;background:rgba(0,0,0,0.5)" @click=${() => this._closeEditInstance()}></div>
-            <div style="position:relative;width:600px;max-height:80vh;background:var(--saas-bg-card);border-radius:var(--radius-lg);border:1px solid var(--saas-border);box-shadow:0 24px 48px rgba(0,0,0,0.3);overflow-y:auto;z-index:1" tabindex="-1">
+            <div style="position:relative;width:600px;max-height:80vh;background:var(--saas-bg-card);border-radius:var(--radius-lg);border:1px solid var(--saas-border);box-shadow:0 24px 48px rgba(0,0,0,0.3);overflow-y:auto;z-index:var(--vy-zindex-base)" tabindex="-1">
                 <!-- Header -->
-                <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--saas-border);position:sticky;top:0;background:var(--saas-bg-card);z-index:1">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--saas-border);position:sticky;top:0;background:var(--saas-bg-card);z-index:var(--vy-zindex-sticky)">
                     <h3 style="font-size:16px;font-weight:700">Edit Instance</h3>
                     <button style="background:none;border:none;color:var(--saas-text-muted);cursor:pointer;font-size:18px" aria-label="Close edit instance dialog" @click=${() => this._closeEditInstance()}>✕</button>
                 </div>

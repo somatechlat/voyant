@@ -90,7 +90,7 @@ def parse_verdict(content: str) -> dict[str, Any]:
 def _evaluate_judge(call: EvalCall) -> EvalOutcome:
     client = call.runtime.judge_client
     if client is None:
-        client = get_default_llm_client()
+        client = get_default_llm_client(model_override=call.runtime.judge_model or None)
     user_prompt = (
         f"CASE INPUT:\n{_render(call.case_input)}\n\n"
         f"EXPECTED:\n{_render(call.expected)}\n\n"

@@ -110,13 +110,17 @@ class TestCatalogToolSignatures:
         from apps.mcp.tools_catalog import tool_presets_list
 
         sig = inspect.signature(tool_presets_list)
-        assert len(sig.parameters) == 0
+        # tenant-scoped read: the bound tenant argument is required so the
+        # gateway can force-bind the caller's tenant (never a shared list).
+        assert set(sig.parameters) == {"tenant_id"}
+        assert sig.parameters["tenant_id"].default is None
 
     def test_tool_presets_get_signature(self):
         from apps.mcp.tools_catalog import tool_presets_get
 
         sig = inspect.signature(tool_presets_get)
         assert "job_id" in sig.parameters
+        assert "tenant_id" in sig.parameters
 
     def test_tool_kpi_templates_list_signature(self):
         from apps.mcp.tools_catalog import tool_kpi_templates_list

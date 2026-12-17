@@ -42,8 +42,8 @@ def tool_scraper_export(
     """
     from apps.scraper.models import ScrapeArtifact, ScrapeJob
 
+    tid = _tenant(tenant_id)
     try:
-        tid = _tenant(tenant_id)
         job = ScrapeJob.objects.filter(job_id=job_id, tenant_id=tid).first()
         if not job:
             return {"error": "Job not found", "job_id": job_id}
@@ -144,9 +144,7 @@ def tool_scraper_export(
                     "format": "xlsx",
                     "job_id": str(job.job_id),
                     "artifact_count": len(all_data),
-                    "content_base64": __import__("base64")
-                    .b64encode(content_bytes)
-                    .decode(),
+                    "content_base64": __import__("base64").b64encode(content_bytes).decode(),
                     "size_bytes": len(content_bytes),
                     "filename": f"scrape_{job_id[:8]}.xlsx",
                 }
@@ -188,8 +186,8 @@ def tool_scraper_stream(
     """
     from apps.scraper.models import ScrapeArtifact, ScrapeJob
 
+    tid = _tenant(tenant_id)
     try:
-        tid = _tenant(tenant_id)
         job = ScrapeJob.objects.filter(job_id=job_id, tenant_id=tid).first()
         if not job:
             return {"error": "Job not found", "job_id": job_id}

@@ -45,9 +45,16 @@ class EvalRuntime:
     ``judge_client`` is the LLM chat client used by the ``llm_judge``
     evaluator. ``None`` means "use the default configured provider client"
     (see :mod:`apps.evals.llm_client`).
+
+    ``judge_model`` is the explicit judge model id carried on the run config
+    (``config["judge_model"]`` — a governed config id from screen 18's
+    registry). Empty means "resolve from the governed config"; if neither
+    resolves a model the judge call refuses fail-closed (D-02 — never a brand
+    fallback).
     """
 
     judge_client: Any | None = None
+    judge_model: str = ""
 
 
 @dataclass(frozen=True)
@@ -115,9 +122,7 @@ def register_evaluator(
         raise ValueError("evaluator key must be a non-empty string")
     if key in _REGISTRY:
         raise ValueError(f"evaluator {key!r} is already registered")
-    spec = EvaluatorSpec(
-        key=key, fn=fn, validate_params=validate_params, description=description
-    )
+    spec = EvaluatorSpec(key=key, fn=fn, validate_params=validate_params, description=description)
     _REGISTRY[key] = spec
     return spec
 

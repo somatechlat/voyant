@@ -23,7 +23,7 @@ from apps.evals.api import (
     trigger_run,
 )
 from apps.evals.models import EvalMetric, EvalRun, EvalSuite, EvalTestCase, Evaluator
-from evals.support import ensure_test_targets  # noqa: F401  (registers test targets)
+from tests.evals.support import ensure_test_targets  # noqa: F401  (registers test targets)
 
 pytestmark = pytest.mark.django_db
 

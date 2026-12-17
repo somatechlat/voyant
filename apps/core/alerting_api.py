@@ -5,10 +5,148 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from ninja import Field, Schema
+
 from apps.core.alerting_engine import AlertEngine
 from apps.core.alerting_models import AlertNotification, AlertRule
 
 logger = logging.getLogger("apps.core.alerting")
+
+
+# =============================================================================
+# Schemas (module level)
+# -----------------------------------------------------------------------------
+# These MUST live at module scope: with ``from __future__ import annotations``
+# every annotation is a string, and Ninja/Pydantic resolve schema references
+# against this module's globals. Defining schemas inside ``get_alerting_router``
+# left the forward references unresolvable and made ``GET /v1/openapi.json``
+# fail (``QueryParams/NinjaResponseSchema is not fully defined``, 4 operations).
+# Keep ALL Ninja schemas here — request and response alike.
+# =============================================================================
+
+
+class AlertRuleCreateRequest(Schema):
+    """Request to create an alert rule."""
+
+    name: str = Field(..., description="Rule name")
+    description: str = Field("", description="Rule description")
+    condition: dict[str, Any] = Field(
+        ...,
+        description="Condition: {metric, operator, threshold, labels}",
+    )
+    severity: str = Field("warning", description="Severity level")
+    channels: list[dict[str, Any]] = Field(
+        default_factory=list,
+        description="Notification channels",
+    )
+    enabled: bool = Field(True, description="Whether the rule is enabled")
+    cooldown_seconds: int = Field(300, description="Cooldown period in seconds")
+    labels: dict[str, Any] = Field(default_factory=dict, description="Additional labels")
+
+
+class AlertRuleUpdateRequest(Schema):
+    """Request to update an alert rule."""
+
+    name: str | None = None
+    description: str | None = None
+    condition: dict[str, Any] | None = None
+    severity: str | None = None
+    channels: list[dict[str, Any]] | None = None
+    enabled: bool | None = None
+    cooldown_seconds: int | None = None
+    labels: dict[str, Any] | None = None
+    status: str | None = None
+
+
+class AcknowledgeRequest(Schema):
+    """Request to acknowledge an alert notification."""
+
+    acknowledged_by: str = Field(..., description="User acknowledging")
+
+
+class MetricCheckRequest(Schema):
+    """Request to check a metric threshold."""
+
+    metric_name: str = Field(..., description="Prometheus metric name")
+    threshold: float = Field(..., description="Threshold value")
+    operator: str = Field(">", description="Comparison operator")
+    labels: dict[str, str] = Field(default_factory=dict, description="Label filters")
+
+
+class AlertRuleResponse(Schema):
+    """Response for an alert rule."""
+
+    id: str
+    name: str
+    description: str
+    condition: dict[str, Any]
+    severity: str
+    channels: list[dict[str, Any]]
+    status: str
+    enabled: bool
+    cooldown_seconds: int
+    labels: dict[str, Any]
+    fire_count: int
+    last_evaluated_at: str | None
+    last_fired_at: str | None
+    created_by: str
+    created_at: str
+    updated_at: str
+
+
+class AlertRuleListResponse(Schema):
+    """List of alert rules."""
+
+    rules: list[AlertRuleResponse]
+    total: int
+
+
+class AlertNotificationResponse(Schema):
+    """Response for an alert notification."""
+
+    id: str
+    rule_id: str
+    rule_name: str = ""
+    severity: str
+    message: str
+    status: str
+    metric_value: float | None
+    threshold: float | None
+    labels: dict[str, Any]
+    context: dict[str, Any]
+    acknowledged_by: str
+    acknowledged_at: str | None
+    resolved_at: str | None
+    channel_results: list[dict[str, Any]]
+    created_at: str
+
+
+class AlertNotificationListResponse(Schema):
+    """List of alert notifications."""
+
+    notifications: list[AlertNotificationResponse]
+    total: int
+
+
+class EvaluateResponse(Schema):
+    """Response from rule evaluation."""
+
+    evaluated: int
+    triggered: int
+    results: list[dict[str, Any]]
+
+
+class MetricCheckResponse(Schema):
+    """Response from metric threshold check."""
+
+    checked: bool
+    metric_name: str
+    metric_value: float | None = None
+    threshold: float = 0
+    operator: str = ""
+    triggered: bool = False
+    message: str = ""
+
 
 # =============================================================================
 # API Endpoints (Ninja Router)
@@ -21,135 +159,12 @@ def get_alerting_router():
 
     Separated to avoid circular imports.
     """
-    from ninja import Field, Router, Schema
+    from ninja import Router
 
     from apps.core.middleware import get_tenant_id
     from apps.core.security.auth import require_permission
 
     router = Router(tags=["alerting"], auth=require_permission("read:*"))
-
-    # ------------------------------------------------------------------
-    # Schemas
-    # ------------------------------------------------------------------
-
-    class AlertRuleCreateRequest(Schema):
-        """Request to create an alert rule."""
-
-        name: str = Field(..., description="Rule name")
-        description: str = Field("", description="Rule description")
-        condition: dict[str, Any] = Field(
-            ...,
-            description="Condition: {metric, operator, threshold, labels}",
-        )
-        severity: str = Field("warning", description="Severity level")
-        channels: list[dict[str, Any]] = Field(
-            default_factory=list,
-            description="Notification channels",
-        )
-        enabled: bool = Field(True, description="Whether the rule is enabled")
-        cooldown_seconds: int = Field(
-            300, description="Cooldown period in seconds"
-        )
-        labels: dict[str, Any] = Field(
-            default_factory=dict, description="Additional labels"
-        )
-
-    class AlertRuleUpdateRequest(Schema):
-        """Request to update an alert rule."""
-
-        name: str | None = None
-        description: str | None = None
-        condition: dict[str, Any] | None = None
-        severity: str | None = None
-        channels: list[dict[str, Any]] | None = None
-        enabled: bool | None = None
-        cooldown_seconds: int | None = None
-        labels: dict[str, Any] | None = None
-        status: str | None = None
-
-    class AlertRuleResponse(Schema):
-        """Response for an alert rule."""
-
-        id: str
-        name: str
-        description: str
-        condition: dict[str, Any]
-        severity: str
-        channels: list[dict[str, Any]]
-        status: str
-        enabled: bool
-        cooldown_seconds: int
-        labels: dict[str, Any]
-        fire_count: int
-        last_evaluated_at: str | None
-        last_fired_at: str | None
-        created_by: str
-        created_at: str
-        updated_at: str
-
-    class AlertRuleListResponse(Schema):
-        """List of alert rules."""
-
-        rules: list[AlertRuleResponse]
-        total: int
-
-    class AlertNotificationResponse(Schema):
-        """Response for an alert notification."""
-
-        id: str
-        rule_id: str
-        rule_name: str = ""
-        severity: str
-        message: str
-        status: str
-        metric_value: float | None
-        threshold: float | None
-        labels: dict[str, Any]
-        context: dict[str, Any]
-        acknowledged_by: str
-        acknowledged_at: str | None
-        resolved_at: str | None
-        channel_results: list[dict[str, Any]]
-        created_at: str
-
-    class AlertNotificationListResponse(Schema):
-        """List of alert notifications."""
-
-        notifications: list[AlertNotificationResponse]
-        total: int
-
-    class AcknowledgeRequest(Schema):
-        """Request to acknowledge an alert notification."""
-
-        acknowledged_by: str = Field(..., description="User acknowledging")
-
-    class EvaluateResponse(Schema):
-        """Response from rule evaluation."""
-
-        evaluated: int
-        triggered: int
-        results: list[dict[str, Any]]
-
-    class MetricCheckRequest(Schema):
-        """Request to check a metric threshold."""
-
-        metric_name: str = Field(..., description="Prometheus metric name")
-        threshold: float = Field(..., description="Threshold value")
-        operator: str = Field(">", description="Comparison operator")
-        labels: dict[str, str] = Field(
-            default_factory=dict, description="Label filters"
-        )
-
-    class MetricCheckResponse(Schema):
-        """Response from metric threshold check."""
-
-        checked: bool
-        metric_name: str
-        metric_value: float | None = None
-        threshold: float = 0
-        operator: str = ""
-        triggered: bool = False
-        message: str = ""
 
     # ------------------------------------------------------------------
     # Helpers
@@ -169,13 +184,9 @@ def get_alerting_router():
             labels=rule.labels or {},
             fire_count=rule.fire_count,
             last_evaluated_at=(
-                rule.last_evaluated_at.isoformat()
-                if rule.last_evaluated_at
-                else None
+                rule.last_evaluated_at.isoformat() if rule.last_evaluated_at else None
             ),
-            last_fired_at=(
-                rule.last_fired_at.isoformat() if rule.last_fired_at else None
-            ),
+            last_fired_at=(rule.last_fired_at.isoformat() if rule.last_fired_at else None),
             created_by=rule.created_by,
             created_at=rule.created_at.isoformat(),
             updated_at=rule.updated_at.isoformat(),
@@ -196,14 +207,8 @@ def get_alerting_router():
             labels=notif.labels or {},
             context=notif.context or {},
             acknowledged_by=notif.acknowledged_by,
-            acknowledged_at=(
-                notif.acknowledged_at.isoformat()
-                if notif.acknowledged_at
-                else None
-            ),
-            resolved_at=(
-                notif.resolved_at.isoformat() if notif.resolved_at else None
-            ),
+            acknowledged_at=(notif.acknowledged_at.isoformat() if notif.acknowledged_at else None),
+            resolved_at=(notif.resolved_at.isoformat() if notif.resolved_at else None),
             channel_results=notif.channel_results or [],
             created_at=notif.created_at.isoformat(),
         )
@@ -295,9 +300,7 @@ def get_alerting_router():
     def get_alert_rule(request, rule_id: str):
         """Get an alert rule by ID."""
         tenant_id = get_tenant_id(request)
-        rule = AlertRule.objects.filter(
-            id=rule_id, tenant_id=tenant_id
-        ).first()
+        rule = AlertRule.objects.filter(id=rule_id, tenant_id=tenant_id).first()
         if not rule:
             from ninja.errors import HttpError
 
@@ -309,14 +312,10 @@ def get_alerting_router():
         response=AlertRuleResponse,
         auth=require_permission("write:alerting"),
     )
-    def update_alert_rule(
-        request, rule_id: str, payload: AlertRuleUpdateRequest
-    ):
+    def update_alert_rule(request, rule_id: str, payload: AlertRuleUpdateRequest):
         """Update an existing alert rule."""
         tenant_id = get_tenant_id(request)
-        rule = AlertRule.objects.filter(
-            id=rule_id, tenant_id=tenant_id
-        ).first()
+        rule = AlertRule.objects.filter(id=rule_id, tenant_id=tenant_id).first()
         if not rule:
             from ninja.errors import HttpError
 
@@ -341,9 +340,7 @@ def get_alerting_router():
     def delete_alert_rule(request, rule_id: str):
         """Delete an alert rule."""
         tenant_id = get_tenant_id(request)
-        rule = AlertRule.objects.filter(
-            id=rule_id, tenant_id=tenant_id
-        ).first()
+        rule = AlertRule.objects.filter(id=rule_id, tenant_id=tenant_id).first()
         if not rule:
             from ninja.errors import HttpError
 
@@ -370,9 +367,7 @@ def get_alerting_router():
     ):
         """List alert notifications with optional filtering."""
         tenant_id = get_tenant_id(request)
-        qs = AlertNotification.objects.filter(
-            tenant_id=tenant_id
-        ).select_related("rule")
+        qs = AlertNotification.objects.filter(tenant_id=tenant_id).select_related("rule")
 
         if rule_id:
             qs = qs.filter(rule_id=rule_id)
@@ -393,14 +388,10 @@ def get_alerting_router():
         "/notifications/{notification_id}/acknowledge",
         auth=require_permission("write:alerting"),
     )
-    def acknowledge_notification(
-        request, notification_id: str, payload: AcknowledgeRequest
-    ):
+    def acknowledge_notification(request, notification_id: str, payload: AcknowledgeRequest):
         """Acknowledge an alert notification."""
         tenant_id = get_tenant_id(request)
-        notif = AlertNotification.objects.filter(
-            id=notification_id, tenant_id=tenant_id
-        ).first()
+        notif = AlertNotification.objects.filter(id=notification_id, tenant_id=tenant_id).first()
         if not notif:
             from ninja.errors import HttpError
 

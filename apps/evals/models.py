@@ -8,6 +8,8 @@ Entity map (Palantir AIP Evals analog, CRUCIBLE(10) / F12):
   (registry key + validated params), i.e. an "evaluation function" instance.
 * :class:`EvalRun`       — one execution of a suite against a target.
 * :class:`EvalMetric`    — one score: per case *or* aggregate over a run.
+* :class:`EvalGateBinding` — the CRUCIBLE suites attached to an agent for the
+  activation eval gate (PLAN-M3-02 · AC-07-006).
 
 All models inherit ``TenantModel`` (realm + tenant_id, RBAC-scoped managers)
 and ``UUIDModel`` per apps/core/models.py conventions.
@@ -53,16 +55,12 @@ class EvalSuite(TenantModel, UUIDModel):
 class EvalTestCase(TenantModel, UUIDModel):
     """One test case: the input handed to the target and the expected result."""
 
-    suite = models.ForeignKey(
-        EvalSuite, on_delete=models.CASCADE, related_name="test_cases"
-    )
+    suite = models.ForeignKey(EvalSuite, on_delete=models.CASCADE, related_name="test_cases")
     name = models.CharField(
         max_length=200,
         help_text="Case name, unique within its suite",
     )
-    input = models.JSONField(
-        help_text="Arbitrary structured input handed to the target function"
-    )
+    input = models.JSONField(help_text="Arbitrary structured input handed to the target function")
     expected = models.JSONField(
         help_text="Expected output (text, number, or structured JSON value)"
     )
@@ -72,9 +70,7 @@ class EvalTestCase(TenantModel, UUIDModel):
     class Meta(TenantModel.Meta, UUIDModel.Meta):
         db_table = "eval_test_case"
         constraints = [
-            models.UniqueConstraint(
-                fields=["suite", "name"], name="uniq_eval_case_suite_name"
-            ),
+            models.UniqueConstraint(fields=["suite", "name"], name="uniq_eval_case_suite_name"),
         ]
         indexes = [
             models.Index(fields=["suite", "order"], name="idx_eval_case_suite_order"),
@@ -87,9 +83,7 @@ class EvalTestCase(TenantModel, UUIDModel):
 class Evaluator(TenantModel, UUIDModel):
     """An evaluator configuration (registry key + params) bound to a suite."""
 
-    suite = models.ForeignKey(
-        EvalSuite, on_delete=models.CASCADE, related_name="evaluators"
-    )
+    suite = models.ForeignKey(EvalSuite, on_delete=models.CASCADE, related_name="evaluators")
     key = models.CharField(
         max_length=64,
         help_text="Evaluator registry key (e.g. 'exact_match', 'llm_judge')",
@@ -200,6 +194,15 @@ class EvalMetric(TenantModel, UUIDModel):
         blank=True,
         help_text="Binary verdict for per-case metrics; NULL for aggregates",
     )
+    output = models.JSONField(
+        null=True,
+        blank=True,
+        help_text=(
+            "The target output this per-case metric scored (NULL for aggregates "
+            "and for metrics persisted before this field existed) — the actual "
+            "side of the eval gate's per-case diff (AC-07-006)"
+        ),
+    )
     details = models.JSONField(
         default=dict,
         blank=True,
@@ -220,4 +223,48 @@ class EvalMetric(TenantModel, UUIDModel):
         return (
             f"EvalMetric({self.evaluator_key} [{self.scope}] "
             f"score={self.score} on run {self.run_id})"
+        )
+
+
+class EvalGateBinding(TenantModel, UUIDModel):
+    """One CRUCIBLE suite attached to an agent for the activation eval gate.
+
+    The binding says: agent *agent_id* may not activate until *suite* reports
+    pass on the target build — i.e. an :class:`EvalRun` of this suite with
+    ``target_label`` equal to *target_label* (the name of the agent target
+    executed per case).  Gate truth lives here per the 08 ownership note
+    (O-04); ``apps.evals.gate`` is the ONE gate that reads these rows
+    (PLAN-M3-02 · AC-07-006).
+    """
+
+    suite = models.ForeignKey(EvalSuite, on_delete=models.CASCADE, related_name="gate_bindings")
+    agent_id = models.CharField(
+        max_length=128,
+        db_index=True,
+        help_text="The agent this suite gates (apps.ml_platform AgentDefinition id)",
+    )
+    target_label = models.CharField(
+        max_length=255,
+        help_text=(
+            "EvalRun.target_label the gate accepts as evidence for this agent's "
+            "target build — the name of the agent target executed per case"
+        ),
+    )
+
+    class Meta(TenantModel.Meta, UUIDModel.Meta):
+        db_table = "eval_gate_binding"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["tenant_id", "agent_id", "suite"],
+                name="uniq_eval_gate_binding_agent_suite",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["tenant_id", "agent_id"], name="idx_eval_gate_binding_agent"),
+        ]
+
+    def __str__(self) -> str:
+        return (
+            f"EvalGateBinding(agent={self.agent_id} suite={self.suite_id} "
+            f"target={self.target_label!r})"
         )

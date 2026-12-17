@@ -1,18 +1,26 @@
-import { LitElement, html } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
-import { api } from '../lib/api';
+import { html } from 'lit';
+import { customElement } from 'lit/decorators.js';
 import '../components/saas-sidebar';
 import '../components/voyant-data-table';
 import '../components/voyant-detail-panel';
 import '../components/voyant-metric-card';
 import '../components/voyant-browser-canvas';
 
-import type { Template } from './view-scraper-types';
-import { ViewScraperTabs } from './view-scraper-tabs';
+import { ViewScraperAgent } from './view-scraper-agent';
+import { t as st, tWith as stWith } from './view-scraper-strings';
+import type { ScraperTab } from './view-scraper-base';
+
 // ── Component ───────────────────────────────────────────────────────────────
 
+/**
+ * Web Data Console — 06 family (06/06b/06c/06d + merged 06a/06e). One route
+ * (`/admin/scraper`), one tab strip: **Hub · Templates · Builder · Jobs ·
+ * Runs · Schedules · Results** (06 §2). The 06c Web Agent workspace is a
+ * deep-linked lane (`?tab=agent` — Hub pillar / quick-start chips), not a
+ * strip tab, so the strip stays the spec's seven.
+ */
 @customElement('view-scraper')
-export class ViewScraper extends ViewScraperTabs {
+export class ViewScraper extends ViewScraperAgent {
     // ── Render ──────────────────────────────────────────────────────────────
 
     render() {
@@ -22,27 +30,29 @@ export class ViewScraper extends ViewScraperTabs {
             <!-- Header -->
             <div style="padding:32px 32px 0;display:flex;align-items:center;justify-content:space-between">
                 <div>
-                    <h1 style="font-size:28px;font-weight:900;font-family:Geist,Inter,sans-serif;letter-spacing:-0.02em">Scraper Engine</h1>
-                    <p style="font-size:13px;color:var(--saas-text-secondary);margin-top:4px">Visual web extraction · ${this.templates.length} templates · ${this.categories.length} categories · Agent-native MCP</p>
+                    <h1 style="font-size:28px;font-weight:900;font-family:Geist,Inter,sans-serif;letter-spacing:-0.02em">${st('scraper.title')}</h1>
+                    <p style="font-size:13px;color:var(--saas-text-secondary);margin-top:4px">${stWith('scraper.subtitle', { templates: this.templates.length, categories: this.categories.length })}</p>
                 </div>
-                <div class="voyant-tabs" role="tablist" aria-label="Scraper sections">
-                    <button class="voyant-tab ${this.tab === 'templates' ? 'active' : ''}" role="tab" aria-selected=${this.tab === 'templates'} @click=${() => this._switchTab('templates')}>📋 Templates</button>
-                    <button class="voyant-tab ${this.tab === 'builder' ? 'active' : ''}" role="tab" aria-selected=${this.tab === 'builder'} @click=${() => this._switchTab('builder')}>🔧 Builder</button>
-                    <button class="voyant-tab ${this.tab === 'jobs' ? 'active' : ''}" role="tab" aria-selected=${this.tab === 'jobs'} @click=${() => this._switchTab('jobs')}>⚡ Jobs</button>
-                    <button class="voyant-tab ${this.tab === 'results' ? 'active' : ''}" role="tab" aria-selected=${this.tab === 'results'} @click=${() => this._switchTab('results')}>📊 Results</button>
+                <div class="voyant-tabs" role="tablist" aria-label=${st('scraper.tabs.aria')}>
+                    ${([
+                        ['hub', 'scraper.tab.hub', '🏠'],
+                        ['templates', 'scraper.tab.templates', '📋'],
+                        ['builder', 'scraper.tab.builder', '🔧'],
+                        ['jobs', 'scraper.tab.jobs', '⚡'],
+                        ['runs', 'scraper.tab.runs', '▶'],
+                        ['schedules', 'scraper.tab.schedules', '🕘'],
+                        ['results', 'scraper.tab.results', '📊'],
+                    ] as Array<[ScraperTab, string, string]>).map(([id, key, icon]) => html`
+                    <button class="voyant-tab ${this.tab === id ? 'active' : ''}" role="tab" aria-selected=${this.tab === id}
+                        data-tab=${id}
+                        @click=${() => this._switchTab(id)}>${icon} ${st(key)}</button>`)}
                 </div>
             </div>
 
-            <!-- Stats -->
-            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;padding:24px 32px">
-                <voyant-metric-card label="Templates" value="${this.templates.length}" icon="📋" color="#FF4D00"></voyant-metric-card>
-                <voyant-metric-card label="Categories" value="${this.categories.length}" icon="📂" color="#3B82F6"></voyant-metric-card>
-                <voyant-metric-card label="Octopus Arms" value="9" icon="🐙" color="#8B5CF6"></voyant-metric-card>
-                <voyant-metric-card label="MCP Tools" value="8" icon="🔧" color="#22C55E" trend="Agent-accessible" trendDirection="up"></voyant-metric-card>
-                <voyant-metric-card label="Playwright" value="Live" icon="🎭" color="#06B6D4" trend="JS rendering" trendDirection="up"></voyant-metric-card>
-            </div>
+            ${this.loading ? html`<div style="text-align:center;padding:80px;color:var(--saas-text-muted)" role="status" aria-live="polite">${st('scraper.loading')}</div>` : html`
 
-            ${this.loading ? html`<div style="text-align:center;padding:80px;color:var(--saas-text-muted)" role="status" aria-live="polite">Loading...</div>` : html`
+            <!-- ═══════════ HUB ═══════════ -->
+            ${this.tab === 'hub' ? this._renderHubTab() : ''}
 
             <!-- ═══════════ TEMPLATES ═══════════ -->
             ${this.tab === 'templates' ? this._renderTemplatesTab() : ''}
@@ -53,8 +63,23 @@ export class ViewScraper extends ViewScraperTabs {
             <!-- ═══════════ JOBS ═══════════ -->
             ${this.tab === 'jobs' ? this._renderJobsTab() : ''}
 
+            <!-- ═══════════ RUNS ═══════════ -->
+            ${this.tab === 'runs' ? this._renderRunsTab() : ''}
+
+            <!-- ═══════════ SCHEDULES ═══════════ -->
+            ${this.tab === 'schedules' ? this._renderSchedulesTab() : ''}
+
             <!-- ═══════════ RESULTS ═══════════ -->
             ${this.tab === 'results' ? this._renderResultsTab() : ''}
+
+            <!-- ═══════════ 06c WEB AGENT (deep-linked lane) ═══════════ -->
+            ${this.tab === 'agent' ? html`
+                <div style="padding:20px 32px 0">
+                    <button class="voyant-btn" style="font-size:11px;padding:4px 12px;border:1px solid var(--saas-border);border-radius:6px;background:white;cursor:pointer"
+                        @click=${() => this._switchTab('hub')}>← ${st('scraper.tab.hub')}</button>
+                </div>
+                ${this._renderAgentTab()}
+            ` : ''}
 
             `}
 
@@ -76,27 +101,27 @@ export class ViewScraper extends ViewScraperTabs {
         >
             ${this.selectedTemplate ? html`
             <div>
-                <p style="font-size:13px;color:var(--saas-text-secondary);margin-bottom:16px;line-height:1.5">${this.selectedTemplate.description || 'No description'}</p>
+                <p style="font-size:13px;color:var(--saas-text-secondary);margin-bottom:16px;line-height:1.5">${this.selectedTemplate.description || st('scraper.detail.noDescription')}</p>
 
                 <!-- Stats -->
                 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px">
                     <div style="padding:10px;border-radius:8px;background:var(--saas-bg-hover);text-align:center">
                         <div style="font-size:18px;font-weight:800">${this.selectedTemplate.use_count || 0}</div>
-                        <div style="font-size:10px;color:var(--saas-text-muted)">Runs</div>
+                        <div style="font-size:10px;color:var(--saas-text-muted)">${st('scraper.detail.runs')}</div>
                     </div>
                     <div style="padding:10px;border-radius:8px;background:var(--saas-bg-hover);text-align:center">
                         <div style="font-size:18px;font-weight:800">${Math.round((this.selectedTemplate.success_rate || 0) * 100)}%</div>
-                        <div style="font-size:10px;color:var(--saas-text-muted)">Success</div>
+                        <div style="font-size:10px;color:var(--saas-text-muted)">${st('scraper.detail.success')}</div>
                     </div>
                     <div style="padding:10px;border-radius:8px;background:var(--saas-bg-hover);text-align:center">
                         <div style="font-size:18px;font-weight:800">${this.selectedTemplate.output_fields?.length || 0}</div>
-                        <div style="font-size:10px;color:var(--saas-text-muted)">Fields</div>
+                        <div style="font-size:10px;color:var(--saas-text-muted)">${st('scraper.detail.fields')}</div>
                     </div>
                 </div>
 
                 <!-- Workflow preview -->
                 ${this.selectedTemplate.workflow?.length ? html`
-                <h4 style="font-size:11px;font-weight:700;color:var(--saas-text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">Workflow</h4>
+                <h4 style="font-size:11px;font-weight:700;color:var(--saas-text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">${st('scraper.detail.workflow')}</h4>
                 <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px">
                     ${this.selectedTemplate.workflow.map((step, i) => html`
                     <div style="display:flex;align-items:center;gap:4px">
@@ -107,36 +132,49 @@ export class ViewScraper extends ViewScraperTabs {
 
                 <!-- Parameter inputs -->
                 ${this.selectedTemplate.parameters?.length ? html`
-                <h4 style="font-size:11px;font-weight:700;color:var(--saas-text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">Parameters</h4>
+                <h4 style="font-size:11px;font-weight:700;color:var(--saas-text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">${st('scraper.detail.parameters')}</h4>
                 <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
                     ${this.selectedTemplate.parameters.map(p => html`
                     <div>
                         <label style="font-size:12px;font-weight:600;color:var(--saas-text-primary);display:block;margin-bottom:4px">
-                            ${String(p.name || '')} ${p.required ? html`<span style="color:#EF4444">*</span>` : ''}
+                            ${String(p.name || '')} ${p.required ? html`<span style="color:var(--vy-danger)">*</span>` : ''}
                             <span style="font-weight:400;color:var(--saas-text-muted);margin-left:4px">${String(p.type || 'string')}</span>
                         </label>
                         <input class="voyant-input" style="font-size:12px;font-family:JetBrains Mono,monospace"
-                            placeholder=${String(p.description || p.name || 'Enter value...')}
+                            placeholder=${String(p.description || p.name || st('scraper.detail.placeholder'))}
                             .value=${this.paramValues[String(p.name || '')] || ''}
                             @input=${(e: Event) => { this.paramValues = { ...this.paramValues, [String(p.name)]: (e.target as HTMLInputElement).value }; }}>
                     </div>`)}
                 </div>` : ''}
 
+                <!-- Read-only preview (06b Preview → GET /templates/{id}/preview) -->
+                ${this.previewState !== 'idle' ? html`
+                <h4 style="font-size:11px;font-weight:700;color:var(--saas-text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">${st('scraper.detail.preview')}</h4>
+                ${this.previewState === 'loading' ? html`<div style="font-size:11px;color:var(--saas-text-muted)" data-preview-state="loading">${st('scraper.loading')}</div>`
+                    : this.previewState === 'unavailable' ? html`<div style="font-size:11px;color:var(--vy-danger)" data-preview-state="unavailable">
+                        ${stWith('scraper.detail.previewFailed', { reason: this.previewReason })}
+                        <button class="voyant-btn" style="margin-left:8px;font-size:10px;padding:2px 10px;border:1px solid var(--saas-border);border-radius:6px;background:white;cursor:pointer"
+                            data-preview-retry
+                            @click=${() => { if (this.selectedTemplate) void this._loadTemplatePreview(this.selectedTemplate); }}>${st('scraper.agent.retry')}</button>
+                    </div>`
+                    : html`<pre style="font-size:10px;background:var(--saas-bg-hover);border-radius:8px;padding:10px;overflow:auto;max-height:180px" data-preview-state="ready">${JSON.stringify(this.previewData, null, 2)}</pre>`}
+                ` : ''}
+
                 <!-- Run button -->
                 <button class="voyant-btn-primary voyant-btn" style="width:100%;justify-content:center;padding:12px;margin-bottom:12px;${this.running ? 'opacity:0.6;cursor:wait;' : ''}"
                     ?disabled=${this.running}
                     @click=${() => this._runTemplate()}>
-                    ${this.running ? html`<span class="animate-spin" style="display:inline-block;margin-right:8px">⏳</span> Scraping...` : html`▶ Run Template`}
+                    ${this.running ? html`<span class="animate-spin" style="display:inline-block;margin-right:8px">⏳</span> ${st('scraper.detail.running')}` : html`${st('scraper.detail.run')}`}
                 </button>
 
                 <!-- Error -->
                 ${this.runError ? html`
-                <div style="padding:10px 14px;border-radius:8px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);font-size:12px;color:#EF4444;margin-bottom:12px">${this.runError}</div>
+                <div style="padding:10px 14px;border-radius:8px;background:var(--vy-danger-bg);border:1px solid color-mix(in srgb, var(--vy-danger) 20%, transparent);font-size:12px;color:var(--vy-danger);margin-bottom:12px">${this.runError}</div>
                 ` : ''}
 
                 <!-- Live Audit Trail -->
                 ${this.running && this.auditFeed.length > 0 ? html`
-                <h4 style="font-size:11px;font-weight:700;color:var(--saas-text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">Live Progress</h4>
+                <h4 style="font-size:11px;font-weight:700;color:var(--saas-text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">${st('scraper.detail.liveProgress')}</h4>
                 <div style="font-family:JetBrains Mono,monospace;font-size:11px;line-height:1.8;background:var(--saas-bg-hover);border-radius:8px;padding:12px;margin-bottom:12px;max-height:200px;overflow-y:auto">
                     ${this.auditFeed.map(line => html`<div>${line}</div>`)}
                 </div>
@@ -145,28 +183,28 @@ export class ViewScraper extends ViewScraperTabs {
                 <!-- Results -->
                 ${this.runResult && !this.running ? html`
                 <div style="border-top:1px solid var(--saas-border);padding-top:16px">
-                    <h4 style="font-size:11px;font-weight:700;color:var(--saas-text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">Results</h4>
+                    <h4 style="font-size:11px;font-weight:700;color:var(--saas-text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">${st('scraper.detail.results')}</h4>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
                         <div style="padding:8px 12px;border-radius:8px;background:var(--saas-bg-hover);font-size:12px">
-                            <span style="color:var(--saas-text-muted)">Status:</span>
+                            <span style="color:var(--saas-text-muted)">${st('scraper.detail.status')}:</span>
                             <span style="font-weight:700;color:${this._statusColor(String(this.runResult.status || ''))};margin-left:4px">${String(this.runResult.status || 'unknown')}</span>
                         </div>
                         <div style="padding:8px 12px;border-radius:8px;background:var(--saas-bg-hover);font-size:12px">
-                            <span style="color:var(--saas-text-muted)">Pages:</span>
+                            <span style="color:var(--saas-text-muted)">${st('scraper.detail.pages')}:</span>
                             <span style="font-weight:700;margin-left:4px">${String(this.runResult.pages_fetched || 0)}</span>
                         </div>
                         <div style="padding:8px 12px;border-radius:8px;background:var(--saas-bg-hover);font-size:12px">
-                            <span style="color:var(--saas-text-muted)">Size:</span>
+                            <span style="color:var(--saas-text-muted)">${st('scraper.detail.size')}:</span>
                             <span style="font-weight:700;margin-left:4px">${this.runResult.bytes_processed ? `${(Number(this.runResult.bytes_processed) / 1024).toFixed(1)} KB` : '—'}</span>
                         </div>
                         <div style="padding:8px 12px;border-radius:8px;background:var(--saas-bg-hover);font-size:12px">
-                            <span style="color:var(--saas-text-muted)">Job:</span>
+                            <span style="color:var(--saas-text-muted)">${st('scraper.detail.job')}:</span>
                             <span style="font-weight:500;font-family:JetBrains Mono,monospace;font-size:11px;margin-left:4px">${this.jobId.slice(0, 8)}</span>
                         </div>
                     </div>
 
                     ${this.auditSteps.length > 0 ? html`
-                    <h4 style="font-size:11px;font-weight:700;color:var(--saas-text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">Execution Steps</h4>
+                    <h4 style="font-size:11px;font-weight:700;color:var(--saas-text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">${st('scraper.detail.steps')}</h4>
                     <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:12px">
                         ${this.auditSteps.map(s => html`
                         <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;font-size:11px;background:var(--saas-bg-hover)">
@@ -185,7 +223,7 @@ export class ViewScraper extends ViewScraperTabs {
                                 this.detailOpen = false;
                                 this.tab = 'results';
                             }
-                        }}>📊 View Full Results</button>
+                        }}>${st('scraper.detail.viewFull')}</button>
                 </div>
                 ` : ''}
             </div>

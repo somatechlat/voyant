@@ -187,7 +187,7 @@ Run after first deployment or after model changes (per-app migrations live in
 
 ### 5.2 REST API
 
-Django Ninja surface — **505 REST endpoints** (route decorators, measured
+Django Ninja surface — **506 REST endpoints** (route decorators, measured
 2026-12-09 by `scripts/verification/verify_doc_counts.py`): 440 across the
 `/v1/`-mounted routers listed below, plus 19 on the separately mounted
 MLflow-compatible API. An earlier audit cited "422 endpoints" via an

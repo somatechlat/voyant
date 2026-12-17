@@ -13,7 +13,7 @@ import pytest
 from apps.evals.errors import EvaluatorParamsError
 from apps.evals.evaluators import levenshtein_distance
 from apps.evals.registry import evaluator_keys
-from evals.support import run_eval
+from tests.evals.support import run_eval
 
 # ── Registry contents ──────────────────────────────────────────────────────
 

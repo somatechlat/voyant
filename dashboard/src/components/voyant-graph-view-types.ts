@@ -31,15 +31,15 @@ interface SimNode extends GraphNode {
 type LayoutMode = 'force' | 'hierarchical';
 
 const TYPE_COLORS: Record<string, string> = {
-    object_type: '#FF4D00',
-    Cliente: '#FF4D00',
-    Plan: '#3B82F6',
-    Servicio: '#22C55E',
-    Factura: '#F59E0B',
-    TicketSoporte: '#EF4444',
-    NodoRed: '#8B5CF6',
-    ZonaCobertura: '#06B6D4',
-    default: '#FF4D00',
+    object_type: 'var(--vy-viz-1)',
+    Cliente: 'var(--vy-viz-1)',
+    Plan: 'var(--vy-viz-2)',
+    Servicio: 'var(--vy-viz-3)',
+    Factura: 'var(--vy-viz-4)',
+    TicketSoporte: 'var(--vy-viz-5)',
+    NodoRed: 'var(--vy-viz-6)',
+    ZonaCobertura: 'var(--vy-viz-7)',
+    default: 'var(--vy-viz-1)',
 };
 
 /* ──────────────────────────────────────────────

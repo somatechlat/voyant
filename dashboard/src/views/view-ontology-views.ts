@@ -2,6 +2,7 @@
 
 import { html } from 'lit';
 import { api } from '../lib/api';
+import { GAP_MARKER } from '../lib/dataops-api';
 import type { ObjectType, TableSubTab } from './view-ontology-types';
 import { PYTHON_TEMPLATE } from './view-ontology-types';
 import { ViewOntologyBase } from './view-ontology-base';
@@ -233,10 +234,10 @@ export class ViewOntologyViews extends ViewOntologyBase {
 
         return html`
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:24px 32px">
-            <voyant-metric-card label="Total Types" value="${this.types.length}" icon="📐" color="#FF4D00"></voyant-metric-card>
-            <voyant-metric-card label="Total Links" value="${this.links.length}" icon="🔗" color="#3B82F6"></voyant-metric-card>
-            <voyant-metric-card label="Total Properties" value="${totalProperties}" icon="🏷️" color="#8B5CF6"></voyant-metric-card>
-            <voyant-metric-card label="Total Instances" value="${totalInstances.toLocaleString()}" icon="📦" color="#22C55E"></voyant-metric-card>
+            <voyant-metric-card label="Total Types" value="${this.types.length}" icon="📐" color="var(--vy-brand)"></voyant-metric-card>
+            <voyant-metric-card label="Total Links" value="${this.links.length}" icon="🔗" color="var(--vy-info)"></voyant-metric-card>
+            <voyant-metric-card label="Total Properties" value="${totalProperties}" icon="🏷️" color="var(--vy-viz-4)"></voyant-metric-card>
+            <voyant-metric-card label="Total Instances" value="${totalInstances.toLocaleString()}" icon="📦" color="var(--vy-success)"></voyant-metric-card>
         </div>`;
     }
 
@@ -388,7 +389,7 @@ export class ViewOntologyViews extends ViewOntologyBase {
     protected _renderGridView() {
         const filteredTypes = this._filterSearch(this.types);
         const getColor = (i: number) => {
-            const colors = ['#FF4D00', '#3B82F6', '#22C55E', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#EF4444'];
+            const colors = ['var(--vy-viz-1)', 'var(--vy-viz-2)', 'var(--vy-viz-3)', 'var(--vy-viz-4)', 'var(--vy-viz-5)', 'var(--vy-viz-6)', 'var(--vy-viz-7)', 'var(--vy-viz-8)'];
             return colors[i % colors.length];
         };
 
@@ -405,7 +406,7 @@ export class ViewOntologyViews extends ViewOntologyBase {
                         tabindex="0"
                         aria-label="Object type: ${t.name}. Drag to create link."
                         draggable="true"
-                        style="padding:20px;cursor:pointer;transition:all 0.2s cubic-bezier(0.4,0,0.2,1);${this._gridDragTargetId === t.id ? `outline:2px dashed #3B82F6;outline-offset:2px;background:rgba(59,130,246,0.05);` : ''}"
+                        style="padding:20px;cursor:pointer;transition:all 0.2s cubic-bezier(0.4,0,0.2,1);${this._gridDragTargetId === t.id ? `outline:2px dashed var(--vy-info);outline-offset:2px;background:color-mix(in srgb, var(--vy-info) 5%, transparent);` : ''}"
                         @click=${() => this._openTypeDetail(t)}
                         @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this._openTypeDetail(t); } }}
                         @mouseenter=${(e: Event) => {
@@ -468,6 +469,23 @@ export class ViewOntologyViews extends ViewOntologyBase {
                     ${this.searchQuery ? `No types match "${this.searchQuery}"` : 'No object types defined. Create your first type to start building your ontology.'}
                 </div>` : ''}
             </div>
+
+            <!-- 04 forward surfaces (04-4/05/06): expedition record · comments · semantics · G-10 = gap -->
+            <section data-marker="${GAP_MARKER}" aria-label="Expedition record, comments and business semantics (forward)" style="margin:16px 32px 32px;padding:16px 20px;border:1px dashed var(--saas-border);border-radius:12px">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                    <span data-marker="${GAP_MARKER}" style="font-size:11px;padding:3px 8px;border-radius:var(--radius-full);background:var(--saas-warning-bg);color:var(--saas-warning);font-weight:600">${GAP_MARKER}</span>
+                    <h3 style="font-size:13px;font-weight:600;margin:0">Expedition record · object comments · business semantics</h3>
+                </div>
+                <p style="font-size:12px;color:var(--saas-text-secondary);line-height:1.5;margin:0">
+                    The expedition record resource (findings / verdicts / rejected set), object comments and
+                    the shared business-semantics layer have <strong>no backend</strong> — they render
+                    <code>${GAP_MARKER}</code>, never a fabricated verdict, comment or approved definition.
+                    The <strong>G-10</strong> promote-API requester≠approver guard is a
+                    <strong>REQUIRED implementation item</strong> (double enforcement) and is
+                    <strong>never “done”</strong> — it stays open regardless of UI state; the promote
+                    affordance is human-only (REJECT-SELF).
+                </p>
+            </section>
         </div>`;
     }
 

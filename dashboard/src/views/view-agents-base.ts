@@ -2,10 +2,13 @@
 
 import { LitElement, html } from 'lit';
 import { state } from 'lit/decorators.js';
-import { api } from '../lib/api';
+import { api, ApiError, reportUnavailable } from '../lib/api';
 import { getToken } from '../lib/api';
-import type { AgentDef, AgentEvalSummary, LiveSession } from './view-agents-types';
-import { MCP_TOOLS } from './view-agents-types';
+import type { AgentDef, AgentEvalSummary, GatewayToolEntry, LiveSession, ToolPickerRow } from './view-agents-types';
+import { categoryForTool, TOOL_CATEGORIES } from './view-agents-types';
+import { parseGatewayCatalog } from '../lib/tool-map';
+import { renderIdChip } from '../lib/i18n/id';
+import { t as tm } from '../components/gateway/tool-map-strings';
 
 export class ViewAgentsBase extends LitElement {
     @state() tab: 'definitions' | 'sessions' | 'evaluations' | 'deployments' = 'definitions';
@@ -33,9 +36,14 @@ export class ViewAgentsBase extends LitElement {
     @state() saving = false;
     @state() saveResult = '';
 
-    // Tool picker
+    // Tool picker (source of truth = GET /mcp-gateway/tools/list, AC-07-001)
     @state() toolSearch = '';
     @state() toolCategoryFilter = '';
+    /** The live gateway payload. `null` = fail-closed (loading or unavailable) —
+     * the picker NEVER falls back to a guessed/static tool list (07 §10). */
+    @state() toolCatalog: GatewayToolEntry[] | null = null;
+    @state() toolCatalogState: 'loading' | 'ready' | 'unavailable' = 'loading';
+    @state() toolCatalogError = '';
 
     // Evaluation
     @state() showEvalModal = false;
@@ -58,6 +66,7 @@ export class ViewAgentsBase extends LitElement {
     async connectedCallback() {
         super.connectedCallback();
         await this.loadAgents();
+        void this.loadToolCatalog();
         this._connectWebSocket();
     }
 
@@ -216,11 +225,70 @@ export class ViewAgentsBase extends LitElement {
         }
     }
 
+    /**
+     * AC-07-001 re-point (07 §10 REQUIRED wiring fix, picker half): the tool
+     * picker binds the REAL gateway only — `GET /mcp-gateway/tools/list`, the
+     * permission-filtered payload. Rows render exactly this payload; a tool the
+     * gateway denies never appears (not greyed, not counted). Unreachable,
+     * denied or malformed payload fails CLOSED (`unavailable` + reason + retry)
+     * — never a guessed/static tool list.
+     */
+    async loadToolCatalog() {
+        this.toolCatalogState = 'loading';
+        try {
+            const payload = await api.get<{ tools?: GatewayToolEntry[] }>('/mcp-gateway/tools/list');
+            const names = parseGatewayCatalog(payload);
+            if (names === null) throw new Error('payload sin forma tools/list');
+            this.toolCatalog = (payload.tools ?? []).map((entry) => ({
+                name: entry.name,
+                description: entry.description ?? '',
+                inputSchema: entry.inputSchema ?? { type: 'object', properties: {} },
+            }));
+            this.toolCatalogError = '';
+            this.toolCatalogState = 'ready';
+        } catch (err) {
+            // Fail-closed (AC-07-001): without the payload nothing is claimed
+            // registered and no static fallback row exists.
+            this.toolCatalog = null;
+            this.toolCatalogError = err instanceof Error ? err.message : String(err);
+            this.toolCatalogState = 'unavailable';
+        }
+    }
+
+    /** The picker's registration-truth names (`null` = unverifiable). */
+    protected get toolCatalogNames(): Set<string> | null {
+        return this.toolCatalog === null ? null : new Set(this.toolCatalog.map(t => t.name));
+    }
+
+    /**
+     * D-02 · ID display law (shared by every model surface of this family):
+     * the governed config id only — middle-truncated mono value, full value in
+     * `title` + `aria-label`, copy affordance (`renderIdChip`). No config
+     * renders the honest `no configurado` state — never a brand, never a
+     * default. Tolerates the data layer's empty default: empty id → empty
+     * state, honestly.
+     */
+    protected configIdChip(value: string | undefined) {
+        if (!value) {
+            return html`<span class="px-1.5 py-0.5 text-[10px] rounded border bg-warning-bg text-warning border-warning/30"
+                data-d02-no-config data-tool-state="unavailable">${tm('toolmap.configHome.noConfig')}</span>`;
+        }
+        return html`<span data-d02-config-id>${renderIdChip(value, 24)}</span>`;
+    }
+
     async loadAgents() {
         this.loading = true;
         try {
             this.agents = await api.get<AgentDef[]>('/ml/agents');
-        } catch { this.agents = []; }
+        } catch (err) {
+            // AC-13-002 / AC-13-005: hard-denial state or `unavailable` card —
+            // never a silent empty list. A 403 is already reported verbatim by
+            // the api layer; every other failure surfaces `unavailable`.
+            this.agents = [];
+            if (!(err instanceof ApiError && err.status === 403)) {
+                reportUnavailable('GET /ml/agents', err);
+            }
+        }
         finally { this.loading = false; }
     }
 
@@ -232,10 +300,14 @@ export class ViewAgentsBase extends LitElement {
                 try {
                     const evals = await api.get<AgentEvalSummary[]>(`/ml/agents/${agent.id}/evaluations`);
                     allEvals.push(...evals.map(e => ({ ...e, agent_name: agent.name } as AgentEvalSummary & { agent_name: string })));
-                } catch { /* skip */ }
+                } catch (err) {
+                    // AC-13-002/005: per-agent fetch failure → `unavailable`, never a
+                    // silently shrunken evaluations list.
+                    if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /ml/agents/:id/evaluations', err);
+                }
             }
             this.evaluations = allEvals;
-        } catch { this.evaluations = []; }
+        } catch (err) { this.evaluations = []; if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /ml/agents/:id/evaluations', err); }
     }
 
     async loadDeployments() {
@@ -246,7 +318,7 @@ export class ViewAgentsBase extends LitElement {
                 invocation_count: number; avg_latency_ms: number;
                 model_name?: string; model_version?: string;
             }>>('/ml/endpoints');
-        } catch { this.deployments = []; }
+        } catch (err) { this.deployments = []; if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /ml/endpoints', err); }
         finally { this.deploymentsLoading = false; }
     }
 
@@ -257,14 +329,20 @@ export class ViewAgentsBase extends LitElement {
                 latency_p99: number; throughput_rps: number; error_rate: number;
             }>>(`/ml/endpoints/${endpointId}/metrics`);
             this.deploymentMetrics = { ...this.deploymentMetrics, [endpointId]: metrics };
-        } catch { /* empty */ }
+        } catch (err) {
+            // AC-13-002/005: fetch failure → `unavailable`, never a silent empty chart.
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /ml/endpoints/:id/metrics', err);
+        }
     }
 
     async loadAgentDetail(id: string) {
         try {
             const detail = await api.get<AgentDef>(`/ml/agents/${id}`);
             this.selectedAgent = detail;
-        } catch { /* empty */ }
+        } catch (err) {
+            // AC-13-002/005: fetch failure → `unavailable`, never a silent empty state.
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /ml/agents/:id', err);
+        }
     }
 
     async saveAgent() {
@@ -328,13 +406,21 @@ export class ViewAgentsBase extends LitElement {
         } catch { /* empty */ }
     }
 
+    /**
+     * D-02 (VOY-UIUX-D-02 · RFP-NF-005): the create modal seeds NO model
+     * default — no brand, no provider, no model id (never a default, example
+     * or placeholder). Both fields start EMPTY: the Model field renders the
+     * honest `no configurado` state, and whatever the backend stores (the data
+     * layer's default is empty) round-trips as the governed config id.
+     * Provider/model config is screen 18's write surface (O-18), never 07.
+     */
     openCreateModal() {
         this.editAgent = {
             name: '',
             description: '',
             system_prompt: 'You are a helpful data analyst agent.',
-            model_provider: 'groq',
-            model_name: 'openai/gpt-oss-120b',
+            model_provider: '',
+            model_name: '',
             temperature: 0.1,
             max_tokens: 4096,
             tools: [],
@@ -356,8 +442,13 @@ export class ViewAgentsBase extends LitElement {
         this.editAgent = { ...this.editAgent, tools };
     }
 
-    protected get filteredTools() {
-        let tools = MCP_TOOLS;
+    /** Picker rows = the live gateway payload, filtered (display filters only). */
+    protected get filteredTools(): ToolPickerRow[] {
+        let tools: ToolPickerRow[] = (this.toolCatalog ?? []).map(t => ({
+            name: t.name,
+            category: categoryForTool(t.name),
+            description: t.description ?? '',
+        }));
         if (this.toolCategoryFilter) {
             tools = tools.filter(t => t.category === this.toolCategoryFilter);
         }
@@ -368,25 +459,34 @@ export class ViewAgentsBase extends LitElement {
         return tools;
     }
 
+    /** Category groups actually present in the payload (display-only grouping). */
+    protected get pickerCategories(): string[] {
+        const present = new Set((this.toolCatalog ?? []).map(t => categoryForTool(t.name)));
+        return [
+            ...TOOL_CATEGORIES.filter(c => present.has(c)),
+            ...[...present].filter(c => !TOOL_CATEGORIES.includes(c)),
+        ];
+    }
+
     protected statusBadge(s: string) {
         const colors: Record<string, string> = {
-            active: 'bg-green-50 text-green-700 border-green-200',
-            draft: 'bg-amber-50 text-amber-700 border-amber-200',
-            archived: 'bg-gray-50 text-gray-500 border-gray-200',
-            completed: 'bg-green-50 text-green-700 border-green-200',
-            running: 'bg-blue-50 text-blue-700 border-blue-200',
-            pending: 'bg-amber-50 text-amber-700 border-amber-200',
-            online: 'bg-green-50 text-green-700 border-green-200',
+            active: 'bg-success-bg text-success border-success/30',
+            draft: 'bg-warning-bg text-warning border-warning/30',
+            archived: 'bg-surface text-ink-2 border-line',
+            completed: 'bg-success-bg text-success border-success/30',
+            running: 'bg-info-bg text-info border-info/30',
+            pending: 'bg-warning-bg text-warning border-warning/30',
+            online: 'bg-success-bg text-success border-success/30',
         };
         return html`<span class="px-2 py-0.5 text-xs font-medium rounded border ${colors[s] || colors.draft}">${s}</span>`;
     }
 
     protected scoreBar(score: number) {
         const pct = Math.round(score * 100);
-        const color = pct >= 80 ? 'bg-green-500' : pct >= 60 ? 'bg-amber-500' : 'bg-red-500';
+        const color = pct >= 80 ? 'bg-success' : pct >= 60 ? 'bg-warning' : 'bg-danger';
         return html`
             <div class="flex items-center gap-2">
-                <div class="w-24 bg-gray-100 rounded-full h-1.5">
+                <div class="w-24 bg-surface rounded-full h-1.5">
                     <div class="${color} h-1.5 rounded-full" style="width:${pct}%"></div>
                 </div>
                 <span class="text-xs font-mono">${pct}%</span>

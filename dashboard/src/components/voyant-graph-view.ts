@@ -3,6 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 
 import type { SimNode } from './voyant-graph-view-types';
 import { MAX_ZOOM, MINIMAP_H, MINIMAP_W, MIN_ZOOM, TYPE_COLORS } from './voyant-graph-view-types';
+import { reportUnavailable } from '../lib/api';
 export type { GraphEdge, GraphNode } from './voyant-graph-view-types';
 import { VoyantGraphViewInteract } from './voyant-graph-view-interact';
 /* ──────────────────────────────────────────────
@@ -57,8 +58,10 @@ export class VoyantGraphView extends VoyantGraphViewInteract {
                 bubbles: true,
                 composed: true,
             }));
-        } catch {
-            // API not available — graceful degradation
+        } catch (err) {
+            // AC-13-002/005: fetch failure → `unavailable`, never a silently
+            // un-expanded node (the children would render as a false empty).
+            reportUnavailable(`GET /ontology/types/:id/links`, err);
         }
     }
 
@@ -122,7 +125,7 @@ export class VoyantGraphView extends VoyantGraphViewInteract {
 
         return svg`
         <svg
-            style="position:absolute;bottom:12px;right:12px;width:${MINIMAP_W}px;height:${MINIMAP_H}px;background:rgba(255,255,255,0.92);border:1px solid #E5E7EB;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08);pointer-events:none;z-index:20"
+            style="position:absolute;bottom:12px;right:12px;width:${MINIMAP_W}px;height:${MINIMAP_H}px;background:color-mix(in srgb, var(--vy-surface-card) 92%, transparent);border:1px solid var(--vy-border);border-radius:8px;box-shadow:0 2px 8px color-mix(in srgb, var(--vy-color-ink-default) 8%, transparent);pointer-events:none;z-index:var(--vy-zindex-sticky)"
             viewBox="0 0 ${MINIMAP_W} ${MINIMAP_H}"
         >
             ${this.edges.map(e => {
@@ -132,12 +135,12 @@ export class VoyantGraphView extends VoyantGraphViewInteract {
                 return svg`<line
                     x1="${(s.x - minX) * scale}" y1="${(s.y - minY) * scale}"
                     x2="${(t.x - minX) * scale}" y2="${(t.y - minY) * scale}"
-                    stroke="#D1D5DB" stroke-width="0.5"
+                    stroke-width="0.5" style="stroke:var(--vy-border-hover)"
                 />`;
             })}
             ${this._simNodes.map(n => svg`<circle
                 cx="${(n.x - minX) * scale}" cy="${(n.y - minY) * scale}"
-                r="2" fill="${this._getNodeColor(n)}"
+                r="2" style="fill:${this._getNodeColor(n)}"
             />`)}
             <!-- Viewport rectangle -->
             <rect
@@ -145,7 +148,7 @@ export class VoyantGraphView extends VoyantGraphViewInteract {
                 y="${(-this._panY / this._zoom - minY) * scale}"
                 width="${(this._canvasW / this._zoom) * scale}"
                 height="${(this._canvasH / this._zoom) * scale}"
-                fill="none" stroke="#FF4D00" stroke-width="1" rx="1"
+                fill="none" stroke-width="1" rx="1" style="stroke:var(--vy-brand)"
             />
         </svg>`;
     }
@@ -163,18 +166,18 @@ export class VoyantGraphView extends VoyantGraphViewInteract {
         return html`
         <div
             id="graph-container"
-            style="position:relative;width:100%;height:520px;background:#FAFAFA;border-radius:12px;overflow:hidden;cursor:${this._panning ? 'grabbing' : 'grab'}"
+            style="position:relative;width:100%;height:520px;background:var(--vy-surface-card-hover);border-radius:12px;overflow:hidden;z-index:var(--vy-zindex-base);cursor:${this._panning ? 'grabbing' : 'grab'}"
             @mousedown=${this._onContainerMouseDown}
         >
             <!-- Controls bar -->
-            <div style="position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;align-items:center;z-index:30;pointer-events:auto">
+            <div style="position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;align-items:center;z-index:var(--vy-zindex-overlay);pointer-events:auto">
                 <!-- Search -->
                 <input
                     type="text"
                     placeholder="Search nodes..."
                     .value=${this._searchQuery}
                     @input=${this._onSearchInput}
-                    style="flex:0 1 200px;padding:5px 10px;border:1px solid #E5E7EB;border-radius:6px;font-size:12px;background:white;outline:none;font-family:Inter,sans-serif"
+                    style="flex:0 1 200px;padding:5px 10px;border:1px solid var(--vy-border);border-radius:6px;font-size:12px;background:var(--vy-surface-input);outline:none;font-family:Inter,sans-serif"
                 />
 
                 <!-- Layout toggle -->
@@ -183,7 +186,7 @@ export class VoyantGraphView extends VoyantGraphViewInteract {
                         this._layoutMode = this._layoutMode === 'force' ? 'hierarchical' : 'force';
                         if (this._layoutMode === 'hierarchical') this._applyHierarchicalLayout();
                     }}
-                    style="padding:5px 10px;border:1px solid #E5E7EB;border-radius:6px;background:white;font-size:11px;cursor:pointer;font-family:Inter,sans-serif;color:#374151"
+                    style="padding:5px 10px;border:1px solid var(--vy-border);border-radius:6px;background:var(--vy-surface-input);font-size:11px;cursor:pointer;font-family:Inter,sans-serif;color:var(--vy-text-secondary)"
                     title="Toggle layout"
                 >
                     ${this._layoutMode === 'force' ? '⚡ Force' : '🏗️ Tree'}
@@ -191,20 +194,20 @@ export class VoyantGraphView extends VoyantGraphViewInteract {
 
                 <!-- Zoom controls -->
                 <button @click=${() => { this._zoom = Math.min(MAX_ZOOM, this._zoom * 1.25); }}
-                    style="width:28px;height:28px;border:1px solid #E5E7EB;border-radius:6px;background:white;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center">+</button>
-                <span style="font-size:11px;color:#6B7280;min-width:40px;text-align:center;font-family:Inter,sans-serif">${(this._zoom * 100).toFixed(0)}%</span>
+                    style="width:28px;height:28px;border:1px solid var(--vy-border);border-radius:6px;background:var(--vy-surface-input);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center">+</button>
+                <span style="font-size:11px;color:var(--vy-text-secondary);min-width:40px;text-align:center;font-family:Inter,sans-serif">${(this._zoom * 100).toFixed(0)}%</span>
                 <button @click=${() => { this._zoom = Math.max(MIN_ZOOM, this._zoom * 0.8); }}
-                    style="width:28px;height:28px;border:1px solid #E5E7EB;border-radius:6px;background:white;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center">−</button>
+                    style="width:28px;height:28px;border:1px solid var(--vy-border);border-radius:6px;background:var(--vy-surface-input);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center">−</button>
                 <button @click=${() => this._zoomToFit()}
-                    style="padding:5px 10px;border:1px solid #E5E7EB;border-radius:6px;background:white;font-size:11px;cursor:pointer;font-family:Inter,sans-serif;color:#374151"
+                    style="padding:5px 10px;border:1px solid var(--vy-border);border-radius:6px;background:var(--vy-surface-input);font-size:11px;cursor:pointer;font-family:Inter,sans-serif;color:var(--vy-text-secondary)"
                     title="Zoom to fit">⊞ Fit</button>
 
                 <!-- Export buttons -->
                 <button @click=${() => this._exportPNG()}
-                    style="padding:5px 10px;border:1px solid #E5E7EB;border-radius:6px;background:white;font-size:11px;cursor:pointer;font-family:Inter,sans-serif;color:#374151"
+                    style="padding:5px 10px;border:1px solid var(--vy-border);border-radius:6px;background:var(--vy-surface-input);font-size:11px;cursor:pointer;font-family:Inter,sans-serif;color:var(--vy-text-secondary)"
                     title="Export as PNG">📷 PNG</button>
                 <button @click=${() => this._exportSVG()}
-                    style="padding:5px 10px;border:1px solid #E5E7EB;border-radius:6px;background:white;font-size:11px;cursor:pointer;font-family:Inter,sans-serif;color:#374151"
+                    style="padding:5px 10px;border:1px solid var(--vy-border);border-radius:6px;background:var(--vy-surface-input);font-size:11px;cursor:pointer;font-family:Inter,sans-serif;color:var(--vy-text-secondary)"
                     title="Export as SVG">📐 SVG</button>
             </div>
 
@@ -235,21 +238,21 @@ export class VoyantGraphView extends VoyantGraphViewInteract {
                         <path
                             d="M ${s.x} ${s.y} Q ${mx + offX} ${my + offY} ${t.x} ${t.y}"
                             fill="none"
-                            stroke="${dimmed ? '#E5E7EB' : '#D1D5DB'}"
                             stroke-width="2"
                             opacity="${dimmed ? 0.3 : 0.8}"
+                            style="stroke:${dimmed ? 'var(--vy-border)' : 'var(--vy-border-hover)'}"
                         />
                         <text
                             x="${mx + offX * 0.5}" y="${my + offY * 0.5 - 4}"
                             text-anchor="middle"
-                            fill="${dimmed ? '#E5E7EB' : '#9CA3AF'}"
                             font-size="9" font-family="Inter,sans-serif"
+                            style="fill:${dimmed ? 'var(--vy-border)' : 'var(--vy-text-muted)'}"
                         >${e.label || ''}</text>
                         <!-- Arrowhead at target -->
                         <polygon
                             points="${t.x},${t.y - 14} ${t.x - 5},${t.y - 22} ${t.x + 5},${t.y - 22}"
-                            fill="${dimmed ? '#E5E7EB' : '#D1D5DB'}"
                             opacity="${dimmed ? 0.3 : 0.8}"
+                            style="fill:${dimmed ? 'var(--vy-border)' : 'var(--vy-border-hover)'}"
                         />`;
                     })}
                     <!-- Temporary edge during drag -->
@@ -262,7 +265,7 @@ export class VoyantGraphView extends VoyantGraphViewInteract {
                         return svg`<line
                             x1="${sx}" y1="${sy}"
                             x2="${this._edgeDragX}" y2="${this._edgeDragY}"
-                            stroke="#3B82F6" stroke-width="2" stroke-dasharray="6 3"
+                            stroke-width="2" stroke-dasharray="6 3" style="stroke:var(--vy-info)"
                         />`;
                     })() : ''}
                 </svg>
@@ -279,28 +282,28 @@ export class VoyantGraphView extends VoyantGraphViewInteract {
                     <div
                         class="graph-node"
                         data-node-id="${node.id}"
-                        style="position:absolute;left:${node.x - r}px;top:${node.y - r}px;width:${r * 2}px;height:${r * 2}px;cursor:pointer;transition:transform 150ms;z-index:${isSelected ? 10 : 1};opacity:${dimmed ? 0.2 : 1}"
+                        style="position:absolute;left:${node.x - r}px;top:${node.y - r}px;width:${r * 2}px;height:${r * 2}px;cursor:pointer;transition:transform 150ms;z-index:${isSelected ? 'var(--vy-zindex-sticky)' : 'var(--vy-zindex-base)'};opacity:${dimmed ? 0.2 : 1}"
                         @click=${(e: MouseEvent) => this._onNodeClick(node, e)}
                         @dblclick=${() => this._onNodeDblClick(node)}
                         @mousedown=${(e: MouseEvent) => this._onNodeDragStart(node, e)}
                         @mouseenter=${(e: Event) => { if (!dimmed) (e.currentTarget as HTMLElement).style.transform = 'scale(1.1)'; }}
                         @mouseleave=${(e: Event) => { (e.currentTarget as HTMLElement).style.transform = 'scale(1)'; }}
                     >
-                        <div style="width:100%;height:100%;border-radius:50%;background:${color};${isSelected ? `box-shadow:0 0 0 4px ${color}40,0 0 0 2px #3B82F6,0 4px 12px rgba(0,0,0,0.15);` : 'box-shadow:0 2px 8px rgba(0,0,0,0.1);'}display:flex;flex-direction:column;align-items:center;justify-content:center">
-                            <div style="color:white;font-size:${r > 35 ? '12' : '10'}px;font-weight:700;text-align:center;line-height:1.2;padding:4px">${node.label}</div>
-                            ${node.size ? html`<div style="color:rgba(255,255,255,0.75);font-size:9px">${node.size}</div>` : ''}
+                        <div style="width:100%;height:100%;border-radius:50%;background:${color};${isSelected ? `box-shadow:0 0 0 4px color-mix(in srgb, ${color} 25%, transparent),0 0 0 2px var(--vy-info),0 4px 12px color-mix(in srgb, var(--vy-color-ink-default) 15%, transparent);` : 'box-shadow:0 2px 8px color-mix(in srgb, var(--vy-color-ink-default) 10%, transparent);'}display:flex;flex-direction:column;align-items:center;justify-content:center">
+                            <div style="color:var(--vy-text-on-brand);font-size:${r > 35 ? '12' : '10'}px;font-weight:700;text-align:center;line-height:1.2;padding:4px">${node.label}</div>
+                            ${node.size ? html`<div style="color:color-mix(in srgb, var(--vy-text-on-brand) 75%, transparent);font-size:9px">${node.size}</div>` : ''}
                         </div>
-                        ${node.expanded ? html`<div style="position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:#22C55E;border:2px solid white"></div>` : ''}
+                        ${node.expanded ? html`<div style="position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--vy-success);border:2px solid var(--vy-text-on-brand)"></div>` : ''}
                         <!-- Output port (right) -->
                         <div
                             class="output-port"
-                            style="position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:12px;height:12px;border-radius:50%;background:#3B82F6;border:2px solid white;cursor:crosshair;z-index:15"
+                            style="position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:12px;height:12px;border-radius:50%;background:var(--vy-info);border:2px solid var(--vy-text-on-brand);cursor:crosshair;z-index:var(--vy-zindex-base)"
                             @mousedown=${(e: MouseEvent) => this._onOutputPortMouseDown(node, e)}
                         ></div>
                         <!-- Input port (left) -->
                         <div
                             class="input-port"
-                            style="position:absolute;left:-6px;top:50%;transform:translateY(-50%);width:12px;height:12px;border-radius:50%;background:${this._edgeDragHoverTarget === node.id ? '#22C55E' : '#9CA3AF'};border:2px solid white;z-index:15"
+                            style="position:absolute;left:-6px;top:50%;transform:translateY(-50%);width:12px;height:12px;border-radius:50%;background:${this._edgeDragHoverTarget === node.id ? 'var(--vy-success)' : 'var(--vy-text-muted)'};border:2px solid var(--vy-text-on-brand);z-index:var(--vy-zindex-base)"
                         ></div>
                     </div>`;
                 })}
@@ -310,22 +313,22 @@ export class VoyantGraphView extends VoyantGraphViewInteract {
             ${this._renderMinimap()}
 
             <!-- Lasso rectangle -->
-            ${this._lassoActive ? html`<div style="position:absolute;left:${Math.min(this._lassoStartX, this._lassoEndX)}px;top:${Math.min(this._lassoStartY, this._lassoEndY)}px;width:${Math.abs(this._lassoEndX - this._lassoStartX)}px;height:${Math.abs(this._lassoEndY - this._lassoStartY)}px;border:2px dashed #3B82F6;background:rgba(59,130,246,0.08);border-radius:4px;pointer-events:none;z-index:25"></div>` : ''}
+            ${this._lassoActive ? html`<div style="position:absolute;left:${Math.min(this._lassoStartX, this._lassoEndX)}px;top:${Math.min(this._lassoStartY, this._lassoEndY)}px;width:${Math.abs(this._lassoEndX - this._lassoStartX)}px;height:${Math.abs(this._lassoEndY - this._lassoStartY)}px;border:2px dashed var(--vy-info);background:color-mix(in srgb, var(--vy-info) 8%, transparent);border-radius:4px;pointer-events:none;z-index:var(--vy-zindex-dropdown)"></div>` : ''}
 
             <!-- Multi-select indicator -->
-            ${this._selectedNodeIds.size > 1 ? html`<div style="position:absolute;top:44px;left:8px;background:#3B82F6;color:white;padding:4px 10px;border-radius:6px;font-size:11px;font-family:Inter,sans-serif;z-index:30">${this._selectedNodeIds.size} nodes selected</div>` : ''}
+            ${this._selectedNodeIds.size > 1 ? html`<div style="position:absolute;top:44px;left:8px;background:var(--vy-info);color:var(--vy-text-on-brand);padding:4px 10px;border-radius:6px;font-size:11px;font-family:Inter,sans-serif;z-index:var(--vy-zindex-overlay)">${this._selectedNodeIds.size} nodes selected</div>` : ''}
 
             <!-- Legend -->
-            <div style="position:absolute;bottom:12px;left:12px;background:white;border:1px solid #E5E7EB;border-radius:8px;padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,0.08);z-index:20">
+            <div style="position:absolute;bottom:12px;left:12px;background:var(--vy-surface-card);border:1px solid var(--vy-border);border-radius:8px;padding:8px 12px;box-shadow:0 2px 8px color-mix(in srgb, var(--vy-color-ink-default) 8%, transparent);z-index:var(--vy-zindex-sticky)">
                 ${[...new Set(this.nodes.map(n => n.type))].map(t => html`
-                <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#6B7280;margin:2px 0">
+                <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--vy-text-secondary);margin:2px 0">
                     <div style="width:8px;height:8px;border-radius:50%;background:${TYPE_COLORS[t] || TYPE_COLORS.default}"></div>
                     ${t.replace(/_/g, ' ')}
                 </div>`)}
             </div>
 
             <!-- Node count / status -->
-            <div style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:10px;color:#4B5563;z-index:20;font-family:Inter,sans-serif">
+            <div style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--vy-text-secondary);z-index:var(--vy-zindex-sticky);font-family:Inter,sans-serif">
                 ${this._simNodes.length} nodes · ${this.edges.length} edges · ${this._layoutMode} layout
             </div>
 
@@ -333,7 +336,7 @@ export class VoyantGraphView extends VoyantGraphViewInteract {
             ${this._simNodes.length === 0 ? html`
             <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px">
                 <div style="font-size:32px;opacity:0.2">🕸️</div>
-                <div style="font-size:13px;color:#4B5563">No data to visualize</div>
+                <div style="font-size:13px;color:var(--vy-text-secondary)">No data to visualize</div>
             </div>` : ''}
         </div>`;
     }

@@ -2,7 +2,7 @@
 
 import { LitElement } from 'lit';
 import { state } from 'lit/decorators.js';
-import { api } from '../lib/api';
+import { api, ApiError, reportUnavailable } from '../lib/api';
 import type { Dashboard, Widget, WidgetPaletteItem, WidgetType } from './view-dashboards-types';
 import { GRID_COLUMNS, WIDGET_PALETTE } from './view-dashboards-types';
 
@@ -58,8 +58,9 @@ export class ViewDashboardsBase extends LitElement {
         this.loading = true;
         try {
             this.dashboards = await api.get<Dashboard[]>('/dashboards');
-        } catch {
+        } catch (err) {
             this.dashboards = [];
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /dashboards', err);
         } finally {
             this.loading = false;
         }

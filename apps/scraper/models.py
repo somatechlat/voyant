@@ -6,9 +6,10 @@ ScrapeArtifact: Artifact produced by scraping
 ScrapeTemplate: Pre-built scraping configurations (v4.0)
 ScrapeWorkflow: Multi-step workflow definitions
 ScrapeStep: Individual steps within a workflow
-ScrapeSchedule: Cron scheduling for tasks
+ScrapeSchedule: Cron scheduling for tasks (models_scheduling.py)
 ScrapeExport: Export configuration for task results
 ScrapeRun: Execution run record for a task
+ScheduleFiring: Exactly-once firing ledger of the scheduler runner (models_scheduling.py)
 ScrapeProxy: Proxy pool configuration
 ScrapeFingerprint: Browser fingerprint profiles
 AgentSkill: Agent skill definitions for scraper automation
@@ -100,9 +101,7 @@ class ScrapeArtifact(models.Model):
         TRANSCRIPT = "transcript", "Transcript"
 
     artifact_id = models.CharField(max_length=512, primary_key=True)
-    job = models.ForeignKey(
-        ScrapeJob, on_delete=models.CASCADE, related_name="artifacts"
-    )
+    job = models.ForeignKey(ScrapeJob, on_delete=models.CASCADE, related_name="artifacts")
     artifact_type = models.CharField(max_length=64, choices=ArtifactType.choices)
     format = models.CharField(max_length=32)
     storage_path = models.CharField(max_length=512, help_text="MinIO/S3 object key")
@@ -286,43 +285,6 @@ class ScrapeStep(UUIDModel):
 
     def __str__(self):
         return f"ScrapeStep({self.id}) [{self.step_type}] order={self.order}"
-
-
-class ScrapeSchedule(UUIDModel, TenantModel):
-    """Cron-based scheduling configuration for a scrape task.
-
-    Enables recurring execution of ScrapeJobs on a defined schedule.
-    """
-
-    task = models.ForeignKey(
-        "scraper.ScrapeJob",
-        on_delete=models.CASCADE,
-        related_name="schedules",
-    )
-    cron_expr = models.CharField(
-        max_length=128,
-        help_text="Cron expression (e.g., '0 8 * * *' for daily at 8am)",
-    )
-    timezone = models.CharField(
-        max_length=64,
-        default="UTC",
-        help_text="Timezone for cron schedule (e.g., 'America/New_York')",
-    )
-    enabled = models.BooleanField(
-        default=True,
-        db_index=True,
-        help_text="Whether this schedule is active",
-    )
-
-    class Meta:  # type: ignore[reportIncompatibleVariableOverride]
-        db_table = "voyant_scrape_schedule"
-        ordering = ["-created_at"]
-        indexes = [
-            models.Index(fields=["enabled", "-created_at"]),
-        ]
-
-    def __str__(self):
-        return f"ScrapeSchedule({self.id}) cron={self.cron_expr} enabled={self.enabled}"
 
 
 class ScrapeExport(UUIDModel, TenantModel):
@@ -560,3 +522,13 @@ class AgentSkill(UUIDModel, TenantModel):
 
     def __str__(self):
         return f"AgentSkill({self.id}) - {self.name}"
+
+
+# ---------------------------------------------------------------------------
+# Scheduling block (ScrapeSchedule + ScheduleFiring) extracted to
+# models_scheduling.py per the ≤650 rule (RFP-CL-004 pattern — see
+# apps/governance/models_*). Re-exported here for model registration and for
+# every ``from apps.scraper.models import ...`` caller; tables and migration
+# state are unchanged.
+# ---------------------------------------------------------------------------
+from apps.scraper.models_scheduling import ScheduleFiring, ScrapeSchedule  # noqa: E402, F401

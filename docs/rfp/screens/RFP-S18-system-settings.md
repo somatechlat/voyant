@@ -40,7 +40,9 @@ judge, never executes the evals; the audit explorer is **09-02** (O-14).
 
 **Live spine (annex §10, verified 2026-12-15):** governance quotas (`/governance/quotas/*`) `live` ·
 `/admin/governance` (`/quotas` `/policies` `/contracts`) `live` · alerting routes `live` (budget alarms
-ride them but **block nothing** — 12 gap G9). Config write endpoints beyond quota tier setting and the
+ride them but **block nothing** — by design; the enforcement half of 12 gap G9 went **live
+2026-12-16** at dispatch: `apps/agent_ops/limits_gate.py::evaluate_limits` DENY's over-quota
+dispatches fail-closed with a DENIAL receipt, PLAN-M3-03). Config write endpoints beyond quota tier setting and the
 freeze endpoint are not verified — see §4.
 
 ## §2 Functional requirements
@@ -75,7 +77,7 @@ freeze endpoint are not verified — see §4.
 | 1 | Both lanes address the SAME config surface with the identical receipt shape | reads non-secret config; drafts proposals only | writes under `role = System` | VOY-UIUX-D-01 · AC-18-008 |
 | 2 | Freeze is a launcher, never a state machine | never | `FREEZE <tenant-id>` + `Lift freeze` | `spec-only` orchestration (`01`): the typed-confirmation contract is designed; execution wiring is pinned at implementation (annex §10 gap) |
 | 3 | Freeze-all endpoint | never | one server-side transaction (`01` AC-01-003) | `[unverified]` — design-traced but no verified route |
-| 4 | Spend honesty (G8) | never claims spend is protected | `audit of use` links the token-spend ledger | **`spec-only · gap` (G8)** — spend aggregation unimplemented; budget alarms are UI-spec and block nothing; the budget link renders the *quota* truth it has and labels the rest `spec-only · gap` — never "protected" |
+| 4 | Spend honesty (G8) | never claims spend is protected | `audit of use` links the token-spend ledger | **`spec-only · gap` (G8)** — spend aggregation unimplemented; budget alarms are UI-spec and block nothing (**enforcement half of G9 RESOLVED 2026-12-16**, PLAN-M3-03: over-budget dispatch is DENY'd fail-closed with a DENIAL receipt by `apps/agent_ops/limits_gate.py::evaluate_limits` at `apps/mcp/gateway.py::invoke_tool`, tests `tests/agent_ops/test_limits_gate.py::TestSpendLimits`); the budget link renders the *quota* truth it has and labels the rest `spec-only · gap` — never "protected" |
 | 5 | Judge pinning mechanics | never touches the pin | `pinned · CRUCIBLE eval gate` | pin mechanics are `spec-only · gap` (`CRUCIBLE` is the eval-gate harness); display + change receipt are the contract, harness runs are `26` |
 | 6 | Key display-once rotation | never sees any value | masked + show-once | assumes an unverified rotation route shape — masking and display-once pinned at implementation |
 | 7 | Router honesty (T-01) | — | — | `/ml` + `/features` routers ARE live (`apps/core/api.py:80,91`) — the wrong "not mounted" claim is banned from every chapter |
@@ -116,6 +118,8 @@ AC bindings: the annex AC table binds AC-18-001…011 and every one is carried (
 002→row 002 · 003/004→row 003 · 005→row 004 · 006→row 005 · 007→row 006 · 008→row 007 · 009→row 008 ·
 010→row 009 · 011→row 010). Flags for the REPORT (never chapter rows): the freeze endpoint is
 `[unverified]` (design-traced `01` AC-01-003); judge-pinning mechanics are `spec-only · gap`;
-token-spend aggregation is `spec-only · gap` (G8) and budget alarms block nothing (12 gap G9); key
+token-spend aggregation is `spec-only · gap` (G8) and budget alarms block nothing (12 gap G9 —
+blocking half **RESOLVED 2026-12-16** at dispatch, PLAN-M3-03: `apps/agent_ops/limits_gate.py::
+evaluate_limits`; alarms stay non-enforcing by design); key
 display-once rotation assumes an unverified route shape; the mockup's FREEZE confirm copy is
 normalized to the single phrase `FREEZE <tenant-id>`.

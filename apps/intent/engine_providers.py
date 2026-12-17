@@ -45,10 +45,17 @@ def _default_model(provider) -> str | None:
     ``is_default`` flag never overrides it. A provider with no active default
     model supplies no candidate (``None``) and is skipped: no placeholder model
     name is ever fabricated (RULES §14).
+
+    Deterministic truth law: resolution delegates to
+    :func:`apps.llm_providers.models.resolve_default_model`, which REFUSES with
+    ``AmbiguousDefaultModelError`` when the data holds two or more defaults for
+    the provider — never an arbitrary pick between them. The refusal propagates
+    through chain build (fail-closed, never swallowed into a silently-shorter
+    chain).
     """
-    model_obj = provider.models.filter(  # type: ignore[attr-defined]
-        status="active", is_default=True
-    ).first()
+    from apps.llm_providers.models import resolve_default_model
+
+    model_obj = resolve_default_model(provider)
     return model_obj.name if model_obj else None
 
 
@@ -63,8 +70,8 @@ def _build_failover_chain() -> list[LLMProviderConfig]:
         FALLBACK candidates.
       * Model-level fallbacks come from ``settings.LLM_MODEL_FALLBACKS`` and are
         tried on the primary provider before moving to other providers. A
-        manual top-tier model (e.g. ``mimo-v2.6-pro-ultraspeed``) is never
-        auto-added to the chain — switching to it is a settings change.
+        manual top-tier model (the operator's most expensive configured model)
+        is never auto-added to the chain — switching to it is a settings change.
       * Remaining active registry providers are cross-provider fallback
         candidates, each carrying its registry default model.
       * Behavioral sampling params come from Django settings via
@@ -122,8 +129,8 @@ def _build_failover_chain() -> list[LLMProviderConfig]:
         chain.append(entry)
         seen.add(cfg.provider)
 
-        # Model-level fallback: try the configured fallback models (e.g.
-        # mimo-v2.6-flash -> mimo-v2.6-pro) before moving to other providers.
+        # Model-level fallback: try the configured fallback models
+        # (settings.LLM_MODEL_FALLBACKS) before moving to other providers.
         # These are settings-declared, so they do not depend on the registry.
         # Each attempt is a distinct (provider, model) candidate in the failover
         # chain and its failure is reported, not masked — sanctioned LLM

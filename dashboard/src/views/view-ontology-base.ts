@@ -2,7 +2,7 @@
 
 import { LitElement } from 'lit';
 import { state } from 'lit/decorators.js';
-import { api } from '../lib/api';
+import { api, ApiError, reportUnavailable } from '../lib/api';
 import type { ActionParamForm, ActionRuleForm, ActionTypeDef, DetailTarget, FilterCondition, FunctionDef, LinkInstance, LinkType, MainView, ObjectInstance, ObjectType, PropertyDef, SideEffectForm, TableSubTab, TypePropertyForm, UndoRuleForm } from './view-ontology-types';
 
 export class ViewOntologyBase extends LitElement {
@@ -99,8 +99,15 @@ export class ViewOntologyBase extends LitElement {
         this.loading = true;
         try {
             const [typesRes, linkTypesRes] = await Promise.all([
-                api.get<ObjectType[]>('/admin/ontology/types').catch(() => [] as ObjectType[]),
-                api.get<LinkType[]>('/admin/ontology/links').catch(() => [] as LinkType[]),
+                api.get<ObjectType[]>('/admin/ontology/types').catch((err: unknown) => {
+                    // AC-13-002/005: fetch failure → `unavailable`, never a silent empty list.
+                    if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /admin/ontology/types', err);
+                    return [] as ObjectType[];
+                }),
+                api.get<LinkType[]>('/admin/ontology/links').catch((err: unknown) => {
+                    if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /admin/ontology/links', err);
+                    return [] as LinkType[];
+                }),
             ]);
             this.types = typesRes || [];
             this.links = linkTypesRes || [];
@@ -112,38 +119,58 @@ export class ViewOntologyBase extends LitElement {
         this.loadingInstances = true;
         try {
             const params = typeId ? `?object_type_id=${typeId}` : '';
-            this.objectInstances = await api.get<ObjectInstance[]>(`/ontology/objects${params}&limit=500`).catch(() => []);
-        } catch { this.objectInstances = []; }
+            this.objectInstances = await api.get<ObjectInstance[]>(`/ontology/objects${params}&limit=500`);
+        } catch (err) {
+            // AC-13-002/005: fetch failure → `unavailable`, never a silent empty list.
+            this.objectInstances = [];
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /ontology/objects', err);
+        }
         finally { this.loadingInstances = false; }
     }
 
     async _loadLinkInstances() {
         this.loadingLinkInstances = true;
         try {
-            this.linkInstances = await api.get<LinkInstance[]>('/ontology/links?limit=500').catch(() => []);
-        } catch { this.linkInstances = []; }
+            this.linkInstances = await api.get<LinkInstance[]>('/ontology/links?limit=500');
+        } catch (err) {
+            // AC-13-002/005: fetch failure → `unavailable`, never a silent empty list.
+            this.linkInstances = [];
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /ontology/links', err);
+        }
         finally { this.loadingLinkInstances = false; }
     }
 
     async _loadTypeProperties(typeId: string) {
         try {
-            this.detailProperties = await api.get<PropertyDef[]>(`/ontology/types/${typeId}`).then((r: any) => r.properties || []).catch(() => []);
-        } catch { this.detailProperties = []; }
+            this.detailProperties = await api.get<PropertyDef[]>(`/ontology/types/${typeId}`).then((r: any) => r.properties || []);
+        } catch (err) {
+            // AC-13-002/005: fetch failure → `unavailable`, never a silent empty list.
+            this.detailProperties = [];
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable(`GET /ontology/types/${typeId}`, err);
+        }
     }
 
     async _loadTypeActions(typeId: string) {
         this.loadingActions = true;
         try {
-            this.typeActions = await api.get<ActionTypeDef[]>(`/ontology/actions?object_type_id=${typeId}`).catch(() => []);
-        } catch { this.typeActions = []; }
+            this.typeActions = await api.get<ActionTypeDef[]>(`/ontology/actions?object_type_id=${typeId}`);
+        } catch (err) {
+            // AC-13-002/005: fetch failure → `unavailable`, never a silent empty list.
+            this.typeActions = [];
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /ontology/actions', err);
+        }
         finally { this.loadingActions = false; }
     }
 
     async _loadTypeFunctions(typeId: string) {
         this.loadingFunctions = true;
         try {
-            this.typeFunctions = await api.get<FunctionDef[]>(`/ontology/functions?object_type_id=${typeId}`).catch(() => []);
-        } catch { this.typeFunctions = []; }
+            this.typeFunctions = await api.get<FunctionDef[]>(`/ontology/functions?object_type_id=${typeId}`);
+        } catch (err) {
+            // AC-13-002/005: fetch failure → `unavailable`, never a silent empty list.
+            this.typeFunctions = [];
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /ontology/functions', err);
+        }
         finally { this.loadingFunctions = false; }
     }
 
@@ -387,7 +414,7 @@ export class ViewOntologyBase extends LitElement {
             const params = new URLSearchParams();
             if (this.filterTargetType) params.set('object_type_id', this.filterTargetType);
             params.set('limit', '500');
-            const all = await api.get<ObjectInstance[]>(`/ontology/objects?${params}`).catch(() => []);
+            const all = await api.get<ObjectInstance[]>(`/ontology/objects?${params}`);
             // Client-side filter (API may not support all operators)
             this.filterResults = all.filter(inst => {
                 const checkFn = (c: FilterCondition): boolean => {
@@ -411,7 +438,11 @@ export class ViewOntologyBase extends LitElement {
                     ? this.filterConditions.every(checkFn)
                     : this.filterConditions.some(checkFn);
             });
-        } catch { this.filterResults = []; }
+        } catch (err) {
+            // AC-13-002/005: fetch failure → `unavailable`, never a silent empty list.
+            this.filterResults = [];
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /ontology/objects', err);
+        }
         finally { this.filterLoading = false; }
     }
 

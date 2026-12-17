@@ -7,6 +7,10 @@ from ninja.errors import HttpError
 
 from admin.common.messages import get_message
 from apps.core.api_utils import auth_guard
+from apps.core.lib.namespace_analyzer import (
+    NamespaceViolationError,
+    validate_table_access,
+)
 from apps.core.lib.trino import get_trino_client
 from apps.core.middleware import get_tenant_id
 from apps.core.security.auth import get_optional_user, require_permission
@@ -27,7 +31,7 @@ class SavedQueryIn(Schema):
     description: str = Field("", description="Optional description")
     query_text: str = Field(..., min_length=1)
     language: str = Field("sql")
-    parameters: dict[str, Any] | None = Field(default=dict)
+    parameters: dict[str, Any] | None = Field(default_factory=dict)
     is_public: bool = Field(False)
 
 
@@ -66,6 +70,46 @@ def _user_id(request) -> str:
     return user.user_id if user else "anonymous"
 
 
+def _require_tenant_id(request) -> str:
+    """Return the caller's tenant — fail-closed, never a shared fallback.
+
+    A request that states no tenant is refused (400) instead of being scoped
+    to a shared default namespace — the platform data-plane convention shared
+    with ``apps.lineage.api._tenant_id`` and
+    ``apps.scraper.tenant_scope.require_tenant_id``. The claim is then bound
+    to the authenticated principal by ``get_tenant_id`` /
+    :mod:`apps.core.security.tenant_binding` (a mismatched ``X-Tenant-ID``
+    raises 403).
+    """
+    if not (request.headers.get("X-Tenant-ID") or "").strip():
+        raise HttpError(400, "X-Tenant-ID header is required")
+    return get_tenant_id(request)
+
+
+def _table_access_error(
+    tenant_id: str, table: str, schema: str | None = None
+) -> NamespaceViolationError | None:
+    """Namespace verdict for a table under the caller's tenant.
+
+    Uses the platform's ONE table-ownership contract
+    (:mod:`apps.core.lib.namespace_analyzer`, the same validator the analysis
+    and workflow APIs enforce on table references) in predicate form. Both the
+    bare and the schema-qualified identifier are checked so PREFIX and SCHEMA
+    isolation modes agree. Returns ``None`` when the tenant may see the table,
+    otherwise the denial to report.
+    """
+    error: NamespaceViolationError | None = None
+    for name in [table] + ([f"{schema}.{table}"] if schema else []):
+        try:
+            validate_table_access(tenant_id, name)
+            return None
+        except NamespaceViolationError as exc:
+            error = exc
+        except ValueError as exc:  # empty/unusable identifier — fail closed
+            error = NamespaceViolationError(str(exc))
+    return error
+
+
 @sql_router.get(
     "/saved",
     response=list[SavedQueryOut],
@@ -73,13 +117,18 @@ def _user_id(request) -> str:
     auth=auth_guard,
 )
 def list_saved_queries(request):
-    """Return saved queries belonging to the current user, shared with them, or public."""
+    """Return the caller's tenant's saved queries: owned, shared, or public.
+
+    Visibility is tenant-scoped: ``is_public`` means public within the caller's
+    tenant — never across tenants.
+    """
     from django.db.models import Q
 
     from apps.sql.models import SavedQuery
 
     uid = _user_id(request)
-    qs = SavedQuery.objects.filter(
+    tenant_id = _require_tenant_id(request)
+    qs = SavedQuery.objects.filter(tenant_id=tenant_id).filter(
         Q(created_by=uid) | Q(is_public=True) | Q(shared_with__contains=uid)
     )
     return [
@@ -112,7 +161,7 @@ def create_saved_query(request, payload: SavedQueryIn):
 
     uid = _user_id(request)
     user = get_optional_user(request)
-    tenant_id = getattr(user, "tenant_id", "default") if user else "default"
+    tenant_id = _require_tenant_id(request)
     realm = getattr(user, "realm", "default") if user else "default"
 
     sq = SavedQuery.objects.create(
@@ -147,13 +196,15 @@ def create_saved_query(request, payload: SavedQueryIn):
     auth=auth_guard,
 )
 def get_saved_query(request, query_id: str):
-    """Retrieve a single saved query by id."""
+    """Retrieve a single saved query by id (caller's tenant only)."""
     from apps.sql.models import SavedQuery
 
     uid = _user_id(request)
+    tenant_id = _require_tenant_id(request)
     try:
         sq = SavedQuery.objects.get(
             id=uuid.UUID(query_id),
+            tenant_id=tenant_id,
         )
     except SavedQuery.DoesNotExist:
         raise HttpError(404, get_message("ERR_NOT_FOUND", resource="saved query"))
@@ -188,10 +239,12 @@ def update_saved_query(request, query_id: str, payload: SavedQueryIn):
     from apps.sql.models import SavedQuery
 
     uid = _user_id(request)
+    tenant_id = _require_tenant_id(request)
     try:
         sq = SavedQuery.objects.get(
             id=uuid.UUID(query_id),
             created_by=uid,
+            tenant_id=tenant_id,
         )
     except SavedQuery.DoesNotExist:
         raise HttpError(404, get_message("ERR_NOT_FOUND", resource="saved query"))
@@ -227,10 +280,12 @@ def delete_saved_query(request, query_id: str):
     from apps.sql.models import SavedQuery
 
     uid = _user_id(request)
+    tenant_id = _require_tenant_id(request)
     try:
         sq = SavedQuery.objects.get(
             id=uuid.UUID(query_id),
             created_by=uid,
+            tenant_id=tenant_id,
         )
     except SavedQuery.DoesNotExist:
         raise HttpError(404, get_message("ERR_NOT_FOUND", resource="saved query"))
@@ -252,8 +307,9 @@ def share_saved_query(request, query_id: str, payload: ShareRequest):
     from apps.sql.models import SavedQuery
 
     uid = _user_id(request)
+    tenant_id = _require_tenant_id(request)
     try:
-        sq = SavedQuery.objects.get(id=uuid.UUID(query_id), created_by=uid)
+        sq = SavedQuery.objects.get(id=uuid.UUID(query_id), created_by=uid, tenant_id=tenant_id)
     except SavedQuery.DoesNotExist:
         raise HttpError(404, get_message("ERR_NOT_FOUND", resource="saved query"))
     except ValueError:
@@ -270,6 +326,9 @@ def share_saved_query(request, query_id: str, payload: ShareRequest):
         updated_fields.append("shared_with")
 
     if payload.workspace_id:
+        # Publish within the query's tenant only: every visibility query is
+        # filtered by `tenant_id`, so `is_public` never reaches other tenants.
+        # The workspace dimension is not modelled on SavedQuery.
         sq.is_public = True
         updated_fields.append("is_public")
 
@@ -309,9 +368,7 @@ class SqlRequest(Schema):
 class SqlResponse(Schema):
     """Response schema for the result of an executed SQL query."""
 
-    columns: list[str] = Field(
-        ..., description="A list of column names returned by the query."
-    )
+    columns: list[str] = Field(..., description="A list of column names returned by the query.")
     rows: list[list[Any]] = Field(
         ...,
         description="A list of lists, where each inner list represents a row of data.",
@@ -378,11 +435,22 @@ def execute_sql(request, payload: SqlRequest):
 )
 def list_tables(request, schema: str | None = None):
     """
-    Retrieves a list of all tables accessible via the Trino engine for the current tenant.
+    Retrieves the tables accessible to the current tenant via the Trino engine.
+
+    ``TrinoClient.get_tables`` has no tenant dimension (its only tenant-scoped
+    entrypoint is ``execute_with_governance``), so the tenant's table namespace
+    is enforced here through the platform's ONE table-ownership contract
+    (``apps.core.lib.namespace_analyzer``, same validator as the analysis and
+    workflow APIs): one tenant never learns another tenant's table names.
     """
+    tenant_id = _require_tenant_id(request)
     try:
         client = get_trino_client()
-        tables = client.get_tables(schema)
+        tables = [
+            name
+            for name in client.get_tables(schema)
+            if _table_access_error(tenant_id, name, schema) is None
+        ]
         return {"tables": tables, "schema": schema or client.schema}
     except Exception as exc:
         logger.exception("Failed to list tables")
@@ -397,14 +465,20 @@ def list_tables(request, schema: str | None = None):
 )
 def get_columns(request, table: str, schema: str | None = None):
     """
-    Retrieves the column details for a specific table accessible via the Trino engine.
+    Retrieves the column details for a table accessible to the current tenant.
+
+    Table names are tenant-owned per the namespace contract (see
+    ``list_tables``); a table outside the caller's namespace is refused with
+    the analysis/workflow APIs' established 403 shape.
     """
+    tenant_id = _require_tenant_id(request)
+    error = _table_access_error(tenant_id, table, schema)
+    if error is not None:
+        raise HttpError(403, get_message("ERR_VALIDATION", error=str(error)))
     try:
         client = get_trino_client()
         columns = client.get_columns(table, schema)
         return {"table": table, "columns": columns}
     except Exception as exc:
         logger.exception("Failed to get columns for table '%s'", table)
-        raise HttpError(
-            500, get_message("ERR_SQL_COLUMNS", table=table, error=str(exc))
-        ) from exc
+        raise HttpError(500, get_message("ERR_SQL_COLUMNS", table=table, error=str(exc))) from exc

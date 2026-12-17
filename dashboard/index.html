@@ -9,19 +9,52 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Colors resolve through the generated design-token projection
+         (dashboard/src/styles/generated/tokens.css, SSOT docs/design/tokens/
+         voyant-tokens.json) — zero raw hex literals in this document, policed
+         by scripts/verification/check_design_tokens.py. The color-mix form
+         preserves Tailwind opacity modifiers (e.g. bg-brand/5). -->
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        brand: '#FF4D00',
-                        ink: '#050505',
-                        surface: '#f5f5f5',
-                        card: '#ffffff',
-                        success: '#22C55E',
-                        warning: '#F59E0B',
-                        danger: '#EF4444',
-                        info: '#3B82F6',
+                        brand: 'color-mix(in srgb, var(--vy-brand) calc(<alpha-value> * 100%), transparent)',
+                        'brand-hover': 'color-mix(in srgb, var(--vy-brand-hover) calc(<alpha-value> * 100%), transparent)',
+                        ink: 'color-mix(in srgb, var(--vy-text-primary) calc(<alpha-value> * 100%), transparent)',
+                        'ink-2': 'color-mix(in srgb, var(--vy-text-secondary) calc(<alpha-value> * 100%), transparent)',
+                        'ink-muted': 'color-mix(in srgb, var(--vy-text-muted) calc(<alpha-value> * 100%), transparent)',
+                        'ink-default': 'color-mix(in srgb, var(--vy-color-ink-default) calc(<alpha-value> * 100%), transparent)',
+                        'on-brand': 'color-mix(in srgb, var(--vy-text-on-brand) calc(<alpha-value> * 100%), transparent)',
+                        surface: 'color-mix(in srgb, var(--vy-surface-page) calc(<alpha-value> * 100%), transparent)',
+                        card: 'color-mix(in srgb, var(--vy-surface-card) calc(<alpha-value> * 100%), transparent)',
+                        'card-hover': 'color-mix(in srgb, var(--vy-surface-card-hover) calc(<alpha-value> * 100%), transparent)',
+                        line: 'color-mix(in srgb, var(--vy-border) calc(<alpha-value> * 100%), transparent)',
+                        'line-hover': 'color-mix(in srgb, var(--vy-border-hover) calc(<alpha-value> * 100%), transparent)',
+                        focus: 'color-mix(in srgb, var(--vy-border-focus) calc(<alpha-value> * 100%), transparent)',
+                        success: 'color-mix(in srgb, var(--vy-success) calc(<alpha-value> * 100%), transparent)',
+                        'success-bg': 'color-mix(in srgb, var(--vy-success-bg) calc(<alpha-value> * 100%), transparent)',
+                        warning: 'color-mix(in srgb, var(--vy-warning) calc(<alpha-value> * 100%), transparent)',
+                        'warning-bg': 'color-mix(in srgb, var(--vy-warning-bg) calc(<alpha-value> * 100%), transparent)',
+                        danger: 'color-mix(in srgb, var(--vy-danger) calc(<alpha-value> * 100%), transparent)',
+                        'danger-bg': 'color-mix(in srgb, var(--vy-danger-bg) calc(<alpha-value> * 100%), transparent)',
+                        info: 'color-mix(in srgb, var(--vy-info) calc(<alpha-value> * 100%), transparent)',
+                        'info-bg': 'color-mix(in srgb, var(--vy-info-bg) calc(<alpha-value> * 100%), transparent)',
+                        'obsidiana-700': 'color-mix(in srgb, var(--vy-color-obsidiana-700) calc(<alpha-value> * 100%), transparent)',
+                        'obsidiana-800': 'color-mix(in srgb, var(--vy-color-obsidiana-800) calc(<alpha-value> * 100%), transparent)',
+                        'obsidiana-900': 'color-mix(in srgb, var(--vy-color-obsidiana-900) calc(<alpha-value> * 100%), transparent)',
+                        'viz-1': 'color-mix(in srgb, var(--vy-viz-1) calc(<alpha-value> * 100%), transparent)',
+                        'viz-2': 'color-mix(in srgb, var(--vy-viz-2) calc(<alpha-value> * 100%), transparent)',
+                        'viz-3': 'color-mix(in srgb, var(--vy-viz-3) calc(<alpha-value> * 100%), transparent)',
+                        'viz-4': 'color-mix(in srgb, var(--vy-viz-4) calc(<alpha-value> * 100%), transparent)',
+                        'viz-5': 'color-mix(in srgb, var(--vy-viz-5) calc(<alpha-value> * 100%), transparent)',
+                        'viz-6': 'color-mix(in srgb, var(--vy-viz-6) calc(<alpha-value> * 100%), transparent)',
+                        'viz-7': 'color-mix(in srgb, var(--vy-viz-7) calc(<alpha-value> * 100%), transparent)',
+                        'viz-8': 'color-mix(in srgb, var(--vy-viz-8) calc(<alpha-value> * 100%), transparent)',
+                        'viz-9': 'color-mix(in srgb, var(--vy-viz-9) calc(<alpha-value> * 100%), transparent)',
+                        'viz-10': 'color-mix(in srgb, var(--vy-viz-10) calc(<alpha-value> * 100%), transparent)',
+                        'viz-11': 'color-mix(in srgb, var(--vy-viz-11) calc(<alpha-value> * 100%), transparent)',
+                        'viz-12': 'color-mix(in srgb, var(--vy-viz-12) calc(<alpha-value> * 100%), transparent)',
                     },
                     fontFamily: {
                         sans: ['Inter', 'system-ui', 'sans-serif'],
@@ -34,10 +67,10 @@
     </script>
     <style>
         body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
-        ::selection { background-color: #FF4D00; color: white; }
+        ::selection { background-color: var(--vy-selection); color: white; }
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #FF4D00; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--vy-brand); border-radius: 10px; }
     </style>
 </head>
 <body class="bg-surface text-ink antialiased">

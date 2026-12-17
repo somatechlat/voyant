@@ -74,56 +74,56 @@ export class ViewLogin extends LitElement {
             <div style="width:100%;max-width:380px">
                 <!-- Logo -->
                 <div style="text-align:center;margin-bottom:32px">
-                    <div aria-hidden="true" style="width:48px;height:48px;border-radius:12px;background:#050505;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                    <div aria-hidden="true" style="width:48px;height:48px;border-radius:12px;background:var(--vy-color-ink-default);display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" style="stroke:var(--vy-text-on-brand)">
                             <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/>
                             <line x1="12" y1="22" x2="12" y2="15.5"/>
                             <polyline points="22 8.5 12 15.5 2 8.5"/>
                         </svg>
                     </div>
-                    <h1 style="font-size:20px;font-weight:700;color:#050505;margin:0">Voyant</h1>
-                    <p style="font-size:13px;color:#4B5563;margin-top:4px">Sign in to your data platform</p>
+                    <h1 style="font-size:20px;font-weight:700;color:var(--vy-text-primary);margin:0">Voyant</h1>
+                    <p style="font-size:13px;color:var(--vy-text-secondary);margin-top:4px">Sign in to your data platform</p>
                 </div>
 
                 <!-- Form -->
-                <form @submit=${this.handleLogin} style="background:white;border-radius:12px;border:1px solid #E5E7EB;padding:24px">
+                <form @submit=${this.handleLogin} style="background:var(--vy-surface-card);border-radius:12px;border:1px solid var(--vy-border);padding:24px">
                     ${this.error ? html`
-                    <div role="alert" aria-live="assertive" style="margin-bottom:16px;padding:10px 14px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:8px;font-size:13px;color:#EF4444">
+                    <div role="alert" aria-live="assertive" style="margin-bottom:16px;padding:10px 14px;background:var(--vy-danger-bg);border:1px solid color-mix(in srgb, var(--vy-danger) 20%, transparent);border-radius:8px;font-size:13px;color:var(--vy-danger)">
                         ${this.error}
                     </div>` : ''}
 
                     <div style="margin-bottom:16px">
-                        <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:6px">Username</label>
+                        <label style="display:block;font-size:12px;font-weight:600;color:var(--vy-text-secondary);margin-bottom:6px">Username</label>
                         <input type="text"
                             .value=${this.username}
                             @input=${(e: Event) => { this.username = (e.target as HTMLInputElement).value; }}
-                            style="width:100%;padding:8px 12px;border:1px solid #E5E7EB;border-radius:8px;font-size:13px;outline:none;transition:border-color 120ms"
+                            style="width:100%;padding:8px 12px;border:1px solid var(--vy-border);border-radius:8px;font-size:13px;outline:none;transition:border-color 120ms"
                             placeholder="admin"
                             autocomplete="username"
-                            @focus=${(e: Event) => { (e.target as HTMLElement).style.borderColor = '#FF4D00'; }}
-                            @blur=${(e: Event) => { (e.target as HTMLElement).style.borderColor = '#E5E7EB'; }}
+                            @focus=${(e: Event) => { (e.target as HTMLElement).style.borderColor = 'var(--vy-brand)'; }}
+                            @blur=${(e: Event) => { (e.target as HTMLElement).style.borderColor = 'var(--vy-border)'; }}
                         />
                     </div>
 
                     <div style="margin-bottom:24px">
-                        <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:6px">Password</label>
+                        <label style="display:block;font-size:12px;font-weight:600;color:var(--vy-text-secondary);margin-bottom:6px">Password</label>
                         <input type="password"
                             .value=${this.password}
                             @input=${(e: Event) => { this.password = (e.target as HTMLInputElement).value; }}
-                            style="width:100%;padding:8px 12px;border:1px solid #E5E7EB;border-radius:8px;font-size:13px;outline:none;transition:border-color 120ms"
+                            style="width:100%;padding:8px 12px;border:1px solid var(--vy-border);border-radius:8px;font-size:13px;outline:none;transition:border-color 120ms"
                             placeholder="••••••••"
                             autocomplete="current-password"
-                            @focus=${(e: Event) => { (e.target as HTMLElement).style.borderColor = '#FF4D00'; }}
-                            @blur=${(e: Event) => { (e.target as HTMLElement).style.borderColor = '#E5E7EB'; }}
+                            @focus=${(e: Event) => { (e.target as HTMLElement).style.borderColor = 'var(--vy-brand)'; }}
+                            @blur=${(e: Event) => { (e.target as HTMLElement).style.borderColor = 'var(--vy-border)'; }}
                         />
                     </div>
 
                     <button type="submit" ?disabled=${this.loading} aria-label="${this.loading ? 'Signing in, please wait' : 'Sign in'}"
-                        style="width:100%;padding:10px;background:${this.loading ? '#ccc' : '#FF4D00'};color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:${this.loading ? 'wait' : 'pointer'};transition:all 120ms">
+                        style="width:100%;padding:10px;background:${this.loading ? 'var(--vy-color-niebla-400)' : 'var(--vy-brand)'};color:var(--vy-text-on-brand);border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:${this.loading ? 'wait' : 'pointer'};transition:all 120ms">
                         ${this.loading ? 'Signing in...' : 'Sign In'}
                     </button>
 
-                    <p style="text-align:center;font-size:11px;color:#4B5563;margin-top:12px">
+                    <p style="text-align:center;font-size:11px;color:var(--vy-text-secondary);margin-top:12px">
                         Authenticated via Keycloak · JWT + RBAC
                     </p>
                 </form>

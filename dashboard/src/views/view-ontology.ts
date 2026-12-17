@@ -25,7 +25,7 @@ export class ViewOntology extends ViewOntologyModals {
                 <div class="voyant-card" style="padding:24px;cursor:pointer;transition:all 0.2s"
                     @click=${() => { this._addFilterCondition(); this._loadObjectInstances(); }}>
                     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-                        <div style="width:44px;height:44px;border-radius:10px;background:#3B82F615;display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid #3B82F630">🔍</div>
+                        <div style="width:44px;height:44px;border-radius:10px;background:var(--vy-info-bg);display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid color-mix(in srgb, var(--vy-info) 19%, transparent)">🔍</div>
                         <div>
                             <div style="font-size:15px;font-weight:700">Filter Builder</div>
                             <div style="font-size:12px;color:var(--saas-text-muted)">Visual query condition editor</div>
@@ -38,7 +38,7 @@ export class ViewOntology extends ViewOntologyModals {
                 <div class="voyant-card" style="padding:24px;cursor:pointer;transition:all 0.2s"
                     @click=${() => this._openTypeBuilder()}>
                     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-                        <div style="width:44px;height:44px;border-radius:10px;background:#FF4D0015;display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid #FF4D0030">📐</div>
+                        <div style="width:44px;height:44px;border-radius:10px;background:var(--vy-brand-wash);display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid color-mix(in srgb, var(--vy-brand) 19%, transparent)">📐</div>
                         <div>
                             <div style="font-size:15px;font-weight:700">Type Builder</div>
                             <div style="font-size:12px;color:var(--saas-text-muted)">Create object types with schema</div>
@@ -51,7 +51,7 @@ export class ViewOntology extends ViewOntologyModals {
                 <div class="voyant-card" style="padding:24px;cursor:pointer;transition:all 0.2s"
                     @click=${() => this._openActionBuilder()}>
                     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-                        <div style="width:44px;height:44px;border-radius:10px;background:#22C55E15;display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid #22C55E30">⚡</div>
+                        <div style="width:44px;height:44px;border-radius:10px;background:var(--vy-success-bg);display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid color-mix(in srgb, var(--vy-success) 19%, transparent)">⚡</div>
                         <div>
                             <div style="font-size:15px;font-weight:700">Action Builder</div>
                             <div style="font-size:12px;color:var(--saas-text-muted)">Define actions with rules & effects</div>
@@ -64,7 +64,7 @@ export class ViewOntology extends ViewOntologyModals {
                 <div class="voyant-card" style="padding:24px;cursor:pointer;transition:all 0.2s"
                     @click=${() => this._openFunctionEditor()}>
                     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-                        <div style="width:44px;height:44px;border-radius:10px;background:#8B5CF615;display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid #8B5CF630">💻</div>
+                        <div style="width:44px;height:44px;border-radius:10px;background:color-mix(in srgb, var(--vy-viz-4) 8%, transparent);display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid color-mix(in srgb, var(--vy-viz-4) 19%, transparent)">💻</div>
                         <div>
                             <div style="font-size:15px;font-weight:700">Function Editor</div>
                             <div style="font-size:12px;color:var(--saas-text-muted)">Python / TypeScript with Monaco</div>

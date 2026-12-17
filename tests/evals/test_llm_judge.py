@@ -12,7 +12,7 @@ import pytest
 from apps.evals.errors import EvaluatorParamsError, LLMJudgeError
 from apps.evals.llm_judge import parse_verdict
 from apps.evals.registry import EvalRuntime, get_evaluator
-from evals.support import ScriptedJudgeClient, make_call, run_eval, verdict
+from tests.evals.support import ScriptedJudgeClient, make_call, run_eval, verdict
 
 _UNSET = object()
 
@@ -90,7 +90,9 @@ class TestJudgeEvaluation:
         # threshold: the deterministic threshold wins, and the judge's own flag
         # is preserved in details for auditability.
         client = ScriptedJudgeClient(verdict(0.6, True, "borderline"))
-        outcome = judge_call("ok answer", params={"rubric": "r", "pass_threshold": 0.8}, client=client)
+        outcome = judge_call(
+            "ok answer", params={"rubric": "r", "pass_threshold": 0.8}, client=client
+        )
         assert outcome.score == 0.6
         assert outcome.passed is False
         assert outcome.details["judge_passed"] is True
@@ -102,7 +104,9 @@ class TestJudgeEvaluation:
 
     def test_prompt_contains_case_and_rubric(self):
         client = ScriptedJudgeClient(verdict(1.0, True))
-        judge_call("the output", expected="the expected", params={"rubric": "be exact"}, client=client)
+        judge_call(
+            "the output", expected="the expected", params={"rubric": "be exact"}, client=client
+        )
         call = client.calls[0]
         assert call["json_mode"] is True
         assert call["temperature"] == 0.0
@@ -118,9 +122,7 @@ class TestJudgeEvaluation:
 
     def test_default_client_used_when_none_injected(self, monkeypatch):
         client = ScriptedJudgeClient(verdict(0.7, True, "via default client"))
-        monkeypatch.setattr(
-            "apps.evals.llm_judge.get_default_llm_client", lambda: client
-        )
+        monkeypatch.setattr("apps.evals.llm_judge.get_default_llm_client", lambda **_: client)
         outcome = judge_call("x", expected="y", client=None)
         assert outcome.score == 0.7
         assert len(client.calls) == 1

@@ -1,6 +1,7 @@
 import { LitElement, html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { api } from '../lib/api';
+import { api, ApiError, reportUnavailable } from '../lib/api';
+import { t as vt, tWith as vtWith } from './view-governance-strings';
 import '../components/saas-sidebar';
 import '../components/voyant-graph-view';
 
@@ -21,12 +22,13 @@ interface CatalogTable {
 
 type GovernanceTab = 'policies' | 'contracts' | 'quotas' | 'catalog' | 'lineage';
 
+// `label` holds an i18n key (string table: `view-governance-strings.ts`).
 const TABS: Array<{ key: GovernanceTab; label: string }> = [
-    { key: 'policies', label: 'Policies' },
-    { key: 'contracts', label: 'Contracts' },
-    { key: 'quotas', label: 'Quotas' },
-    { key: 'catalog', label: 'Catalog' },
-    { key: 'lineage', label: 'Lineage' },
+    { key: 'policies', label: 'governance.tab.policies' },
+    { key: 'contracts', label: 'governance.tab.contracts' },
+    { key: 'quotas', label: 'governance.tab.quotas' },
+    { key: 'catalog', label: 'governance.tab.catalog' },
+    { key: 'lineage', label: 'governance.tab.lineage' },
 ];
 
 @customElement('view-governance')
@@ -59,12 +61,16 @@ export class ViewGovernance extends LitElement {
         super.connectedCallback();
         try {
             const [policies, contracts, quotas] = await Promise.all([
-                api.get('/admin/governance/policies'),
-                api.get('/admin/governance/contracts'),
-                api.get('/admin/governance/quotas'),
+                api.get<unknown[]>('/admin/governance/policies'),
+                api.get<unknown[]>('/admin/governance/contracts'),
+                api.get<unknown[]>('/admin/governance/quotas'),
             ]);
             this.data = { policies, contracts, quotas };
-        } catch { /* empty */ }
+        } catch (err) {
+            // AC-13-002/005: fetch failure → `unavailable`, never a silent empty
+            // list (the tabs would otherwise render "No policies found.").
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /admin/governance/{policies,contracts,quotas}', err);
+        }
         finally { this.loading = false; }
     }
 
@@ -80,7 +86,7 @@ export class ViewGovernance extends LitElement {
             if (resp.schema && !this.catalogSchema) {
                 this.catalogSchema = resp.schema;
             }
-        } catch { this.catalogTables = []; }
+        } catch (err) { this.catalogTables = []; if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /sql/tables', err); }
         finally { this.catalogLoading = false; }
     }
 
@@ -102,8 +108,9 @@ export class ViewGovernance extends LitElement {
                 `/sql/tables/${encodeURIComponent(tableName)}/columns${qs}`,
             );
             table.columns = resp.columns || [];
-        } catch {
+        } catch (err) {
             table.columns = [];
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable(`GET /sql/tables/${encodeURIComponent(tableName)}/columns`, err);
         }
         finally {
             table.loadingColumns = false;
@@ -123,20 +130,20 @@ export class ViewGovernance extends LitElement {
     render() {
         return html`
         <saas-sidebar currentPath="/admin/governance"></saas-sidebar>
-        <main class="ml-60 min-h-screen bg-surface p-8" role="main" aria-label="Governance management">
-            <h1 class="text-2xl font-black font-display tracking-tight mb-6">Governance</h1>
-            <div class="flex gap-1 mb-6 bg-white rounded-lg p-1 border border-gray-100 w-fit" role="tablist" aria-label="Governance sections">
+        <main class="ml-60 min-h-screen bg-surface p-8" role="main" aria-label=${vt('governance.landmark')}>
+            <h1 class="text-2xl font-black font-display tracking-tight mb-6">${vt('governance.title')}</h1>
+            <div class="flex gap-1 mb-6 bg-card rounded-lg p-1 border border-line w-fit" role="tablist" aria-label=${vt('governance.sectionsAria')}>
                 ${TABS.map(t => html`
                 <button
-                    class="px-4 py-2 text-sm font-semibold rounded-md transition-colors ${this.tab === t.key ? 'bg-brand text-white' : 'text-gray-500 hover:text-ink'}"
+                    class="px-4 py-2 text-sm font-semibold rounded-md transition-colors ${this.tab === t.key ? 'bg-brand text-on-brand' : 'text-ink-2 hover:text-ink'}"
                     role="tab" aria-selected=${this.tab === t.key}
                     @click=${() => this.onTabChange(t.key)}
-                >${t.label}</button>`)}
+                >${vt(t.label)}</button>`)}
             </div>
             ${this.loading
-                ? html`<div class="text-center text-gray-500 py-16" role="status" aria-live="polite">Loading...</div>`
+                ? html`<div class="text-center text-ink-2 py-16" role="status" aria-live="polite">${vt('governance.loading')}</div>`
                 : html`
-                <div class="bg-white rounded-xl border border-gray-100 overflow-hidden" aria-live="polite">
+                <div class="bg-card rounded-xl border border-line overflow-hidden" aria-live="polite">
                     ${this.tab === 'policies' ? this.renderPoliciesTab() : nothing}
                     ${this.tab === 'contracts' ? this.renderContractsTab() : nothing}
                     ${this.tab === 'quotas' ? this.renderQuotasTab() : nothing}
@@ -153,26 +160,26 @@ export class ViewGovernance extends LitElement {
     private renderPoliciesTab() {
         const rows = this.data.policies as Array<Record<string, string>>;
         return html`
-        <table class="w-full text-sm" role="table" aria-label="Governance policies">
-            <thead><tr class="border-b border-gray-100 text-left text-xs text-gray-500 uppercase tracking-wider">
-                <th class="px-5 py-3">Name</th>
-                <th class="px-5 py-3">Type</th>
-                <th class="px-5 py-3">Status</th>
-                <th class="px-5 py-3">Level</th>
-                <th class="px-5 py-3">Tenant</th>
+        <table class="w-full text-sm" role="table" aria-label=${vt('governance.policies.aria')}>
+            <thead><tr class="border-b border-line text-left text-xs text-ink-2 uppercase tracking-wider">
+                <th class="px-5 py-3">${vt('governance.col.name')}</th>
+                <th class="px-5 py-3">${vt('governance.col.type')}</th>
+                <th class="px-5 py-3">${vt('governance.col.status')}</th>
+                <th class="px-5 py-3">${vt('governance.policies.level')}</th>
+                <th class="px-5 py-3">${vt('governance.col.tenant')}</th>
             </tr></thead>
             <tbody>
             ${rows.length === 0
-                ? html`<tr><td colspan="5" class="px-5 py-8 text-center text-gray-500">No policies found.</td></tr>`
+                ? html`<tr><td colspan="5" class="px-5 py-8 text-center text-ink-2">${vt('governance.policies.empty')}</td></tr>`
                 : rows.map(p => html`
-                <tr class="border-b border-gray-50 hover:bg-gray-50">
+                <tr class="border-b border-line hover:bg-card-hover">
                     <td class="px-5 py-3 font-semibold">${p.name}</td>
                     <td class="px-5 py-3 text-xs font-mono">${p.policy_type}</td>
                     <td class="px-5 py-3">
-                        <span class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full ${p.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}">${p.status}</span>
+                        <span class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full ${p.status === 'active' ? 'bg-success-bg text-success' : 'bg-surface text-ink-2'}">${p.status}</span>
                     </td>
                     <td class="px-5 py-3">${p.enforcement_level}</td>
-                    <td class="px-5 py-3 text-gray-500 text-xs">${p.tenant_id}</td>
+                    <td class="px-5 py-3 text-ink-2 text-xs">${p.tenant_id}</td>
                 </tr>`)}
             </tbody>
         </table>`;
@@ -185,22 +192,22 @@ export class ViewGovernance extends LitElement {
     private renderContractsTab() {
         const rows = this.data.contracts as Array<Record<string, unknown>>;
         return html`
-        <table class="w-full text-sm" role="table" aria-label="Governance contracts">
-            <thead><tr class="border-b border-gray-100 text-left text-xs text-gray-500 uppercase tracking-wider">
-                <th class="px-5 py-3">Name</th>
-                <th class="px-5 py-3">Dataset URN</th>
-                <th class="px-5 py-3">Status</th>
-                <th class="px-5 py-3">Version</th>
+        <table class="w-full text-sm" role="table" aria-label=${vt('governance.contracts.aria')}>
+            <thead><tr class="border-b border-line text-left text-xs text-ink-2 uppercase tracking-wider">
+                <th class="px-5 py-3">${vt('governance.col.name')}</th>
+                <th class="px-5 py-3">${vt('governance.contracts.urn')}</th>
+                <th class="px-5 py-3">${vt('governance.col.status')}</th>
+                <th class="px-5 py-3">${vt('governance.contracts.version')}</th>
             </tr></thead>
             <tbody>
             ${rows.length === 0
-                ? html`<tr><td colspan="4" class="px-5 py-8 text-center text-gray-500">No contracts found.</td></tr>`
+                ? html`<tr><td colspan="4" class="px-5 py-8 text-center text-ink-2">${vt('governance.contracts.empty')}</td></tr>`
                 : rows.map(c => html`
-                <tr class="border-b border-gray-50 hover:bg-gray-50">
+                <tr class="border-b border-line hover:bg-card-hover">
                     <td class="px-5 py-3 font-semibold">${c.name}</td>
                     <td class="px-5 py-3 text-xs font-mono">${c.dataset_urn}</td>
                     <td class="px-5 py-3">
-                        <span class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full ${c.status === 'active' ? 'bg-green-100 text-green-700' : c.status === 'draft' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-500'}">${c.status}</span>
+                        <span class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full ${c.status === 'active' ? 'bg-success-bg text-success' : c.status === 'draft' ? 'bg-warning-bg text-warning' : 'bg-surface text-ink-2'}">${c.status}</span>
                     </td>
                     <td class="px-5 py-3 text-xs font-mono">v${c.version}</td>
                 </tr>`)}
@@ -215,22 +222,22 @@ export class ViewGovernance extends LitElement {
     private renderQuotasTab() {
         const rows = this.data.quotas as Array<Record<string, unknown>>;
         return html`
-        <table class="w-full text-sm" role="table" aria-label="Tenant quotas">
-            <thead><tr class="border-b border-gray-100 text-left text-xs text-gray-500 uppercase tracking-wider">
-                <th class="px-5 py-3">Tenant</th>
-                <th class="px-5 py-3">Tier</th>
-                <th class="px-5 py-3">Jobs</th>
-                <th class="px-5 py-3">Artifacts</th>
-                <th class="px-5 py-3">Sources</th>
+        <table class="w-full text-sm" role="table" aria-label=${vt('governance.quotas.aria')}>
+            <thead><tr class="border-b border-line text-left text-xs text-ink-2 uppercase tracking-wider">
+                <th class="px-5 py-3">${vt('governance.col.tenant')}</th>
+                <th class="px-5 py-3">${vt('governance.quotas.tier')}</th>
+                <th class="px-5 py-3">${vt('governance.quotas.jobs')}</th>
+                <th class="px-5 py-3">${vt('governance.quotas.artifacts')}</th>
+                <th class="px-5 py-3">${vt('governance.quotas.sources')}</th>
             </tr></thead>
             <tbody>
             ${rows.length === 0
-                ? html`<tr><td colspan="5" class="px-5 py-8 text-center text-gray-500">No quota data found.</td></tr>`
+                ? html`<tr><td colspan="5" class="px-5 py-8 text-center text-ink-2">${vt('governance.quotas.empty')}</td></tr>`
                 : rows.map(q => html`
-                <tr class="border-b border-gray-50 hover:bg-gray-50">
+                <tr class="border-b border-line hover:bg-card-hover">
                     <td class="px-5 py-3 font-semibold">${q.tenant_id}</td>
                     <td class="px-5 py-3">
-                        <span class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-700">${q.tier}</span>
+                        <span class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full bg-info-bg text-info">${q.tier}</span>
                     </td>
                     <td class="px-5 py-3 text-xs">${q.jobs_today}/${q.jobs_limit}</td>
                     <td class="px-5 py-3 text-xs">${q.artifacts_gb}GB/${q.artifacts_limit_gb}GB</td>
@@ -247,72 +254,72 @@ export class ViewGovernance extends LitElement {
     private renderCatalogTab() {
         return html`
         <div class="p-5">
-            <div class="flex items-center gap-3 mb-4" role="search" aria-label="Browse database catalog">
-                <label class="text-sm font-semibold text-gray-600" for="catalog-schema-input">Schema:</label>
+            <div class="flex items-center gap-3 mb-4" role="search" aria-label=${vt('governance.catalog.searchAria')}>
+                <label class="text-sm font-semibold text-ink-2" for="catalog-schema-input">${vt('governance.catalog.schema')}</label>
                 <input
                     type="text"
                     id="catalog-schema-input"
-                    class="border border-gray-200 rounded-md px-3 py-1.5 text-sm w-48 focus:outline-none focus:ring-2 focus:ring-brand/40"
+                    class="border border-line rounded-md px-3 py-1.5 text-sm w-48 focus:outline-none focus:ring-2 focus:ring-brand/40"
                     placeholder="default"
-                    aria-label="Schema name"
+                    aria-label=${vt('governance.catalog.schemaAria')}
                     .value=${this.catalogSchema}
                     @change=${(e: Event) => { this.catalogSchema = (e.target as HTMLInputElement).value; }}
                     @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter') this.loadCatalog(); }}
                 />
                 <button
-                    class="px-3 py-1.5 text-sm font-semibold bg-brand text-white rounded-md hover:bg-brand/90 transition-colors"
-                    aria-label="Browse schema tables"
+                    class="px-3 py-1.5 text-sm font-semibold bg-brand text-on-brand rounded-md hover:bg-brand/90 transition-colors"
+                    aria-label=${vt('governance.catalog.browseAria')}
                     @click=${() => this.loadCatalog()}
-                >Browse</button>
+                >${vt('governance.catalog.browse')}</button>
             </div>
             ${this.catalogLoading
-                ? html`<div class="text-center text-gray-500 py-12">Loading tables...</div>`
+                ? html`<div class="text-center text-ink-2 py-12">${vt('governance.catalog.loading')}</div>`
                 : this.catalogTables.length === 0
-                    ? html`<div class="text-center text-gray-500 py-12">No tables found. Enter a schema and click Browse.</div>`
+                    ? html`<div class="text-center text-ink-2 py-12">${vt('governance.catalog.empty')}</div>`
                     : html`
-                    <div class="text-xs text-gray-500 uppercase tracking-wider mb-3">
-                        ${this.catalogTables.length} table${this.catalogTables.length !== 1 ? 's' : ''}
-                        in <span class="font-mono text-gray-600">${this.catalogSchema || 'default'}</span>
+                    <div class="text-xs text-ink-2 uppercase tracking-wider mb-3">
+                        ${vtWith('governance.catalog.tableCount', { count: this.catalogTables.length })}
+                        ${vt('governance.catalog.in')} <span class="font-mono text-ink-2">${this.catalogSchema || 'default'}</span>
                     </div>
-                    <div class="border border-gray-100 rounded-lg overflow-hidden divide-y divide-gray-50">
+                    <div class="border border-line rounded-lg overflow-hidden divide-y divide-line">
                         ${this.catalogTables.map(t => html`
                         <div>
                             <button
-                                class="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-gray-50 transition-colors"
+                                class="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-card-hover transition-colors"
                                 aria-expanded=${this.expandedTable === t.name}
-                                aria-label="Table ${t.name}: ${this.expandedTable === t.name ? 'collapse' : 'expand'} columns"
+                                aria-label="${vtWith('governance.catalog.rowAria', { name: t.name, action: this.expandedTable === t.name ? vt('governance.catalog.collapse') : vt('governance.catalog.expand') })}"
                                 @click=${() => this.toggleTableColumns(t.name)}
                             >
                                 <span class="flex items-center gap-2">
-                                    <span class="text-gray-500 text-xs">
-                                        ${this.expandedTable === t.name ? '&#9660;' : '&#9654;'}
+                                    <span class="text-ink-2 text-xs">
+                                        ${this.expandedTable === t.name ? '\u25BC' : '\u25B6'}
                                     </span>
                                     <span class="font-semibold text-sm">${t.name}</span>
                                 </span>
-                                <span class="text-xs text-gray-500 font-mono">
-                                    ${t.columns ? `${t.columns.length} columns` : ''}
+                                <span class="text-xs text-ink-2 font-mono">
+                                    ${t.columns ? vtWith('governance.catalog.columns', { count: t.columns.length }) : ''}
                                 </span>
                             </button>
                             ${this.expandedTable === t.name ? html`
-                            <div class="bg-gray-50 border-t border-gray-100">
+                            <div class="bg-surface border-t border-line">
                                 ${t.loadingColumns
-                                    ? html`<div class="px-6 py-3 text-xs text-gray-500">Loading columns...</div>`
+                                    ? html`<div class="px-6 py-3 text-xs text-ink-2">${vt('governance.catalog.columnsLoading')}</div>`
                                     : t.columns && t.columns.length > 0
                                         ? html`
                                         <table class="w-full text-xs">
-                                            <thead><tr class="text-left text-gray-500 uppercase tracking-wider border-b border-gray-100">
-                                                <th class="px-6 py-2">Column</th>
-                                                <th class="px-6 py-2">Type</th>
+                                            <thead><tr class="text-left text-ink-2 uppercase tracking-wider border-b border-line">
+                                                <th class="px-6 py-2">${vt('governance.catalog.column')}</th>
+                                                <th class="px-6 py-2">${vt('governance.col.type')}</th>
                                             </tr></thead>
                                             <tbody>
                                             ${t.columns.map(col => html`
-                                                <tr class="border-b border-gray-100 last:border-0 hover:bg-white transition-colors">
+                                                <tr class="border-b border-line last:border-0 hover:bg-card transition-colors">
                                                     <td class="px-6 py-1.5 font-mono text-ink">${col.name}</td>
-                                                    <td class="px-6 py-1.5 text-gray-500 font-mono">${col.type}</td>
+                                                    <td class="px-6 py-1.5 text-ink-2 font-mono">${col.type}</td>
                                                 </tr>`)}
                                             </tbody>
                                         </table>`
-                                        : html`<div class="px-6 py-3 text-xs text-gray-500">No columns found</div>`}
+                                        : html`<div class="px-6 py-3 text-xs text-ink-2">${vt('governance.catalog.columnsEmpty')}</div>`}
                             </div>` : nothing}
                         </div>`)}
                     </div>`}
@@ -338,7 +345,7 @@ export class ViewGovernance extends LitElement {
                 label: n.name || n.urn.split('::').pop() || n.urn,
                 type: n.node_type || n.platform || 'entity',
                 size: 10,
-                color: n.node_type === 'dataset' ? '#3B82F6' : n.node_type === 'transformation' ? '#8B5CF6' : '#22C55E',
+                color: n.node_type === 'dataset' ? 'var(--vy-viz-1)' : n.node_type === 'transformation' ? 'var(--vy-viz-2)' : 'var(--vy-viz-3)',
             }));
 
             this.lineageEdges = (result.edges || []).map((e, i) => ({
@@ -348,7 +355,7 @@ export class ViewGovernance extends LitElement {
                 label: e.relationship || '',
             }));
         } catch (err) {
-            this.lineageError = 'Failed to load lineage. Check the URN and try again.';
+            this.lineageError = vt('governance.lineage.error');
             this.lineageNodes = [];
             this.lineageEdges = [];
         } finally {
@@ -363,34 +370,34 @@ export class ViewGovernance extends LitElement {
             <div class="flex items-center gap-3 mb-4">
                 <input
                     type="text"
-                    placeholder="Enter dataset URN (e.g. urn:li:dataset:...)"
+                    placeholder=${vt('governance.lineage.urnPlaceholder')}
                     .value=${this.lineageUrn}
                     @input=${(e: Event) => { this.lineageUrn = (e.target as HTMLInputElement).value; }}
                     @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter') this.loadLineage(); }}
-                    class="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-brand"
-                    aria-label="Lineage URN input"
+                    class="flex-1 px-4 py-2 border border-line rounded-lg text-sm focus:outline-none focus:border-brand"
+                    aria-label=${vt('governance.lineage.urnAria')}
                 />
                 <select .value=${String(this.lineageDepth)}
                     @change=${(e: Event) => { this.lineageDepth = Number((e.target as HTMLSelectElement).value); }}
-                    class="px-3 py-2 border border-gray-200 rounded-lg text-sm" aria-label="Lineage depth">
-                    <option value="1">Depth: 1</option>
-                    <option value="2">Depth: 2</option>
-                    <option value="3" selected>Depth: 3</option>
-                    <option value="5">Depth: 5</option>
+                    class="px-3 py-2 border border-line rounded-lg text-sm" aria-label=${vt('governance.lineage.depthAria')}>
+                    <option value="1">${vtWith('governance.lineage.depthOption', { n: 1 })}</option>
+                    <option value="2">${vtWith('governance.lineage.depthOption', { n: 2 })}</option>
+                    <option value="3" selected>${vtWith('governance.lineage.depthOption', { n: 3 })}</option>
+                    <option value="5">${vtWith('governance.lineage.depthOption', { n: 5 })}</option>
                 </select>
                 <button
-                    class="px-4 py-2 text-sm font-semibold bg-brand text-white rounded-lg hover:bg-black transition-colors"
+                    class="px-4 py-2 text-sm font-semibold bg-brand text-on-brand rounded-lg hover:bg-brand-hover transition-colors"
                     @click=${() => this.loadLineage()}
                     ?disabled=${this.lineageLoading || !this.lineageUrn.trim()}
-                    aria-label="Load lineage graph"
-                >${this.lineageLoading ? 'Loading...' : 'Load Lineage'}</button>
+                    aria-label=${vt('governance.lineage.loadAria')}
+                >${this.lineageLoading ? vt('governance.lineage.loading') : vt('governance.lineage.load')}</button>
             </div>
 
-            ${this.lineageError ? html`<div class="text-red-500 text-sm mb-4" role="alert">${this.lineageError}</div>` : ''}
+            ${this.lineageError ? html`<div class="text-danger text-sm mb-4" role="alert">${this.lineageError}</div>` : ''}
 
             ${this.lineageNodes.length > 0 ? html`
-            <div class="mb-3 text-xs text-gray-500">
-                ${this.lineageNodes.length} nodes · ${this.lineageEdges.length} relationships
+            <div class="mb-3 text-xs text-ink-2">
+                ${vtWith('governance.lineage.counts', { nodes: this.lineageNodes.length, edges: this.lineageEdges.length })}
             </div>
             <voyant-graph-view
                 .nodes=${this.lineageNodes}
@@ -400,8 +407,8 @@ export class ViewGovernance extends LitElement {
             ` : !this.lineageLoading && !this.lineageError ? html`
             <div class="text-center py-16">
                 <div class="text-4xl opacity-20 mb-3">🔗</div>
-                <div class="text-gray-500 text-sm">Enter a dataset URN to visualize its upstream and downstream lineage graph.</div>
-                <div class="text-gray-500 text-xs mt-2">Example: urn:li:dataset:(urn:li:dataPlatform:postgres,my_table,PROD)</div>
+                <div class="text-ink-2 text-sm">${vt('governance.lineage.emptyPrompt')}</div>
+                <div class="text-ink-2 text-xs mt-2">${vt('governance.lineage.example')} urn:li:dataset:(urn:li:dataPlatform:postgres,my_table,PROD)</div>
             </div>` : ''}
         </div>`;
     }

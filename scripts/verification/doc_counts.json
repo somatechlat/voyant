@@ -1,13 +1,13 @@
 {
-  "app_packages": 31,
-  "django_apps": 28,
+  "app_packages": 32,
+  "django_apps": 29,
   "mcp_tools": 80,
   "ontology_models": 14,
   "openapi_paths": 170,
-  "python_loc": 152662,
-  "rest_endpoints": 505,
+  "python_loc": 166248,
+  "rest_endpoints": 506,
   "temporal_activities": 63,
   "temporal_workflows": 18,
-  "test_functions": 3583,
-  "typescript_loc": 16356
+  "test_functions": 3956,
+  "typescript_loc": 23223
 }

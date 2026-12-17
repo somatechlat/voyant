@@ -4,6 +4,15 @@ Approval Workflows — Business logic services.
 Provides ApprovalService for creating, approving, rejecting, and
 managing approval requests. Integrates with the event system for
 real-time notifications.
+
+Decision verbs run through ONE fail-closed gate (T-05 · RFP-CL-004 ·
+``RFP-S14-approvals-inbox.md`` §3 — implemented in
+``apps/approvals/decision_gate.py::gate_decision``): **the requester's own
+decision is refused service-side (REJECT-SELF)** — a denial receipt is written
+and the verb never changes state. The same gate refuses the verb when policy state is
+unverifiable (RFP-DM-015 second failure mode: policy store down → DENY).
+Every mutation that does happen lands in the forward-only receipts ledger with
+its policy trace (PLAN-M1-01/03).
 """
 
 from __future__ import annotations
@@ -14,7 +23,12 @@ from typing import Any
 
 from django.utils import timezone as tz
 
+from apps.approvals.decision_gate import (
+    ApprovalRefused as ApprovalRefused,  # re-export (T-05 refusal type)
+)
+from apps.approvals.decision_gate import gate_decision, write_decision_receipt
 from apps.approvals.models import ApprovalRequest, ApprovalRule
+from apps.governance.models_receipts import Receipt
 
 logger = logging.getLogger(__name__)
 
@@ -68,9 +82,7 @@ class ApprovalService:
         escalation_hours = rule.escalation_timeout_hours if rule else 24
 
         status = (
-            ApprovalRequest.Status.APPROVED
-            if auto_approved
-            else ApprovalRequest.Status.PENDING
+            ApprovalRequest.Status.APPROVED if auto_approved else ApprovalRequest.Status.PENDING
         )
 
         request = ApprovalRequest.objects.create(
@@ -112,26 +124,47 @@ class ApprovalService:
         request_id: str,
         approver_id: str,
         reason: str = "",
+        actor_lane: str = Receipt.Lane.USER,
+        request_id_header: str = "",
     ) -> ApprovalRequest:
         """
         Approve a pending approval request.
+
+        Runs the ONE decision gate (T-05): the requester's own decision is
+        refused service-side with a denial receipt, and policy state must be
+        verifiable (policy-store outage → DENY). The mutation that follows is
+        receipted in the forward-only ledger with its policy trace.
 
         Args:
             tenant_id: Tenant scope.
             request_id: UUID of the ApprovalRequest.
             approver_id: User performing the approval.
             reason: Optional note from the approver.
+            actor_lane: Lane of the actor (user | agent | system). Principal→lane
+                binding lives in the sessions plane; this is the declared lane.
+            request_id_header: X-Request-ID of the originating call (receipt link).
 
         Returns:
             The updated ApprovalRequest.
 
         Raises:
             ApprovalRequest.DoesNotExist: If the request is not found.
+            ApprovalRefused: Fail-closed refusals (self-approval, policy store).
             ValueError: If the request is not in pending status.
         """
         request = ApprovalRequest.objects.get(
             id=request_id,
             tenant_id=tenant_id,
+        )
+
+        decision = gate_decision(
+            tenant_id,
+            request,
+            approver_id,
+            verb="approved",
+            reason=reason,
+            actor_lane=actor_lane,
+            request_id=request_id_header,
         )
 
         if request.status != ApprovalRequest.Status.PENDING:
@@ -140,6 +173,10 @@ class ApprovalService:
                 "Only pending requests can be approved."
             )
 
+        before = {
+            "status": request.status,
+            "approver_id": request.approver_id,
+        }
         now = tz.now()
         request.status = ApprovalRequest.Status.APPROVED
         request.approver_id = approver_id
@@ -161,6 +198,17 @@ class ApprovalService:
             approver_id,
         )
 
+        write_decision_receipt(
+            tenant_id,
+            request,
+            action="approval.approved",
+            approver_id=approver_id,
+            actor_lane=actor_lane,
+            before=before,
+            decision=decision,
+            request_id=request_id_header,
+        )
+
         ApprovalService._publish_event(tenant_id, request, "approval.approved")
 
         return request
@@ -173,26 +221,45 @@ class ApprovalService:
         request_id: str,
         approver_id: str,
         reason: str = "",
+        actor_lane: str = Receipt.Lane.USER,
+        request_id_header: str = "",
     ) -> ApprovalRequest:
         """
         Reject a pending approval request.
+
+        Runs the SAME decision gate as :meth:`approve` (T-05): the requester's
+        own decision verb is refused service-side with a denial receipt — a
+        requester cannot reject their own request to force a re-route.
 
         Args:
             tenant_id: Tenant scope.
             request_id: UUID of the ApprovalRequest.
             approver_id: User performing the rejection.
             reason: Required reason for rejection.
+            actor_lane: Lane of the actor (user | agent | system).
+            request_id_header: X-Request-ID of the originating call (receipt link).
 
         Returns:
             The updated ApprovalRequest.
 
         Raises:
             ApprovalRequest.DoesNotExist: If the request is not found.
+            ApprovalRefused: Fail-closed refusals (self-approval, policy store).
             ValueError: If the request is not in pending status.
         """
         request = ApprovalRequest.objects.get(
             id=request_id,
             tenant_id=tenant_id,
+        )
+
+        decision = gate_decision(
+            tenant_id,
+            request,
+            approver_id,
+            verb="rejected",
+            reason=reason,
+            actor_lane=actor_lane,
+            request_id=request_id_header,
         )
 
         if request.status != ApprovalRequest.Status.PENDING:
@@ -201,6 +268,10 @@ class ApprovalService:
                 "Only pending requests can be rejected."
             )
 
+        before = {
+            "status": request.status,
+            "approver_id": request.approver_id,
+        }
         now = tz.now()
         request.status = ApprovalRequest.Status.REJECTED
         request.approver_id = approver_id
@@ -221,6 +292,17 @@ class ApprovalService:
             request.id,
             approver_id,
             reason,
+        )
+
+        write_decision_receipt(
+            tenant_id,
+            request,
+            action="approval.rejected",
+            approver_id=approver_id,
+            actor_lane=actor_lane,
+            before=before,
+            decision=decision,
+            request_id=request_id_header,
         )
 
         ApprovalService._publish_event(tenant_id, request, "approval.rejected")
@@ -442,8 +524,7 @@ class ApprovalService:
             resource_id=model_version_id,
             requester_id=requester_id,
             reason=(
-                f"Model '{model_name}' v{version} requires approval "
-                "before deployment to production"
+                f"Model '{model_name}' v{version} requires approval before deployment to production"
             ),
             metadata={
                 "model_name": model_name,

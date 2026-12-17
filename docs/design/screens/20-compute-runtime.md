@@ -7,7 +7,11 @@ inventory of 2026-12-15. No claim in this file exceeds what the mounted routers 
 tools can prove. **CRITICAL HONESTY:** no compute-pricing, autoscale or sandbox-lease API is verified
 in the mounted routers (see §10 gap register); the verified quota system covers jobs/storage/
 workflows/concurrent jobs only, with **no LLM-spend quota** and budget alarms that block nothing today
-(`screens/12` gap G9). The target behaviors below are RFP contract, labeled `spec-only · gap` where
+(`screens/12` gap G9). *(Pre-fix record, kept. **2026-12-16 update — PLAN-M3-03:** the enforcement
+half of G9 resolved — LLM-spend/rate/guardrail limits now block dispatch fail-closed with a DENIAL
+receipt via `apps/agent_ops/limits_gate.py::evaluate_limits` at `apps/mcp/gateway.py::invoke_tool`;
+quota tiers still have no LLM dimension and alarms stay non-enforcing by design.)* The target
+behaviors below are RFP contract, labeled `spec-only · gap` where
 the verified product cannot yet prove them.
 **ID scheme:** requirements `VOY-20-<nnn>`; acceptance `AC-20-<nnn>` (bound in `06-TRACEABILITY.md`
 Appendix B).
@@ -329,7 +333,7 @@ Verified against mounted routers, inventory 2026-12-15:
 |---|---|---|---|
 | `/governance` (`apps/governance/api.py`) | GET `/quotas/tiers` `/quotas/usage` `/quotas/limits`; POST `/quotas/set-tier` | `live` — tiers cover **jobs/day, artifacts GB, sources (workflows), concurrent jobs** | Quota lines (`cuota 2/4` `[inferred]` binding), budget linkage |
 | `/admin/governance` | GET `/quotas` `/policies` `/contracts` | `live` | Inspector budget %, policy trace |
-| `/alerting` | `POST|GET /rules`, `GET /notifications`, `POST /notifications/{id}/acknowledge` | `live` — budget alarms ride it but **block nothing** (`12` gap G9) | Cost alarm notes |
+| `/alerting` | `POST|GET /rules`, `GET /notifications`, `POST /notifications/{id}/acknowledge` | `live` — budget alarms ride it but **block nothing** (by design: alarm-only ≠ enforcement); the blocking half of `12` gap G9 is **live since 2026-12-16** at dispatch (`apps/agent_ops/limits_gate.py::evaluate_limits`) | Cost alarm notes |
 | `/v1/auth` | `GET /me` (identity/role), `POST /token` (client credentials = agent/service principals) | `live` (`13 §10`) | Role gate, REJECT-SELF actor comparison |
 | Compute/pricing API · autoscale API · sandbox runtime API · lease/clock API · cost-attribution API | — | **`[unverified] · pinned at implementation`** — no verified route exists | Targets list, USD/h, sandboxes, lease countdown, cost rows |
 
@@ -338,9 +342,14 @@ Verified against mounted routers, inventory 2026-12-15:
   mounted routes. Every target row, USD/h figure and policy application is `spec-only · gap` over a
   designed-forward contract; values in the mock are illustrative, and live values must render only
   from a verified feed or `unavailable` (AC-20-004/011).
-- **No LLM-spend quota (12, gap G9):** quota tiers cover jobs/storage/workflows/concurrent jobs
-  only; budget alarms are UI-spec and block nothing. The budget link (region G / inspector) renders
-  the *quota* truth it has and labels the spend-enforcement part `spec-only · gap` — never "protected".
+- **No LLM-spend quota (12, gap G9 — enforcement half RESOLVED 2026-12-16, PLAN-M3-03):** quota
+  tiers cover jobs/storage/workflows/concurrent jobs only (unchanged); budget alarms are UI-spec and
+  block nothing — **alarms are non-enforcing by design**, and the blocking half now exists: over-budget
+  /over-rate/over-guardrail dispatches are DENY'd fail-closed with a DENIAL receipt by
+  `apps/agent_ops/limits_gate.py::evaluate_limits` (tests `tests/agent_ops/test_limits_gate.py`,
+  `tests/mcp_tools/test_gateway_limits.py`). The budget link (region G / inspector) renders the
+  *quota* truth it has; the spend-*aggregation* part stays `spec-only · gap` (G8) — never
+  "protected".
 - **Sandboxes are RFP target:** the verified product has no sandbox/lease runtime. `10-FLOWS.md` J4
   is titled "Connector minting"; the J4 label on the mock's sandboxes is `[unverified]` (label
   overload) — this file defines the sandbox semantics as the RFP contract (lease 2h, isolation,
@@ -360,7 +369,7 @@ Verified against mounted routers, inventory 2026-12-15:
 | Requirement ID | Screen surface | Benchmark anchor | Why we differ |
 |---|---|---|---|
 | VOY-20-001 | Compute targets list (warehouses · pools · sandboxes) | §2.1 "SQL warehouses + query federation" + "Serverless compute" (partial) — CLONE | Every row carries honest state and cost/hour or `unavailable`; sandboxes are labeled as the RFP gap they are |
-| VOY-20-002 | Autoscale min/max + proposal | §2.1 "Budgets & cluster policies" (partial; enforcement = fail-closed spec) — CLONE+AGENTIC | Agent proposes with estimated impact; humans apply; change is receipted with undo |
+| VOY-20-002 | Autoscale min/max + proposal | §2.1 "Budgets & cluster policies" (partial; enforcement = fail-closed spec — **enforcement live 2026-12-16**, PLAN-M3-03: budget policy blocks at dispatch via `apps/agent_ops/limits_gate.py`) — CLONE+AGENTIC | Agent proposes with estimated impact; humans apply; change is receipted with undo |
 | VOY-20-003 | Idle-terminate proposals | §2.1 Budgets/cluster policies — CLONE+AGENTIC | Proposal-first with REJECT-SELF visible as policy trace before the decision |
 | VOY-20-004 | Cost/hour + attribution → budgets | §2.1 "System tables (audit · billing · lineage)" + "Budgets" (partial) — CLONE | Attribution by tenant+purpose feeds the receipts ledger; unverified feeds say `unavailable` |
 | VOY-20-005/006 | Sandboxes: lease 2h · isolated · 9/12 tools · quota 2/4 | §2.1 "Serverless compute" (compute abstraction unpinned) — EXCEED (governance) | Ephemeral, lease-bound, tool-scoped, secret-free sandboxes with hard concurrency quota — a governed runtime, not raw elasticity |

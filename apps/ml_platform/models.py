@@ -42,9 +42,7 @@ class Run(TenantModel, UUIDModel):
         (STATUS_KILLED, "Killed"),
     ]
 
-    experiment = models.ForeignKey(
-        Experiment, on_delete=models.CASCADE, related_name="runs"
-    )
+    experiment = models.ForeignKey(Experiment, on_delete=models.CASCADE, related_name="runs")
     name = models.CharField(max_length=255, blank=True)
     status = models.CharField(
         max_length=20, choices=STATUS_CHOICES, default=STATUS_RUNNING, db_index=True
@@ -141,9 +139,7 @@ class ModelVersion(TenantModel, UUIDModel):
         unique_together = [("registered_model_id", "version")]
 
     def __str__(self) -> str:
-        return (
-            f"ModelVersion({self.registered_model.name} v{self.version} [{self.stage}])"
-        )
+        return f"ModelVersion({self.registered_model.name} v{self.version} [{self.stage}])"
 
 
 class ModelEndpoint(TenantModel, UUIDModel):
@@ -193,10 +189,22 @@ class AgentDefinition(TenantModel, UUIDModel):
 
     system_prompt = models.TextField(help_text="System prompt for the agent")
     model_provider = models.CharField(
-        max_length=100, default="groq", help_text="LLM provider"
+        max_length=100,
+        blank=True,
+        default="",
+        help_text=(
+            "Governed LLM provider id (screen 18 config, /v1/llm/providers); "
+            "empty = no configurado — never a brand or seeded default (D-02)"
+        ),
     )
     model_name = models.CharField(
-        max_length=255, default="openai/gpt-oss-120b", help_text="Model identifier"
+        max_length=255,
+        blank=True,
+        default="",
+        help_text=(
+            "Governed model id (screen 18 config, /v1/llm/models); empty = "
+            "no configurado — never a brand or seeded default (D-02)"
+        ),
     )
     temperature = models.FloatField(default=0.1)
     max_tokens = models.IntegerField(default=4096)
@@ -212,6 +220,17 @@ class AgentDefinition(TenantModel, UUIDModel):
         help_text='Safety rules: {"max_queries_per_session": 50, "blocked_tables": [], "require_approval": false}',
     )
     metadata = models.JSONField(default=dict, blank=True)
+    activation_approval_id = models.CharField(
+        max_length=64,
+        blank=True,
+        default="",
+        help_text=(
+            "ApprovalRequest id consumed by the current activation grant "
+            "(07 G-03 — activation is a human approval item after the CRUCIBLE "
+            "gate); empty while never granted. A grant is consumed exactly "
+            "once: re-activating after a deactivation opens a NEW approval item."
+        ),
+    )
 
     class Meta(TenantModel.Meta, UUIDModel.Meta):
         db_table = "ml_agent_definition"
@@ -224,9 +243,7 @@ class AgentDefinition(TenantModel, UUIDModel):
 class AgentEvaluation(TenantModel, UUIDModel):
     """Test cases and scores for evaluating agent quality."""
 
-    agent = models.ForeignKey(
-        AgentDefinition, on_delete=models.CASCADE, related_name="evaluations"
-    )
+    agent = models.ForeignKey(AgentDefinition, on_delete=models.CASCADE, related_name="evaluations")
     name = models.CharField(max_length=255)
     status = models.CharField(
         max_length=20,
@@ -249,11 +266,16 @@ class AgentEvaluation(TenantModel, UUIDModel):
         blank=True,
         help_text='[{"input": "...", "output": "...", "score": 0.95, "judge_notes": "..."}]',
     )
-    overall_score = models.FloatField(
-        null=True, blank=True, help_text="0.0-1.0 aggregate score"
-    )
+    overall_score = models.FloatField(null=True, blank=True, help_text="0.0-1.0 aggregate score")
     judge_model = models.CharField(
-        max_length=255, default="openai/gpt-oss-120b", help_text="AI judge model"
+        max_length=255,
+        blank=True,
+        default="",
+        help_text=(
+            "Governed judge model id (screen 18 config, /v1/llm/models); empty "
+            "= falls back to the governed active config — never a brand or "
+            "seeded default (D-02)"
+        ),
     )
     run_count = models.PositiveIntegerField(default=0)
     passed_count = models.PositiveIntegerField(default=0)
@@ -324,4 +346,6 @@ class ServingMetric(UUIDModel):
         ]
 
     def __str__(self) -> str:
-        return f"ServingMetric({self.deployment_id} @ {self.timestamp} rps={self.throughput_rps:.1f})"
+        return (
+            f"ServingMetric({self.deployment_id} @ {self.timestamp} rps={self.throughput_rps:.1f})"
+        )

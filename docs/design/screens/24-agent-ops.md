@@ -3,9 +3,14 @@
 **Compliance:** ISO/IEC/IEEE 29148:2018 · ISO 9241-11 · ISO 9241-210 · ISO/IEC 25010:2023 · WCAG 2.2 AA
 **Status:** **Screen specification of record (this document)** for `24-agent-ops` — the agent-ops
 control plane. Honesty markers used throughout: `live` / `partial` / `spec-only · gap` / `[inferred]`
-/ `[unverified]`. **There is no backend API for this module today** (§9): everything module-specific
-is `spec-only · gap` over the verified governance spine; nothing in this spec is claimed as verified
-except where a route is cited as `live` from `07 §10` / `09` / `15`.
+/ `[unverified]`. **There is no backend API for this module today** (§9): every module *surface*
+(route shapes, policy editor UI) is `spec-only · gap` over the verified governance spine; nothing in
+this spec is claimed as verified except where a route is cited as `live` from `07 §10` / `09` / `15`
+**or where a §10 honesty row carries a RESOLVED flag with its code path + test names**. The one
+shipped module-specific backend today is the **enforcement core** (PLAN-M3-03, RESOLVED 2026-12-16):
+the ONE limits gate `apps/agent_ops/limits_gate.py::evaluate_limits` (spend · rate · guardrail,
+fail-closed + DENIAL receipt) wired at the ONE dispatch point `apps/mcp/gateway.py::invoke_tool`,
+over the `apps/agent_ops` policy/spend/bucket models — see §10.
 **ID scheme:** requirements `VOY-24-<nnn>`; acceptance `AC-24-<nnn>`.
 **Visual contract:** `docs/design/mockups/24-agent-ops.html` (source of truth for the UI — every
 button, pill and Spanish copy string in this spec is quoted from it).
@@ -245,7 +250,7 @@ agent ids → 404/403, never a leak.
 | `/mcp-gateway` | GET `/tools/list` · POST `/tools/call` | `live` (`07 §10`) | All agent-lane reads/proposals; each call returns `required_permission`/`policy_refs`/`audit_id` |
 | `/approvals` | GET `""` `/history` `/rules`; PUT `/{id}/approve|reject` | `live` (`07 §10`) | Policy-proposal gate (REJECT-SELF enforced here) |
 | `/governance` | `security-policies` · `abac-policies` · `abac/evaluate` et al. | `live` (`07 §10`) | Verdict source for trace rows (`ALLOW · política ABAC r-4`) |
-| Agent Ops module (spend ledger, rate limits, guardrails, anomaly feed, trace, freeze) | — | **`spec-only · gap` — no backend API for this module** | All module surfaces; route shapes `[inferred]` at implementation |
+| Agent Ops module (spend ledger, rate limits, guardrails, anomaly feed, trace, freeze) | — | **`spec-only · gap` — no backend API for this module** (UI/REST surfaces; unchanged) · **enforcement core `live` 2026-12-16** (PLAN-M3-03) | All module surfaces; route shapes `[inferred]` at implementation. **RESOLVED 2026-12-16 (enforcement core only):** `apps/agent_ops/models.py` (LimitPolicy · SpendEntry · RateBucket) + `apps/agent_ops/limits_gate.py::evaluate_limits` are live at `apps/mcp/gateway.py::invoke_tool` (tests `tests/agent_ops/`, `tests/mcp_tools/test_gateway_limits.py`); anomaly feed · trace · freeze remain `spec-only · gap` and no module REST route ships |
 | Runtime anomaly detector (prompt-injection / jailbreak / unusual access) | — | **`spec-only · gap`** — register confirms "no runtime anomaly detection" | Anomaly feed rows (VOY-24-005) |
 | WS live channel (feed/traces) | — | `spec-only · gap` (mockup shows no WS label) | Offline/partial states §6 |
 
@@ -261,7 +266,7 @@ only `live` spine used here is the verified MCP gateway + approvals + governance
 | Anomaly detections (anom-115/117/118) | `spec-only · gap` | No runtime detector exists ("no runtime anomaly detection", §2.1a); rows render spec'd detections `[inferred]` |
 | Tool-call trace verdicts | `partial` | Verdicts derive from live `/governance/abac/evaluate` semantics; per-call cost attribution `spec-only · gap` |
 | "80 tools verificados" | `live` (`07 §9`) | 80 registered tools in `apps/mcp/tools_*.py`; the §2.1a register line "82 tools" is `[unverified]` — reconcile at implementation |
-| Rate limits, quotas, budgets, guardrails UI | `spec-only · gap` | Over-quota enforcement is fail-closed **by law**, but no dispatcher enforces it yet ("enforcement = fail-closed spec", §2.1) |
+| Rate limits, quotas, budgets, guardrails UI | `spec-only · gap` (UI/REST) · enforcement `live` | **RESOLVED 2026-12-16 (PLAN-M3-03) — enforcement only:** the ONE limits gate `apps/agent_ops/limits_gate.py::evaluate_limits` enforces rate (`calls/min` · `burst` token bucket), spend (`tokens/day` · budget USD block-usage) and guardrails (tool-class deny/allow + egress host globs) fail-closed with a DENIAL receipt at the ONE dispatch point `apps/mcp/gateway.py::invoke_tool` — tests `tests/agent_ops/test_limits_gate.py` + `tests/mcp_tools/test_gateway_limits.py` (each limit class blocks + receipt, at-or-below allows, alarm-only ≠ enforcement). Pre-fix record (kept verbatim): "Over-quota enforcement is fail-closed **by law**, but no dispatcher enforces it yet (\"enforcement = fail-closed spec\", §2.1)" — that sentence is now false for enforcement; the policy-editing **UI/REST surface stays `spec-only · gap`** |
 | On-behalf-of matrix | `spec-only · gap` over live grants | Grant enforcement is live (`07`); the ops-matrix view is new |
 
 ## 11. Benchmark traceability + why-we-differ
@@ -269,7 +274,7 @@ only `live` spine used here is the verified MCP gateway + approvals + governance
 | Requirement ID | Screen surface | Benchmark anchor | Why we differ |
 |---|---|---|---|
 | VOY-24-001 | Spend ledger per LLM/agent/tool | `research/leading-systems-benchmark.md` §2.1a Unity Gateway: "control plane for access, security and cost across models, agents, MCPs, tools and coding agents"; rate limits — register status `partial — MCP gateway live (82 tools, permission-gated); no per-model/agent cost + rate-limit plane` | Ours names the model only as **LLM (configurable, System Settings)** (VOY-UIUX-D-02) — cost is governed without a brand dependency |
-| VOY-24-002/003 | Rate limits · quotas · guardrails | §2.1 "Budgets & cluster policies" — `partial — 12 cost ops + quotas; enforcement = fail-closed spec` (action: enforce budget policy at dispatch) | Over-quota and denied-class behavior is **fail-closed** by law with a denial receipt — never degrade |
+| VOY-24-002/003 | Rate limits · quotas · guardrails | §2.1 "Budgets & cluster policies" — `partial — 12 cost ops + quotas; enforcement = fail-closed spec` (action: enforce budget policy at dispatch — **DONE 2026-12-16**, PLAN-M3-03: budget policy is enforced block-usage at dispatch by `apps/agent_ops/limits_gate.py::evaluate_limits`, tests `tests/agent_ops/test_limits_gate.py::TestSpendLimits`) | Over-quota and denied-class behavior is **fail-closed** by law with a denial receipt — never degrade |
 | VOY-24-005 | Anomaly feed + triage | §2.1a AI governance class: "detect anomalies like prompt injection, jailbreaks or unusual access patterns in real time"; on-behalf-of access; system of record incl. MCP servers — register `partial — 09 policies + receipts + REJECT-SELF; no runtime anomaly detection` | Detections are governed objects: severity + triage + **human-only closure**, and the detecting agent can never close its own anomaly |
 | VOY-24-006 | Tool-call trace viewer | `08-PALANTIR-BENCHMARK.md` §8 must-clone **#14** session debugging timeline (events, raw context, trace, logs) — CLONE | Every call carries verdict + `audit_id` + receipt link; denied calls show zero result leakage |
 | VOY-24-007/008 | System of record + on-behalf-of | §8 must-clone **#15** access grants + request-access + Approvals inbox, **#18** Audit Explorer w/ self-logged searches — CLONE+AGENTIC | Proposals route to the shared approvals inbox; REJECT-SELF enforced twice (hidden affordance + fail-closed service) |

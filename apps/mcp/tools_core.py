@@ -24,9 +24,35 @@ from apps.workflows.models import Artifact, Job
 settings = get_settings()
 
 
+class TenantRequiredError(ValueError):
+    """Refusal raised when a tool call does not state its tenant.
+
+    The fresh-tenant fail-closed law forbids shared fallback namespaces: a
+    missing/blank tenant is refused, never silently assigned to
+    ``settings.default_tenant_id`` (the data planes refuse a missing tenant
+    with a 400 the same way — ``apps.scraper.tenant_scope.require_tenant_id``,
+    ``apps.sql.api._require_tenant_id``).  The gateway always binds the
+    caller's tenant before dispatch (``apps.mcp.gateway.invoke_tool``), so
+    reaching this refusal means a non-gateway call path (test, management
+    command) did not state a tenant.
+    """
+
+
 def _tenant(tenant_id):
-    """Resolve tenant_id: returns the provided value or the configured default."""
-    return tenant_id or settings.default_tenant_id
+    """Resolve the caller's bound tenant — fail-closed, never a default.
+
+    Returns the stated tenant unchanged (trimmed).  Missing/blank (``None``,
+    ``""``, whitespace) raises :class:`TenantRequiredError` naming the caller
+    tenant / ``X-Tenant-ID``: there is no shared default tenant to fall back
+    to, so a call without a tenant is refused instead of being assigned one.
+    """
+    resolved = (tenant_id or "").strip()
+    if not resolved:
+        raise TenantRequiredError(
+            "tenant_id is required: state the caller's tenant explicitly "
+            "(X-Tenant-ID header / caller tenant) — there is no shared default tenant"
+        )
+    return resolved
 
 
 def _start_workflow(workflow_cls, workflow_id, payload):
@@ -197,7 +223,4 @@ def tool_search(query: str, limit: int = 5, tenant_id=None):
     results = store.search(
         query_vector=vec, k=limit, filter_metadata={"tenant_id": _tenant(tenant_id)}
     )
-    return [
-        {"id": item.id, "score": score, "metadata": item.metadata}
-        for item, score in results
-    ]
+    return [{"id": item.id, "score": score, "metadata": item.metadata} for item, score in results]

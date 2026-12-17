@@ -1,94 +1,112 @@
 /**
- * VOYANT Design System v4.0
- * Base: Existing SaaS light theme (brand=#FF4D00, ink=#050505, surface=#f5f5f5)
- * Upgrade: 8px grid, refined typography, smooth animations, glass effects
+ * VOYANT Design System — console base layer.
+ *
+ * Named design tokens ONLY (AC-00-008): every color resolves through the
+ * `--vy-*` variables generated from docs/design/tokens/voyant-tokens.json.
+ * There is not one raw hex value in this file, and dark mode is nothing but
+ * the `[data-theme="dark"]` token block — `lib/auth.ts` flips `data-theme` on
+ * <html>.
+ *
+ * Token layer loading: `@import './generated/tokens.css'` below pulls the
+ * generated projection (built by scripts/design/generate_design_tokens.py
+ * from docs/design/tokens/voyant-tokens.json) before any component rule.
+ *
+ * Compatibility: the legacy `--saas-*` / `--sp-*` / `--radius-*` / `--shadow-*`
+ * names consumed across `dashboard/src` (views and sibling shell chrome) are
+ * preserved as ALIASES to named tokens — consumers keep working and become
+ * theme-aware for free.
  */
 
+@import './generated/tokens.css';
+
 :root {
-  /* Backgrounds — existing palette, refined */
-  --saas-bg-page: #f5f5f5;
-  --saas-bg-card: #ffffff;
-  --saas-bg-hover: #fafafa;
-  --saas-bg-elevated: #ffffff;
-  --saas-bg-surface: #f5f5f5;
-  --saas-bg-sidebar: #ffffff;
-  --saas-bg-input: #ffffff;
+  color-scheme: light;
 
-  /* Text */
-  --saas-text-primary: #050505;
-  --saas-text-secondary: #6B7280;
-  --saas-text-muted: #9CA3AF;
+  /* Legacy semantic names — aliases onto the token set (keep consumers working) */
+  --saas-bg-page: var(--vy-surface-page);
+  --saas-bg-card: var(--vy-surface-card);
+  --saas-bg-hover: var(--vy-surface-card-hover);
+  --saas-bg-elevated: var(--vy-surface-elevated);
+  --saas-bg-surface: var(--vy-surface-page);
+  --saas-bg-sidebar: var(--vy-surface-sidebar);
+  --saas-bg-input: var(--vy-surface-input);
 
-  /* Brand */
-  --saas-brand: #FF4D00;
-  --saas-brand-hover: #E64500;
-  --saas-brand-light: rgba(255, 77, 0, 0.08);
-  --saas-brand-medium: rgba(255, 77, 0, 0.15);
+  --saas-text-primary: var(--vy-text-primary);
+  --saas-text-secondary: var(--vy-text-secondary);
+  --saas-text-muted: var(--vy-text-muted);
+  --saas-font-mono: var(--vy-typography-family-mono);
 
-  /* Borders */
-  --saas-border: #E5E7EB;
-  --saas-border-hover: #D1D5DB;
-  --saas-border-focus: #FF4D00;
+  --saas-brand: var(--vy-brand);
+  --saas-brand-hover: var(--vy-brand-hover);
+  --saas-brand-light: var(--vy-brand-wash);
+  --saas-brand-medium: var(--vy-brand-wash);
 
-  /* Intent */
-  --saas-success: #22C55E;
-  --saas-success-bg: rgba(34, 197, 94, 0.08);
-  --saas-warning: #F59E0B;
-  --saas-warning-bg: rgba(245, 158, 11, 0.08);
-  --saas-danger: #EF4444;
-  --saas-danger-bg: rgba(239, 68, 68, 0.08);
-  --saas-info: #3B82F6;
-  --saas-info-bg: rgba(59, 130, 246, 0.08);
+  --saas-border: var(--vy-border);
+  --saas-border-hover: var(--vy-border-hover);
+  --saas-border-focus: var(--vy-border-focus);
+  --saas-border-subtle: var(--vy-border);
 
-  /* Visualization */
-  --viz-1: #FF4D00;
-  --viz-2: #3B82F6;
-  --viz-3: #22C55E;
-  --viz-4: #F59E0B;
-  --viz-5: #8B5CF6;
-  --viz-6: #EC4899;
-  --viz-7: #06B6D4;
-  --viz-8: #EF4444;
-  --viz-9: #14B8A6;
-  --viz-10: #F97316;
+  --saas-success: var(--vy-success);
+  --saas-success-bg: var(--vy-success-bg);
+  --saas-warning: var(--vy-warning);
+  --saas-warning-bg: var(--vy-warning-bg);
+  --saas-danger: var(--vy-danger);
+  --saas-danger-bg: var(--vy-danger-bg);
+  --saas-info: var(--vy-info);
+  --saas-info-bg: var(--vy-info-bg);
 
-  /* Spacing */
-  --sp-1: 4px;
-  --sp-2: 8px;
-  --sp-3: 12px;
-  --sp-4: 16px;
-  --sp-5: 20px;
-  --sp-6: 24px;
-  --sp-8: 32px;
-  --sp-10: 40px;
-  --sp-12: 48px;
+  /* Visualization ramp — the sanctioned colorblind-safe scale */
+  --viz-1: var(--vy-viz-1);
+  --viz-2: var(--vy-viz-2);
+  --viz-3: var(--vy-viz-3);
+  --viz-4: var(--vy-viz-4);
+  --viz-5: var(--vy-viz-5);
+  --viz-6: var(--vy-viz-6);
+  --viz-7: var(--vy-viz-7);
+  --viz-8: var(--vy-viz-8);
+  --viz-9: var(--vy-viz-9);
+  --viz-10: var(--vy-viz-10);
+
+  /* Spacing (8px grid) */
+  --sp-1: var(--vy-spacing-1);
+  --sp-2: var(--vy-spacing-2);
+  --sp-3: var(--vy-spacing-3);
+  --sp-4: var(--vy-spacing-4);
+  --sp-5: var(--vy-spacing-5);
+  --sp-6: var(--vy-spacing-6);
+  --sp-8: var(--vy-spacing-7);
+  --sp-10: var(--vy-spacing-8);
+  --sp-12: var(--vy-spacing-9);
 
   /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-full: 9999px;
+  --radius-sm: var(--vy-radius-sm);
+  --radius-md: var(--vy-radius-md);
+  --radius-lg: var(--vy-radius-lg);
+  --radius-xl: var(--vy-radius-xl);
+  --radius-full: var(--vy-radius-full);
 
-  /* Shadows — subtle, clean */
-  --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.06), 0 2px 4px -2px rgba(0,0,0,0.04);
-  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.06), 0 4px 6px -4px rgba(0,0,0,0.04);
-  --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.04);
-  --shadow-brand: 0 4px 14px rgba(255, 77, 0, 0.2);
+  /* Shadows */
+  --shadow-xs: var(--vy-shadow-xs);
+  --shadow-sm: var(--vy-shadow-sm);
+  --shadow-md: var(--vy-shadow-md);
+  --shadow-lg: var(--vy-shadow-lg);
+  --shadow-xl: var(--vy-shadow-xl);
+  --shadow-brand: var(--vy-shadow-brand);
 
-  /* Transitions */
-  --ease: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --anim-fast: 120ms;
-  --anim-normal: 200ms;
-  --anim-slow: 300ms;
+  /* Motion — SSOT names (motion.easing/motion.duration), alias-only */
+  --ease: cubic-bezier(var(--vy-motion-easing-standard));
+  --ease-bounce: cubic-bezier(var(--vy-motion-easing-bounce));
+  --anim-fast: var(--vy-motion-duration-fast);
+  --anim-normal: var(--vy-motion-duration-normal);
+  --anim-slow: var(--vy-motion-duration-slow);
 
   /* Layout */
-  --sidebar-width: 240px;
-  --sidebar-collapsed: 64px;
-  --topbar-height: 56px;
+  --sidebar-width: var(--vy-layout-sidebar-width);
+  --sidebar-collapsed: var(--vy-layout-sidebar-collapsed);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 /* ==========================================
@@ -98,9 +116,9 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: var(--saas-bg-page);
-  color: var(--saas-text-primary);
+  font-family: var(--vy-typography-family-body);
+  background: var(--vy-surface-page);
+  color: var(--vy-text-primary);
   font-size: 13px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -108,29 +126,30 @@ body {
 }
 
 ::selection {
-  background: var(--saas-brand);
-  color: white;
+  background: var(--vy-selection);
+  color: var(--vy-text-on-brand);
 }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--saas-border); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--saas-text-muted); }
+::-webkit-scrollbar-thumb { background: var(--vy-border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--vy-text-muted); }
 
 /* ==========================================
    COMPONENTS
    ========================================== */
 
 .voyant-card {
-  background: var(--saas-bg-card);
-  border: 1px solid var(--saas-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
+  background: var(--vy-surface-card);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius-lg);
+  box-shadow: var(--vy-shadow-xs);
   transition: all var(--anim-normal) var(--ease);
+  min-width: 0;
 }
 .voyant-card:hover {
-  border-color: var(--saas-brand);
-  box-shadow: var(--shadow-md);
+  border-color: var(--vy-brand);
+  box-shadow: var(--vy-shadow-md);
   transform: translateY(-1px);
 }
 
@@ -139,10 +158,10 @@ body {
   align-items: center;
   gap: var(--sp-2);
   padding: var(--sp-2) var(--sp-4);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--saas-border);
-  background: var(--saas-bg-card);
-  color: var(--saas-text-primary);
+  border-radius: var(--vy-radius-md);
+  border: 1px solid var(--vy-border);
+  background: var(--vy-surface-card);
+  color: var(--vy-text-primary);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -151,23 +170,29 @@ body {
   white-space: nowrap;
 }
 .voyant-btn:hover {
-  background: var(--saas-bg-hover);
-  border-color: var(--saas-border-hover);
-  box-shadow: var(--shadow-sm);
+  background: var(--vy-surface-card-hover);
+  border-color: var(--vy-border-hover);
+  box-shadow: var(--vy-shadow-sm);
 }
 .voyant-btn:active {
   transform: scale(0.98);
 }
+.voyant-btn:disabled,
+.voyant-btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
 
 .voyant-btn-primary {
-  background: var(--saas-brand);
-  border-color: var(--saas-brand);
-  color: white;
+  background: var(--vy-brand);
+  border-color: var(--vy-brand);
+  color: var(--vy-text-on-brand);
 }
 .voyant-btn-primary:hover {
-  background: var(--saas-brand-hover);
-  border-color: var(--saas-brand-hover);
-  box-shadow: var(--shadow-brand);
+  background: var(--vy-brand-hover);
+  border-color: var(--vy-brand-hover);
+  box-shadow: var(--vy-shadow-brand);
 }
 
 .voyant-btn-ghost {
@@ -175,42 +200,59 @@ body {
   border-color: transparent;
 }
 .voyant-btn-ghost:hover {
-  background: var(--saas-brand-light);
+  background: var(--vy-brand-wash);
   border-color: transparent;
 }
 
-.voyant-input {
+.voyant-input,
+.voyant-select {
   padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--saas-border);
-  background: var(--saas-bg-input);
-  color: var(--saas-text-primary);
+  border-radius: var(--vy-radius-md);
+  border: 1px solid var(--vy-border);
+  background: var(--vy-surface-input);
+  color: var(--vy-text-primary);
   font-size: 13px;
   font-family: inherit;
   outline: none;
   transition: all var(--anim-fast) var(--ease);
   width: 100%;
 }
-.voyant-input:focus {
-  border-color: var(--saas-brand);
-  box-shadow: 0 0 0 3px var(--saas-brand-light);
+.voyant-input:focus,
+.voyant-select:focus {
+  border-color: var(--vy-brand);
+  box-shadow: 0 0 0 3px var(--vy-brand-wash);
 }
-.voyant-input::placeholder { color: var(--saas-text-muted); }
+.voyant-input::placeholder { color: var(--vy-text-muted); }
+.voyant-select { width: auto; }
 
 .voyant-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  border-radius: var(--radius-full);
+  border-radius: var(--vy-radius-full);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
-.voyant-badge-success { background: var(--saas-success-bg); color: var(--saas-success); }
-.voyant-badge-warning { background: var(--saas-warning-bg); color: var(--saas-warning); }
-.voyant-badge-danger { background: var(--saas-danger-bg); color: var(--saas-danger); }
-.voyant-badge-info { background: var(--saas-info-bg); color: var(--saas-info); }
+.voyant-badge-success { background: var(--vy-success-bg); color: var(--vy-success); }
+.voyant-badge-warning { background: var(--vy-warning-bg); color: var(--vy-warning); }
+.voyant-badge-danger { background: var(--vy-danger-bg); color: var(--vy-danger); }
+.voyant-badge-info { background: var(--vy-info-bg); color: var(--vy-info); }
+
+.voyant-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--vy-radius-full);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--vy-surface-card-hover);
+  color: var(--vy-text-secondary);
+}
+.voyant-chip-warning { background: var(--vy-warning-bg); color: var(--vy-warning); }
+.voyant-chip-danger { background: var(--vy-danger-bg); color: var(--vy-danger); }
 
 .voyant-status-dot {
   width: 8px;
@@ -219,37 +261,82 @@ body {
   display: inline-block;
   flex-shrink: 0;
 }
-.voyant-status-dot.success { background: var(--saas-success); box-shadow: 0 0 0 3px var(--saas-success-bg); }
-.voyant-status-dot.warning { background: var(--saas-warning); box-shadow: 0 0 0 3px var(--saas-warning-bg); }
-.voyant-status-dot.danger { background: var(--saas-danger); box-shadow: 0 0 0 3px var(--saas-danger-bg); }
+.voyant-status-dot.success { background: var(--vy-success); box-shadow: 0 0 0 3px var(--vy-success-bg); }
+.voyant-status-dot.warning { background: var(--vy-warning); box-shadow: 0 0 0 3px var(--vy-warning-bg); }
+.voyant-status-dot.danger { background: var(--vy-danger); box-shadow: 0 0 0 3px var(--vy-danger-bg); }
+
+/* Mono ids + text */
+.voyant-mono {
+  font-family: var(--vy-typography-family-mono);
+  font-size: 12px;
+  line-height: var(--vy-typography-lineheight-code);
+}
+
+.voyant-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.voyant-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Id chips (SR-05 · §4 ids): middle-truncated mono + copy + full value in title */
+.voyant-id-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  max-width: 100%;
+  min-width: 0;
+}
+.voyant-id-chip code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.voyant-id-copy {
+  padding: 0 var(--sp-2);
+  font-size: 11px;
+}
+.voyant-id-copy-failed { color: var(--vy-danger); }
 
 /* Tab group */
 .voyant-tabs {
   display: flex;
   gap: 2px;
-  background: var(--saas-bg-card);
-  border: 1px solid var(--saas-border);
-  border-radius: var(--radius-lg);
+  background: var(--vy-surface-card);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius-lg);
   padding: 3px;
   width: fit-content;
 }
 .voyant-tab {
   padding: var(--sp-2) var(--sp-4);
-  border-radius: var(--radius-md);
+  border-radius: var(--vy-radius-md);
   font-size: 13px;
   font-weight: 500;
-  color: var(--saas-text-secondary);
+  color: var(--vy-text-secondary);
   cursor: pointer;
   transition: all var(--anim-fast) var(--ease);
   border: none;
   background: transparent;
   font-family: inherit;
 }
-.voyant-tab:hover { color: var(--saas-text-primary); background: var(--saas-bg-hover); }
+.voyant-tab:hover { color: var(--vy-text-primary); background: var(--vy-surface-card-hover); }
 .voyant-tab.active {
-  background: var(--saas-brand);
-  color: white;
-  box-shadow: var(--shadow-sm);
+  background: var(--vy-brand);
+  color: var(--vy-text-on-brand);
+  box-shadow: var(--vy-shadow-sm);
 }
 
 /* Animations */
@@ -266,6 +353,245 @@ body {
 .animate-spin { animation: spin 1s linear infinite; }
 
 /* ==========================================
+   GOVERNANCE STRIP (Region F) + FAIL-CLOSED PLANE
+   ========================================== */
+
+/* Governance strip (Region F) — fixed below the shell topbar (52px), never
+   overlapping it; collapsible width on small screens. The pill is a floating
+   HUD: it must never swallow clicks meant for the screen beneath it, so the
+   container passes pointer events through and only the actual controls
+   (tenant chip, theme/language toggles) take them. */
+.voyant-governance-strip {
+  position: fixed;
+  top: 60px;
+  right: var(--sp-2);
+  z-index: var(--vy-zindex-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--vy-surface-elevated);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius-full);
+  box-shadow: var(--vy-shadow-sm);
+  pointer-events: none;
+}
+.voyant-governance-strip .voyant-governance-controls {
+  pointer-events: auto;
+}
+.voyant-governance-strip .voyant-banner {
+  position: static;
+}
+
+/* The ONE fail-closed banner (O-44) — mounted below the shell topbar
+   (shell-chrome.css reserves body padding-top: 52px; never overlap it). */
+.voyant-failclosed-layer {
+  position: fixed;
+  top: 52px;
+  left: 0;
+  right: 0;
+  z-index: var(--vy-zindex-toast);
+}
+
+/* Fail-closed band reservation: while the band is active the component
+   publishes its measured height as `--vy-failclosed-band-h` on the body
+   (see components/failclosed/voyant-failclosed-banner.ts). The sidebar rail
+   and the governance pill drop below the band so the surfaces never overlap
+   and z never arbitrates. Scoped under the band attribute: with no band the
+   layout is unchanged (`top-0` rail, `top: 60px` pill). */
+body[data-failclosed-band="active"] saas-sidebar aside {
+  top: calc(52px + var(--vy-failclosed-band-h, 0px));
+}
+
+body[data-failclosed-band="active"] .voyant-governance-strip {
+  top: calc(60px + var(--vy-failclosed-band-h, 0px));
+}
+.voyant-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--vy-border);
+  font-family: var(--vy-typography-family-body);
+}
+.voyant-banner-degraded,
+.voyant-banner-denied {
+  background: var(--vy-danger-bg);
+  color: var(--vy-danger);
+  border-bottom-color: var(--vy-danger);
+}
+.voyant-banner-offline {
+  background: var(--vy-warning-bg);
+  color: var(--vy-warning);
+  border-bottom-color: var(--vy-warning);
+}
+.voyant-banner-glyph {
+  font-size: 18px;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+.voyant-banner-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.voyant-banner-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+.voyant-banner-detail {
+  font-size: 12px;
+  opacity: 0.9;
+}
+.voyant-banner-queue {
+  margin-top: var(--sp-1);
+}
+.voyant-banner-queue-list {
+  list-style: none;
+  padding: var(--sp-1) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.voyant-banner-queue-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.voyant-banner-queue-time {
+  opacity: 0.8;
+}
+
+/* Fail-closed write lockdown (AC-00-003) */
+.voyant-failclosed [data-voyant-unverified] {
+  outline: var(--vy-border-width-default) dashed var(--vy-warning);
+  outline-offset: -1px;
+  position: relative;
+}
+
+/* Hard-denial card (AC-00-002) — content-region replacement, not a viewport
+   scrim: mounted ABSOLUTE inside the view's `main` with pointer-events none
+   (the card alone captures), per components/auth/voyant-denial-card.ts.
+   Defaults state that reality; the mount's inline overrides are redundant
+   but kept there as fail-safety. Never a data substitute (AC-13-002 / AC-13-005
+   same surface). */
+.voyant-denial-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--vy-zindex-modal);
+  overflow: auto;
+  background: var(--vy-surface-page);
+  padding: var(--sp-6);
+}
+.voyant-denial {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--sp-6);
+  background: var(--vy-surface-card);
+  border: 1px solid var(--vy-danger);
+  border-left-width: 4px;
+  border-radius: var(--vy-radius-lg);
+  box-shadow: var(--vy-shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.voyant-denial-title {
+  font-size: var(--vy-typography-size-h3);
+  color: var(--vy-danger);
+}
+.voyant-denial-what {
+  font-size: 13px;
+  color: var(--vy-text-primary);
+}
+.voyant-denial-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  font-size: 12px;
+}
+.voyant-denial-meta dt {
+  color: var(--vy-text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.voyant-denial-meta dd {
+  color: var(--vy-text-secondary);
+  overflow-wrap: anywhere;
+}
+.voyant-denial-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--vy-text-muted);
+  margin-bottom: var(--sp-1);
+}
+.voyant-denial-verbatim {
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--vy-danger-bg);
+  color: var(--vy-danger);
+  border-radius: var(--vy-radius-md);
+  overflow-wrap: anywhere;
+}
+.voyant-denial-next ul {
+  padding-left: var(--sp-5);
+  font-size: 13px;
+  color: var(--vy-text-secondary);
+}
+.voyant-denial-actions {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+/* Tenant-binding chip (F-13-13) */
+.voyant-tenant-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.voyant-tenant-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.voyant-tenant-dot[data-binding="bound"] { background: var(--vy-success); }
+.voyant-tenant-dot[data-binding="mismatch"] { background: var(--vy-danger); }
+.voyant-tenant-dot[data-binding="anonymous"] { background: var(--vy-text-muted); }
+.voyant-tenant-chip[data-binding="mismatch"] .voyant-tenant-chip-toggle {
+  color: var(--vy-danger);
+  border-color: var(--vy-danger);
+}
+.voyant-tenant-chip-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  background: var(--vy-surface-card);
+  border: 1px solid var(--vy-border);
+  border-radius: var(--vy-radius-md);
+  box-shadow: var(--vy-shadow-md);
+  position: absolute;
+  top: calc(100% + var(--sp-1));
+  right: 0;
+  z-index: var(--vy-zindex-dropdown);
+  min-width: var(--vy-layout-card-min-width);
+}
+.voyant-tenant-chip { position: relative; }
+
+.voyant-theme-toggle-label {
+  font-size: 12px;
+}
+
+/* ==========================================
    RESPONSIVE BREAKPOINTS
    ========================================== */
 
@@ -277,6 +603,8 @@ body {
     .voyant-grid-4 { grid-template-columns: repeat(2, 1fr) !important; }
     .voyant-grid-3 { grid-template-columns: repeat(2, 1fr) !important; }
     .voyant-grid-2 { grid-template-columns: 1fr !important; }
+    .voyant-denial-layer { padding: var(--sp-3); }
+    .voyant-governance-strip { flex-wrap: wrap; max-width: calc(100vw - var(--sp-4)); }
 }
 
 /* Mobile: < 768px */
@@ -290,6 +618,8 @@ body {
     .voyant-table { overflow-x: auto; }
     .voyant-card { padding: 16px !important; }
     h1 { font-size: 22px !important; }
+    .voyant-banner { flex-wrap: wrap; }
+    .voyant-denial { padding: var(--sp-4); }
 }
 
 /* Large desktop: ≥ 1280px */
@@ -303,7 +633,7 @@ body {
    ========================================== */
 
 :focus-visible {
-    outline: 2px solid var(--saas-brand);
+    outline: var(--vy-border-width-focus-ring) solid var(--vy-border-focus);
     outline-offset: 2px;
     border-radius: 4px;
 }
@@ -313,6 +643,6 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible {
-    outline: 2px solid var(--saas-brand);
+    outline: var(--vy-border-width-focus-ring) solid var(--vy-border-focus);
     outline-offset: 2px;
 }

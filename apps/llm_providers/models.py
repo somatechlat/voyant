@@ -1,8 +1,10 @@
 """
 LLM Provider Management — Django ORM Models.
 
-Allows admins to configure any OpenAI-compatible LLM provider
-through the admin UI. Pre-seeded with common providers.
+Operators configure any industry-standard ``/chat/completions``
+wire-protocol LLM provider through screen 18's ONE write surface (O-18). A
+fresh install has an EMPTY registry: providers and models are operator config
+data, never seeded product content (D-02 · never-seed-a-default law).
 """
 
 from __future__ import annotations
@@ -13,7 +15,7 @@ from django.db import models
 
 
 class LLMProvider(models.Model):
-    """An LLM provider configuration (Groq, OpenAI, Anthropic, MiMo, etc.)."""
+    """An operator-configured LLM provider (registry row — never seeded)."""
 
     STATUS_ACTIVE = "active"
     STATUS_INACTIVE = "inactive"
@@ -26,12 +28,12 @@ class LLMProvider(models.Model):
     name = models.CharField(
         max_length=100,
         unique=True,
-        help_text="Provider name (e.g. 'Groq', 'MiMo')",
+        help_text="Provider name as configured by the operator",
     )
     slug = models.SlugField(
         max_length=100,
         unique=True,
-        help_text="URL-safe identifier (e.g. 'groq', 'mimo')",
+        help_text="URL-safe provider identifier as configured by the operator",
     )
     description = models.TextField(blank=True, default="")
     status = models.CharField(
@@ -43,7 +45,8 @@ class LLMProvider(models.Model):
 
     # Connection
     api_base_url = models.CharField(
-        max_length=500, help_text="OpenAI-compatible API base URL"
+        max_length=500,
+        help_text="Industry-standard `/chat/completions` wire-protocol API base URL",
     )
 
     # Capabilities
@@ -60,14 +63,10 @@ class LLMProvider(models.Model):
         blank=True,
         help_text='Extra headers: {"X-Custom": "value"}',
     )
-    rate_limit_rpm = models.IntegerField(
-        default=0, help_text="Requests per minute (0 = unlimited)"
-    )
+    rate_limit_rpm = models.IntegerField(default=0, help_text="Requests per minute (0 = unlimited)")
     timeout_seconds = models.IntegerField(default=30)
 
-    is_system = models.BooleanField(
-        default=False, help_text="System providers cannot be deleted"
-    )
+    is_system = models.BooleanField(default=False, help_text="System providers cannot be deleted")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -91,15 +90,11 @@ class LLMModel(models.Model):
     ]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    provider = models.ForeignKey(
-        LLMProvider, on_delete=models.CASCADE, related_name="models"
-    )
+    provider = models.ForeignKey(LLMProvider, on_delete=models.CASCADE, related_name="models")
     name = models.CharField(
-        max_length=200, help_text="Model ID (e.g. 'openai/gpt-oss-120b')"
+        max_length=200, help_text="Governed model id as configured by the operator"
     )
-    display_name = models.CharField(
-        max_length=200, blank=True, help_text="Human-readable name"
-    )
+    display_name = models.CharField(max_length=200, blank=True, help_text="Human-readable name")
     description = models.TextField(blank=True, default="")
     status = models.CharField(
         max_length=20,
@@ -110,9 +105,7 @@ class LLMModel(models.Model):
 
     # Capabilities
     context_window = models.IntegerField(default=4096, help_text="Max context tokens")
-    max_output_tokens = models.IntegerField(
-        default=4096, help_text="Max completion tokens"
-    )
+    max_output_tokens = models.IntegerField(default=4096, help_text="Max completion tokens")
     supports_vision = models.BooleanField(default=False)
     supports_function_calling = models.BooleanField(default=False)
     supports_json_mode = models.BooleanField(default=False)
@@ -122,17 +115,11 @@ class LLMModel(models.Model):
     )
 
     # Pricing (per 1M tokens)
-    input_price = models.FloatField(
-        default=0.0, help_text="Price per 1M input tokens ($)"
-    )
-    output_price = models.FloatField(
-        default=0.0, help_text="Price per 1M output tokens ($)"
-    )
+    input_price = models.FloatField(default=0.0, help_text="Price per 1M input tokens ($)")
+    output_price = models.FloatField(default=0.0, help_text="Price per 1M output tokens ($)")
 
     # Usage
-    is_default = models.BooleanField(
-        default=False, help_text="Default model for this provider"
-    )
+    is_default = models.BooleanField(default=False, help_text="Default model for this provider")
     use_count = models.PositiveIntegerField(default=0)
     avg_latency_ms = models.FloatField(default=0.0)
 
@@ -174,3 +161,39 @@ class ActiveLLMConfig(models.Model):
 
     def __str__(self) -> str:
         return f"{self.purpose}: {self.provider}/{self.model}"
+
+
+class AmbiguousDefaultModelError(Exception):
+    """Two or more default models exist for one provider.
+
+    Deterministic truth law: resolution must NEVER pick arbitrarily between two
+    defaults. The write surface keeps one default per provider (transactional
+    clear, last explicit write wins); rows that predate that enforcement can
+    still hold two, so every resolution path refuses honestly with this error
+    naming the ambiguity — never a silent ``.first()``, never a fabricated pick.
+    """
+
+
+def resolve_default_model(provider: LLMProvider) -> LLMModel | None:
+    """The provider's single usable default model, or ``None`` when there is none.
+
+    * Zero ``is_default`` rows (or a single INACTIVE one) is an honest absence:
+      ``None`` — no placeholder model name is ever fabricated.
+    * Exactly one active ``is_default`` row: that row.
+    * TWO OR MORE ``is_default`` rows (any status): raises
+      :class:`AmbiguousDefaultModelError` naming the provider and the
+      conflicting model ids — resolution refuses rather than picks arbitrarily.
+    """
+    defaults = list(provider.models.filter(is_default=True).order_by("created_at", "id"))  # type: ignore[attr-defined]
+    if len(defaults) > 1:
+        names = ", ".join(repr(model.name) for model in defaults)
+        raise AmbiguousDefaultModelError(
+            f"provider {provider.slug!r} has {len(defaults)} default models "
+            f"({names}) — is_default must be unique per provider; refusing to "
+            f"pick arbitrarily (deterministic truth law). Fix the rows through "
+            f"screen 18's write surface (set one default to move it)."
+        )
+    if not defaults:
+        return None
+    model = defaults[0]
+    return model if model.status == model.STATUS_ACTIVE else None

@@ -152,7 +152,7 @@ def tool_scrape_parse_pdf(pdf_url: str, extract_tables: bool = False):
 @mcp_app.tool(name="scrape.transcribe")
 def tool_scrape_transcribe(media_urls, language: str = "es"):
     """
-    Transcribe audio/video files to text using OpenAI Whisper.
+    Transcribe audio/video files to text via the scraper speech-to-text pipeline.
 
     Args:
         media_urls: List of media file URLs.

@@ -17,19 +17,20 @@ from tests.versioning.db_support import ORDER_TOTALS_SPEC, VersioningTestCase
 
 
 class ApiTestCase(VersioningTestCase):
-    """Restores the router binding ninja's TestClient poisons (see lineage)."""
+    """TestClient-isolated API case.
+
+    Router-template hygiene across tests (django-ninja 1.6.x binds per mount
+    with cloned operations; the shared ``_frozen`` flag is snapshotted and
+    restored by the autouse fixture in ``tests/versioning/conftest.py``) is
+    owned by that fixture — do not snapshot router state here again.
+    """
 
     def setUp(self) -> None:
         super().setUp()
-        self._prior_router_api = versioning_router.api
         self.client = TestClient(versioning_router)
         self.other_tenant = f"t-other-{uuid.uuid4().hex[:8]}"
         self.h = {"X-Tenant-ID": self.tenant}
         self.other_h = {"X-Tenant-ID": self.other_tenant}
-
-    def tearDown(self) -> None:
-        versioning_router.api = self._prior_router_api
-        super().tearDown()
 
 
 class DatasetApiTests(ApiTestCase):

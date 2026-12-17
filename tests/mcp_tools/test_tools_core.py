@@ -8,10 +8,10 @@ so we focus on the pure-logic helpers and schema validation.
 
 import inspect
 
-from apps.core.config import get_settings
+import pytest
 
 # =========================================================================
-# _tenant helper
+# _tenant helper — fail-closed tenant law (no shared default namespace)
 # =========================================================================
 
 
@@ -22,25 +22,43 @@ class TestTenantHelper:
         result = _tenant("custom-tenant")
         assert result == "custom-tenant"
 
-    def test_returns_default_when_none(self):
-        from apps.mcp.tools_core import _tenant
-
-        settings = get_settings()
-        result = _tenant(None)
-        assert result == settings.default_tenant_id
-
-    def test_returns_default_when_empty(self):
-        from apps.mcp.tools_core import _tenant
-
-        settings = get_settings()
-        result = _tenant("")
-        assert result == settings.default_tenant_id
-
     def test_returns_provided_when_nonempty(self):
         from apps.mcp.tools_core import _tenant
 
         result = _tenant("explicit-id")
         assert result == "explicit-id"
+
+    def test_refuses_missing_tenant(self):
+        """A missing tenant is refused — never silently defaulted (the
+        fresh-tenant fail-closed law: data planes 400, this resolver raises)."""
+        from apps.mcp.tools_core import TenantRequiredError, _tenant
+
+        with pytest.raises(TenantRequiredError) as exc_info:
+            _tenant(None)
+        message = str(exc_info.value)
+        assert "X-Tenant-ID" in message
+        assert "tenant" in message
+
+    def test_refuses_blank_tenant(self):
+        from apps.mcp.tools_core import TenantRequiredError, _tenant
+
+        for blank in ("", "   ", "\t"):
+            with pytest.raises(TenantRequiredError):
+                _tenant(blank)
+
+    def test_no_silent_default_tenant_fallback(self):
+        """The banned fallback namespace is gone: a missing tenant never
+        resolves to settings.default_tenant_id."""
+        from apps.core.config import get_settings
+        from apps.mcp.tools_core import TenantRequiredError, _tenant
+
+        default_tenant = get_settings().default_tenant_id
+        with pytest.raises(TenantRequiredError):
+            resolved = _tenant(None)
+            raise AssertionError(
+                f"missing tenant silently resolved to {resolved!r} "
+                f"(default tenant is {default_tenant!r})"
+            )
 
 
 # =========================================================================

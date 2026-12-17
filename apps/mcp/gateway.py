@@ -1,6 +1,11 @@
 """Permission-gated MCP gateway: caller resolution, filtered discovery, gated
 invocation, audit and lineage per call (master plan §3.6 / M3.b).
 
+Module split (house ≤650 rule; pure code move, behavior unchanged): the caller
+identity, attempt-audit and lineage-emission primitives live in the sibling
+:mod:`apps.mcp.gateway_identity` and are re-exported here — every public name
+below resolves from this module exactly as before.
+
 One policy, three gates (§3.5): every permission decision in this module is an
 ``apps.governance.enforcement.EnforcementGate`` decision (the AEGIS deny-
 overrides gate) — the gateway only models the request (``execute`` on
@@ -50,7 +55,6 @@ lineage event (the tool never ran); a failed handler emits the edge marked
 from __future__ import annotations
 
 import logging
-import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -60,25 +64,32 @@ from asgiref.sync import async_to_sync
 from ninja import Router, Schema
 from ninja.errors import HttpError
 
-from apps.core.models import AuditLog
-from apps.core.security.auth import User, require_permission
+from apps.core.security.auth import require_permission
 from apps.governance.enforcement import (
-    CLASSIFICATION_RANKS,
     AccessDecision,
     DjangoAuditSink,
     EnforcementGate,
     PolicyStoreError,
-    Viewer,
 )
-from apps.lineage.emitter import emit_edge
-from apps.lineage.urns import NodeSpec
 from apps.mcp.discovery import (
-    TOOL_RESOURCE_TYPE,
     ToolRegistry,
     filter_permitted,
     serialize_tools,
     tool_access_request,
     tool_required_permission,
+)
+from apps.mcp.gateway_identity import (
+    IDENTITY_AUDIT_ACTION,
+    INVOKE_AUDIT_ACTION,
+    POLICY_GAP_AUDIT_ACTION,
+    Caller,
+    CallerResolutionError,
+    UnknownToolError,
+    _emit_invocation_lineage,
+    _record_attempt,
+    _record_policy_gap,
+    audit_unresolved_identity,
+    resolve_caller,
 )
 
 __all__ = [
@@ -97,236 +108,6 @@ __all__ = [
 ]
 
 logger = logging.getLogger(__name__)
-
-INVOKE_AUDIT_ACTION = "mcp.tool.invoke"
-POLICY_GAP_AUDIT_ACTION = "mcp.tool.policy_unresolvable"
-IDENTITY_AUDIT_ACTION = "mcp.gateway.identity_unresolved"
-
-#: Lineage node identifiers must be path-safe (``apps.lineage.urns``); the exact
-#: identity is preserved on the node (``name`` / metadata) — only the URN token
-#: is transliterated.
-_URN_UNSAFE_RE = re.compile(r"[^A-Za-z0-9._:-]")
-_URN_MAX_IDENTIFIER = 400
-
-
-class CallerResolutionError(PermissionError):
-    """The caller's identity could not be resolved — denied, never anonymous."""
-
-
-class UnknownToolError(LookupError):
-    """The requested tool is not registered in the MCP catalog."""
-
-
-# ---------------------------------------------------------------------------
-# Caller identity
-# ---------------------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class Caller:
-    """An explicit, auditable caller identity for one gateway surface.
-
-    ``permissions`` use the AEGIS/auth vocabulary (``execute:tool:<name>``,
-    wildcard ``*``); ``markings`` are the CBAC classification levels the caller
-    holds, ranked for ABAC conditions via the gate's ``CLASSIFICATION_RANKS``.
-    Empty subject or tenant is rejected: an unauditable identity must not exist.
-    """
-
-    tenant_id: str
-    subject: str
-    roles: tuple[str, ...] = ()
-    permissions: tuple[str, ...] = ()
-    markings: tuple[str, ...] = ()
-    session_id: str = ""
-
-    def __post_init__(self) -> None:
-        if not self.subject:
-            raise ValueError("Caller subject is required: an empty identity cannot be audited.")
-        if not self.tenant_id:
-            raise ValueError("Caller tenant_id is required: gateway calls must be tenant-scoped.")
-        if not isinstance(self.markings, tuple):
-            object.__setattr__(self, "markings", tuple(self.markings))
-        if not isinstance(self.roles, tuple):
-            object.__setattr__(self, "roles", tuple(self.roles))
-        if not isinstance(self.permissions, tuple):
-            object.__setattr__(self, "permissions", tuple(self.permissions))
-
-    @property
-    def session_key(self) -> str:
-        """Lineage session identity: explicit session id, else the subject."""
-        return self.session_id or self.subject
-
-    @property
-    def clearance_level(self) -> int:
-        """Highest lattice rank of the held markings (``-1`` when none/unknown).
-
-        Uses the gate's ``CLASSIFICATION_RANKS``; unknown markings never rank up
-        (fail-closed, mirroring the CBAC clearance check)."""
-        return max((CLASSIFICATION_RANKS.get(mark, -1) for mark in self.markings), default=-1)
-
-    def marking_context(self) -> dict[str, Any]:
-        """Audit payload: what the caller's marks/roles were at decision time."""
-        return {
-            "markings": list(self.markings),
-            "clearance_level": self.clearance_level,
-            "roles": list(self.roles),
-        }
-
-    def to_viewer(self) -> Viewer:
-        """Map to the AEGIS ``Viewer`` (subject/action/resource gate input)."""
-        return Viewer(
-            user_id=self.subject,
-            roles=self.roles,
-            permissions=self.permissions,
-            clearances=self.markings,
-            attributes={
-                "tenant_id": self.tenant_id,
-                "markings": list(self.markings),
-                "session_id": self.session_id,
-                "clearance_level": self.clearance_level,
-            },
-        )
-
-
-def resolve_caller(request: Any, auth: Any, *, markings: tuple[str, ...] = (), session_id: str = "") -> Caller:
-    """Build the :class:`Caller` from the request/auth context (fail-closed).
-
-    ``auth`` is the identity the Ninja auth layer resolved (``request.auth`` —
-    the ``apps.core.security.auth.User`` shape); ``request`` supplies the
-    ``X-Tenant-ID`` header convention.  Cross-tenant identities (authenticated
-    tenant disagreeing with the stated tenant) are refused.
-    """
-    if not isinstance(auth, User):
-        raise CallerResolutionError(
-            "no authenticated identity: the MCP gateway never resolves an anonymous caller"
-        )
-    headers = getattr(request, "headers", None)
-    tenant_id = (headers.get("X-Tenant-ID") or "").strip() if headers is not None else ""
-    if not tenant_id:
-        raise CallerResolutionError("X-Tenant-ID header is required to scope every MCP gateway call")
-    if auth.tenant_id and auth.tenant_id != tenant_id:
-        raise CallerResolutionError(
-            f"cross-tenant identity: authenticated tenant {auth.tenant_id!r} does not match "
-            f"X-Tenant-ID {tenant_id!r}"
-        )
-    if not auth.user_id:
-        raise CallerResolutionError("authenticated identity has no subject claim")
-    return Caller(
-        tenant_id=tenant_id,
-        subject=auth.user_id,
-        roles=tuple(auth.roles),
-        permissions=tuple(auth.permissions),
-        markings=tuple(markings),
-        session_id=session_id,
-    )
-
-
-# ---------------------------------------------------------------------------
-# Audit trail (the apps.governance.enforcement_audit DjangoAuditSink pattern)
-# ---------------------------------------------------------------------------
-
-
-def _record_attempt(
-    caller: Caller,
-    *,
-    tool_name: str,
-    action: str,
-    status: str,
-    outcome: str,
-    required_permission: str,
-    reasons: tuple[str, ...],
-    policy_refs: tuple[str, ...] = (),
-    decision: AccessDecision | None = None,
-    error: dict[str, str] | None = None,
-) -> AuditLog:
-    """Write one immutable, tenant-scoped attempt record and return the row."""
-    details: dict[str, Any] = {
-        "tool": tool_name,
-        "status": status,
-        "required_permission": required_permission,
-        "reasons": list(reasons),
-        "policy_refs": list(policy_refs),
-        "marking_context": caller.marking_context(),
-        "session": caller.session_key,
-    }
-    if decision is not None and decision.audit is not None:
-        details["decision"] = decision.audit.to_dict()
-    if error is not None:
-        details["error"] = error
-    return AuditLog.objects.create(
-        actor=caller.subject,
-        action=action,
-        resource_type=TOOL_RESOURCE_TYPE,
-        resource_id=tool_name,
-        outcome=outcome,
-        details=details,
-        tenant_id=caller.tenant_id,
-    )
-
-
-def _record_policy_gap(caller: Caller, tool_name: str, reason: str) -> AuditLog:
-    """Audit the distinct 'policy state unresolvable' case (fail-closed deny)."""
-    return _record_attempt(
-        caller,
-        tool_name=tool_name,
-        action=POLICY_GAP_AUDIT_ACTION,
-        status="denied",
-        outcome="denied",
-        required_permission=tool_required_permission(tool_name),
-        reasons=(reason,),
-    )
-
-
-def audit_unresolved_identity(reason: str) -> AuditLog:
-    """Audit a caller identity that could not be resolved (denied attempts)."""
-    return AuditLog.objects.create(
-        actor="unresolved",
-        action=IDENTITY_AUDIT_ACTION,
-        resource_type="identity",
-        resource_id="mcp_gateway",
-        outcome="denied",
-        details={"reason": reason, "surface": "mcp_gateway"},
-        tenant_id="unknown",
-    )
-
-
-# ---------------------------------------------------------------------------
-# Lineage (apps.lineage.emitter — computed lineage, one event per call)
-# ---------------------------------------------------------------------------
-
-
-def _urn_identifier(value: str) -> str:
-    ident = _URN_UNSAFE_RE.sub("_", value)[:_URN_MAX_IDENTIFIER]
-    if not ident or not (ident[0].isalnum() or ident[0] == "_"):
-        ident = f"x{ident}"
-    return ident
-
-
-def _emit_invocation_lineage(caller: Caller, tool_name: str, outcome: str, call_id: str) -> None:
-    """Emit the one lineage edge for this call (``uses``: session uses the tool)."""
-    session_key = caller.session_key
-    emit_edge(
-        tenant_id=caller.tenant_id,
-        source=NodeSpec(
-            urn=f"action:mcp-tool.{_urn_identifier(tool_name)}",
-            name=tool_name,
-            description="MCP tool executed through the Voyant gateway",
-        ),
-        target=NodeSpec(
-            urn=f"app:mcp-session.{_urn_identifier(session_key)}",
-            name=session_key,
-            metadata={"actor": caller.subject, "surface": "mcp_gateway"},
-        ),
-        origin="apps.mcp.gateway.invoke_tool",
-        metadata={
-            "session": session_key,
-            "tool": tool_name,
-            "actor": caller.subject,
-            "outcome": outcome,
-            "call_id": call_id,
-        },
-    )
-
 
 # ---------------------------------------------------------------------------
 # Invocation results
@@ -348,6 +129,7 @@ class InvokeResult:
     policy_refs: tuple[str, ...] = ()
     error_type: str = ""
     error_message: str = ""
+    receipt_id: str = field(default="")
     audit_id: str = field(default="")
 
     @property
@@ -365,6 +147,7 @@ class InvokeResult:
             "policy_refs": list(self.policy_refs),
             "error_type": self.error_type,
             "error_message": self.error_message,
+            "receipt_id": self.receipt_id,
             "audit_id": self.audit_id,
         }
 
@@ -411,13 +194,17 @@ def _failed_invocation(
     )
 
 
-def invoke_tool(caller: Caller, tool_name: str, arguments: Mapping[str, Any] | None = None) -> InvokeResult:
-    """Execute *tool_name* for *caller* behind the AEGIS gate.
+def invoke_tool(
+    caller: Caller, tool_name: str, arguments: Mapping[str, Any] | None = None
+) -> InvokeResult:
+    """Execute *tool_name* for *caller* behind the AEGIS gate and the limits gate.
 
     Unknown tool → :class:`UnknownToolError` (clear error, audited).  Cross-tenant
     arguments → denied before execution.  Gate DENY → structured denial result +
     audit record, no execution.  Unresolvable policy (``PolicyStoreError``) →
-    denied, distinct audit.  Otherwise the handler runs with validated arguments
+    denied, distinct audit.  Spend/rate/guardrail limits exceeded (PLAN-M3-03)
+    → denied fail-closed with a denial receipt (``receipt_id``), zero result
+    leakage, no execution.  Otherwise the handler runs with validated arguments
     (``tenant_id`` bound to the caller's tenant), one lineage event is emitted and
     the attempt audited.
     """
@@ -507,6 +294,42 @@ def invoke_tool(caller: Caller, tool_name: str, arguments: Mapping[str, Any] | N
             required_permission=request.permission,
             reasons=decision.reasons,
             policy_refs=decision.policy_refs,
+            audit_id=str(audit.pk),
+        )
+
+    # PLAN-M3-03: the ONE limits gate (spend · rate · guardrail). Over-quota is
+    # fail-closed DENY with a denial receipt and zero result leakage — the tool
+    # never runs. Alarm-only paths (/alerting) never block anything.
+    from apps.agent_ops.limits_gate import evaluate_limits
+
+    limits = evaluate_limits(
+        caller.tenant_id,
+        agent_id=caller.subject,
+        tool_name=tool_name,
+        arguments=args,
+    )
+    if not limits.allowed:
+        reasons = (limits.reason,)
+        policy_refs = (f"agent_ops:{limits.code}",)
+        audit = _record_attempt(
+            caller,
+            tool_name=tool_name,
+            action=INVOKE_AUDIT_ACTION,
+            status="denied",
+            outcome="denied",
+            required_permission=request.permission,
+            reasons=reasons,
+            policy_refs=policy_refs,
+            decision=decision,
+        )
+        return InvokeResult(
+            tool=tool_name,
+            status="denied",
+            outcome="denied",
+            required_permission=request.permission,
+            reasons=reasons,
+            policy_refs=policy_refs,
+            receipt_id=limits.receipt_id,
             audit_id=str(audit.pk),
         )
 

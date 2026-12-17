@@ -29,5 +29,10 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noPropertyAccessFromIndexSignature": false
-  }
+  },
+
+  // Build output must never enter the program: `allowJs: true` + no exclude made
+  // `tsc` sweep minified dist bundles and die with a stack overflow. Verified
+  // 2026-12-16: error set with dist excluded is byte-identical to the HEAD baseline.
+  "exclude": ["dist", "node_modules"]
 }

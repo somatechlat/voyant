@@ -1,15 +1,21 @@
 # Ontology tests conftest
 """Shared fixtures for the ontology test package.
 
-ninja's ``TestClient(router)`` permanently binds a ``Router`` singleton to a
-throwaway bare ``NinjaAPI`` via ``set_api_instance()`` (no unbind, no guard).
-That poisons the whole pytest process: the central ``apps/core/api.py`` mounts
-the same router object later (on the first ``django.test.Client`` request that
-imports the URLconf) and ``Router.build_routers`` refuses an already-attached
-router with ``ConfigError`` — killing every subsequent URL-based test.
+Binding model of the installed django-ninja (1.6.x): every ``api.add_router``
+mount builds a ``BoundRouter`` that **clones** the template's operations and
+binds the clones to that API ("complete isolation between mounts"). A
+``ninja.testing.TestClient`` mount therefore cannot leak its throwaway API
+back-reference into the central ``apps/core/api.py`` mount.
 
-Snapshot/restore the binding around every test so ``portable_export_router``
-is pristine again once the test (or its TestClient) is done.
+The one piece of shared mutable state on the template router is its
+``_frozen`` flag: generating ``api.urls`` freezes the template
+(``mount.template._freeze()``) and a frozen router refuses later
+modifications. This fixture snapshots and restores that flag around every
+test so test order cannot leak freezes between tests.
+
+(An earlier revision snapshotted ``portable_export_router.api`` — an attribute
+of pre-1.6 django-ninja's ``set_api_instance()`` binding. That attribute no
+longer exists and the fixture itself errored every test in this package.)
 """
 
 from __future__ import annotations
@@ -21,6 +27,6 @@ from apps.ontology.odl.api_portable import portable_export_router
 
 @pytest.fixture(autouse=True)
 def _restore_portable_export_router_binding():
-    prior = portable_export_router.api
+    frozen_before = getattr(portable_export_router, "_frozen", False)
     yield
-    portable_export_router.api = prior
+    portable_export_router._frozen = frozen_before

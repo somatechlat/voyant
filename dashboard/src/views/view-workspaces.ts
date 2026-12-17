@@ -1,6 +1,7 @@
 import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { api } from '../lib/api';
+import { api, ApiError, reportUnavailable } from '../lib/api';
+import { t as vt, tWith as vtWith } from './view-workspaces-strings';
 import '../components/saas-sidebar';
 
 /* ── Types ─────────────────────────────────────────────────────────────────── */
@@ -68,10 +69,10 @@ const ASSET_TYPE_ICONS: Record<string, string> = {
 };
 
 const ROLE_COLORS: Record<string, string> = {
-    owner: 'bg-purple-50 text-purple-700 border-purple-200',
-    admin: 'bg-blue-50 text-blue-700 border-blue-200',
-    member: 'bg-green-50 text-green-700 border-green-200',
-    viewer: 'bg-gray-50 text-gray-500 border-gray-200',
+    owner: 'bg-viz-7/10 text-viz-7 border-viz-7/30',
+    admin: 'bg-viz-8/10 text-viz-8 border-viz-8/30',
+    member: 'bg-viz-11/10 text-viz-11 border-viz-11/30',
+    viewer: 'bg-surface text-ink-2 border-line',
 };
 
 /* ── Component ─────────────────────────────────────────────────────────────── */
@@ -120,7 +121,7 @@ export class ViewWorkspaces extends LitElement {
         this.loading = true;
         try {
             this.workspaces = await api.get<Workspace[]>('/workspaces?limit=100');
-        } catch { this.workspaces = []; }
+        } catch (err) { this.workspaces = []; if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /workspaces', err); }
         finally { this.loading = false; }
     }
 
@@ -136,10 +137,23 @@ export class ViewWorkspaces extends LitElement {
         const wsId = this.selectedWs.id;
         try {
             const [members, assets, comments, activity] = await Promise.all([
-                api.get<WorkspaceMember[]>(`/workspaces/${wsId}/members`).catch(() => []),
-                api.get<WorkspaceAsset[]>(`/workspaces/${wsId}/assets`).catch(() => []),
-                api.get<Comment[]>(`/workspaces/${wsId}/comments`).catch(() => []),
-                api.get<ActivityItem[]>(`/workspaces/${wsId}/activity`).catch(() => []),
+                api.get<WorkspaceMember[]>(`/workspaces/${wsId}/members`).catch((err: unknown) => {
+                    // AC-13-002/005: fetch failure → `unavailable`, never a silent empty list.
+                    if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /workspaces/:id/members', err);
+                    return [] as WorkspaceMember[];
+                }),
+                api.get<WorkspaceAsset[]>(`/workspaces/${wsId}/assets`).catch((err: unknown) => {
+                    if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /workspaces/:id/assets', err);
+                    return [] as WorkspaceAsset[];
+                }),
+                api.get<Comment[]>(`/workspaces/${wsId}/comments`).catch((err: unknown) => {
+                    if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /workspaces/:id/comments', err);
+                    return [] as Comment[];
+                }),
+                api.get<ActivityItem[]>(`/workspaces/${wsId}/activity`).catch((err: unknown) => {
+                    if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /workspaces/:id/activity', err);
+                    return [] as ActivityItem[];
+                }),
             ]);
             this.members = members;
             this.assets = assets;
@@ -163,20 +177,20 @@ export class ViewWorkspaces extends LitElement {
             this.createName = '';
             this.createDescription = '';
             this.createIsPublic = false;
-            this.showToast('Workspace created');
+            this.showToast(vt('ws.toast.created'));
             await this.loadWorkspaces();
-        } catch { this.showToast('Failed to create workspace'); }
+        } catch { this.showToast(vt('ws.toast.createFailed')); }
         finally { this.creating = false; }
     }
 
     async deleteWorkspace(wsId: string) {
-        if (!confirm('Delete this workspace? This cannot be undone.')) return;
+        if (!confirm(vt('ws.confirm.delete'))) return;
         try {
             await api.del(`/workspaces/${wsId}`);
             this.selectedWs = null;
-            this.showToast('Workspace deleted');
+            this.showToast(vt('ws.toast.deleted'));
             await this.loadWorkspaces();
-        } catch { this.showToast('Failed to delete workspace'); }
+        } catch { this.showToast(vt('ws.toast.deleteFailed')); }
     }
 
     async addMember() {
@@ -187,19 +201,19 @@ export class ViewWorkspaces extends LitElement {
                 role: this.newMemberRole,
             });
             this.newMemberId = '';
-            this.showToast('Member added');
+            this.showToast(vt('ws.toast.memberAdded'));
             await this.loadDetailData();
-        } catch { this.showToast('Failed to add member'); }
+        } catch { this.showToast(vt('ws.toast.memberAddFailed')); }
     }
 
     async removeMember(userId: string) {
         if (!this.selectedWs) return;
-        if (!confirm(`Remove ${userId} from this workspace?`)) return;
+        if (!confirm(vtWith('ws.confirm.removeMember', { userId }))) return;
         try {
             await api.del(`/workspaces/${this.selectedWs.id}/members/${userId}`);
-            this.showToast('Member removed');
+            this.showToast(vt('ws.toast.memberRemoved'));
             await this.loadDetailData();
-        } catch { this.showToast('Failed to remove member'); }
+        } catch { this.showToast(vt('ws.toast.memberRemoveFailed')); }
     }
 
     async postComment() {
@@ -210,7 +224,7 @@ export class ViewWorkspaces extends LitElement {
             });
             this.commentText = '';
             await this.loadDetailData();
-        } catch { this.showToast('Failed to post comment'); }
+        } catch { this.showToast(vt('ws.toast.commentFailed')); }
     }
 
     /* ── Helpers ───────────────────────────────────────────────────────────── */
@@ -223,12 +237,12 @@ export class ViewWorkspaces extends LitElement {
     private relativeTime(iso: string): string {
         const diff = Date.now() - new Date(iso).getTime();
         const mins = Math.floor(diff / 60000);
-        if (mins < 1) return 'just now';
-        if (mins < 60) return `${mins}m ago`;
+        if (mins < 1) return vt('ws.rel.now');
+        if (mins < 60) return vtWith('ws.rel.minutes', { n: mins });
         const hrs = Math.floor(mins / 60);
-        if (hrs < 24) return `${hrs}h ago`;
+        if (hrs < 24) return vtWith('ws.rel.hours', { n: hrs });
         const days = Math.floor(hrs / 24);
-        return `${days}d ago`;
+        return vtWith('ws.rel.days', { n: days });
     }
 
     private activityIcon(action: string) {
@@ -242,44 +256,44 @@ export class ViewWorkspaces extends LitElement {
     render() {
         return html`
         <saas-sidebar currentPath="/admin/workspaces"></saas-sidebar>
-        <main class="ml-60 min-h-screen bg-gray-50 p-8" role="main" aria-label="Workspace Management">
+        <main class="ml-60 min-h-screen bg-surface p-8" role="main" aria-label=${vt('ws.landmark')}>
             <!-- Header -->
             <div class="flex items-center justify-between mb-6">
                 <div>
-                    <h1 class="text-2xl font-black font-display tracking-tight">Workspaces</h1>
-                    <p class="text-sm text-gray-500 mt-1">Collaborate with your team on shared resources</p>
+                    <h1 class="text-2xl font-black font-display tracking-tight">${vt('ws.title')}</h1>
+                    <p class="text-sm text-ink-2 mt-1">${vt('ws.subtitle')}</p>
                 </div>
-                <button class="px-4 py-1.5 text-sm font-semibold bg-brand text-white rounded-lg hover:bg-black transition-colors"
-                    aria-label="Create new workspace" @click=${() => { this.showCreate = true; }}>
-                    + New Workspace
+                <button class="px-4 py-1.5 text-sm font-semibold bg-brand text-on-brand rounded-lg hover:bg-brand-hover transition-colors"
+                    aria-label=${vt('ws.create.aria')} @click=${() => { this.showCreate = true; }}>
+                    ${vt('ws.create.button')}
                 </button>
             </div>
 
-            ${this.loading ? html`<div class="text-center text-gray-500 py-16" role="status" aria-live="polite">Loading...</div>` : html`
+            ${this.loading ? html`<div class="text-center text-ink-2 py-16" role="status" aria-live="polite">${vt('ws.loading')}</div>` : html`
             <!-- Workspace Grid -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" aria-live="polite">
                 ${this.workspaces.length === 0 ? html`
-                <div class="col-span-3 text-center text-gray-500 py-12">No workspaces found. Create one to get started.</div>` : ''}
+                <div class="col-span-3 text-center text-ink-2 py-12">${vt('ws.empty')}</div>` : ''}
                 ${this.workspaces.map(ws => html`
-                <div class="bg-white rounded-xl border border-gray-100 p-5 hover:border-brand hover:shadow-md transition-all group cursor-pointer"
-                    role="article" tabindex="0" aria-label="Workspace: ${ws.name}"
+                <div class="bg-card rounded-xl border border-line p-5 hover:border-brand hover:shadow-md transition-all group cursor-pointer"
+                    role="article" tabindex="0" aria-label="${vtWith('ws.card.aria', { name: ws.name })}"
                     @click=${() => this.openDetail(ws)}
                     @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openDetail(ws); } }}>
                     <div class="flex items-start justify-between mb-3">
                         <div class="min-w-0 flex-1">
                             <h3 class="font-bold text-sm group-hover:text-brand transition-colors truncate">${ws.name}</h3>
-                            <p class="text-xs text-gray-500 truncate mt-0.5">${ws.description || 'No description'}</p>
+                            <p class="text-xs text-ink-2 truncate mt-0.5">${ws.description || vt('ws.noDescription')}</p>
                         </div>
-                        <span class="flex-shrink-0 ml-2 px-2 py-0.5 text-xs rounded border ${ws.is_public ? 'bg-green-50 text-green-700 border-green-200' : 'bg-gray-50 text-gray-500 border-gray-200'}">
-                            ${ws.is_public ? 'Public' : 'Private'}
+                        <span class="flex-shrink-0 ml-2 px-2 py-0.5 text-xs rounded border ${ws.is_public ? 'bg-success-bg text-success border-success/30' : 'bg-surface text-ink-2 border-line'}">
+                            ${ws.is_public ? vt('ws.public') : vt('ws.private')}
                         </span>
                     </div>
                     ${ws.tags.length > 0 ? html`
                     <div class="flex flex-wrap gap-1 mb-3">
-                        ${ws.tags.map(t => html`<span class="px-1.5 py-0.5 text-[10px] rounded bg-gray-100 text-gray-500">${t}</span>`)}
+                        ${ws.tags.map(t => html`<span class="px-1.5 py-0.5 text-[10px] rounded bg-surface text-ink-2">${t}</span>`)}
                     </div>` : ''}
-                    <div class="flex items-center gap-4 text-xs text-gray-500 pt-3 border-t border-gray-50">
-                        <span>Owner: ${ws.owner_id}</span>
+                    <div class="flex items-center gap-4 text-xs text-ink-2 pt-3 border-t border-line">
+                        <span>${vtWith('ws.card.owner', { owner: ws.owner_id })}</span>
                         <span>${this.relativeTime(ws.created_at)}</span>
                     </div>
                 </div>`)}
@@ -293,7 +307,7 @@ export class ViewWorkspaces extends LitElement {
 
             <!-- Toast -->
             ${this.toast ? html`
-            <div class="fixed bottom-6 right-6 px-4 py-3 rounded-xl shadow-lg text-sm font-semibold z-50 bg-green-600 text-white">
+            <div class="fixed bottom-6 right-6 px-4 py-3 rounded-xl shadow-lg text-sm font-semibold bg-success text-on-brand" style="z-index:var(--vy-zindex-toast)">
                 ${this.toast}
             </div>` : ''}
         </main>`;
@@ -303,44 +317,44 @@ export class ViewWorkspaces extends LitElement {
 
     private renderCreateModal() {
         return html`
-        <div class="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label="Create Workspace"
+        <div class="fixed inset-0 flex items-center justify-center" style="z-index:var(--vy-zindex-modal)" role="dialog" aria-modal="true" aria-label=${vt('ws.modal.aria')}
             @keydown=${(e: KeyboardEvent) => { if (e.key === 'Escape') this.showCreate = false; }}>
-            <div class="absolute inset-0 bg-black/30" @click=${() => { this.showCreate = false; }}></div>
-            <div class="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden" tabindex="-1">
-                <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                    <h2 class="text-lg font-bold">Create Workspace</h2>
-                    <button class="text-gray-500 hover:text-ink text-xl" aria-label="Close" @click=${() => { this.showCreate = false; }}>✕</button>
+            <div class="absolute inset-0 bg-ink-default/30" @click=${() => { this.showCreate = false; }}></div>
+            <div class="relative w-full max-w-lg bg-card rounded-2xl shadow-2xl overflow-hidden" tabindex="-1">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-line">
+                    <h2 class="text-lg font-bold">${vt('ws.modal.title')}</h2>
+                    <button class="text-ink-2 hover:text-ink text-xl" aria-label=${vt('ws.modal.close')} @click=${() => { this.showCreate = false; }}>✕</button>
                 </div>
                 <div class="p-6 space-y-4">
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Name *</label>
-                        <input type="text" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg"
-                            placeholder="My Workspace" .value=${this.createName}
+                        <label class="block text-xs font-medium text-ink-2 mb-1">${vt('ws.modal.name')}</label>
+                        <input type="text" class="w-full px-3 py-2 text-sm border border-line rounded-lg"
+                            placeholder=${vt('ws.modal.namePlaceholder')} .value=${this.createName}
                             @input=${(e: Event) => { this.createName = (e.target as HTMLInputElement).value; }} />
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Description</label>
-                        <textarea class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg h-20 resize-none"
-                            placeholder="What is this workspace for?"
+                        <label class="block text-xs font-medium text-ink-2 mb-1">${vt('ws.description')}</label>
+                        <textarea class="w-full px-3 py-2 text-sm border border-line rounded-lg h-20 resize-none"
+                            placeholder=${vt('ws.modal.descriptionPlaceholder')}
                             .value=${this.createDescription}
                             @input=${(e: Event) => { this.createDescription = (e.target as HTMLTextAreaElement).value; }}></textarea>
                     </div>
                     <div class="flex items-center gap-3">
-                        <label class="text-xs font-medium text-gray-500">Visibility:</label>
-                        <button class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${this.createIsPublic ? 'bg-brand' : 'bg-gray-200'}"
-                            role="switch" aria-checked=${this.createIsPublic} aria-label="Toggle public visibility"
+                        <label class="text-xs font-medium text-ink-2">${vt('ws.modal.visibility')}</label>
+                        <button class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${this.createIsPublic ? 'bg-brand' : 'bg-line'}"
+                            role="switch" aria-checked=${this.createIsPublic} aria-label=${vt('ws.modal.togglePublicAria')}
                             @click=${() => { this.createIsPublic = !this.createIsPublic; }}>
-                            <span class="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${this.createIsPublic ? 'translate-x-4.5' : 'translate-x-0.5'}"></span>
+                            <span class="inline-block h-3.5 w-3.5 transform rounded-full bg-card transition-transform ${this.createIsPublic ? 'translate-x-4.5' : 'translate-x-0.5'}"></span>
                         </button>
-                        <span class="text-xs text-gray-500">${this.createIsPublic ? 'Public — visible to all tenant users' : 'Private — invite only'}</span>
+                        <span class="text-xs text-ink-2">${this.createIsPublic ? vt('ws.modal.publicNote') : vt('ws.modal.privateNote')}</span>
                     </div>
                 </div>
-                <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100 bg-gray-50">
-                    <button class="px-4 py-2 text-sm border border-gray-200 rounded-lg bg-white hover:bg-gray-50"
-                        @click=${() => { this.showCreate = false; }}>Cancel</button>
-                    <button class="px-4 py-2 text-sm font-semibold bg-brand text-white rounded-lg hover:bg-black transition-colors ${this.creating || !this.createName.trim() ? 'opacity-50 pointer-events-none' : ''}"
+                <div class="flex justify-end gap-2 px-6 py-4 border-t border-line bg-surface">
+                    <button class="px-4 py-2 text-sm border border-line rounded-lg bg-card hover:bg-card-hover"
+                        @click=${() => { this.showCreate = false; }}>${vt('ws.cancel')}</button>
+                    <button class="px-4 py-2 text-sm font-semibold bg-brand text-on-brand rounded-lg hover:bg-brand-hover transition-colors ${this.creating || !this.createName.trim() ? 'opacity-50 pointer-events-none' : ''}"
                         @click=${() => this.createWorkspace()}>
-                        ${this.creating ? 'Creating...' : 'Create'}
+                        ${this.creating ? vt('ws.modal.creating') : vt('ws.modal.create')}
                     </button>
                 </div>
             </div>
@@ -352,34 +366,34 @@ export class ViewWorkspaces extends LitElement {
     private renderDetailPanel() {
         const ws = this.selectedWs!;
         return html`
-        <div class="fixed inset-0 z-40 flex justify-end" role="dialog" aria-modal="true" aria-label="Workspace: ${ws.name}">
-            <div class="absolute inset-0 bg-black/20" @click=${() => { this.selectedWs = null; }}></div>
-            <div class="relative w-full max-w-2xl bg-white shadow-2xl flex flex-col overflow-hidden">
+        <div class="fixed inset-0 flex justify-end" style="z-index:var(--vy-zindex-overlay)" role="dialog" aria-modal="true" aria-label="${vtWith('ws.detail.aria', { name: ws.name })}">
+            <div class="absolute inset-0 bg-ink-default/20" @click=${() => { this.selectedWs = null; }}></div>
+            <div class="relative w-full max-w-2xl bg-card shadow-2xl flex flex-col overflow-hidden">
                 <!-- Panel Header -->
-                <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-line">
                     <div>
                         <h2 class="text-lg font-bold">${ws.name}</h2>
-                        <p class="text-xs text-gray-500">${ws.is_public ? 'Public' : 'Private'} workspace · Owner: ${ws.owner_id}</p>
+                        <p class="text-xs text-ink-2">${vtWith(ws.is_public ? 'ws.detail.metaPublic' : 'ws.detail.metaPrivate', { owner: ws.owner_id })}</p>
                     </div>
                     <div class="flex gap-2">
-                        <button class="text-xs text-red-600 hover:underline" @click=${() => this.deleteWorkspace(ws.id)}>Delete</button>
-                        <button class="text-gray-500 hover:text-ink text-xl" aria-label="Close panel" @click=${() => { this.selectedWs = null; }}>✕</button>
+                        <button class="text-xs text-danger hover:underline" @click=${() => this.deleteWorkspace(ws.id)}>${vt('ws.detail.delete')}</button>
+                        <button class="text-ink-2 hover:text-ink text-xl" aria-label=${vt('ws.detail.closePanel')} @click=${() => { this.selectedWs = null; }}>✕</button>
                     </div>
                 </div>
 
                 <!-- Detail Tabs -->
-                <div class="flex gap-1 px-6 pt-3 border-b border-gray-100" role="tablist">
+                <div class="flex gap-1 px-6 pt-3 border-b border-line" role="tablist">
                     ${(['overview', 'members', 'assets', 'comments', 'activity'] as const).map(t => html`
-                    <button class="px-3 py-2 text-xs font-semibold rounded-t-md transition-colors ${this.detailTab === t ? 'bg-gray-50 text-brand border-b-2 border-brand' : 'text-gray-500 hover:text-ink'}"
+                    <button class="px-3 py-2 text-xs font-semibold rounded-t-md transition-colors ${this.detailTab === t ? 'bg-surface text-brand border-b-2 border-brand' : 'text-ink-2 hover:text-ink'}"
                         role="tab" aria-selected=${this.detailTab === t}
                         @click=${() => { this.detailTab = t; }}>
-                        ${t.charAt(0).toUpperCase() + t.slice(1)}
+                        ${vt('ws.tab.' + t)}
                     </button>`)}
                 </div>
 
                 <!-- Panel Content -->
                 <div class="flex-1 overflow-y-auto p-6">
-                    ${this.detailLoading ? html`<div class="text-center text-gray-500 py-8">Loading...</div>` : ''}
+                    ${this.detailLoading ? html`<div class="text-center text-ink-2 py-8">${vt('ws.loading')}</div>` : ''}
                     ${!this.detailLoading && this.detailTab === 'overview' ? this.renderOverviewTab(ws) : ''}
                     ${!this.detailLoading && this.detailTab === 'members' ? this.renderMembersTab() : ''}
                     ${!this.detailLoading && this.detailTab === 'assets' ? this.renderAssetsTab() : ''}
@@ -394,34 +408,34 @@ export class ViewWorkspaces extends LitElement {
         return html`
         <div class="space-y-4">
             <div>
-                <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Description</div>
-                <div class="text-sm text-gray-700">${ws.description || 'No description provided'}</div>
+                <div class="text-xs text-ink-2 uppercase tracking-wider mb-1">${vt('ws.description')}</div>
+                <div class="text-sm text-ink">${ws.description || vt('ws.detail.noDescription')}</div>
             </div>
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Owner</div>
+                    <div class="text-xs text-ink-2 uppercase tracking-wider mb-1">${vt('ws.owner')}</div>
                     <div class="text-sm font-mono">${ws.owner_id}</div>
                 </div>
                 <div>
-                    <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Visibility</div>
-                    <span class="px-2 py-0.5 text-xs rounded border ${ws.is_public ? 'bg-green-50 text-green-700 border-green-200' : 'bg-gray-50 text-gray-500 border-gray-200'}">
-                        ${ws.is_public ? 'Public' : 'Private'}
+                    <div class="text-xs text-ink-2 uppercase tracking-wider mb-1">${vt('ws.visibility')}</div>
+                    <span class="px-2 py-0.5 text-xs rounded border ${ws.is_public ? 'bg-success-bg text-success border-success/30' : 'bg-surface text-ink-2 border-line'}">
+                        ${ws.is_public ? vt('ws.public') : vt('ws.private')}
                     </span>
                 </div>
                 <div>
-                    <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Created</div>
+                    <div class="text-xs text-ink-2 uppercase tracking-wider mb-1">${vt('ws.created')}</div>
                     <div class="text-sm">${new Date(ws.created_at).toLocaleString()}</div>
                 </div>
                 <div>
-                    <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Last Updated</div>
+                    <div class="text-xs text-ink-2 uppercase tracking-wider mb-1">${vt('ws.lastUpdated')}</div>
                     <div class="text-sm">${new Date(ws.updated_at).toLocaleString()}</div>
                 </div>
             </div>
             ${ws.tags.length > 0 ? html`
             <div>
-                <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Tags</div>
+                <div class="text-xs text-ink-2 uppercase tracking-wider mb-1">${vt('ws.tags')}</div>
                 <div class="flex flex-wrap gap-1">
-                    ${ws.tags.map(t => html`<span class="px-2 py-0.5 text-xs rounded bg-gray-100 text-gray-600">${t}</span>`)}
+                    ${ws.tags.map(t => html`<span class="px-2 py-0.5 text-xs rounded bg-surface text-ink-2">${t}</span>`)}
                 </div>
             </div>` : ''}
         </div>`;
@@ -432,39 +446,39 @@ export class ViewWorkspaces extends LitElement {
         <div>
             <!-- Add Member Form -->
             <div class="flex gap-2 mb-4">
-                <input type="text" class="flex-1 px-3 py-1.5 text-sm border border-gray-200 rounded-lg"
-                    placeholder="User ID" .value=${this.newMemberId}
+                <input type="text" class="flex-1 px-3 py-1.5 text-sm border border-line rounded-lg"
+                    placeholder=${vt('ws.members.userPlaceholder')} .value=${this.newMemberId}
                     @input=${(e: Event) => { this.newMemberId = (e.target as HTMLInputElement).value; }} />
-                <select class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg bg-white"
+                <select class="px-3 py-1.5 text-sm border border-line rounded-lg bg-card"
                     .value=${this.newMemberRole}
                     @change=${(e: Event) => { this.newMemberRole = (e.target as HTMLSelectElement).value; }}>
-                    <option value="viewer">Viewer</option>
-                    <option value="member">Member</option>
-                    <option value="admin">Admin</option>
+                    <option value="viewer">${vt('ws.members.role.viewer')}</option>
+                    <option value="member">${vt('ws.members.role.member')}</option>
+                    <option value="admin">${vt('ws.members.role.admin')}</option>
                 </select>
-                <button class="px-3 py-1.5 text-sm font-semibold bg-brand text-white rounded-lg hover:bg-black transition-colors"
-                    @click=${() => this.addMember()}>Add</button>
+                <button class="px-3 py-1.5 text-sm font-semibold bg-brand text-on-brand rounded-lg hover:bg-brand-hover transition-colors"
+                    @click=${() => this.addMember()}>${vt('ws.members.add')}</button>
             </div>
 
             <!-- Member List -->
             <div class="space-y-2">
-                ${this.members.length === 0 ? html`<div class="text-center text-gray-500 py-8">No members yet</div>` : ''}
+                ${this.members.length === 0 ? html`<div class="text-center text-ink-2 py-8">${vt('ws.members.empty')}</div>` : ''}
                 ${this.members.map(m => html`
-                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-surface rounded-lg">
                     <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-500">
+                        <div class="w-8 h-8 rounded-full bg-line flex items-center justify-center text-xs font-bold text-ink-2">
                             ${m.user_id.charAt(0).toUpperCase()}
                         </div>
                         <div>
                             <div class="text-sm font-semibold">${m.user_id}</div>
-                            <div class="text-xs text-gray-500">Joined ${this.relativeTime(m.joined_at)}</div>
+                            <div class="text-xs text-ink-2">${vtWith('ws.members.joined', { time: this.relativeTime(m.joined_at) })}</div>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="px-2 py-0.5 text-xs rounded border ${ROLE_COLORS[m.role] || ROLE_COLORS.viewer}">${m.role}</span>
                         ${m.role !== 'owner' ? html`
-                        <button class="text-xs text-red-600 hover:underline"
-                            @click=${() => this.removeMember(m.user_id)}>Remove</button>` : ''}
+                        <button class="text-xs text-danger hover:underline"
+                            @click=${() => this.removeMember(m.user_id)}>${vt('ws.members.remove')}</button>` : ''}
                     </div>
                 </div>`)}
             </div>
@@ -474,18 +488,18 @@ export class ViewWorkspaces extends LitElement {
     private renderAssetsTab() {
         return html`
         <div class="space-y-2">
-            ${this.assets.length === 0 ? html`<div class="text-center text-gray-500 py-8">No shared assets</div>` : ''}
+            ${this.assets.length === 0 ? html`<div class="text-center text-ink-2 py-8">${vt('ws.assets.empty')}</div>` : ''}
             ${this.assets.map(a => html`
-            <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                <div class="w-8 h-8 rounded-lg bg-white border border-gray-200 flex items-center justify-center">
-                    <svg class="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            <div class="flex items-center gap-3 p-3 bg-surface rounded-lg">
+                <div class="w-8 h-8 rounded-lg bg-card border border-line flex items-center justify-center">
+                    <svg class="w-4 h-4 text-ink-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                         ><g innerHTML="${ASSET_TYPE_ICONS[a.asset_type] || ASSET_TYPE_ICONS.dataset}"></g></svg>
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="text-sm font-semibold truncate">${a.asset_id}</div>
-                    <div class="text-xs text-gray-500">${a.asset_type} · Shared by ${a.shared_by}</div>
+                    <div class="text-xs text-ink-2">${vtWith('ws.assets.sharedBy', { type: a.asset_type, by: a.shared_by })}</div>
                 </div>
-                <div class="text-xs text-gray-500">${this.relativeTime(a.shared_at)}</div>
+                <div class="text-xs text-ink-2">${this.relativeTime(a.shared_at)}</div>
             </div>`)}
         </div>`;
     }
@@ -498,18 +512,18 @@ export class ViewWorkspaces extends LitElement {
         const renderComment = (c: Comment, depth = 0): ReturnType<typeof html> => {
             const replies = repliesOf(c.id);
             return html`
-            <div class="${depth > 0 ? 'ml-8 border-l-2 border-gray-100 pl-4' : ''} mb-3">
-                <div class="p-3 bg-gray-50 rounded-lg">
+            <div class="${depth > 0 ? 'ml-8 border-l-2 border-line pl-4' : ''} mb-3">
+                <div class="p-3 bg-surface rounded-lg">
                     <div class="flex items-center gap-2 mb-1">
-                        <div class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-bold text-gray-500">
+                        <div class="w-6 h-6 rounded-full bg-line flex items-center justify-center text-[10px] font-bold text-ink-2">
                             ${c.created_by.charAt(0).toUpperCase()}
                         </div>
                         <span class="text-xs font-semibold">${c.created_by}</span>
-                        <span class="text-xs text-gray-500">${this.relativeTime(c.created_at)}</span>
+                        <span class="text-xs text-ink-2">${this.relativeTime(c.created_at)}</span>
                         ${c.mentions.length > 0 ? html`
-                        <span class="text-xs text-blue-500">${c.mentions.map(m => '@' + m).join(' ')}</span>` : ''}
+                        <span class="text-xs text-info">${c.mentions.map(m => '@' + m).join(' ')}</span>` : ''}
                     </div>
-                    <p class="text-sm text-gray-700">${c.content}</p>
+                    <p class="text-sm text-ink">${c.content}</p>
                 </div>
                 ${replies.map(r => renderComment(r, depth + 1))}
             </div>`;
@@ -519,16 +533,16 @@ export class ViewWorkspaces extends LitElement {
         <div>
             <!-- Comment Input -->
             <div class="flex gap-2 mb-4">
-                <input type="text" class="flex-1 px-3 py-1.5 text-sm border border-gray-200 rounded-lg"
-                    placeholder="Write a comment... Use @user to mention"
+                <input type="text" class="flex-1 px-3 py-1.5 text-sm border border-line rounded-lg"
+                    placeholder=${vt('ws.comments.placeholder')}
                     .value=${this.commentText}
                     @input=${(e: Event) => { this.commentText = (e.target as HTMLInputElement).value; }}
                     @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter') this.postComment(); }} />
-                <button class="px-3 py-1.5 text-sm font-semibold bg-brand text-white rounded-lg hover:bg-black transition-colors"
-                    @click=${() => this.postComment()}>Post</button>
+                <button class="px-3 py-1.5 text-sm font-semibold bg-brand text-on-brand rounded-lg hover:bg-brand-hover transition-colors"
+                    @click=${() => this.postComment()}>${vt('ws.comments.post')}</button>
             </div>
             <!-- Comment List -->
-            ${this.comments.length === 0 ? html`<div class="text-center text-gray-500 py-8">No comments yet</div>` : ''}
+            ${this.comments.length === 0 ? html`<div class="text-center text-ink-2 py-8">${vt('ws.comments.empty')}</div>` : ''}
             ${topLevel.map(c => renderComment(c))}
         </div>`;
     }
@@ -536,22 +550,22 @@ export class ViewWorkspaces extends LitElement {
     private renderActivityTab() {
         return html`
         <div class="space-y-3">
-            ${this.activity.length === 0 ? html`<div class="text-center text-gray-500 py-8">No activity yet</div>` : ''}
+            ${this.activity.length === 0 ? html`<div class="text-center text-ink-2 py-8">${vt('ws.activity.empty')}</div>` : ''}
             ${this.activity.map(a => html`
             <div class="flex items-start gap-3">
-                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
-                    <svg class="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-surface flex items-center justify-center">
+                    <svg class="w-4 h-4 text-ink-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <g innerHTML="${this.activityIcon(a.action)}"></g>
                     </svg>
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="text-sm">
                         <span class="font-semibold">${a.actor}</span>
-                        ${a.action === 'member.joined' ? ' joined the workspace' : ''}
-                        ${a.action === 'asset.shared' ? ` shared a ${a.resource_type}` : ''}
-                        ${a.action === 'comment.created' ? ' posted a comment' : ''}
+                        ${a.action === 'member.joined' ? vt('ws.activity.joined') : ''}
+                        ${a.action === 'asset.shared' ? vtWith('ws.activity.shared', { type: a.resource_type }) : ''}
+                        ${a.action === 'comment.created' ? vt('ws.activity.commented') : ''}
                     </div>
-                    <div class="text-xs text-gray-500 mt-0.5">${this.relativeTime(a.timestamp)}</div>
+                    <div class="text-xs text-ink-2 mt-0.5">${this.relativeTime(a.timestamp)}</div>
                 </div>
             </div>`)}
         </div>`;

@@ -22,7 +22,8 @@ def tool_templates_list(category: str = "", tenant_id=None):
     """List all scraper templates, optionally filtered by category."""
     from apps.scraper.models import ScrapeTemplate
 
-    qs = ScrapeTemplate.objects.filter(status="active")
+    tid = _tenant(tenant_id)
+    qs = ScrapeTemplate.objects.filter(tenant_id=tid, status="active")
     if category:
         qs = qs.filter(category=category)
     templates = qs.order_by("category", "name")[:100]
@@ -46,7 +47,8 @@ def tool_templates_get(template_id: str, tenant_id=None):
     """Get full template details including selectors, workflow, and parameters."""
     from apps.scraper.models import ScrapeTemplate
 
-    t = ScrapeTemplate.objects.filter(id=template_id).first()
+    tid = _tenant(tenant_id)
+    t = ScrapeTemplate.objects.filter(id=template_id, tenant_id=tid).first()
     if not t:
         return {"error": "Template not found"}
     return {
@@ -74,7 +76,9 @@ def tool_templates_search(query: str, tenant_id=None):
 
     from apps.scraper.models import ScrapeTemplate
 
+    tid = _tenant(tenant_id)
     templates = ScrapeTemplate.objects.filter(
+        tenant_id=tid,
         status="active",
     ).filter(
         Q(name__icontains=query)
@@ -110,6 +114,7 @@ def tool_templates_create(
     from apps.scraper.models import ScrapeTemplate
     from apps.scraper.template_sdk import validate_template
 
+    tid = _tenant(tenant_id)
     template_data = {
         "id": name.lower().replace(" ", "-"),
         "name": name,
@@ -121,7 +126,7 @@ def tool_templates_create(
         return {"errors": errors}
 
     t = ScrapeTemplate.objects.create(
-        tenant_id=_tenant(tenant_id),
+        tenant_id=tid,
         name=name,
         category=category,
         site_pattern=site_pattern,
@@ -150,7 +155,8 @@ def tool_templates_run(template_id: str, parameters: dict = None, tenant_id=None
     """Run a scraper template with the given parameters. Returns job ID."""
     from apps.scraper.models import ScrapeTemplate
 
-    t = ScrapeTemplate.objects.filter(id=template_id).first()
+    tid = _tenant(tenant_id)
+    t = ScrapeTemplate.objects.filter(id=template_id, tenant_id=tid).first()
     if not t:
         return {"error": "Template not found"}
 
@@ -191,9 +197,7 @@ def tool_templates_generate(url: str, name: str = "", tenant_id=None):
             url,
             timeout=15,
             follow_redirects=True,
-            headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-            },
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"},
         )
         html = response.text
     except Exception as exc:
@@ -262,7 +266,8 @@ def tool_templates_export(template_id: str, format: str = "json", tenant_id=None
     """Export a template in the specified format (json, python)."""
     from apps.scraper.models import ScrapeTemplate
 
-    t = ScrapeTemplate.objects.filter(id=template_id).first()
+    tid = _tenant(tenant_id)
+    t = ScrapeTemplate.objects.filter(id=template_id, tenant_id=tid).first()
     if not t:
         return {"error": "Template not found"}
 

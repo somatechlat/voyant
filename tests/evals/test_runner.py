@@ -14,7 +14,7 @@ from apps.evals.errors import (
 )
 from apps.evals.models import EvalMetric, EvalRun
 from apps.evals.runner import SuiteRunner
-from evals.support import ScriptedJudgeClient, verdict
+from tests.evals.support import ScriptedJudgeClient, verdict
 
 pytestmark = pytest.mark.django_db
 

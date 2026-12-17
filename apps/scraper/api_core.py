@@ -160,8 +160,18 @@ def _start_scrape_workflow(
     selectors: dict | None,
     options: dict,
     tenant_id: str,
+    run_id: str = "",
 ):
-    """Start Temporal workflow for scraping (pure execution)."""
+    """Start Temporal workflow for scraping (pure execution).
+
+    Identity law: ``job_id`` is the ``ScrapeJob`` PK (the key every
+    activity-side bookkeeping row writes against) and ``run_id`` — when the
+    start comes from the scheduler — is the per-firing ``ScrapeRun`` PK the
+    workflow completes exactly once (``finalize_job``). They are never
+    interchangeable. The workflow id keys on the run when present so repeated
+    firings of one stored job never collide; the API path (``run_id=""``) keeps
+    ``scrape-<job_id>``, which ``cancel_scrape`` resolves by.
+    """
     from apps.core.lib.temporal_client import get_temporal_client
 
     from .workflow import ScrapeWorkflow
@@ -172,12 +182,13 @@ def _start_scrape_workflow(
         ScrapeWorkflow.run,
         {
             "job_id": job_id,
+            "run_id": run_id,
             "urls": urls,
             "selectors": selectors,  # Agent-provided, not LLM-generated
             "options": options,
             "tenant_id": tenant_id,
         },
-        id=f"scrape-{job_id}",
+        id=f"scrape-{run_id or job_id}",
         task_queue=settings.temporal_task_queue,
     )
 
@@ -235,9 +246,7 @@ def start_scrape(request, payload: ScrapeStartSchema):
         )
         job.status = ScrapeJob.Status.RUNNING
         job.save(update_fields=["status"])
-        publish_scraper_event(
-            tenant_id, "scrape.started", data={"job_id": str(job.job_id)}
-        )
+        publish_scraper_event(tenant_id, "scrape.started", data={"job_id": str(job.job_id)})
     except Exception as e:
         job.status = ScrapeJob.Status.FAILED
         job.error_message = str(e)
@@ -412,9 +421,7 @@ def cancel_scrape(request, job_id: str):
         handle = client.get_workflow_handle(f"scrape-{job_id}")
         run_async(handle.cancel)
     except Exception as exc:
-        logger.warning(
-            "Failed to cancel Temporal workflow for scrape-%s: %s", job_id, exc
-        )
+        logger.warning("Failed to cancel Temporal workflow for scrape-%s: %s", job_id, exc)
 
     job.status = ScrapeJob.Status.CANCELLED
     job.save()
