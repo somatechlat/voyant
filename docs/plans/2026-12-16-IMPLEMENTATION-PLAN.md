@@ -182,12 +182,12 @@ Everything not connected sideways (D · A · W · O · X · V1…V6) is **parall
 
 | Milestone | State | Evidence |
 |---|---|---|
-| M0 | done (uncommitted) | PLAN-M0-01/02 · shell chrome + palette + keyboard map (e2e serial 109/111 — 2 flakes pass in isolation) · design-token SSOT gate 0 findings · z-ladder SSOT rung `--vy-zindex-palette` |
-| M1 | done (uncommitted) | PLAN-M1-01 REJECT-SELF refused service-side + denial receipt (`apps/approvals/decision_gate.py`) · receipts/policy_decisions/DSR (`apps/governance`) · approvals queue + decision bar on the frozen verdict contract (`can_decide`/`decide_block_reason`) |
-| M2 | done (uncommitted) | PLAN-M2-01 screens 02–05 bind only live [R7] endpoints · PLAN-M2-02 secrets never render (redaction) · e2e green |
-| M3 | done (uncommitted) | PLAN-M3-01 tool-sheet ↔ registered MCP tools (tool-map registry · `e2e/tool-sheet-mapping.spec.ts` 16/16) · PLAN-M3-02 CRUCIBLE gate fail-closed (`apps/evals/gate.py`) + two-step human activation (07 G-03 · AC-08-903) + limits gate (`apps/agent_ops`) + MCP gateway (split) · 520 backend tests green |
-| M4 | next (PKG-W 06 family) | — |
-| W1 (async; M5 enabler) | done (uncommitted) | in-repo scheduler runner (Vixie cron parser · exactly-once via `ScheduleFiring` unique slot · approval-gated enable, `enabled` default fail-closed) · 309 `tests/scraper` green · **PLAN-M5-02 proven** |
+| M0 | done (`7528eeb`) | PLAN-M0-01/02 · shell chrome + palette + keyboard map (e2e serial 109/111 — 2 flakes pass in isolation) · design-token SSOT gate 0 findings · z-ladder SSOT rung `--vy-zindex-palette` |
+| M1 | done (`7528eeb`) | PLAN-M1-01 REJECT-SELF refused service-side + denial receipt (`apps/approvals/decision_gate.py`) · receipts/policy_decisions/DSR (`apps/governance`) · approvals queue + decision bar on the frozen verdict contract (`can_decide`/`decide_block_reason`) |
+| M2 | done (`7528eeb`) | PLAN-M2-01 screens 02–05 bind only live [R7] endpoints · PLAN-M2-02 secrets never render (redaction) · e2e green |
+| M3 | done (`7528eeb`) | PLAN-M3-01 tool-sheet ↔ registered MCP tools (tool-map registry · `e2e/tool-sheet-mapping.spec.ts` 16/16) · PLAN-M3-02 CRUCIBLE gate fail-closed (`apps/evals/gate.py`) + two-step human activation (07 G-03 · AC-08-903) + limits gate (`apps/agent_ops`) + MCP gateway (split) · 520 backend tests green |
+| M4 | in progress (~85%; PKG-W 06 family) | lanes 1–2 integrated (`7528eeb`): scheduler read contract + 06-family FE (e2e 40/40 ×2) · W1 string FLIP + two-string honesty split (`bb53283`) · remaining 06-family gaps = next wave |
+| W1 (async; M5 enabler) | done (`7528eeb`) | in-repo scheduler runner (Vixie cron parser · exactly-once via `ScheduleFiring` unique slot · approval-gated enable, `enabled` default fail-closed) · 362 `tests/scraper` green · **PLAN-M5-02 proven** |
 | M5 | queued (W1 done) | — |
 | M6 | not started | — |
 | M7 | not started | — |
@@ -197,3 +197,9 @@ Changelog: 2026-12-16 · v1 · plan created (basis: 38 mockups + 39 specs + [R3]
 2026-12-16 · v2 · milestone boundary M0–M3 + W1 marked done per PLAN-CC-03 (working tree —
 integration commit pending; matrix: 572 captured · 193 registered · 63 pass · 1 red fixed
 pending regen · 99 `spec-only · gap` · 33 `not-implemented · milestone`).
+2026-12-17 · v3 · restart integration: one-time ruff format + lint normalization `7296f21`
+(both CI gates green for the first time) · counts re-pin `47d5019` (507 REST endpoints ·
+4,150 test functions · `check_doc_truth` 40/40) · v5 full suite **3,646 passed / 26 skipped /
+232 xfailed / 0 failed** · scheduler-string FLIP + two-string honesty split `bb53283`
+(`SCHEDULER_GAP` implemented wording · `PIPELINE_SCHEDULER_GAP` for 05/27 — the W1 runner
+fires `ScrapeSchedule` only) · matrix `--write`×2 + `--gate` queued next.
