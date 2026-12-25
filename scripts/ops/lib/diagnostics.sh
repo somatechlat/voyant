@@ -74,7 +74,7 @@ cmd_doctor() {
   echo "Secrets:"
   local required_secrets=(
     secret_key database_url redis_url minio_access_key minio_secret_key
-    keycloak_client_secret vault_token spicedb_grpc_preshared_key
+    keycloak_client_secret vault_token spicedb_grpc_preshared_key kestra_password
   )
   for s in "${required_secrets[@]}"; do
     if [[ -s "$SECRETS_DIR/$s" ]]; then

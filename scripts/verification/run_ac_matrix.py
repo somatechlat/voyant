@@ -638,9 +638,7 @@ def main() -> int:
         ]
         if not_passing:
             logger.error(
-                "GATE FAIL (M7): %d AC(s) not passing: %s",
-                len(not_passing),
-                ", ".join(not_passing),
+                "GATE FAIL (M7): %d AC(s) not passing: %s", len(not_passing), ", ".join(not_passing)
             )
             return 1
         logger.info("GATE OK (M7): every AC pass")

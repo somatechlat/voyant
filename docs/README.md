@@ -110,7 +110,7 @@ Each module has ONE authoritative doc containing ISO requirements + detailed des
 | Document ID | File | Content |
 |-------------|------|---------|
 | VOYANT-TEST-STRAT | [TESTING_STRATEGY.md](development/TESTING_STRATEGY.md) | Test strategy + CI gates (live counts in the CI report) |
-| VOYANT-DEPLOY-V4.0 | [DEPLOYMENT.md](operations/DEPLOYMENT.md) | Standalone (28 services) + Integrated compose |
+| VOYANT-DEPLOY-V4.0 | [DEPLOYMENT.md](operations/DEPLOYMENT.md) | Standalone (33 services) + Integrated compose |
 | VOYANT-DR-RUNBOOK | [RUNBOOK.md](../scripts/ops/RUNBOOK.md) | 9 failure scenarios, backup strategy |
 
 ---

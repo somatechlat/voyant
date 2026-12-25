@@ -21,7 +21,7 @@ This command:
 - waits for core services to be healthy/running
 - runs smoke checks on API, MinIO, Keycloak, and Trino
 
-## Services Included (23 Total)
+## Services Included (25 Listed)
 
 | Service | Port | Purpose |
 |---------|------|---------|
@@ -48,6 +48,8 @@ This command:
 | voyant_searxng | 45088 | Search Engine |
 | voyant_flaresolverr | 45191 | Anti-bot bypass |
 | voyant_browserless | 45300 | Headless Chrome |
+| voyant_kestra | 127.0.0.1:45410 | Execution engine (Kestra v2.1.2, adopted; API-only caller) |
+| voyant_kestra_storage_init | - | Kestra volume ownership bootstrap |
 
 ## Memory Budget
 
@@ -60,6 +62,8 @@ Total: ~10GB allocated across all services.
 - `voyant-kafka-prod`: Kafka logs
 - `voyant-minio-prod`: Object storage
 - `voyant-elasticsearch-prod`: Search indices
+- `voyant_kestra_storage`: Kestra flows and internal task storage
+- `voyant_kestra_wd`: Kestra task working directory
 
 ## Verification
 

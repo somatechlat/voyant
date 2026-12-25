@@ -30,7 +30,7 @@ Any agent resuming this project, in order:
 5. **Check the gates** — §4 below. Do not open a red gate. Test after every step.
 
 **Environment to run anything real:**
-- Full Docker stack (28 services): `infra/standalone/docker-compose.yml`, project
+- Full Docker stack (33 services): `infra/standalone/docker-compose.yml`, project
   `voyant_cluster`. Start: `bash infra/standalone/scripts/start-stack-resilient.sh`.
 - Run Django tooling on the host with real secrets: `./scripts/host-secrets.sh .venv/bin/python manage.py <cmd>`.
 - Tests run against **real Postgres** (never SQLite — PD-4/RULES §8).
@@ -43,7 +43,7 @@ Any agent resuming this project, in order:
 | Item | Status | Evidence |
 |---|---|---|
 | Docker engine fault (auto-updater killing builds) | **FIXED** | `DisableUpdate=true`; engine stable 29.10.1 |
-| Full 28-service stack | **UP** | 22+/28 healthy; smoke 4/4 = 200 |
+| Full 33-service stack | **UP** | healthy core + Kestra execution engine (`voyant_kestra`); smoke 4/4 = 200 |
 | Kafka topics provisioned (readings/aggregates/cdc/cdc.v1) | **DONE** | 4 topics created |
 | `windowed_aggregation` fail-closed on missing topic | **RESOLVED** | topic now exists |
 | **M0.1** full test suite green on real Postgres | **IN PROGRESS** | 20 failures to fix → 2355/2355 |

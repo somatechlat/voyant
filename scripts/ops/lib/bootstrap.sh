@@ -52,7 +52,7 @@ _bootstrap_secrets() {
   # Verify all required secret files exist and are non-empty
   local required=(
     secret_key database_url redis_url minio_access_key minio_secret_key
-    keycloak_client_secret vault_token spicedb_grpc_preshared_key
+    keycloak_client_secret vault_token spicedb_grpc_preshared_key kestra_password
   )
   local missing=()
   for s in "${required[@]}"; do
@@ -84,7 +84,7 @@ _bootstrap_infra() {
   local infra_services=(
     voyant_postgres voyant_redis voyant_kafka voyant_vault
     voyant_temporal voyant_minio voyant_etcd voyant_milvus
-    voyant_trino voyant_keycloak voyant_elasticsearch
+    voyant_trino voyant_keycloak voyant_elasticsearch voyant_kestra
   )
 
   for svc in "${infra_services[@]}"; do
@@ -115,6 +115,12 @@ _bootstrap_databases() {
   docker exec voyant_postgres psql -U postgres -tc \
     "SELECT 1 FROM pg_database WHERE datname = 'voyant'" | grep -q 1 || \
     docker exec voyant_postgres psql -U postgres -c "CREATE DATABASE voyant;" 2>/dev/null || true
+
+  # Create the Kestra metadata database if it doesn't exist (idempotent)
+  docker exec voyant_postgres psql -U postgres -tc \
+    "SELECT 1 FROM pg_database WHERE datname = 'kestra'" | grep -q 1 || \
+    docker exec voyant_postgres psql -U postgres -c \
+    "CREATE DATABASE kestra OWNER voyant;" 2>/dev/null || true
 
   # Create voyant user if it doesn't exist (idempotent)
   local pg_pass
@@ -155,7 +161,7 @@ _bootstrap_vault() {
   token=$(cat "$VAULT_TOKEN_FILE")
   local secrets=(
     secret_key minio_access_key minio_secret_key keycloak_client_secret
-    spicedb_grpc_preshared_key
+    spicedb_grpc_preshared_key kestra_password
   )
   local seeded=0
   for s in "${secrets[@]}"; do

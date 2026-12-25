@@ -9,10 +9,12 @@
 CREATE DATABASE keycloak;
 CREATE DATABASE datahub;
 CREATE DATABASE temporal;
+CREATE DATABASE kestra;
 
 -- Grant permissions to voyant user (already exists as POSTGRES_USER)
 GRANT ALL PRIVILEGES ON DATABASE keycloak TO voyant;
 GRANT ALL PRIVILEGES ON DATABASE datahub TO voyant;
+GRANT ALL PRIVILEGES ON DATABASE kestra TO voyant;
 GRANT ALL PRIVILEGES ON DATABASE voyant TO voyant;
 
 -- Connect to voyant database and create schema

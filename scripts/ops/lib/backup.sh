@@ -39,7 +39,7 @@ cmd_backup() {
   token=$(cat "$VAULT_TOKEN_FILE")
   mkdir -p "$dest/vault"
   for key in secret_key minio_access_key minio_secret_key keycloak_client_secret \
-    spicedb_grpc_preshared_key; do
+    spicedb_grpc_preshared_key kestra_password; do
     local val
     val=$(curl -sf "$VAULT_ADDR/v1/secret/data/$key" \
       -H "X-Vault-Token: $token" | \

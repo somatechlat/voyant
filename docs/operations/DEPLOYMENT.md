@@ -25,7 +25,7 @@ Do not treat the dormant Hub as the live integration.
 
 ## 2. Standalone Deployment
 
-### 2.1 Services (~28, `infra/standalone/docker-compose.yml` is authoritative)
+### 2.1 Services (~33, `infra/standalone/docker-compose.yml` is authoritative)
 
 | Category | Service | Image | Port |
 |----------|---------|-------|------|
@@ -40,6 +40,8 @@ Do not treat the dormant Hub as the live integration.
 | Search | voyant_searxng | searxng/searxng | 45088:8080 |
 | Workflow | voyant_temporal | temporalio/auto-setup:1.24.2 | 45233:7233 |
 | Workflow UI | voyant_temporal_ui | temporalio/ui | 45089:8080 |
+| Execution | voyant_kestra | kestra/kestra:v2.1.2 (pinned digest) | 127.0.0.1:45410:8080 (internal only; the API is the sole caller) |
+| Execution init | voyant_kestra_storage_init | kestra/kestra:v2.1.2 (one-shot volume owner fix) | internal |
 | SQL Engine | voyant_trino | trinodb/trino:434 | 45080:8080 |
 | Logging | voyant_elasticsearch | elasticsearch:7.17.16 | 45200:9200 |
 | Metadata (optional) | voyant_datahub_gms | linkedin/datahub-gms | 45081:8080 |
@@ -93,6 +95,7 @@ per-service `test:` commands in the compose file):
 | voyant_minio | `curl -f http://localhost:9000/minio/health/live` |
 | voyant_etcd | `etcdctl endpoint health` |
 | voyant_milvus | `curl -f http://localhost:9091/healthz` |
+| voyant_kestra | authenticated `GET /api/v1/main/flows/search?size=1` (basic auth from docker secret `kestra_password`) |
 
 ---
 
@@ -274,6 +277,7 @@ Resource limits defined in docker-compose `deploy.resources.limits`:
 | voyant_api | 1.0 | 768M |
 | voyant_worker | 1.0 | 512M |
 | voyant_flink_* | 0.5 | 512M |
+| voyant_kestra | 2.0 | 2G |
 
 ---
 
