@@ -1,128 +1,91 @@
 """
-Unit tests for apps.core.lib.skywalking — _NoOpTracer, _NoOpSpan,
-get_tracer fallback, and shutdown_tracing.
-
-Real no-op objects. No mocks.
+Unit tests for apps.core.lib.skywalking — the REAL OpenTelemetry tracer is the
+only tracer path (VOY-ARCH-LAW-00 §7: the _NoOpTracer/_NoOpSpan fallback pair is
+deleted; a broken opentelemetry install fails at import/boot) — plus the
+shutdown_tracing lifecycle.
 """
 
-from apps.core.lib.skywalking import (
-    _NoOpSpan,
-    _NoOpTracer,
-    get_tracer,
-    shutdown_tracing,
-)
+from __future__ import annotations
 
-# ── _NoOpSpan Tests ──────────────────────────────────────────────────────────
+import ast
+from pathlib import Path
 
+from opentelemetry import trace as otel_trace
 
-class TestNoOpSpan:
-    def test_creation(self):
-        span = _NoOpSpan("test-span")
-        assert span.name == "test-span"
+import apps.core.lib.skywalking as sw_module
+from apps.core.lib.skywalking import get_tracer, init_tracing, shutdown_tracing
 
-    def test_context_manager_enter(self):
-        span = _NoOpSpan("ctx-span")
-        result = span.__enter__()
-        assert result is span
-
-    def test_context_manager_exit(self):
-        span = _NoOpSpan("ctx-span")
-        # Should not raise
-        span.__exit__(None, None, None)
-
-    def test_context_manager_with_statement(self):
-        with _NoOpSpan("with-span") as span:
-            assert span.name == "with-span"
-
-    def test_set_attribute_noop(self):
-        span = _NoOpSpan("attr-span")
-        # Should not raise
-        span.set_attribute("key", "value")
-        span.set_attribute("count", 42)
-
-    def test_set_status_noop(self):
-        span = _NoOpSpan("status-span")
-        # Should not raise
-        span.set_status("OK")
-
-    def test_record_exception_noop(self):
-        span = _NoOpSpan("exc-span")
-        # Should not raise
-        span.record_exception(ValueError("test error"))
-
-    def test_end_noop(self):
-        span = _NoOpSpan("end-span")
-        # Should not raise
-        span.end()
+_MODULE_SOURCE = Path(sw_module.__file__)
 
 
-# ── _NoOpTracer Tests ────────────────────────────────────────────────────────
+class TestNoFallbackTracer:
+    def test_noop_fallback_classes_are_deleted(self):
+        """There is no second tracer path — the fallback classes do not exist."""
+        assert not hasattr(sw_module, "_NoOpTracer")
+        assert not hasattr(sw_module, "_NoOpSpan")
 
+    def test_module_never_guards_opentelemetry_behind_import_error(self):
+        tree = ast.parse(_MODULE_SOURCE.read_text(encoding="utf-8"))
+        guarded = [
+            handler.lineno
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Try)
+            for handler in node.handlers
+            if isinstance(handler.type, ast.Name) and handler.type.id == "ImportError"
+        ]
+        assert guarded == []
 
-class TestNoOpTracer:
-    def test_start_span_returns_noop_span(self):
-        tracer = _NoOpTracer()
-        span = tracer.start_span("my-operation")
-        assert isinstance(span, _NoOpSpan)
-        assert span.name == "my-operation"
+    def test_opentelemetry_is_bound_at_module_level(self):
+        """A broken install fails at import of this module — not at first use."""
+        for name in (
+            "trace",
+            "Resource",
+            "TracerProvider",
+            "BatchSpanProcessor",
+            "OTLPSpanExporter",
+        ):
+            assert name in vars(sw_module)
 
-    def test_start_span_with_kwargs(self):
-        tracer = _NoOpTracer()
-        span = tracer.start_span("op", attributes={"key": "val"})
-        assert isinstance(span, _NoOpSpan)
-
-    def test_multiple_spans_independent(self):
-        tracer = _NoOpTracer()
-        span1 = tracer.start_span("op1")
-        span2 = tracer.start_span("op2")
-        assert span1.name == "op1"
-        assert span2.name == "op2"
-        assert span1 is not span2
-
-
-# ── get_tracer Tests ─────────────────────────────────────────────────────────
-
-
-class TestGetTracer:
-    def test_returns_tracer_when_not_initialized(self):
-        """When _tracer is None, get_tracer should return a usable tracer."""
-        import apps.core.lib.skywalking as sw_module
-
+    def test_get_tracer_returns_real_otel_tracer_before_init(self):
         original = sw_module._tracer
         try:
             sw_module._tracer = None
             tracer = get_tracer()
-            # Should be usable — either a real OTel tracer or a NoOpTracer
-            span = tracer.start_span("test")
-            assert span is not None
-            # Clean up span
-            if hasattr(span, "end"):
-                span.end()
+            assert type(tracer).__module__.startswith("opentelemetry")
+            span = tracer.start_span("test-span")
+            assert type(span).__module__.startswith("opentelemetry")
+            span.end()
         finally:
             sw_module._tracer = original
 
-    def test_returns_initialized_tracer(self):
-        """When _tracer is set, get_tracer should return it."""
-        import apps.core.lib.skywalking as sw_module
-
+    def test_get_tracer_returns_initialized_tracer(self):
         original = sw_module._tracer
-        noop = _NoOpTracer()
+        real = otel_trace.get_tracer("test-tracer")
         try:
-            sw_module._tracer = noop
-            result = get_tracer()
-            assert result is noop
+            sw_module._tracer = real
+            assert get_tracer() is real
         finally:
             sw_module._tracer = original
 
-
-# ── shutdown_tracing Tests ────────────────────────────────────────────────────
+    def test_init_tracing_without_endpoint_is_honest_disabled_state(self):
+        """No endpoint = tracing disabled, loud and explicit — never a fake tracer."""
+        original_provider, original_tracer = sw_module._tracer_provider, sw_module._tracer
+        try:
+            sw_module._tracer_provider = None
+            sw_module._tracer = None
+            init_tracing(None)
+            assert sw_module._tracer is None
+            # get_tracer stays on the real OpenTelemetry path regardless.
+            tracer = get_tracer()
+            assert type(tracer).__module__.startswith("opentelemetry")
+        finally:
+            sw_module._tracer_provider = original_provider
+            sw_module._tracer = original_tracer
 
 
 class TestShutdownTracing:
     def test_shutdown_when_not_initialized(self):
         """Shutdown should be safe when _tracer_provider is None."""
-        import apps.core.lib.skywalking as sw_module
-
         original = sw_module._tracer_provider
         try:
             sw_module._tracer_provider = None
@@ -134,8 +97,6 @@ class TestShutdownTracing:
 
     def test_shutdown_clears_provider(self):
         """After shutdown, _tracer_provider should be None."""
-        import apps.core.lib.skywalking as sw_module
-
         original_provider = sw_module._tracer_provider
         original_tracer = sw_module._tracer
         try:
@@ -158,8 +119,6 @@ class TestShutdownTracing:
 
     def test_shutdown_handles_exception(self):
         """Shutdown should not raise even if provider.shutdown() fails."""
-        import apps.core.lib.skywalking as sw_module
-
         original_provider = sw_module._tracer_provider
         try:
 

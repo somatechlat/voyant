@@ -22,7 +22,7 @@ from django.utils import timezone
 from ninja import Field, Router, Schema
 from ninja.errors import HttpError
 
-from apps.core.middleware import get_tenant_id
+from apps.core.middleware import get_current_user, get_tenant_id
 from apps.core.security.auth import require_permission
 from apps.sensors.auth import authenticate_device
 from apps.sensors.models import Sensor
@@ -71,6 +71,46 @@ def get_sensor_or_404(external_id: str, tenant_id: str | None = None) -> Sensor:
     return sensor
 
 
+def require_device_identity(request: HttpRequest, external_id: str) -> Sensor:
+    """
+    The device plane's ONE authentication path (VOY-ARCH-LAW-00 / lane P0-E2).
+
+    Resolves the claimed device and verifies the presented per-device token
+    against its stored hash — the real ``authenticate_device`` (device-hash
+    verification). This is the only code that authenticates a device: the auth
+    seam (``RBACMiddleware._resolve_user`` for declared device-auth routes, see
+    :mod:`apps.core.security.route_auth`) calls it before tenant binding, and
+    the route calls the same function. The verified identity is memoized on the
+    request, so exactly one hash verification happens per request — there is
+    no second auth mechanism and no fallback chain.
+
+    The verified device carries its own stated claim (``Sensor.tenant_id``):
+    the tenant of a device push comes from the authenticated device, never
+    from a header and never from an IdP principal (a device is not one).
+
+    Args:
+        request: The HTTP request carrying ``Authorization: Bearer <token>``.
+        external_id: The device the request claims to act for.
+
+    Returns:
+        Sensor: the authenticated device.
+
+    Raises:
+        HttpError 401: No token presented, or the token does not match the
+            device's hash — named refusal, failing closed.
+        HttpError 404: No such device (``get_sensor_or_404``).
+    """
+    from apps.core.security.route_auth import DEVICE_IDENTITY_REQUEST_ATTR
+
+    cached = getattr(request, DEVICE_IDENTITY_REQUEST_ATTR, None)
+    if cached is not None:
+        return cached
+    sensor = get_sensor_or_404(external_id)
+    authenticate_device(request, sensor)
+    setattr(request, DEVICE_IDENTITY_REQUEST_ATTR, sensor)
+    return sensor
+
+
 def get_client_ip(request: HttpRequest) -> str | None:
     """Return the validated source IP of the request, or None if not parseable."""
     forwarded = request.headers.get("X-Forwarded-For", "")
@@ -107,6 +147,17 @@ class RegisterSensorIn(Schema):
 )
 def register_sensor_endpoint(request, payload: RegisterSensorIn):
     """Register a sensor. Returns the device token once; only its hash is stored."""
+    # Realm identity (VOY-ARCH-LAW-00 §7 — no fallbacks): the verified realm
+    # claim of the principal (mirroring the capsule surface's
+    # ``_require_tenant_identity``) — a device is never registered into an
+    # unclaimed realm; a missing claim is REFUSED with a named 403.
+    realm = (getattr(get_current_user(), "realm", "") or "").strip()
+    if not realm:
+        raise HttpError(
+            403,
+            "register_sensor: authenticated token has no realm claim; "
+            "refusing to register a device into an unclaimed realm",
+        )
     try:
         sensor, token = register_sensor(
             tenant_id=get_tenant_id(request),
@@ -119,6 +170,7 @@ def register_sensor_endpoint(request, payload: RegisterSensorIn):
             farm_ref=payload.farm_ref,
             section_ref=payload.section_ref,
             metadata=payload.metadata,
+            realm=realm,
         )
     except SensorConflictError as exc:
         raise HttpError(409, str(exc)) from exc
@@ -135,10 +187,16 @@ def push_readings(request, external_id: str, payload: ReadingIn):
     """
     Device push: store one reading per metric.
 
-    Authenticated with the device token: ``Authorization: Bearer <device_token>``.
+    Declared DEVICE-auth route (``apps/core/security/route_auth.py``): the
+    route's ONE auth is the per-device token —
+    ``require_device_identity`` (real device-hash verification via
+    ``apps.sensors.auth.authenticate_device``); ``Authorization: Bearer
+    <device_token>`` per the published wire contract. No JWT is accepted here
+    and no fallback chain exists (a JWT presented on this route is refused by
+    the device-hash check with the named 401). The authenticated device's own
+    claim (``sensor.tenant_id``) scopes the write — never a header.
     """
-    sensor = get_sensor_or_404(external_id)
-    authenticate_device(request, sensor)
+    sensor = require_device_identity(request, external_id)
     ts = payload.ts or timezone.now()
     try:
         readings = store_reading(

@@ -26,6 +26,7 @@ from ninja.errors import HttpError
 from apps.approvals.decision_gate import ApprovalRefused
 from apps.approvals.models import ApprovalRequest, ApprovalRule
 from apps.approvals.services import ApprovalService
+from apps.core.config import get_settings
 from apps.core.models import AuditLog
 from apps.evals.gate import bind_suite, evaluate_gate
 from apps.evals.models import EvalMetric, EvalSuite, EvalTestCase, Evaluator
@@ -44,11 +45,29 @@ from apps.ml_platform.activation import (
 )
 from apps.ml_platform.api_agents import activate_agent_endpoint, update_agent
 from apps.ml_platform.models import AgentDefinition, AgentEvaluation
+from tests.auth_support import TokenSession, jwks_patched
 
 pytestmark = pytest.mark.django_db
 
 TENANT = "tenant-activation"
 TARGET = "agent-build-a"
+
+#: Real RS256 identities (VOY-ARCH-LAW-00, P0-E test sweep): the bare
+#: X-Tenant-ID header-trust convention is gone. One genuinely signed,
+#: genuinely validated ``voyant-admin`` principal (the RBACManager's
+#: documented unfiltered path — the fixture rows here are realm-less) is
+#: bound exactly as ``RBACMiddleware`` binds it, because these tests drive
+#: direct service calls (eval runner, activation) and RequestFactory handler
+#: calls alike and each reads the bound principal.
+_TOKENS = TokenSession()
+
+
+@pytest.fixture(autouse=True)
+def _real_identity_boundary():
+    with jwks_patched():
+        _TOKENS.headers(tenant=TENANT, uid="u-activation", bind_context=True)
+        yield
+    _TOKENS.unbind()
 
 
 def make_agent(name="agent-under-test"):
@@ -81,7 +100,12 @@ def make_suite(name):
 def run_suite(suite, *, target_label, passing=True):
     outputs = {"alpha": "alpha", "beta": "beta" if passing else "BETA"}
     return SuiteRunner(lambda case_input: outputs[case_input]).run(
-        suite, target_label=target_label, tenant_id=TENANT
+        suite,
+        target_label=target_label,
+        tenant_id=TENANT,
+        # The caller's verified realm claim (the API passes the principal's
+        # realm — apps/evals/runner.py refuses an unclaimed realm, VOY-ARCH-LAW-00).
+        realm=get_settings().keycloak_realm,
     )
 
 
@@ -116,7 +140,10 @@ def activation_items(agent):
 def request_for(tenant=TENANT, method="post"):
     factory = RequestFactory()
     maker = getattr(factory, method)
-    return maker("/v1/ml/agents/", headers={"X-Tenant-ID": tenant})
+    return maker(
+        "/v1/ml/agents/",
+        headers=_TOKENS.headers(tenant=tenant, uid="u-activation", bind_context=False),
+    )
 
 
 class TestActivationService:

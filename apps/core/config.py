@@ -8,6 +8,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import ClassVar
 
+# REQUIRED dependencies (requirements.txt) — imported unconditionally so a
+# broken install fails at import/boot, never degrades silently (VOY-ARCH-LAW-00 §7).
+import hvac
+from hvac.exceptions import InvalidPath
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -283,51 +287,90 @@ def _resolve_vault_secrets(settings: Settings) -> dict[str, str]:
     are empty/missing in the current Settings are fetched — explicit env var
     overrides still take precedence for local development.
 
-    Returns empty dict if Vault is unreachable or secrets_backend is not 'vault'.
+    Backend-aware fail-closed contract (VOY-ARCH-LAW-00 §7):
+    - secrets_backend == 'vault': Vault IS the single source of truth for every
+      SECRET_KEY. A key absent from (or empty in) Vault is a masked absence —
+      boot FAILS with a named error listing the key(s). Env values never stand
+      in silently for a secret Vault does not provide.
+    - secrets_backend != 'vault' ('k8s' / 'local' / 'env'): Vault is NOT the
+      source for SECRET_KEYS — Kubernetes Secrets, docker secrets (_FILE) and
+      env legitimately provide them and nothing is fetched here. The load-order
+      contract of get_settings() is unchanged: a Vault value that IS present
+      wins (last writer wins).
+
+    Real Vault errors (network, permissions) surface loudly per key and are
+    never reclassified as "secret not present".
     """
     if settings.secrets_backend != "vault" or not settings.secrets_vault_url:
+        # k8s/local/env: Vault is not the source for SECRET_KEYS (contract
+        # above) — their values legitimately come from K8s/docker-secrets/env.
         return {}
 
     overrides: dict[str, str] = {}
-    try:
-        import hvac
-
-        client = hvac.Client(
-            url=settings.secrets_vault_url,
-            token=settings.secrets_vault_token,
+    unresolved: list[str] = []
+    client = hvac.Client(
+        url=settings.secrets_vault_url,
+        token=settings.secrets_vault_token,
+    )
+    if not client.is_authenticated():
+        # VOY-ARCH-LAW-00 §7.2 — the vault backend declares Vault the single
+        # source of truth: an authentication failure is a BOOT FAILURE, never a
+        # quiet downgrade to env values.
+        raise ValueError(
+            "SECURITY VIOLATION: secrets_backend='vault' but Vault "
+            f"authentication failed ({settings.secrets_vault_url}) — refusing "
+            "to boot on unverified secrets."
         )
-        if not client.is_authenticated():
-            logger.warning("Vault authentication failed — secrets not loaded from Vault")
-            return {}
 
-        mount = settings.secrets_vault_mount_point
-        from hvac.exceptions import InvalidPath
+    mount = settings.secrets_vault_mount_point
 
-        for key in settings.SECRET_KEYS:
-            # Vault paths match the field name directly (flat key structure)
-            try:
-                result = client.secrets.kv.v2.read_secret_version(
-                    path=key,
-                    mount_point=mount,
-                )
-                value = result["data"]["data"].get("value", "")
-                if value:
-                    overrides[key] = value
-            except InvalidPath:
-                # Secret genuinely not in Vault — expected; env/docker-secret
-                # provides it and the required-secret validator is the backstop.
-                pass
-            except Exception as exc:
-                # A real Vault error (network, permissions) must NOT be masked
-                # as "secret not present" — surface it loudly.
-                logger.warning("Vault error reading secret '%s': %s", key, exc)
+    for key in sorted(settings.SECRET_KEYS):
+        # Vault paths match the field name directly (flat key structure)
+        try:
+            result = client.secrets.kv.v2.read_secret_version(
+                path=key,
+                mount_point=mount,
+            )
+            value = result["data"]["data"].get("value", "")
+            if value:
+                overrides[key] = value
+            else:
+                # The Vault entry carries no value: under the vault backend
+                # that is a masked absence — never backfilled from env
+                # (VOY-ARCH-LAW-00 §7). Collected, boot fails below.
+                unresolved.append(key)
+        except InvalidPath:
+            # Key missing from Vault. Under the vault backend Vault is the
+            # single source of truth: env must NOT silently stand in, so the
+            # key is collected and boot fails below. The k8s/local backends
+            # never reach this site — Vault is not their source (contract
+            # above); when a Vault value IS present it wins (load order).
+            unresolved.append(key)
+        except Exception as exc:
+            # A real Vault error (network, permissions) is a BOOT FAILURE
+            # under the vault backend — the declared single source of truth is
+            # unreadable, so no env value may stand in for this key
+            # (VOY-ARCH-LAW-00 §7.2). Named per key with the cause chained.
+            raise ValueError(
+                f"SECURITY VIOLATION: secrets_backend='vault' but Vault could "
+                f"not provide SECRET_KEY {key!r}: {exc}"
+            ) from exc
 
-        if overrides:
-            logger.info("Loaded %d secrets from Vault", len(overrides))
-    except ImportError:
-        logger.warning("hvac package not installed — cannot load secrets from Vault")
-    except Exception as exc:
-        logger.warning("Failed to load secrets from Vault: %s", exc)
+    if overrides:
+        logger.info("Loaded %d secrets from Vault", len(overrides))
+
+    if unresolved:
+        # Fail-closed boot (VOY-ARCH-LAW-00 §7.2 — Boot/secrets seam): Vault is
+        # the declared single source of truth and these SECRET_KEYS have no
+        # Vault value. Named so the operator can fix exactly these keys.
+        # Raised OUTSIDE the handler above so no real Vault error can ever
+        # swallow it.
+        raise ValueError(
+            "SECURITY VIOLATION: secrets_backend='vault' but Vault does not "
+            f"provide these SECRET_KEYS (absent or empty): {', '.join(unresolved)}. "
+            "Vault is the single source of truth — write every secret key there; "
+            "env values never stand in silently."
+        )
 
     return overrides
 

@@ -53,19 +53,24 @@ def login(username: str, password: str, keycloak_url: str | None, realm: str, cl
         click.echo(f"Error: Authentication failed ({response.status_code})", err=True)
         try:
             detail = response.json()
-            click.echo(f"  {detail.get('error_description', detail.get('error', 'Unknown error'))}", err=True)
+            click.echo(
+                f"  {detail.get('error_description', detail.get('error', 'Unknown error'))}",
+                err=True,
+            )
         except Exception:
             click.echo(f"  {response.text}", err=True)
         sys.exit(1)
 
     token_data = response.json()
-    save_credentials({
-        "access_token": token_data["access_token"],
-        "refresh_token": token_data.get("refresh_token"),
-        "token_type": token_data.get("token_type", "Bearer"),
-        "expires_in": token_data.get("expires_in"),
-        "username": username,
-    })
+    save_credentials(
+        {
+            "access_token": token_data["access_token"],
+            "refresh_token": token_data.get("refresh_token"),
+            "token_type": token_data.get("token_type", "Bearer"),
+            "expires_in": token_data.get("expires_in"),
+            "username": username,
+        }
+    )
 
     config["keycloak_url"] = keycloak_url
     config["realm"] = realm

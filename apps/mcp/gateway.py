@@ -212,6 +212,17 @@ def invoke_tool(
         raise CallerResolutionError(
             "invoke_tool requires an explicit Caller: unresolvable identity is denied"
         )
+    if not (caller.realm or "").strip():
+        # VOY-ARCH-LAW-00: identity completeness is validated BEFORE dispatch.
+        # A caller with no realm claim never reaches the gate or the handler —
+        # fail-closed pre-execution, so a refusal can never surface AFTER side
+        # effects ran (a retry would double-execute). The realm is never
+        # invented; the source states it (resolve_caller reads the verified
+        # claim).
+        raise CallerResolutionError(
+            "invoke_tool requires a realm-scoped Caller: the identity carries "
+            "no realm claim (a realm is never invented)"
+        )
     if arguments is None:
         arguments = {}
     if not isinstance(arguments, Mapping):
@@ -336,6 +347,12 @@ def invoke_tool(
     call_id = uuid4().hex
     if "tenant_id" in tool.fn_metadata.arg_model.model_fields:
         args["tenant_id"] = caller.tenant_id
+    if "actor" in tool.fn_metadata.arg_model.model_fields:
+        # VOY-ARCH-LAW-00: the actor of any receipt-writing path is force-bound
+        # to the CALLER's subject exactly like tenant_id — the source states it,
+        # the tool never receives a caller-chosen identity (no spoofing, no sink
+        # invention).
+        args["actor"] = caller.subject
     try:
         validated = tool.fn_metadata.arg_model.model_validate(tool.fn_metadata.pre_parse_json(args))
         call_kwargs = validated.model_dump_one_level()
@@ -368,7 +385,10 @@ def invoke_tool(
     try:
         _emit_invocation_lineage(caller, tool_name, "success", call_id)
     except Exception as exc:
-        reasons = (f"lineage emission failed after execution: {type(exc).__name__}: {exc}",)
+        reasons = (
+            f"lineage emission failed after execution: {type(exc).__name__}: {exc}"
+            " — the tool's side effects already ran; a blind retry re-executes them",
+        )
         audit = _record_attempt(
             caller,
             tool_name=tool_name,

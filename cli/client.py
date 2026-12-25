@@ -14,7 +14,9 @@ from cli.config import get_api_url, get_auth_token, get_tenant_id
 class VoyantClient:
     """HTTP client for the Voyant API."""
 
-    def __init__(self, base_url: str | None = None, token: str | None = None, tenant_id: str | None = None):
+    def __init__(
+        self, base_url: str | None = None, token: str | None = None, tenant_id: str | None = None
+    ):
         self.base_url = (base_url or get_api_url()).rstrip("/")
         self.token = token or get_auth_token()
         self.tenant_id = tenant_id or get_tenant_id()

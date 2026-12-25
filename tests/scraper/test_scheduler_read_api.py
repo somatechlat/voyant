@@ -40,6 +40,7 @@ from apps.governance.models_receipts import Receipt
 from apps.scraper.models import ScheduleFiring, ScrapeJob, ScrapeSchedule
 from apps.scraper.scheduler import is_enable_granted, read_state
 from apps.scraper.scheduler.service import SCHEDULE_RESOURCE_TYPE, apply_enable, request_enable
+from tests.auth_support import TokenSession, jwks_patched
 
 # ---------------------------------------------------------------------------
 # Test-database isolation for this module (module import is collection time —
@@ -63,6 +64,33 @@ BASE = "/v1/scraper/v2"
 TENANT = "tenant-sched-read"
 TENANT_B = "tenant-sched-read-other"
 CRON = "0 6 * * *"
+
+#: Real RS256 identities (VOY-ARCH-LAW-00): the bare X-Tenant-ID header-trust
+#: convention is gone — every request authenticates with a genuinely signed,
+#: genuinely validated token whose tenant claim matches its header.
+_TOKENS = TokenSession()
+
+
+@pytest.fixture(autouse=True)
+def _real_identity_boundary():
+    """The IdP key-document stand-in is active for every test here; minted
+    principals are unbound at teardown (tests/auth_support.py)."""
+    with jwks_patched():
+        yield
+        _TOKENS.unbind()
+
+
+def _identity(tenant: str) -> dict[str, str]:
+    return _TOKENS.headers(tenant=tenant, uid=f"u-{tenant}", bind_context=False)
+
+
+def _auth_only() -> dict[str, str]:
+    """A real identity that states NO tenant claim.
+
+    The fail-closed tenant surface must reject it with the named 400 —
+    nothing is assumed, no default tenant is substituted.
+    """
+    return {"Authorization": _identity(TENANT)["Authorization"]}
 
 
 def _utc(year: int, month: int, day: int, hour: int = 0, minute: int = 0) -> datetime:
@@ -99,7 +127,7 @@ def _enable_grant(schedule, *, approver: str = "human:ops", requester: str = "ag
 
 def _get(path: str, tenant: str | None = TENANT) -> dict:
     client = Client()
-    headers = {"X-Tenant-ID": tenant} if tenant is not None else {}
+    headers = _identity(tenant) if tenant is not None else _auth_only()
     response = client.get(path, headers=headers)
     return {"status": response.status_code, "json": response.json()}
 
@@ -424,7 +452,7 @@ def test_create_schedule_response_reports_the_contract(job):
         f"{BASE}/schedules",
         data=json.dumps({"task_id": str(job.job_id), "cron_expr": CRON, "timezone": "UTC"}),
         content_type="application/json",
-        headers={"X-Tenant-ID": TENANT},
+        headers=_identity(TENANT),
     )
     assert response.status_code == 201
     body = response.json()
@@ -449,7 +477,7 @@ def test_update_enable_request_serves_the_pending_window(job):
         f"{BASE}/schedules/{schedule.id}",
         data=json.dumps({"enabled": True}),
         content_type="application/json",
-        headers={"X-Tenant-ID": TENANT},
+        headers=_identity(TENANT),
     )
     assert response.status_code == 200
     body = response.json()

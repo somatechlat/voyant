@@ -4,7 +4,7 @@
 whatever they already have built into Voyant" — adopt Kestra's open-source capabilities instead of
 building them.
 **Scope:** Kestra open-source core (Apache-2.0) vs Kestra Enterprise Edition (EE) feature split,
-UI study, integration shape for the Voyant stack (Vue 3 + TS + Tauri 2 console, Python FastAPI core
+UI study, integration shape for the Voyant stack (Lit 3 + TS + Vite console and Django core — code truth
 `apps/core/api.py`), HITL/receipts overlay, risks.
 **Honesty markers:** `verified` = read on a live Kestra source (docs/GitHub/LICENSE) today;
 `[unverified]` = not confirmed today; `[inferred]` = my synthesis. Nothing below describes an

@@ -964,6 +964,7 @@ GET /v1/ml/experiments/compare?ids=id1,id2,id3
 ```python
 class RunMetricHistory(UUIDModel):
     """Time-series metric logging for a run."""
+
     run = models.ForeignKey(Run, on_delete=models.CASCADE, related_name="metric_history")
     key = models.CharField(max_length=255, db_index=True)  # e.g., "accuracy"
     value = models.FloatField()
@@ -1084,6 +1085,7 @@ MLflow's REST API uses a specific URL pattern that Voyant must mirror for drop-i
 # apps/ml_platform/mlflow_compat.py
 mlflow_router = Router(tags=["mlflow-compat"])
 
+
 @mlflow_router.post("/api/2.0/mlflow/experiments/create")
 def mlflow_create_experiment(request, payload: dict):
     """MLflow-compatible experiment creation."""
@@ -1182,16 +1184,19 @@ Databricks Feature Store provides centralized feature management:
 class AgentDefinition(TenantModel, UUIDModel):
     # ... existing fields ...
     version = models.PositiveIntegerField(default=1)
-    ontology_bindings = models.JSONField(default=list, blank=True,
-        help_text='[{"object_type": "Customer", "filter": {"status": "active"}}]')
-    prompt_template = models.TextField(blank=True,
-        help_text="Template with {{variable}} placeholders")
-    max_iterations = models.IntegerField(default=10,
-        help_text="Maximum agent loop iterations")
-    timeout_seconds = models.IntegerField(default=120,
-        help_text="Per-invocation timeout")
-    deployment_config = models.JSONField(default=dict, blank=True,
-        help_text='{"replicas": 1, "memory_mb": 512}')
+    ontology_bindings = models.JSONField(
+        default=list,
+        blank=True,
+        help_text='[{"object_type": "Customer", "filter": {"status": "active"}}]',
+    )
+    prompt_template = models.TextField(
+        blank=True, help_text="Template with {{variable}} placeholders"
+    )
+    max_iterations = models.IntegerField(default=10, help_text="Maximum agent loop iterations")
+    timeout_seconds = models.IntegerField(default=120, help_text="Per-invocation timeout")
+    deployment_config = models.JSONField(
+        default=dict, blank=True, help_text='{"replicas": 1, "memory_mb": 512}'
+    )
 ```
 
 ### 3.3 Agent Evaluation vs. Voyant AgentEvaluation
@@ -1211,14 +1216,20 @@ class AgentDefinition(TenantModel, UUIDModel):
 ```python
 class AgentEvaluation(TenantModel, UUIDModel):
     # ... existing fields ...
-    dimensions = models.JSONField(default=list, blank=True,
-        help_text='["tool_accuracy", "answer_quality", "latency", "cost", "guardrail_compliance"]')
-    dimension_scores = models.JSONField(default=dict, blank=True,
-        help_text='{"tool_accuracy": 0.95, "answer_quality": 0.87, ...}')
-    agent_version = models.PositiveIntegerField(default=1,
-        help_text="Agent version being evaluated")
-    comparison_eval_id = models.UUIDField(null=True, blank=True,
-        help_text="Previous evaluation to compare against")
+    dimensions = models.JSONField(
+        default=list,
+        blank=True,
+        help_text='["tool_accuracy", "answer_quality", "latency", "cost", "guardrail_compliance"]',
+    )
+    dimension_scores = models.JSONField(
+        default=dict, blank=True, help_text='{"tool_accuracy": 0.95, "answer_quality": 0.87, ...}'
+    )
+    agent_version = models.PositiveIntegerField(
+        default=1, help_text="Agent version being evaluated"
+    )
+    comparison_eval_id = models.UUIDField(
+        null=True, blank=True, help_text="Previous evaluation to compare against"
+    )
 ```
 
 ### 3.4 Code Execution vs. Voyant Sandboxed Functions
@@ -1828,9 +1839,8 @@ class ModelServer:
         # Update metrics
         endpoint.invocation_count += 1
         endpoint.avg_latency_ms = (
-            (endpoint.avg_latency_ms * (endpoint.invocation_count - 1) + latency)
-            / endpoint.invocation_count
-        )
+            endpoint.avg_latency_ms * (endpoint.invocation_count - 1) + latency
+        ) / endpoint.invocation_count
         endpoint.save(update_fields=["invocation_count", "avg_latency_ms"])
         return result
 ```
@@ -1872,6 +1882,7 @@ HTTP Request
 
 ```python
 # apps/worker/workflows/batch_predict_workflow.py
+
 
 @workflow.defn
 class BatchPredictWorkflow:
@@ -2049,16 +2060,22 @@ A feature store is a centralized system for managing, storing, and serving ML fe
 ```python
 class FeatureTable(TenantModel, UUIDModel):
     """A group of related features (analogous to a feature table in Databricks)."""
+
     name = models.CharField(max_length=255, db_index=True)
     description = models.TextField(blank=True, default="")
-    entity_key = models.CharField(max_length=255,
-        help_text="Primary entity column (e.g., 'customer_id')")
-    source_query = models.TextField(blank=True,
-        help_text="SQL that computes features from raw data")
-    schedule_cron = models.CharField(max_length=100, blank=True,
-        help_text="Cron expression for recomputation")
-    freshness_minutes = models.IntegerField(default=1440,  # 24 hours
-        help_text="Maximum acceptable staleness")
+    entity_key = models.CharField(
+        max_length=255, help_text="Primary entity column (e.g., 'customer_id')"
+    )
+    source_query = models.TextField(
+        blank=True, help_text="SQL that computes features from raw data"
+    )
+    schedule_cron = models.CharField(
+        max_length=100, blank=True, help_text="Cron expression for recomputation"
+    )
+    freshness_minutes = models.IntegerField(
+        default=1440,  # 24 hours
+        help_text="Maximum acceptable staleness",
+    )
     tags = models.JSONField(default=dict, blank=True)
     status = models.CharField(max_length=20, default="active")
 
@@ -2069,11 +2086,14 @@ class FeatureTable(TenantModel, UUIDModel):
 
 class FeatureDefinition(TenantModel, UUIDModel):
     """Individual feature within a feature table."""
-    feature_table = models.ForeignKey(FeatureTable, on_delete=models.CASCADE,
-        related_name="features")
+
+    feature_table = models.ForeignKey(
+        FeatureTable, on_delete=models.CASCADE, related_name="features"
+    )
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True, default="")
-    feature_type = models.CharField(max_length=50,
+    feature_type = models.CharField(
+        max_length=50,
         choices=[
             ("float", "Float"),
             ("int", "Integer"),
@@ -2081,9 +2101,11 @@ class FeatureDefinition(TenantModel, UUIDModel):
             ("boolean", "Boolean"),
             ("array", "Array"),
             ("timestamp", "Timestamp"),
-        ])
-    computation = models.TextField(blank=True,
-        help_text="SQL expression (e.g., 'SUM(amount) OVER (PARTITION BY customer_id)')")
+        ],
+    )
+    computation = models.TextField(
+        blank=True, help_text="SQL expression (e.g., 'SUM(amount) OVER (PARTITION BY customer_id)')"
+    )
     default_value = models.JSONField(null=True, blank=True)
     tags = models.JSONField(default=dict, blank=True)
     version = models.PositiveIntegerField(default=1)
@@ -2095,13 +2117,13 @@ class FeatureDefinition(TenantModel, UUIDModel):
 
 class FeatureValue(UUIDModel):
     """Materialized feature values (online store)."""
+
     feature_table = models.ForeignKey(FeatureTable, on_delete=models.CASCADE)
     entity_key = models.CharField(max_length=255, db_index=True)
     feature_name = models.CharField(max_length=255)
     value = models.JSONField()
     computed_at = models.DateTimeField()
-    ttl_at = models.DateTimeField(null=True,
-        help_text="When this value expires")
+    ttl_at = models.DateTimeField(null=True, help_text="When this value expires")
 
     class Meta:
         db_table = "ml_feature_value"

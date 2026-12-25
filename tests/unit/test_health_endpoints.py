@@ -67,12 +67,17 @@ class TestHealthEndpoints:
         assert "status" in data
         assert "checks" in data
 
-    def test_status_endpoint_structure(self, client):
+    def test_status_endpoint_structure(self, client, signed_token_env):
         """
         /status must return all required administrative keys.
         Values depend on real infrastructure state.
+
+        Auth posture (VOY-ARCH-LAW-00): /status is not on the governance
+        exemption list (/health /ready …), so it needs a real identity like
+        every non-exempt path. Whether operational-metadata paths should be
+        identity-free is flagged to the lead (P0-E report).
         """
-        response = client.get("/status")
+        response = client.get("/status", headers=signed_token_env.headers(tenant="tenant-ops"))
         assert response.status_code == 200
 
         data = response.json()
@@ -82,15 +87,15 @@ class TestHealthEndpoints:
         assert "services" in data
         assert "circuit_breakers" in data
 
-    def test_status_environment_field(self, client):
+    def test_status_environment_field(self, client, signed_token_env):
         """/status environment field must match the configured VOYANT_ENV."""
-        response = client.get("/status")
+        response = client.get("/status", headers=signed_token_env.headers(tenant="tenant-ops"))
         data = response.json()
         assert data["environment"] in ("local", "test", "staging", "production")
 
-    def test_version_endpoint_structure(self, client):
+    def test_version_endpoint_structure(self, client, signed_token_env):
         """/version must return version metadata."""
-        response = client.get("/version")
+        response = client.get("/version", headers=signed_token_env.headers(tenant="tenant-ops"))
         assert response.status_code == 200
         data = response.json()
         assert "current_version" in data

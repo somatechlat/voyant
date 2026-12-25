@@ -20,6 +20,26 @@ from apps.core.security.auth import get_current_user, require_permission
 
 logger = logging.getLogger(__name__)
 
+
+def _require_user_realm(user: Any, surface: str) -> str:
+    """Resolve the verified realm claim of the request principal — fail-closed.
+
+    VOY-ARCH-LAW-00 §7 (no fallbacks): a realm is never invented. The API
+    passes the verified realm claim of the authenticated principal (mirroring
+    the capsule surface's ``_require_tenant_identity``); a missing claim is a
+    broken identity claim and is REFUSED with a named reason — it is never
+    substituted with a shared ``"default"`` realm.
+    """
+    realm = (getattr(user, "realm", "") or "").strip()
+    if not realm:
+        raise HttpError(
+            403,
+            f"{surface}: authenticated token has no realm claim; "
+            "refusing to file an approval request in an unclaimed realm",
+        )
+    return realm
+
+
 approval_router = Router(tags=["approvals"], auth=require_permission("read:*"))
 
 
@@ -102,6 +122,9 @@ def create_approval_request(request, payload: dict[str, Any]):
         requester_id=user.user_id,
         reason=payload.get("reason", ""),
         metadata=payload.get("metadata", {}),
+        # Realm identity (VOY-ARCH-LAW-00 §7 — no fallbacks): the verified
+        # realm claim of the principal, stated explicitly at the boundary.
+        realm=_require_user_realm(user, "create_approval_request"),
     )
 
     return _serialize_request(approval, user)

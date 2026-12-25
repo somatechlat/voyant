@@ -73,7 +73,16 @@ class VoyantConsumer(AsyncJsonWebsocketConsumer):
             if user is None:
                 await self.close(code=4001)
                 return
-            self._set_user_context(user)
+            try:
+                self._set_user_context(user)
+            except ValueError as exc:
+                # Named refusal (VOY-ARCH-LAW-00): the connection scopes by
+                # the stated tenant claim or it is closed with the protocol's
+                # reason frame — a tenant is never invented.
+                await self.accept()
+                await self.send_json({"type": "error", "message": str(exc)})
+                await self.close(code=4001)
+                return
             await self.accept()
             await self.send_json(
                 {
@@ -146,7 +155,15 @@ class VoyantConsumer(AsyncJsonWebsocketConsumer):
             await self.close(code=4001)
             return
 
-        self._set_user_context(user)
+        try:
+            self._set_user_context(user)
+        except ValueError as exc:
+            # Named refusal (VOY-ARCH-LAW-00): the protocol's reason frame
+            # carries why the connection is closed — a tenant is never
+            # invented.
+            await self._send_error(str(exc))
+            await self.close(code=4001)
+            return
         await self.send_json(
             {
                 "type": "authenticated",
@@ -266,14 +283,35 @@ class VoyantConsumer(AsyncJsonWebsocketConsumer):
     # ── Helpers ────────────────────────────────────────────────────────────
 
     def _group_name(self, channel: str) -> str:
-        """Build a tenant-scoped channel-layer group name."""
-        tenant = self.tenant_id or "global"
+        """Build a tenant-scoped channel-layer group name.
+
+        The scope is the stated tenant claim only (VOY-ARCH-LAW-00): a blank
+        tenant is REFUSED with a named reason — a shared ``global`` group
+        would leak events across tenants, so the isolation key is never
+        invented. Surface error type here is ValueError.
+        """
+        tenant = self.tenant_id or ""
+        if not str(tenant).strip():
+            raise ValueError(
+                "identity required: state the caller's tenant claim; tenant_id is never invented"
+            )
         return f"voyant_{tenant}_{channel}"
 
     def _set_user_context(self, user) -> None:
-        """Store user identity from the validated auth result."""
+        """Store user identity from the validated auth result.
+
+        The tenant is the validated principal's stated claim
+        (VOY-ARCH-LAW-00): a blank claim cannot scope a WebSocket and is
+        REFUSED with a named reason — a tenant is never invented. A stated
+        tenant proceeds verbatim.
+        """
+        tenant_id = user.get("tenant_id") or ""
+        if not str(tenant_id).strip():
+            raise ValueError(
+                "identity required: state the caller's tenant claim; tenant_id is never invented"
+            )
         self.user_id = user.get("user_id", "")
-        self.tenant_id = user.get("tenant_id", "default")
+        self.tenant_id = tenant_id
         # Store in scope so downstream middleware / handlers can access
         self.scope["user_id"] = self.user_id  # type: ignore[reportGeneralTypeIssues]
         self.scope["tenant_id"] = self.tenant_id  # type: ignore[reportGeneralTypeIssues]

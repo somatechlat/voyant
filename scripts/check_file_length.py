@@ -22,6 +22,7 @@ manifest, so nothing is silently ignored:
 Generated/vendored trees (node_modules, dist, __pycache__, .venv, backups, ...)
 are never scanned at all.
 """
+
 from __future__ import annotations
 
 import sys
@@ -46,14 +47,24 @@ EXTENSIONS = {".py", ".yml", ".yaml", ".sh", ".ts", ".tsx", ".js", ".toml"}
 
 # Directory names that are never scanned (generated / vendored / transient).
 NEVER_SCAN = {
-    "node_modules", "__pycache__", ".venv", "dist", "build", ".git",
-    ".mypy_cache", "backups", ".pytest_cache", "coverage", ".next", ".vite",
+    "node_modules",
+    "__pycache__",
+    ".venv",
+    "dist",
+    "build",
+    ".git",
+    ".mypy_cache",
+    "backups",
+    ".pytest_cache",
+    "coverage",
+    ".next",
+    ".vite",
 }
 
 # Path fragments that are exempt from the limit (still reported).
 EXEMPT_FRAGMENTS = (
-    "/migrations/",                          # Django migration graph
-    "infra/standalone/config/",              # vendored third-party config
+    "/migrations/",  # Django migration graph
+    "infra/standalone/config/",  # vendored third-party config
 )
 
 

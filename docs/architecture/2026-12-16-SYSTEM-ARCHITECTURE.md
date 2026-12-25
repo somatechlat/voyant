@@ -17,8 +17,8 @@ free of `():"'§` (sequence message text is exempt).
 
 | Layer | What it is | Status |
 |---|---|---|
-| Surfaces | Web console · Desktop · Mobile (one Vue 3 + TS + Tauri 2 codebase) · CLI · typed SDK · MCP clients | design standard locked |
-| Frontend | Vue 3 Composition API · Vite 7 · Pinia · Vue Router 4 · tokens SSOT · es/en i18n · WCAG 2.2 AA | `11-STACK-STANDARD` |
+| Surfaces | Web console (Lit 3 + TS + Vite, code truth) · CLI · typed SDK · MCP clients | live spine |
+| Frontend | Lit 3 web components · Vite 7 · hand-rolled router · tokens SSOT · es/en i18n · WCAG 2.2 AA | `dashboard/` (ADR-004) |
 | API | Django 5 + Django Ninja (505 live routes) · Django Channels WS/SSE · GraphQL · MCP server at `/mcp` (80 tools) | live spine |
 | Trust core | Approvals + REJECT-SELF service · Receipts ledger + inverse-receipt undo · AEGIS policy engine (fail-closed) · Lineage · Versioning · DSR clocks | live spine + RFP |
 | Agent platform | Agent sessions · MCP Grant Studio · confirm-before-write · CRUCIBLE eval gates · YACHAQ dual-drive overlay · spend/rate/guardrail/anomaly plane | live spine + RFP |
@@ -35,10 +35,8 @@ free of `():"'§` (sequence message text is exempt).
 
 ```mermaid
 flowchart TB
-  subgraph SURFACES[Surfaces - one codebase]
-    WEB[Web console Vue 3]
-    DESK[Desktop Tauri 2]
-    MOB[Mobile Tauri 2]
+  subgraph SURFACES[Surfaces]
+    WEB[Web console Lit 3]
     CLI[CLI]
     SDKV[Typed SDK]
     AGCLI[Agent MCP clients]
@@ -47,7 +45,7 @@ flowchart TB
     SHELL[00 shell - palette - inbox - agent fab]
     SCR[Screens 00 to 32]
     UI[Design system - tokens SSOT]
-    STORES[Pinia domain stores]
+    STORES[src/lib helpers and router]
   end
   subgraph API[API layer]
     NINJA[Django Ninja - 505 routes]

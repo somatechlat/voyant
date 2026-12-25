@@ -136,6 +136,7 @@ def build_callers(tenant: str) -> dict[str, Caller]:
     return {
         "admin": Caller(
             tenant_id=tenant,
+            realm="realm-stated",
             subject="admin-1",
             roles=("voyant-admin",),
             permissions=("*",),
@@ -143,6 +144,7 @@ def build_callers(tenant: str) -> dict[str, Caller]:
         ),
         "ops": Caller(
             tenant_id=tenant,
+            realm="realm-stated",
             subject="ops-1",
             roles=("voyant-engineer",),
             permissions=(
@@ -156,6 +158,7 @@ def build_callers(tenant: str) -> dict[str, Caller]:
         ),
         "analyst": Caller(
             tenant_id=tenant,
+            realm="realm-stated",
             subject="analyst-1",
             roles=("voyant-analyst",),
             permissions=analyst_grants,
@@ -163,6 +166,7 @@ def build_callers(tenant: str) -> dict[str, Caller]:
         ),
         "analyst_cleared": Caller(
             tenant_id=tenant,
+            realm="realm-stated",
             subject="analyst-2",
             roles=("voyant-analyst",),
             permissions=analyst_grants,
@@ -170,6 +174,7 @@ def build_callers(tenant: str) -> dict[str, Caller]:
         ),
         "viewer": Caller(
             tenant_id=tenant,
+            realm="realm-stated",
             subject="viewer-1",
             roles=("voyant-viewer",),
             permissions=("execute:tool:gwtest.count",),
@@ -177,12 +182,20 @@ def build_callers(tenant: str) -> dict[str, Caller]:
         ),
         "quarantined": Caller(
             tenant_id=tenant,
+            realm="realm-stated",
             subject="quarantined-1",
             roles=("voyant-admin",),
             permissions=("*",),
             markings=("quarantined",),
         ),
-        "bare": Caller(tenant_id=tenant, subject="bare-1", roles=(), permissions=(), markings=()),
+        "bare": Caller(
+            tenant_id=tenant,
+            realm="realm-stated",
+            subject="bare-1",
+            roles=(),
+            permissions=(),
+            markings=(),
+        ),
     }
 
 

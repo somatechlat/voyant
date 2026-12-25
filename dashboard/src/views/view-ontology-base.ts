@@ -243,10 +243,10 @@ export class ViewOntologyBase extends LitElement {
 
     /* ── Search ────────────────────────────────────────────────────────── */
 
-    protected _filterSearch<T extends Record<string, unknown>>(rows: T[]): T[] {
+    protected _filterSearch<T>(rows: T[]): T[] {
         if (!this.searchQuery) return rows;
         const q = this.searchQuery.toLowerCase();
-        return rows.filter(r => Object.values(r).some(v => String(v ?? '').toLowerCase().includes(q)));
+        return rows.filter(r => Object.values(r as Record<string, unknown>).some(v => String(v ?? '').toLowerCase().includes(q)));
     }
 
     /* ── Detail Panel Handlers ─────────────────────────────────────────── */

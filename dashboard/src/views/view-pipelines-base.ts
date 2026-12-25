@@ -332,10 +332,12 @@ export class ViewPipelinesBase extends LitElement {
             const idMap: Record<string, string> = {};
             for (let i = 0; i < this.dagNodes.length; i++) {
                 const n = this.dagNodes[i];
+                if (!n) continue;
                 const edgeTargets = this.dagEdges.filter(e => e.target === n.id);
                 const dependsOn: string[] = [];
                 for (const e of edgeTargets) {
-                    if (idMap[e.source]) dependsOn.push(idMap[e.source]);
+                    const srcId = idMap[e.source];
+                    if (srcId) dependsOn.push(srcId);
                 }
 
                 const step = await api.post<PipelineStep>(
@@ -440,11 +442,11 @@ export class ViewPipelinesBase extends LitElement {
             cancelled: 'bg-surface text-ink-2 border-line',
             inactive: 'bg-surface text-ink-2 border-line',
         };
-        return html`<span class="px-2 py-0.5 text-xs font-medium rounded border ${colors[s] || colors.inactive}">${s}</span>`;
+        return html`<span class="px-2 py-0.5 text-xs font-medium rounded border ${colors[s] || colors['inactive'] || ''}">${s}</span>`;
     }
 
     protected nodeColor(type: string): string {
-        return NODE_COLORS[type] || NODE_COLORS.custom;
+        return NODE_COLORS[type] || NODE_COLORS['custom'] || 'var(--vy-viz-1)';
     }
 
 }

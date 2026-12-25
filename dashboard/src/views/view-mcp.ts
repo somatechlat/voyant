@@ -396,7 +396,7 @@ export class ViewMcp extends LitElement {
             </div>` : ''}
             <div class="overflow-y-auto divide-y divide-line" style="max-height: calc(100% - 52px);">
                 ${this.filteredTools.map(t => html`
-                <button class="w-full text-left px-4 py-3 hover:bg-card-hover transition-colors" aria-label="${vtWith('mcp.rowAria', { name: t.name, description: t.description })}" @click=${() => this.selectTool(t)}>
+                <button class="w-full text-left px-4 py-3 hover:bg-card-hover transition-colors" data-testid="mcp-tool-row" data-tool-name=${t.name} aria-label="${vtWith('mcp.rowAria', { name: t.name, description: t.description })}" @click=${() => this.selectTool(t)}>
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <span class="text-xs font-mono font-semibold text-brand">${t.name}</span>
@@ -480,7 +480,7 @@ export class ViewMcp extends LitElement {
 
                     <!-- Run Button -->
                     <div class="px-5 py-3 border-t border-line flex items-center gap-3">
-                        <button class="px-5 py-2 text-sm font-bold bg-brand text-on-brand rounded-lg hover:bg-brand-hover transition-colors ${this.running ? 'opacity-50' : ''}" ?disabled=${this.running} aria-label="${this.running ? vt('mcp.runningAria') : vt('mcp.runAria')}" @click=${() => this.runTool()}>
+                        <button class="px-5 py-2 text-sm font-bold bg-brand text-on-brand rounded-lg hover:bg-brand-hover transition-colors ${this.running ? 'opacity-50' : ''}" data-testid="mcp-run-tool" ?disabled=${this.running} aria-label="${this.running ? vt('mcp.runningAria') : vt('mcp.runAria')}" @click=${() => this.runTool()}>
                             ${this.running ? html`<span class="animate-spin inline-block mr-1">⏳</span> ${vt('mcp.running')}` : vt('mcp.run')}
                         </button>
                         ${this.result ? html`

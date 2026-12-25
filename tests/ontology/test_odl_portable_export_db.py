@@ -52,11 +52,25 @@ from apps.ontology.odl.export_portable import (  # noqa: E402
     verify_osi_bundle,
 )
 from apps.ontology.odl.exporter import export_package, render_odl  # noqa: E402
+from tests.auth_support import TokenSession, jwks_patched  # noqa: E402
 from tests.ontology.test_odl_portable_export import PACKAGE  # noqa: E402
 
 RDF_ABOUT = "{http://www.w3.org/1999/02/22-rdf-syntax-ns#}about"
 OWL_VERSION_INFO = "{http://www.w3.org/2002/07/owl#}versionInfo"
 VOYANT_NS = "https://voyant.example/ontology#"
+
+#: Principals mint real RS256 tokens through the real validation gate
+#: (VOY-ARCH-LAW-00 — the bare X-Tenant-ID header-trust convention is gone).
+_TOKENS = TokenSession()
+
+
+@pytest.fixture(autouse=True)
+def _real_identity_boundary():
+    """The IdP key-document stand-in is active for every test here; minted
+    principals are unbound at teardown (tests/auth_support.py)."""
+    with jwks_patched():
+        yield
+        _TOKENS.unbind()
 
 
 def new_tenant() -> str:
@@ -73,7 +87,13 @@ def install(tenant: str) -> None:
 
 
 def headers(tenant: str) -> dict[str, str]:
-    return {"X-Tenant-ID": tenant}
+    """Genuinely authenticated identity for *tenant*, minted at call time.
+
+    Each request is its own principal — like production's per-request
+    ``RBACMiddleware`` — and the binding layer checks the tenant claim against
+    the header for real.
+    """
+    return _TOKENS.headers(tenant=tenant, uid=f"u-{tenant}")
 
 
 def body() -> bytes:
@@ -81,7 +101,17 @@ def body() -> bytes:
 
 
 def post_document(cli: TestClient, query: str, data: bytes, content_type: str):
-    return cli.post(f"/document{query}", data=data, headers={"Content-Type": content_type})
+    # The route is stateless — it needs a genuine identity (router-wide
+    # require_permission) but no tenant. The former unauthenticated call rode
+    # the bypass (VOY-ARCH-LAW-00).
+    auth = _TOKENS.headers(tenant="test-portable-caller", uid="u-caller", bind_context=False)[
+        "Authorization"
+    ]
+    return cli.post(
+        f"/document{query}",
+        data=data,
+        headers={"Content-Type": content_type, "Authorization": auth},
+    )
 
 
 def about_iris(xml_bytes: bytes) -> set[str]:
@@ -181,12 +211,20 @@ class TestStoredExport:
 
 class TestTenantIsolation:
     def test_missing_tenant_header_is_400(self):
-        resp = client().get("/fleet/owl")
+        # Authenticated (real token) but no tenant claim: fail-closed 400
+        # naming the header. (Unauthenticated requests never reach the view —
+        # the router auth refuses them 401 first, VOY-ARCH-LAW-00.)
+        identity = headers(new_tenant())
+        resp = client().get("/fleet/owl", headers={"Authorization": identity["Authorization"]})
         assert resp.status_code == 400
         assert "X-Tenant-ID" in resp.json()["detail"]
 
     def test_blank_tenant_header_is_400(self):
-        resp = client().get("/fleet/owl", headers={"X-Tenant-ID": "   "})
+        identity = headers(new_tenant())
+        resp = client().get(
+            "/fleet/owl",
+            headers={"Authorization": identity["Authorization"], "X-Tenant-ID": "   "},
+        )
         assert resp.status_code == 400
 
     def test_foreign_tenant_gets_404_for_every_format(self):
@@ -269,9 +307,10 @@ class TestDocumentExport:
             assert resp.status_code == 200, content_type
 
     def test_post_is_stateless_and_needs_no_tenant(self):
-        resp = client().post(
-            "/document?format=owl", data=body(), headers={"Content-Type": "application/yaml"}
-        )
+        # Identity yes (VOY-ARCH-LAW-00: every guarded route authenticates),
+        # tenant claim no: post_document sends only the real Authorization
+        # header — proving the transform needs no X-Tenant-ID.
+        resp = post_document(client(), "?format=owl", body(), "application/yaml")
         assert resp.status_code == 200
         assert resp.content == export_owl(parse_odl(PACKAGE))
 

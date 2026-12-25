@@ -44,7 +44,7 @@ class ImportResult:
 def import_capsule(
     export_data: dict,
     target_tenant_id: str | None = None,
-    target_realm: str = "default",
+    target_realm: str = "",
     version_suffix: str = ".imported",
     skip_checksum: bool = False,
 ) -> ImportResult:
@@ -65,15 +65,37 @@ def import_capsule(
     if not capsule_data:
         return ImportResult(success=False, error="No capsule data in export bundle")
 
+    # Tenant identity (VOY-ARCH-LAW-00 §7 — no fallbacks): the import lands in
+    # the caller's target tenant, else the bundle's own stated tenant claim.
+    # When neither states one the import is REFUSED with a named reason — a
+    # capsule is never imported into an invented "default" tenant. Resolved
+    # before the transaction so the refusal can never be softened by the
+    # error channel below.
+    tenant_id = (target_tenant_id or "").strip() or (capsule_data.get("tenant") or "").strip()
+    if not tenant_id:
+        return ImportResult(
+            success=False,
+            error=(
+                "Capsule bundle states no tenant and no target tenant was given "
+                "(tenant_id); refusing to import into an unclaimed tenant"
+            ),
+        )
+
     logger.info(
         "Importing Capsule %s:%s",
         capsule_data.get("name"),
         capsule_data.get("version"),
     )
 
+    # Realm identity (VOY-ARCH-LAW-00 §7 — no fallbacks): the import lands in
+    # the caller's stated target realm, else the bundle's own stated realm
+    # claim. When neither states one the row carries an honest empty realm
+    # (unclaimed, matching the TenantModel honest-empty contract) — a realm is
+    # NEVER invented as "default".
+    realm_id = (target_realm or "").strip() or (capsule_data.get("realm") or "").strip()
+
     try:
         with transaction.atomic():
-            tenant_id = target_tenant_id or capsule_data.get("tenant", "default")
             new_version = capsule_data.get("version", "1.0.0") + version_suffix
 
             # Resolve version conflict
@@ -107,18 +129,17 @@ def import_capsule(
                 }
 
             # Validate imported realm matches target realm for non-public capsules
-            import_realm = capsule_data.get("realm", target_realm)
-            if import_realm != target_realm:
+            import_realm = capsule_data.get("realm", realm_id)
+            if import_realm != realm_id:
                 warnings.append(
-                    f"Imported capsule realm '{import_realm}'"
-                    f" migrated to target realm '{target_realm}'"
+                    f"Imported capsule realm '{import_realm}' migrated to target realm '{realm_id}'"
                 )
 
             new_capsule = Capsule.objects.create(
                 name=capsule_data.get("name"),
                 version=new_version,
                 tenant_id=tenant_id,
-                realm=target_realm,
+                realm=realm_id,
                 description=capsule_data.get("description", ""),
                 status=Capsule.STATUS_DRAFT,
                 system_prompt=soul.get("system_prompt", ""),
@@ -160,7 +181,7 @@ def import_capsule(
 def import_tenant_capsules(
     export_data: dict,
     target_tenant_id: str | None = None,
-    target_realm: str = "default",
+    target_realm: str = "",
 ) -> dict:
     """Import all capsules from a tenant export bundle."""
     result = {
@@ -175,7 +196,22 @@ def import_tenant_capsules(
         result["failure_count"] = 1
         return result
 
-    tenant_id = target_tenant_id or export_data.get("tenant", "default")
+    # Tenant identity (VOY-ARCH-LAW-00 §7 — no fallbacks): the bundle lands in
+    # the caller's target tenant, else the export bundle's own stated tenant.
+    # When neither states one the import FAILS with a named reason — capsules
+    # are never imported into an invented "default" tenant.
+    tenant_id = (target_tenant_id or "").strip() or (export_data.get("tenant") or "").strip()
+    if not tenant_id:
+        result["failed_imports"].append(
+            {
+                "error": (
+                    "Tenant export bundle states no tenant and no target tenant "
+                    "was given (tenant_id); refusing to import into an unclaimed tenant"
+                )
+            }
+        )
+        result["failure_count"] = 1
+        return result
     capsules = export_data.get("capsules", [])
 
     logger.info("Importing %d capsules for tenant: %s", len(capsules), tenant_id)

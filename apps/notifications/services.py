@@ -17,6 +17,24 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
+def _require_realm(realm: str, surface: str) -> str:
+    """Resolve a non-empty stated realm identity — fail-closed.
+
+    VOY-ARCH-LAW-00 §7 (no fallbacks): a realm is never invented. The caller
+    states the realm (the API passes the verified realm claim of the
+    principal); a blank realm cannot address a notification — the row would be
+    invisible to every realm-scoped read — and is REFUSED with a named reason.
+    """
+    resolved = (realm or "").strip()
+    if not resolved:
+        raise ValueError(
+            f"{surface}: realm identity required — state the caller's realm "
+            "claim; a realm is never invented and a notification is never "
+            "addressed into an unclaimed realm"
+        )
+    return resolved
+
+
 class NotificationService:
     """
     Stateless service for notification operations.
@@ -36,7 +54,7 @@ class NotificationService:
         notification_type: str = "information",
         resource_type: str = "",
         resource_id: str = "",
-        realm: str = "default",
+        realm: str = "",
     ) -> Notification:
         """
         Create a notification and dispatch it through enabled channels.
@@ -53,11 +71,13 @@ class NotificationService:
             notification_type: One of ``information``, ``warning``, ``error``, ``success``.
             resource_type: Related resource type (optional).
             resource_id: Related resource id (optional).
-            realm: RBAC realm (defaults to ``"default"``).
+            realm: RBAC realm — the caller's stated realm claim (never
+                invented; blank is refused).
 
         Returns:
             The created ``Notification`` instance.
         """
+        realm = _require_realm(realm, "NotificationService.create")
         from apps.notifications.models import Notification
 
         notification = Notification.objects.create(

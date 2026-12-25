@@ -13,6 +13,7 @@ from ninja.testing import TestClient
 
 from apps.versioning.api import versioning_router
 from apps.versioning.store import SnapshotStore
+from tests.auth_support import TokenSession, jwks_patched
 from tests.versioning.db_support import ORDER_TOTALS_SPEC, VersioningTestCase
 
 
@@ -29,8 +30,20 @@ class ApiTestCase(VersioningTestCase):
         super().setUp()
         self.client = TestClient(versioning_router)
         self.other_tenant = f"t-other-{uuid.uuid4().hex[:8]}"
-        self.h = {"X-Tenant-ID": self.tenant}
-        self.other_h = {"X-Tenant-ID": self.other_tenant}
+        # Real RS256 identities (VOY-ARCH-LAW-00): one genuinely validated
+        # principal per tenant — the bare X-Tenant-ID header-trust convention
+        # is gone. Ninja runs the router's require_permission per request
+        # against each request's own token, so cross-tenant calls really are
+        # the other principal. The only stand-in is the JWKS document (the
+        # external IdP boundary, tests/auth_support.py) and it must stay open
+        # across the requests themselves.
+        self._jwks_ctx = jwks_patched()
+        self._jwks_ctx.__enter__()
+        self.addCleanup(self._jwks_ctx.__exit__, None, None, None)
+        tokens = TokenSession()
+        self.addCleanup(tokens.unbind)
+        self.h = tokens.headers(tenant=self.tenant, bind_context=False)
+        self.other_h = tokens.headers(tenant=self.other_tenant, uid="u-other", bind_context=False)
 
 
 class DatasetApiTests(ApiTestCase):
@@ -60,7 +73,15 @@ class DatasetApiTests(ApiTestCase):
         self.assertEqual(updated.json()["description"], "v2")
 
     def test_missing_tenant_header_is_400(self) -> None:
-        resp = self.client.post("/datasets", json={"name": "orders"})
+        # Authenticated (real token) but no X-Tenant-ID: this router's own
+        # contract demands the explicit header — fail-closed 400. (A request
+        # with no identity at all never reaches here: the router auth refuses
+        # it 401 first — covered in tests/security/test_no_dev_bypass.py.)
+        resp = self.client.post(
+            "/datasets",
+            json={"name": "orders"},
+            headers={"Authorization": self.h["Authorization"]},
+        )
         self.assertEqual(resp.status_code, 400)
         self.assertIn("X-Tenant-ID", resp.json()["detail"])
 

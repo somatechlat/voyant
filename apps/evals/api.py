@@ -141,6 +141,25 @@ def _require_str(payload: dict[str, Any], key: str) -> str:
     return value.strip()
 
 
+def _require_user_realm(user: Any, surface: str) -> str:
+    """Resolve the verified realm claim of the request principal — fail-closed.
+
+    VOY-ARCH-LAW-00 §7 (no fallbacks): a realm is never invented. The API
+    passes the verified realm claim of the authenticated principal (mirroring
+    the capsule surface's ``_require_tenant_identity``); a missing claim is a
+    broken identity claim and is REFUSED with a named reason — it is never
+    substituted with a shared ``"default"`` realm.
+    """
+    realm = (getattr(user, "realm", "") or "").strip()
+    if not realm:
+        raise HttpError(
+            403,
+            f"{surface}: authenticated token has no realm claim; "
+            "refusing to stamp eval rows on an unclaimed realm",
+        )
+    return realm
+
+
 # ── Suites ─────────────────────────────────────────────────────────────────
 
 
@@ -167,11 +186,14 @@ def create_suite(request, payload: dict[str, Any]):
     if not isinstance(metadata, dict):
         raise HttpError(400, "metadata must be an object")
     user = get_context_user()
+    # Realm identity (VOY-ARCH-LAW-00 §7 — no fallbacks): resolved before the
+    # transaction so the refusal can never be softened by the error channel.
+    realm = _require_user_realm(user, "create_suite")
     try:
         with transaction.atomic():
             suite = EvalSuite.objects.create(
                 tenant_id=tenant_id,
-                realm=user.realm if user else "default",
+                realm=realm,
                 name=name,
                 description=str(payload.get("description", "")),
                 tags=tags,
@@ -316,12 +338,16 @@ def trigger_run(request, suite_id: str, payload: dict[str, Any]):
     if not isinstance(config, dict):
         raise HttpError(400, "config must be an object")
     runner = SuiteRunner(target_fn)
+    # Realm identity (VOY-ARCH-LAW-00 §7 — no fallbacks): the verified realm
+    # claim of the principal, resolved before the run so the refusal is the
+    # API's named 403 and never a "default" invention.
+    realm = _require_user_realm(user, "run_suite")
     try:
         run = runner.run(
             suite,
             target_label=target_name,
             tenant_id=tenant_id,
-            realm=user.realm if user else "default",
+            realm=realm,
             triggered_by=str(payload.get("triggered_by") or (user.user_id if user else "system")),
             config=config,
         )

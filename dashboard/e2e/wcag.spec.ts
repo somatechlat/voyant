@@ -24,7 +24,6 @@ const ROUTES = [
     { path: '/admin/mcp', auth: true },
     { path: '/admin/pipelines', auth: true },
     { path: '/admin/dashboards', auth: true },
-    { path: '/admin/drift', auth: true },
     { path: '/admin/notifications', auth: true },
     { path: '/admin/workspaces', auth: true },
     { path: '/admin/approvals', auth: true },

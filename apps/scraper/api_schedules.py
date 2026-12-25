@@ -3,7 +3,10 @@
 Schedule writes carry the trigger-enable contract (VOY-19-013 · AC-19-015):
 flows are created ``disabled: true``, enabling is a human approval item routed
 through the ONE approvals queue (O-11) and only a granted, human-decided
-approval enables a trigger — fail-closed with a denial receipt otherwise.
+approval enables a trigger — fail-closed with a denial receipt otherwise, and
+the update response surfaces the refusal verdict (``enable_refused`` +
+named code + ``enable_denial_receipt_id``) — never a swallowed denial
+(VOY-ARCH-LAW-00).
 Every schedule write path emits a receipt (PLAN-GOV-02).
 
 Schedule reads serve the scheduler↔UI read contract (the timing contract in
@@ -69,6 +72,36 @@ class ScheduleResponseSchema(Schema):
     enable_approval: str
     created_at: str
     updated_at: str
+
+
+class ScheduleUpdateResponseSchema(ScheduleResponseSchema):
+    """The update response — the schedule PLUS this call's enable verdict.
+
+    VOY-ARCH-LAW-00: the caller must always be able to tell "enable granted
+    and applied" from "enable refused; the schedule is still disabled" — a
+    refusal is NEVER swallowed. Shape follows the repo's frozen verdict
+    contract pattern (a boolean verdict + a named reason, like the approvals
+    serializer's ``can_decide``/``decide_block_reason``) and carries the
+    denial receipt reference so the refusal is traceable in the ledger.
+    The refusal travels as verdict fields on the 200 (not a 409): the same
+    PUT may also apply non-enable field changes that DID succeed and are
+    receipted ``schedule.updated`` — an error status would misreport those.
+
+    *   ``enable_refused`` — true only when THIS call requested ``enabled:
+        true`` and the enable was refused fail-closed (the schedule remains
+        ``disabled``); false otherwise (no enable requested, or the enable
+        was granted and applied).
+    *   ``enable_refused_code`` — the service's named refusal code, verbatim
+        (``no_approved_enable`` | ``human_only``); null when not refused.
+    *   ``enable_refused_reason`` — the refusal message, verbatim (SR-08).
+    *   ``enable_denial_receipt_id`` — the ``schedule.enable_denied`` denial
+        receipt written by the service (PLAN-GOV-02); null when not refused.
+    """
+
+    enable_refused: bool
+    enable_refused_code: str | None
+    enable_refused_reason: str | None
+    enable_denial_receipt_id: str | None
 
 
 class FiringResponseSchema(Schema):
@@ -205,7 +238,7 @@ def list_schedule_firings(request, schedule_id: str, limit: int = 100):
 
 @scraper_v2_router.put(
     "/schedules/{schedule_id}",
-    response=ScheduleResponseSchema,
+    response=ScheduleUpdateResponseSchema,
     auth=require_permission("write:jobs"),
 )
 def update_schedule(request, schedule_id: str, payload: ScheduleUpdateSchema):
@@ -229,6 +262,15 @@ def update_schedule(request, schedule_id: str, payload: ScheduleUpdateSchema):
         setattr(schedule, field, value)
     schedule.save()
 
+    # This call's enable verdict (VOY-ARCH-LAW-00): surfaced to the caller,
+    # never swallowed. None of these is invented — the code/message come from
+    # the service's own refusal and the receipt id from the denial receipt it
+    # wrote; absent a refusal they stay null.
+    enable_refused = False
+    enable_refused_code: str | None = None
+    enable_refused_reason: str | None = None
+    enable_denial_receipt_id: str | None = None
+
     if enable is False and schedule.enabled:
         schedule.enabled = False
         schedule.save(update_fields=["enabled", "updated_at"])
@@ -237,7 +279,8 @@ def update_schedule(request, schedule_id: str, payload: ScheduleUpdateSchema):
         # the ONE `action_execution` item in `/approvals` + inbox. The
         # schedule stays `disabled` until a human decision lands and is
         # applied — without a grant the enable is refused fail-closed with
-        # a denial receipt (never a silent flip).
+        # a denial receipt (never a silent flip), and the refusal is part
+        # of this response (the caller must SEE it).
         request_enable(
             tenant_id,
             str(schedule.id),
@@ -252,8 +295,14 @@ def update_schedule(request, schedule_id: str, payload: ScheduleUpdateSchema):
                 actor_lane=Receipt.Lane.USER,
                 request_id=request.headers.get("X-Request-ID", ""),
             )
-        except ScheduleEnableRefused:
-            pass  # denial receipt written; the schedule stays disabled (honest)
+        except ScheduleEnableRefused as refusal:
+            # Named error handling that SURFACES the failure (never a
+            # swallow): the schedule stays disabled (honest) and the response
+            # carries the refusal verdict + the denial receipt reference.
+            enable_refused = True
+            enable_refused_code = refusal.code
+            enable_refused_reason = str(refusal)
+            enable_denial_receipt_id = refusal.denial_receipt_id
         schedule.refresh_from_db()
 
     ReceiptLedger.write(
@@ -272,10 +321,23 @@ def update_schedule(request, schedule_id: str, payload: ScheduleUpdateSchema):
             "enabled": schedule.enabled,
         },
         request_id=request.headers.get("X-Request-ID", ""),
-        details={"enable_requested": bool(enable is True)},
+        details={
+            "enable_requested": bool(enable is True),
+            "enable_refused": enable_refused,
+            "enable_refused_code": enable_refused_code,
+        },
         undo={"undoable": False},
     )
-    return _serialize_schedule(schedule)
+    response = _serialize_schedule(schedule)
+    response.update(
+        {
+            "enable_refused": enable_refused,
+            "enable_refused_code": enable_refused_code,
+            "enable_refused_reason": enable_refused_reason,
+            "enable_denial_receipt_id": enable_denial_receipt_id,
+        }
+    )
+    return response
 
 
 @scraper_v2_router.delete(

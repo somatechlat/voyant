@@ -6,7 +6,7 @@ Verifies real scikit-learn integration without mocking internal logic.
 import numpy as np
 import pytest
 
-from apps.analysis.lib.ml_primitives import SKLEARN_AVAILABLE, MLPrimitives
+from apps.analysis.lib.ml_primitives import MLPrimitives
 from apps.core.lib.errors import AnalysisError
 
 
@@ -15,7 +15,6 @@ def ml():
     return MLPrimitives()
 
 
-@pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
 class TestMLPrimitives:
     def test_detect_anomalies_basics(self, ml):
         """Test basic anomaly detection with clear outliers."""

@@ -260,7 +260,7 @@ class TestPolicyPayloadConstruction:
 
         payload = {
             "session_id": context.session_id,
-            "tenant": context.tenant_id or "default",
+            "tenant": context.tenant_id,
             "user": context.user_id,
             "prompt": prompt,
             "role": "agent",
@@ -281,7 +281,8 @@ class TestPolicyPayloadConstruction:
         assert payload["metadata"]["request_id"] == "r1"
 
     def test_payload_default_tenant(self):
-        """When tenant_id is empty, should default to 'default'."""
+        """VOY-ARCH-LAW-00: an empty tenant is never defaulted to 'default' —
+        the policy context requirement refuses it with a named error."""
         context = PolicyContext(
             tenant_id="",
             user_id="u1",
@@ -290,8 +291,8 @@ class TestPolicyPayloadConstruction:
             traceparent="",
             authorization="",
         )
-        tenant = context.tenant_id or "default"
-        assert tenant == "default"
+        with pytest.raises(SomaContextError, match="X-Tenant-ID"):
+            _require_context_for_policy(context)
 
     def test_payload_no_extra_metadata(self):
         context = PolicyContext(

@@ -11,7 +11,15 @@ from __future__ import annotations
 import logging
 import os
 import socket
-from typing import Any
+
+# REQUIRED dependencies (requirements.txt) — imported unconditionally so a
+# broken install fails at import/boot. The real OpenTelemetry tracer is the
+# ONLY tracer path: there is no no-op fallback (VOY-ARCH-LAW-00 §7).
+from opentelemetry import trace
+from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
 logger = logging.getLogger(__name__)
 
@@ -45,14 +53,6 @@ def init_tracing(endpoint: str | None = None) -> None:
         return
 
     try:
-        from opentelemetry import trace
-        from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import (
-            OTLPSpanExporter,
-        )
-        from opentelemetry.sdk.resources import Resource
-        from opentelemetry.sdk.trace import TracerProvider
-        from opentelemetry.sdk.trace.export import BatchSpanProcessor
-
         resource = Resource.create(
             {
                 "service.name": "voyant",
@@ -69,8 +69,6 @@ def init_tracing(endpoint: str | None = None) -> None:
         _tracer = trace.get_tracer("voyant", "3.0.0")
 
         logger.info("SkyWalking tracing initialized: %s", endpoint)
-    except ImportError:
-        logger.warning("OpenTelemetry packages not installed, tracing disabled")
     except Exception as exc:
         logger.warning("Failed to initialize SkyWalking tracing: %s", exc)
 
@@ -79,18 +77,14 @@ def get_tracer():
     """
     Get the Voyant tracer instance.
 
-    Returns a no-op tracer if tracing is not initialized, so callers
-    can safely call get_tracer().start_span() without null checks.
+    The real OpenTelemetry tracer is the ONLY path (VOY-ARCH-LAW-00 §7):
+    the configured Voyant tracer after init_tracing(), otherwise the live
+    OpenTelemetry tracer (recording per the active provider) — never a fake.
     """
     if _tracer is not None:
         return _tracer
 
-    try:
-        from opentelemetry import trace
-
-        return trace.get_tracer("voyant", "3.0.0")
-    except ImportError:
-        return _NoOpTracer()
+    return trace.get_tracer("voyant", "3.0.0")
 
 
 def shutdown_tracing() -> None:
@@ -104,35 +98,3 @@ def shutdown_tracing() -> None:
             logger.warning("Error shutting down tracing: %s", exc)
         finally:
             _tracer_provider = None
-
-
-class _NoOpTracer:
-    """Fallback tracer when OpenTelemetry is not available."""
-
-    def start_span(self, name: str, **kwargs: Any) -> _NoOpSpan:
-        return _NoOpSpan(name)
-
-
-class _NoOpSpan:
-    """Fallback span that does nothing."""
-
-    def __init__(self, name: str) -> None:
-        self.name = name
-
-    def __enter__(self) -> _NoOpSpan:
-        return self
-
-    def __exit__(self, *args: Any) -> None:
-        pass
-
-    def set_attribute(self, key: str, value: Any) -> None:
-        pass
-
-    def set_status(self, status: Any) -> None:
-        pass
-
-    def record_exception(self, exception: Exception) -> None:
-        pass
-
-    def end(self) -> None:
-        pass

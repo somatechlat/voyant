@@ -159,10 +159,14 @@ class TestRateLimits:
 class TestSpendLimits:
     def test_tokens_per_day_blocks_when_exceeded_at_or_below_allows(self):
         policy(tokens_per_day=100)
-        record_spend(TENANT, agent_id=AGENT, tokens=100, source="llm_completion")
+        record_spend(
+            TENANT, agent_id=AGENT, tokens=100, source="llm_completion", realm="realm-limits"
+        )
 
         assert dispatch().allowed is True  # exactly at the limit
-        record_spend(TENANT, agent_id=AGENT, tokens=1, source="llm_completion")
+        record_spend(
+            TENANT, agent_id=AGENT, tokens=1, source="llm_completion", realm="realm-limits"
+        )
         decision = dispatch()
         assert decision.allowed is False
         assert decision.code == CODE_TOKENS_EXCEEDED
@@ -173,10 +177,22 @@ class TestSpendLimits:
 
     def test_budget_blocks_when_exceeded_at_or_below_allows(self):
         policy(budget_usd=Decimal("10.00"), budget_period="month")
-        record_spend(TENANT, agent_id=AGENT, cost_usd=Decimal("10.00"), source="llm_completion")
+        record_spend(
+            TENANT,
+            agent_id=AGENT,
+            cost_usd=Decimal("10.00"),
+            source="llm_completion",
+            realm="realm-limits",
+        )
 
         assert dispatch().allowed is True  # exactly at the budget
-        record_spend(TENANT, agent_id=AGENT, cost_usd=Decimal("0.50"), source="llm_completion")
+        record_spend(
+            TENANT,
+            agent_id=AGENT,
+            cost_usd=Decimal("0.50"),
+            source="llm_completion",
+            realm="realm-limits",
+        )
         decision = dispatch()
         assert decision.allowed is False
         assert decision.code == CODE_BUDGET_EXCEEDED
@@ -186,7 +202,13 @@ class TestSpendLimits:
     def test_per_agent_budget_scopes_to_its_agent(self):
         """AC-24-014: per-agent budgets — an exceeded agent is blocked, others are not."""
         policy(budget_usd=Decimal("10.00"), budget_period="month")
-        record_spend(TENANT, agent_id=AGENT, cost_usd=Decimal("11.00"), source="llm_completion")
+        record_spend(
+            TENANT,
+            agent_id=AGENT,
+            cost_usd=Decimal("11.00"),
+            source="llm_completion",
+            realm="realm-limits",
+        )
 
         assert dispatch().allowed is False
         assert dispatch(agent_id="agent-99").allowed is True
@@ -199,6 +221,7 @@ class TestSpendLimits:
             purpose="reporting",
             cost_usd=Decimal("6.00"),
             source="llm_completion",
+            realm="realm-limits",
         )
         record_spend(
             TENANT,
@@ -206,6 +229,7 @@ class TestSpendLimits:
             purpose="other",
             cost_usd=Decimal("50.00"),
             source="llm_completion",
+            realm="realm-limits",
         )
 
         decision = dispatch()
@@ -215,7 +239,11 @@ class TestSpendLimits:
     def test_spend_outside_the_accrual_window_never_counts(self):
         policy(budget_usd=Decimal("10.00"), budget_period="month")
         entry = record_spend(
-            TENANT, agent_id=AGENT, cost_usd=Decimal("11.00"), source="llm_completion"
+            TENANT,
+            agent_id=AGENT,
+            cost_usd=Decimal("11.00"),
+            source="llm_completion",
+            realm="realm-limits",
         )
         # Move the metered entry out of the window: real row, prior period.
         SpendEntry.objects.filter(pk=entry.pk).update(created_at=tz.now() - timedelta(days=45))
@@ -253,13 +281,16 @@ class TestGateFailClosed:
             tokens=42,
             cost_usd=Decimal("0.01"),
             source="llm_completion",
+            realm="realm-limits",
         )
         assert entry.tokens == 42
         assert entry.cost_usd == Decimal("0.0100")
         with pytest.raises(ValueError):
-            record_spend(TENANT, agent_id=AGENT, tokens=-1, source="x")
+            record_spend(TENANT, agent_id=AGENT, tokens=-1, source="x", realm="realm-limits")
         with pytest.raises(ValueError):
-            record_spend(TENANT, agent_id=AGENT, cost_usd=Decimal("-1"), source="x")
+            record_spend(
+                TENANT, agent_id=AGENT, cost_usd=Decimal("-1"), source="x", realm="realm-limits"
+            )
 
 
 class TestAlarmIsNotEnforcement:
@@ -271,7 +302,13 @@ class TestAlarmIsNotEnforcement:
             condition={"metric": "llm_spend_usd", "operator": ">", "threshold": 10},
             channels=[{"type": "email", "target": "finops@example.com"}],
         )
-        record_spend(TENANT, agent_id=AGENT, cost_usd=Decimal("11.00"), source="llm_completion")
+        record_spend(
+            TENANT,
+            agent_id=AGENT,
+            cost_usd=Decimal("11.00"),
+            source="llm_completion",
+            realm="realm-limits",
+        )
 
         # Alarm-only state: over budget, yet nothing blocks (the pre-fix world).
         assert not LimitPolicy.objects.exists()

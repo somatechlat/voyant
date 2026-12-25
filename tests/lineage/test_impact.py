@@ -15,6 +15,7 @@ from apps.lineage.errors import LineageNodeNotFound
 from apps.lineage.impact import ImpactAnalyzer
 
 TENANT = "tenant-impact"
+REALM = "realm-test"
 
 
 def _depth_map(traversal) -> dict[str, int]:
@@ -29,14 +30,17 @@ class TestImpactAnalysis(TestCase):
         self.analyzer = ImpactAnalyzer(tenant_id=TENANT)
         emit_build(
             tenant_id=TENANT,
+            realm=REALM,
             inputs=["dataset:raw.orders"],
             outputs=["dataset:clean.orders"],
             process="action:clean",
         )
-        emit_build(tenant_id=TENANT, inputs=["dataset:clean.orders"], outputs=["object:Order"])
-        emit_build(tenant_id=TENANT, inputs=["object:Order"], outputs=["app:crm"])
+        emit_build(
+            tenant_id=TENANT, realm=REALM, inputs=["dataset:clean.orders"], outputs=["object:Order"]
+        )
+        emit_build(tenant_id=TENANT, realm=REALM, inputs=["object:Order"], outputs=["app:crm"])
         # Second consumer branch off the same clean dataset.
-        emit_edge(tenant_id=TENANT, source="dataset:clean.orders", target="app:bi")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:clean.orders", target="app:bi")
 
     def test_upstream_feeds_and_downstream_impact(self):
         report = self.analyzer.analyze("dataset:clean.orders")
@@ -89,7 +93,7 @@ class TestImpactAnalysis(TestCase):
         assert [node.urn for node in report.root_sources] == ["dataset:raw.orders"]
 
     def test_multiple_root_sources(self):
-        emit_edge(tenant_id=TENANT, source="dataset:facts", target="action:clean")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:facts", target="action:clean")
         report = self.analyzer.analyze("object:Order")
         assert [node.urn for node in report.root_sources] == [
             "dataset:facts",
@@ -114,7 +118,9 @@ class TestImpactAnalysis(TestCase):
             self.analyzer.analyze("dataset:nope")
 
     def test_isolation_between_analyzers(self):
-        emit_edge(tenant_id="other-tenant", source="dataset:raw.orders", target="app:other")
+        emit_edge(
+            tenant_id="other-tenant", realm=REALM, source="dataset:raw.orders", target="app:other"
+        )
         report = ImpactAnalyzer(tenant_id="other-tenant").analyze("dataset:raw.orders")
         assert _depth_map(report.downstream) == {
             "dataset:raw.orders": 0,

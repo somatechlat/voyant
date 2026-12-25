@@ -22,6 +22,15 @@ from django.db import models
 from apps.core.models import TenantModel, UUIDModel
 
 
+class TenantRequiredError(ValueError):
+    """A tenant-scoped row was created or saved without a stated tenant.
+
+    Fail-closed (VOY-ARCH-LAW-00): rows are never stamped onto an implicit
+    "system"/"default" tenant — the creator states the tenant explicitly and
+    a create without one is REFUSED, loudly.
+    """
+
+
 class ScrapeJob(models.Model):
     """
     Web scraping job record.
@@ -144,7 +153,10 @@ class ScrapeTemplate(models.Model):
     ]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    tenant_id = models.CharField(max_length=128, default="system", db_index=True)
+    # VOY-ARCH-LAW-00: tenant is REQUIRED — no implicit "system"/shared tenant.
+    # Creators state the tenant explicitly (API/MCP paths stamp the caller's
+    # verified tenant); a create without a tenant fails, loudly.
+    tenant_id = models.CharField(max_length=128, db_index=True)
     name = models.CharField(max_length=255)
     site_pattern = models.CharField(max_length=500, help_text="URL pattern or domain")
     category = models.CharField(max_length=50, choices=CATEGORY_CHOICES, db_index=True)
@@ -182,6 +194,17 @@ class ScrapeTemplate(models.Model):
 
     def __str__(self):
         return f"Template({self.name} [{self.category}])"
+
+    def save(self, *args, **kwargs) -> None:
+        # VOY-ARCH-LAW-00: fail-closed tenant seam. Django would otherwise
+        # insert an empty tenant_id for a create without one — refuse instead
+        # of writing an unscoped row. Callers state the tenant explicitly.
+        if not (self.tenant_id or "").strip():
+            raise TenantRequiredError(
+                "ScrapeTemplate requires tenant_id: templates are tenant-scoped "
+                "and are never created under an implicit 'system'/'default' tenant"
+            )
+        super().save(*args, **kwargs)
 
 
 # ============================================================================

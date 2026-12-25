@@ -21,15 +21,9 @@ from ninja.security import HttpBearer
 
 from admin.common.messages import get_message
 from apps.core.config import get_settings
-from voyant_project.security_settings import security_settings
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
-
-
-def _auth_disabled() -> bool:
-    """Return True if auth enforcement is disabled (local dev / tests)."""
-    return not security_settings.security_enabled or settings.env == "local"
 
 
 @dataclass
@@ -217,15 +211,32 @@ class KeycloakAuth:
                 )
                 raise HttpError(401, get_message("ERR_AUTH_CROSS_REALM"))
 
-            tenant_id = payload.get("tenant_id", "default")  # Custom claim for multi-tenancy.
+            # Tenant claim passes through as-is ("" when absent). A missing
+            # tenant claim is NEVER substituted with a default tenant:
+            # apps/core/security/tenant_binding.py refuses such a principal
+            # with a named 403 ("Authenticated token has no tenant claim"),
+            # and RBACManager refuses to scope rows for it.
+            tenant_id = payload.get("tenant_id", "")  # Custom claim for multi-tenancy.
             permissions = self._derive_permissions(roles)
+
+            # The realm is the token issuer's realm, or the configured
+            # Keycloak realm (settings.keycloak_realm — the declared config
+            # value). Neither present = refuse: a realm is never invented.
+            realm = token_realm or self._realm
+            if not realm:
+                raise HttpError(
+                    401,
+                    "Realm could not be resolved: the token issuer carries no "
+                    "realm and no Keycloak realm is configured; refusing to "
+                    "authenticate a realm-less principal",
+                )
 
             return User(
                 user_id=user_id,
                 email=email,
                 username=username,
                 tenant_id=tenant_id,
-                realm=token_realm or self._realm or "default",
+                realm=realm,
                 roles=roles,
                 permissions=permissions,
                 token=token,
@@ -422,17 +433,6 @@ def require_role(required_role: str):
     """
 
     def role_checker(request) -> User:
-        if _auth_disabled():
-            return User(
-                user_id="local-dev",
-                email="dev@voyant.local",
-                username="local-dev",
-                tenant_id="default",
-                realm="default",
-                roles=["voyant-admin"],
-                permissions=["*"],
-                token="",
-            )
         user = get_current_user(request)
         if not user.has_role(required_role):
             logger.warning(
@@ -466,17 +466,6 @@ def require_permission(required_permission: str):
     """
 
     def permission_checker(request) -> User:
-        if _auth_disabled():
-            return User(
-                user_id="local-dev",
-                email="dev@voyant.local",
-                username="local-dev",
-                tenant_id="default",
-                realm="default",
-                roles=["voyant-admin"],
-                permissions=["*"],
-                token="",
-            )
         user = get_current_user(request)
         if not user.has_permission(required_permission):
             logger.warning(
@@ -513,17 +502,6 @@ def require_realm(required_realm: str):
     """
 
     def realm_checker(request) -> User:
-        if _auth_disabled():
-            return User(
-                user_id="local-dev",
-                email="dev@voyant.local",
-                username="local-dev",
-                tenant_id="default",
-                realm=required_realm,
-                roles=["voyant-admin"],
-                permissions=["*"],
-                token="",
-            )
         user = get_current_user(request)
         if user.realm != required_realm:
             logger.warning(

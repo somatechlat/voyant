@@ -15,7 +15,12 @@ from django.http import JsonResponse
 
 # Context variables for request-scoped data
 request_id_var: ContextVar[str] = ContextVar("request_id", default="")
-tenant_id_var: ContextVar[str] = ContextVar("tenant_id", default="default")
+# Empty = unscoped (no tenant identity bound for this request/context). It is
+# an honest empty state, NEVER a shared default tenant: consumers that write or
+# read tenant-scoped data must refuse on empty (tenant_binding.py —
+# require_request_tenant raises 400), exactly as a missing X-Tenant-ID is
+# refused at the seam (VOY-ARCH-LAW-00 §7.2).
+tenant_id_var: ContextVar[str] = ContextVar("tenant_id", default="")
 api_version_var: ContextVar[str] = ContextVar("api_version", default="v1")
 soma_session_id_var: ContextVar[str] = ContextVar("soma_session_id", default="")
 soma_user_id_var: ContextVar[str] = ContextVar("soma_user_id", default="")
@@ -65,7 +70,9 @@ class TenantMiddleware:
             bound_tenant = resolve_request_tenant(request)
         except HttpError as exc:
             return JsonResponse({"detail": exc.message}, status=exc.status_code)
-        token = tenant_id_var.set(bound_tenant or "default")
+        # Unscoped system/public traffic keeps an honest empty binding — a
+        # missing tenant is never substituted with a shared default tenant.
+        token = tenant_id_var.set(bound_tenant or "")
         try:
             return self.get_response(request)
         finally:
@@ -212,6 +219,25 @@ class RBACMiddleware:
     @staticmethod
     def _resolve_user(request) -> Any | None:
         from ninja.errors import HttpError
+
+        # Declared device-auth routes (apps/core/security/route_auth.py — the
+        # ONE auditable declaration table): the route states its auth, so the
+        # JWT/IdP gate does NOT consume the device plane's token. There is no
+        # fallback chain: a device token is never tried against the IdP and a
+        # JWT is never tried against the device hash. The device identity is
+        # established here (the real device-hash check —
+        # apps.sensors.api_ingest.require_device_identity) so tenant binding
+        # and governance see the authenticated device's own claim; failures
+        # fail closed with the named 401/404. None is returned because a
+        # device is not an IdP principal — nothing is fabricated.
+        from apps.core.security.route_auth import match_device_route
+
+        device_route = match_device_route(request.method, request.path)
+        if device_route is not None:
+            from apps.sensors.api_ingest import require_device_identity
+
+            require_device_identity(request, device_route["external_id"])
+            return None
 
         auth_header = request.headers.get("Authorization", "")
         if not auth_header.startswith("Bearer "):

@@ -83,6 +83,9 @@ export class ViewGovernance extends LitElement {
             const qs = schema ? `?schema=${encodeURIComponent(schema)}` : '';
             const resp = await api.get<{ tables: string[]; schema: string }>(`/sql/tables${qs}`);
             this.catalogTables = (resp.tables || []).map(t => ({ name: t }));
+            // The rendered schema label is the WIRE value (`resp.schema`) or
+            // the user's typed input — never an invented `default`
+            // (VOY-ARCH-LAW-00): an unset wire value renders `—`.
             if (resp.schema && !this.catalogSchema) {
                 this.catalogSchema = resp.schema;
             }
@@ -279,7 +282,7 @@ export class ViewGovernance extends LitElement {
                     : html`
                     <div class="text-xs text-ink-2 uppercase tracking-wider mb-3">
                         ${vtWith('governance.catalog.tableCount', { count: this.catalogTables.length })}
-                        ${vt('governance.catalog.in')} <span class="font-mono text-ink-2">${this.catalogSchema || 'default'}</span>
+                        ${vt('governance.catalog.in')} <span class="font-mono text-ink-2">${this.catalogSchema || '—'}</span>
                     </div>
                     <div class="border border-line rounded-lg overflow-hidden divide-y divide-line">
                         ${this.catalogTables.map(t => html`

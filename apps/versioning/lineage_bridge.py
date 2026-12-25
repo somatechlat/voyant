@@ -76,6 +76,11 @@ def emit_run_started(tenant_id: str, run: Any) -> EmitResult:
         )
     return emit_build(
         tenant_id=tenant_id,
+        # Realm identity (VOY-ARCH-LAW-00 §7 — no fallbacks): the run's own
+        # realm claim is the stated source in chain (the run IS the entity the
+        # fact is about) — stated verbatim, never invented; a blank claim is
+        # REFUSED by the emitter with a named reason.
+        realm=run.realm,
         inputs=_snapshot_specs(run, run.input_snapshots, phase="start"),
         outputs=[],
         process=NodeSpec(
@@ -102,6 +107,10 @@ def emit_run_completed(tenant_id: str, run: Any) -> EmitResult:
         )
     return emit_build(
         tenant_id=tenant_id,
+        # Realm identity (VOY-ARCH-LAW-00 §7 — no fallbacks): the run's own
+        # realm claim, stated verbatim — a blank claim is REFUSED by the
+        # emitter with a named reason (never invented).
+        realm=run.realm,
         inputs=[],
         outputs=_snapshot_specs(run, run.output_snapshots, phase="complete"),
         process=NodeSpec(

@@ -38,15 +38,15 @@ async def main():
     result = await tool_scrape_deep_archive(**payload)
 
     print("\nMCP tool execution finished.")
-    print(
-        f"Final DOM State captured: {len(result.get('interaction_states', {}))} states."
-    )
+    print(f"Final DOM State captured: {len(result.get('interaction_states', {}))} states.")
     print(
         f"Files Downloaded via Generic Pattern Matching: {len(result.get('files_downloaded', []))}"
     )
 
     # Check the data dump
-    manifest_path = "COMPRASSCRAPE/LGhcHDwhCJiQJmiNZFGNrZYC1R-kbyiuOfZWlUNHBo4/deep_archive_manifest.json"
+    manifest_path = (
+        "COMPRASSCRAPE/LGhcHDwhCJiQJmiNZFGNrZYC1R-kbyiuOfZWlUNHBo4/deep_archive_manifest.json"
+    )
     if os.path.exists(manifest_path):
         size = os.path.getsize(manifest_path)
         print(f"Manifest saved correctly. Size: {size} bytes")

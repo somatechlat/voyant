@@ -38,8 +38,27 @@ class ScraperConsumer(AsyncJsonWebsocketConsumer):
     browser_manager: BrowserManager | None = None
 
     async def connect(self) -> None:
-        """Handle WebSocket connection."""
-        self.session_id = self.scope.get("session", {}).get("session_key", "default")
+        """Handle WebSocket connection.
+
+        The session key scopes the browser session (an isolation key, the
+        scoping identity of this surface): the stated session claim, or the
+        named refusal — the protocol's reason frame followed by a close
+        (VOY-ARCH-LAW-00: a session id is never invented; two connections
+        without a stated session would otherwise share one browser session).
+        """
+        session_key = (self.scope.get("session") or {}).get("session_key") or ""
+        if not str(session_key).strip():
+            await self.accept()
+            await self.send_json(
+                {
+                    "type": "error",
+                    "message": "identity required: state the caller's "
+                    "session_key claim; session_key is never invented",
+                }
+            )
+            await self.close()
+            return
+        self.session_id = session_key
         self.browser_manager = get_browser_manager()
 
         await self.accept()

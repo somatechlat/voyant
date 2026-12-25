@@ -30,7 +30,7 @@ class SearXNGClient:
         self,
         query: str,
         max_results: int = 10,
-        tenant_id: str = "default",
+        tenant_id: str = "",
     ) -> list[SearchResultItem]:
         """
         Execute a query against SearXNG and return normalized results.
@@ -38,18 +38,29 @@ class SearXNGClient:
         Args:
             query: The search query string.
             max_results: Maximum number of results to return.
-            tenant_id: Tenant identifier for logging.
+            tenant_id: Tenant identity for egress attribution (the request log
+                is the search-egress receipt). The caller's stated tenant claim
+                — never invented; blank is refused.
 
         Returns:
             List of SearchResultItem objects — ``[]`` only when the search ran
             successfully and SearXNG returned zero results.
 
         Raises:
-            SearchSourceError: If SearXNG is not configured (empty base URL),
-                the request fails, the response is not HTTP 200, or the
-                response body is not the expected JSON. A failed search never
-                masquerades as "no results".
+            SearchSourceError: If the caller states no tenant identity, SearXNG
+                is not configured (empty base URL), the request fails, the
+                response is not HTTP 200, or the response body is not the
+                expected JSON. A failed search never masquerades as
+                "no results".
         """
+        # VOY-ARCH-LAW-00 §7 (no fallbacks): a tenant is never invented — the
+        # search runs FOR a stated tenant and its egress is attributable to it.
+        if not (tenant_id or "").strip():
+            raise SearchSourceError(
+                "SearXNG search: tenant identity required — state the caller's "
+                "tenant claim; a tenant is never invented and a search is "
+                "never run for an unclaimed tenant"
+            )
         if not self.base_url:
             raise SearchSourceError(
                 "SearXNG search is not configured (searxng_url is empty) — "

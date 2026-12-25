@@ -98,9 +98,7 @@ def count_typescript_loc() -> int:
     src = ROOT / "dashboard" / "src"
     if not src.exists():
         raise FileNotFoundError(f"dashboard/src not found: {src}")
-    return _count_lines(
-        p for p in sorted(src.rglob("*.ts")) if not SKIP_PARTS & set(p.parts)
-    )
+    return _count_lines(p for p in sorted(src.rglob("*.ts")) if not SKIP_PARTS & set(p.parts))
 
 
 def count_endpoints() -> int:
@@ -128,11 +126,7 @@ def count_django_apps() -> int:
 def count_app_packages() -> int:
     """Count app packages (subdirectories of apps/, excl. __pycache__/hidden)."""
     apps_dir = ROOT / "apps"
-    return sum(
-        1
-        for p in apps_dir.iterdir()
-        if p.is_dir() and not p.name.startswith((".", "_"))
-    )
+    return sum(1 for p in apps_dir.iterdir() if p.is_dir() and not p.name.startswith((".", "_")))
 
 
 def count_temporal_workflows() -> int:
@@ -169,9 +163,7 @@ def count_ontology_models() -> int:
     total = 0
     for path in sorted((ROOT / "apps" / "ontology").glob("models*.py")):
         text = path.read_text(encoding="utf-8")
-        total += sum(
-            1 for bases in MODEL_CLASS_RE.findall(text) if "TextChoices" not in bases
-        )
+        total += sum(1 for bases in MODEL_CLASS_RE.findall(text) if "TextChoices" not in bases)
     return total
 
 
@@ -270,7 +262,9 @@ def main() -> int:
         print(f"\n❌ {failures} count(s) disagree — run with --update to accept new values")
         return 1
 
-    print(f"\n✅ All pinned counts match ground truth ({len(SNAPSHOT_KEYS)} snapshot metrics reported)")
+    print(
+        f"\n✅ All pinned counts match ground truth ({len(SNAPSHOT_KEYS)} snapshot metrics reported)"
+    )
     return 0
 
 

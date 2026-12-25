@@ -80,7 +80,10 @@ def config_set(key: str, value: str):
     config_key = key.replace("-", "_")
 
     if key not in valid_keys:
-        click.echo(f"Error: Unknown config key '{key}'. Valid keys: {', '.join(sorted(valid_keys))}", err=True)
+        click.echo(
+            f"Error: Unknown config key '{key}'. Valid keys: {', '.join(sorted(valid_keys))}",
+            err=True,
+        )
         raise SystemExit(1)
 
     config_data = load_config()

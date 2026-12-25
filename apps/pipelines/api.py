@@ -480,3 +480,106 @@ def list_transforms(request):
     from apps.pipelines.transforms import TransformRegistry
 
     return TransformRegistry.list_types()
+
+
+# ── Pipeline Execution (VOY-F-048) ───────────────────────────────────────────
+
+
+class PipelineExecutionOut(Schema):
+    id: str
+    run_id: str
+    pipeline_id: str
+    status: str
+    created_by: str
+    execution_order: list[str]
+    step_results: list[dict[str, Any]]
+    error: str | None = None
+    started_at: str | None = None
+    finished_at: str | None = None
+    created_at: str
+
+
+def _to_execution_out(e: Any) -> dict[str, Any]:
+    return {
+        "id": str(e.id),
+        "run_id": str(e.run_id),
+        "pipeline_id": str(e.pipeline_id),
+        "status": e.status,
+        "created_by": e.created_by,
+        "execution_order": list(e.execution_order or []),
+        "step_results": list(e.step_results or []),
+        "error": e.error,
+        "started_at": e.started_at.isoformat() if e.started_at else None,
+        "finished_at": e.finished_at.isoformat() if e.finished_at else None,
+        "created_at": e.created_at.isoformat(),
+    }
+
+
+@pipelines_router.post(
+    "/{pipeline_id}/run",
+    response={200: PipelineExecutionOut},
+    auth=require_permission("write:pipelines"),
+)
+def run_pipeline_endpoint(request, pipeline_id: str):
+    """Execute a pipeline DAG now; every run is receipted (success or failure)."""
+    from apps.pipelines.engine import (
+        PipelineActorRequiredError,
+        PipelineDAGInvalidError,
+        PipelineEngineError,
+        StepExecutionError,
+        UnsupportedStepTypeError,
+        run_pipeline,
+    )
+    from apps.pipelines.models import Pipeline
+
+    tenant_id = get_tenant_id(request)
+    pipeline = Pipeline.objects.filter(
+        id=pipeline_id, tenant_id=tenant_id, deleted_at__isnull=True
+    ).first()
+    if not pipeline:
+        raise HttpError(404, f"Pipeline {pipeline_id} not found")
+
+    actor = getattr(request.auth, "user_id", None)
+    if not isinstance(actor, str) or not actor.strip():
+        raise HttpError(403, "Pipeline run requires an authenticated principal")
+    roles = list(getattr(request.auth, "roles", []) or [])
+    try:
+        execution = run_pipeline(
+            pipeline,
+            actor=actor,
+            tenant_id=tenant_id,
+            user_roles=roles,
+        )
+    except PipelineActorRequiredError as exc:
+        raise HttpError(403, str(exc)) from exc
+    except (PipelineDAGInvalidError, UnsupportedStepTypeError) as exc:
+        raise HttpError(422, str(exc)) from exc
+    except StepExecutionError as exc:
+        raise HttpError(502, str(exc)) from exc
+    except PipelineEngineError as exc:
+        raise HttpError(422, str(exc)) from exc
+    return 200, _to_execution_out(execution)
+
+
+@pipelines_router.get("/{pipeline_id}/runs", response=list[PipelineExecutionOut])
+def list_pipeline_runs(request, pipeline_id: str, limit: int = 50):
+    """List the runs of one pipeline (newest first), tenant-scoped."""
+    from apps.pipelines.models import PipelineExecution
+
+    tenant_id = get_tenant_id(request)
+    qs = PipelineExecution.objects.filter(tenant_id=tenant_id, pipeline_id=pipeline_id).order_by(
+        "-created_at"
+    )[:limit]
+    return [_to_execution_out(e) for e in qs]
+
+
+@pipelines_router.get("/runs/{run_id}", response=PipelineExecutionOut)
+def get_pipeline_run(request, run_id: str):
+    """Run detail by run_id; 404 outside the caller's tenant."""
+    from apps.pipelines.models import PipelineExecution
+
+    tenant_id = get_tenant_id(request)
+    execution = PipelineExecution.objects.filter(tenant_id=tenant_id, run_id=run_id).first()
+    if not execution:
+        raise HttpError(404, f"Pipeline run {run_id} not found")
+    return _to_execution_out(execution)

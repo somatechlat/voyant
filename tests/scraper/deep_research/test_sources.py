@@ -48,35 +48,35 @@ class TestSearXNGClient:
         """When SearXNG is unreachable, the search cannot run — it must raise."""
         client = SearXNGClient(base_url=UNREACHABLE)
         with pytest.raises(SearchSourceError, match="SearXNG"):
-            await client.search("test query", max_results=5)
+            await client.search("test query", max_results=5, tenant_id="tenant-dr")
 
     @pytest.mark.asyncio
     async def test_search_http_error_raises(self, http_server):
         with http_server(503, b"unavailable") as (base_url, _):
             client = SearXNGClient(base_url=base_url)
             with pytest.raises(SearchSourceError, match="HTTP 503"):
-                await client.search("test query", max_results=5)
+                await client.search("test query", max_results=5, tenant_id="tenant-dr")
 
     @pytest.mark.asyncio
     async def test_search_invalid_json_raises(self, http_server):
         with http_server(200, b"this is not json") as (base_url, _):
             client = SearXNGClient(base_url=base_url)
             with pytest.raises(SearchSourceError, match="JSON"):
-                await client.search("test query", max_results=5)
+                await client.search("test query", max_results=5, tenant_id="tenant-dr")
 
     @pytest.mark.asyncio
     async def test_search_unexpected_shape_raises(self, http_server):
         with http_server(200, b"[1, 2, 3]") as (base_url, _):
             client = SearXNGClient(base_url=base_url)
             with pytest.raises(SearchSourceError, match="shape"):
-                await client.search("test query", max_results=5)
+                await client.search("test query", max_results=5, tenant_id="tenant-dr")
 
     @pytest.mark.asyncio
     async def test_search_genuine_zero_results_returns_empty(self, http_server):
         """A successful search with no matches is the ONLY way to get []."""
         with http_server(200, b'{"results": []}') as (base_url, _):
             client = SearXNGClient(base_url=base_url)
-            results = await client.search("test query", max_results=5)
+            results = await client.search("test query", max_results=5, tenant_id="tenant-dr")
             assert results == []
 
     @pytest.mark.asyncio
@@ -91,7 +91,7 @@ class TestSearXNGClient:
         ).encode()
         with http_server(200, body) as (base_url, _):
             client = SearXNGClient(base_url=base_url)
-            results = await client.search("test query", max_results=5)
+            results = await client.search("test query", max_results=5, tenant_id="tenant-dr")
         assert [r.url for r in results] == ["https://a.com", "https://b.com"]
         assert results[0].snippet == "first"
         assert results[1].snippet == "second"
@@ -106,7 +106,7 @@ class TestSearXNGClient:
         monkeypatch.setattr(get_settings(), "searxng_url", "")
         client = SearXNGClient()
         with pytest.raises(SearchSourceError, match="not configured"):
-            await client.search("test query")
+            await client.search("test query", tenant_id="tenant-dr")
 
     @pytest.mark.asyncio
     async def test_healthcheck_unreachable(self):
@@ -137,46 +137,46 @@ class TestSerperSearchClient:
         """Missing key is misconfiguration — never silently 'no results'."""
         client = SerperSearchClient(api_key="", base_url="http://serper:8080")
         with pytest.raises(SearchSourceError, match="SERPER_API_KEY"):
-            await client.search("test", max_results=5)
+            await client.search("test", max_results=5, tenant_id="tenant-dr")
 
     @pytest.mark.asyncio
     async def test_search_no_base_url_raises(self):
         client = SerperSearchClient(api_key="key", base_url="")
         with pytest.raises(SearchSourceError, match="SERPER_SEARCH_URL"):
-            await client.search("test", max_results=5)
+            await client.search("test", max_results=5, tenant_id="tenant-dr")
 
     @pytest.mark.asyncio
     async def test_search_unreachable_raises(self):
         client = SerperSearchClient(api_key="test-key", base_url=UNREACHABLE)
         with pytest.raises(SearchSourceError, match="SerperSearch"):
-            await client.search("test", max_results=5)
+            await client.search("test", max_results=5, tenant_id="tenant-dr")
 
     @pytest.mark.asyncio
     async def test_search_http_error_raises(self, http_server):
         with http_server(401, b'{"message": "invalid key"}') as (base_url, _):
             client = SerperSearchClient(api_key="test-key", base_url=base_url)
             with pytest.raises(SearchSourceError, match="HTTP 401"):
-                await client.search("test", max_results=5)
+                await client.search("test", max_results=5, tenant_id="tenant-dr")
 
     @pytest.mark.asyncio
     async def test_search_invalid_json_raises(self, http_server):
         with http_server(200, b"<html>gateway error</html>") as (base_url, _):
             client = SerperSearchClient(api_key="test-key", base_url=base_url)
             with pytest.raises(SearchSourceError, match="JSON"):
-                await client.search("test", max_results=5)
+                await client.search("test", max_results=5, tenant_id="tenant-dr")
 
     @pytest.mark.asyncio
     async def test_search_unexpected_shape_raises(self, http_server):
         with http_server(200, b"[1, 2, 3]") as (base_url, _):
             client = SerperSearchClient(api_key="test-key", base_url=base_url)
             with pytest.raises(SearchSourceError, match="shape"):
-                await client.search("test", max_results=5)
+                await client.search("test", max_results=5, tenant_id="tenant-dr")
 
     @pytest.mark.asyncio
     async def test_search_genuine_zero_results_returns_empty(self, http_server):
         with http_server(200, b'{"organic": []}') as (base_url, _):
             client = SerperSearchClient(api_key="test-key", base_url=base_url)
-            results = await client.search("test", max_results=5)
+            results = await client.search("test", max_results=5, tenant_id="tenant-dr")
             assert results == []
 
     @pytest.mark.asyncio
@@ -184,7 +184,7 @@ class TestSerperSearchClient:
         """A valid Serper response without 'organic' is a real zero-result search."""
         with http_server(200, b'{"searchParameters": {"q": "test"}}') as (base_url, _):
             client = SerperSearchClient(api_key="test-key", base_url=base_url)
-            results = await client.search("test", max_results=5)
+            results = await client.search("test", max_results=5, tenant_id="tenant-dr")
             assert results == []
 
     @pytest.mark.asyncio
@@ -193,7 +193,7 @@ class TestSerperSearchClient:
         Serper protocol — POST with the configured key in X-API-KEY."""
         with http_server(200, b'{"organic": []}') as (base_url, captured):
             client = SerperSearchClient(api_key="test-key-123", base_url=base_url)
-            await client.search("payments api", max_results=7)
+            await client.search("payments api", max_results=7, tenant_id="tenant-dr")
         assert len(captured) == 1
         req = captured[0]
         assert req["method"] == "POST"
@@ -213,7 +213,7 @@ class TestSerperSearchClient:
         ).encode()
         with http_server(200, body) as (base_url, _):
             client = SerperSearchClient(api_key="test-key", base_url=base_url)
-            results = await client.search("test", max_results=5)
+            results = await client.search("test", max_results=5, tenant_id="tenant-dr")
         assert [r.url for r in results] == ["https://a.com", "https://b.com"]
         assert [r.title for r in results] == ["A", "B"]
         assert all(r.engine == "serper" for r in results)

@@ -172,7 +172,7 @@ control and runtime agent monitoring for the "exceeds" claim to stay true.
 | Sovereignty/DSR statutory clocks | ✖ | partial | partial | **EC residency + LOPDP/GDPR clocks** |
 | Fail-closed policy engine | ✖ | grants | present | **AEGIS 4-layer, DENY terminal** |
 | Web-data collection + stealth ops | **leader** | ✖ | ✖ | 06 suite (stealth admin human-only) |
-| One codebase: web+desktop+mobile | web+desktop | web | web | **TS + Vue 3 + Tauri 2 (11)** |
+| Web console (code truth) | web+desktop | web | web | **TS + Lit 3 + Vite web console (11)** |
 | Open source | ✖ | ✖ | ✖ | **yes — this doc set is the public contract** |
 
 ## 5. Open-source posture

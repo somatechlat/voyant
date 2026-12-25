@@ -13,6 +13,8 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from typing import Any
 
+from confluent_kafka import Producer
+
 from apps.core.config import get_settings
 from apps.core.lib.event_schema import validate_event
 
@@ -69,14 +71,13 @@ class KafkaProducer:
         """
         Lazy-load and initialize the underlying `confluent_kafka` Producer.
 
-        This method will only attempt to create a producer on the first call to `emit`.
-        If the `confluent-kafka` library is not installed, it will log a warning and
-        subsequent `emit` calls will fail gracefully.
+        This method will only attempt to create a producer on the first call to
+        `emit`. `confluent-kafka` is REQUIRED (requirements.txt) and imported
+        unconditionally at module level — a broken install fails at import/boot,
+        never degrades (VOY-ARCH-LAW-00 §7).
         """
         if self._producer is None:
             try:
-                from confluent_kafka import Producer
-
                 from apps.core.lib.transport import kafka_security_config
 
                 config = {
@@ -89,10 +90,6 @@ class KafkaProducer:
                 }
                 self._producer = Producer(config)
                 logger.info(f"Kafka producer connected to {self.bootstrap_servers}")
-            except ImportError:
-                logger.warning(
-                    "Cannot emit Kafka event: 'confluent-kafka' library is not installed."
-                )
             except Exception as e:
                 logger.error(f"Failed to initialize Kafka producer: {e}")
         return self._producer

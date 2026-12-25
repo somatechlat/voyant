@@ -81,10 +81,13 @@ class TestRunPythonSandbox:
             )
 
     @pytest.mark.asyncio
-    async def test_default_tenant_id(self, activities):
-        """Default tenant_id is 'default' when not specified."""
+    async def test_network_imports_refused(self, activities):
+        """Network imports are strictly forbidden inside the sandbox.
+
+        The tenant is stated test DATA (VOY-ARCH-LAW-00: never invented).
+        """
         with pytest.raises(ValueError, match="Network imports strictly forbidden"):
-            await activities.run_python_sandbox({"script": "import requests"})
+            await activities.run_python_sandbox({"script": "import requests", "tenant_id": "test"})
 
     @pytest.mark.asyncio
     async def test_empty_script(self, activities):

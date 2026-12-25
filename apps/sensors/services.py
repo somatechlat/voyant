@@ -45,7 +45,7 @@ def register_sensor(
     farm_ref: str = "",
     section_ref: str = "",
     metadata: dict | None = None,
-    realm: str = "default",
+    realm: str = "",
 ) -> tuple[Sensor, str]:
     """
     Register a device and generate its ingest token exactly once.
@@ -61,15 +61,26 @@ def register_sensor(
         farm_ref: External SomaFood farm identifier (decoupled reference).
         section_ref: External SomaFood section identifier (decoupled reference).
         metadata: Arbitrary device metadata.
-        realm: RBAC realm for isolation.
+        realm: RBAC realm for isolation — the caller's stated realm claim
+            (never invented; blank is refused).
 
     Returns:
         The created sensor and the plaintext device token (returned once).
 
     Raises:
-        SensorValidationError: If the sensor type code is unknown or input is invalid.
+        SensorValidationError: If the sensor type code is unknown, input is
+            invalid, or the caller states no realm identity.
         SensorConflictError: If a sensor with ``external_id`` already exists.
     """
+    # VOY-ARCH-LAW-00 §7 (no fallbacks): a realm is never invented — the realm
+    # scopes every read of the device and its readings, so a device is never
+    # registered into an unclaimed realm.
+    if not (realm or "").strip():
+        raise SensorValidationError(
+            "register_sensor: realm identity required — state the caller's "
+            "realm claim; a realm is never invented and a device is never "
+            "registered into an unclaimed realm"
+        )
     if not external_id or not external_id.strip():
         raise SensorValidationError("external_id must not be empty")
     if not name or not name.strip():

@@ -92,6 +92,10 @@ jobs:
         run: python scripts/verification/check_doc_truth.py
       - name: Verify doc counts against config
         run: python scripts/verification/verify_doc_counts.py
+      - name: Verify dependency pin hygiene
+        run: python scripts/verification/verify_deps_pins.py
+      - name: Verify no fallbacks (VOY-ARCH-LAW-00)
+        run: python scripts/verification/verify_no_fallbacks.py
 
   e2e:
     runs-on: ubuntu-latest
@@ -105,6 +109,9 @@ jobs:
       - name: Install Playwright Chromium
         working-directory: dashboard
         run: bunx playwright install --with-deps chromium
+      - name: Type-check dashboard
+        working-directory: dashboard
+        run: bunx tsc --noEmit
       - name: Run smoke tests
         working-directory: dashboard
         run: bun run test:e2e

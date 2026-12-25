@@ -7,6 +7,7 @@ import uuid
 from typing import Any
 
 from django.db import models
+from ninja.errors import HttpError
 
 from apps.core.middleware import get_current_user
 
@@ -53,8 +54,20 @@ class RBACManager(models.Manager):
             return qs
         if "voyant-admin" in getattr(user, "roles", []):
             return qs
-        realm = getattr(user, "realm", None) or "default"
-        tenant_id = getattr(user, "tenant_id", None) or "default"
+        # Fail-closed (VOY-ARCH-LAW-00): a principal with no realm or tenant
+        # claim is refused with a named reason. Filtering by a substituted
+        # "default" realm/tenant would silently scope (or leak) rows across
+        # realms and tenants; the binding contract (tenant_binding.py) 403s
+        # such a principal before any query, and this manager refuses it too.
+        realm = getattr(user, "realm", "")
+        tenant_id = getattr(user, "tenant_id", "")
+        if not realm or not tenant_id:
+            raise HttpError(
+                403,
+                "RBAC scope refused: the current principal has no realm or "
+                "tenant claim; refusing to query realm/tenant-scoped rows "
+                "for an unclaimed principal",
+            )
         return qs.filter(realm=realm, tenant_id=tenant_id)
 
 

@@ -93,21 +93,41 @@ def infer_edge_type(source_kind: str, target_kind: str) -> str:
     )
 
 
+def _require_realm(realm: str, surface: str) -> str:
+    """Resolve a non-empty stated realm identity — fail-closed.
+
+    VOY-ARCH-LAW-00 §7 (no fallbacks): a realm is never invented. The caller
+    states the realm; the realm is part of the lineage node/edge identity
+    (``get_or_create`` key, graph queries, same-realm endpoint validation) and a
+    blank realm cannot key an access-scoped fact — it is REFUSED with a named
+    reason.
+    """
+    resolved = (realm or "").strip()
+    if not resolved:
+        raise InvalidLineageRequest(
+            f"{surface}: realm identity required — state the caller's realm "
+            "claim; a realm is never invented and a lineage fact is never "
+            "keyed to an unclaimed realm"
+        )
+    return resolved
+
+
 def upsert_node(
     spec: NodeSpec | str,
     *,
     tenant_id: str,
-    realm: str = "default",
+    realm: str = "",
 ) -> tuple[LineageNode, bool]:
     """Create or refresh the node identified by ``spec`` within ``tenant_id``.
 
-    Idempotent on ``(tenant_id, urn)``. On refresh, a provided ``name``
+    Idempotent on ``(tenant_id, realm, urn)``. On refresh, a provided ``name``
     overwrites the stored one and ``metadata`` is merged into the stored dict;
     fields left unset by the spec are untouched.
 
     Returns:
         ``(node, created)`` — whether the row was created by this call.
     """
+    realm = _require_realm(realm, "upsert_node")
     if not tenant_id:
         raise InvalidLineageRequest("lineage nodes must be scoped to a non-empty tenant_id")
     node_spec = NodeSpec.coerce(spec)
@@ -149,18 +169,19 @@ def emit_edge(
     edge_type: str | None = None,
     origin: str = "",
     metadata: Mapping[str, Any] | None = None,
-    realm: str = "default",
+    realm: str = "",
 ) -> EmittedEdge:
     """Record one directed lineage edge (idempotent).
 
     Both endpoints are upserted from their specs first, then the edge fact
-    ``(tenant_id, source, target, edge_type)`` is created or — when it already
-    exists — counted again and re-stamped. ``edge_type`` is inferred from the
-    two node kinds when omitted (see :func:`infer_edge_type`).
+    ``(tenant_id, realm, source, target, edge_type)`` is created or — when it
+    already exists — counted again and re-stamped. ``edge_type`` is inferred
+    from the two node kinds when omitted (see :func:`infer_edge_type`).
 
     Returns:
         The persisted :class:`EmittedEdge` (``created`` is False on re-emission).
     """
+    realm = _require_realm(realm, "emit_edge")
     source_spec = NodeSpec.coerce(source)
     target_spec = NodeSpec.coerce(target)
     if source_spec.urn == target_spec.urn:
@@ -208,7 +229,7 @@ def emit_build(
     process: NodeSpec | str | None = None,
     origin: str = "",
     metadata: Mapping[str, Any] | None = None,
-    realm: str = "default",
+    realm: str = "",
 ) -> EmitResult:
     """Record one write/build event as its lineage edges (idempotent).
 
@@ -222,6 +243,7 @@ def emit_build(
             URN is not an ``action:``, or a pair forms a self-edge (a process
             reading and writing the same URN).
     """
+    realm = _require_realm(realm, "emit_build")
     input_specs = NodeSpec.coerce_many(inputs)
     output_specs = NodeSpec.coerce_many(outputs)
     process_spec = NodeSpec.coerce(process) if process is not None else None
@@ -320,12 +342,34 @@ def _resolve_tenant(
     return resolved
 
 
+def _resolve_realm(
+    value: str | Callable[..., str] | None,
+    result: Any,
+    args: tuple[Any, ...],
+    kwargs: dict[str, Any],
+) -> str:
+    if callable(value):
+        resolved = value(result, *args, **kwargs)
+    else:
+        resolved = value
+    # VOY-ARCH-LAW-00 §7: a realm is never invented — unlike tenant_id there
+    # is no ambient realm to fall back on, so it must be stated or resolved.
+    if not isinstance(resolved, str) or not resolved.strip():
+        raise InvalidLineageRequest(
+            "track_lineage: realm identity required — state the caller's realm "
+            "claim (realm=... or a resolver); a realm is never invented and "
+            "there is no ambient realm to fall back on"
+        )
+    return resolved.strip()
+
+
 def track_lineage(
     *,
     inputs: StaticSpecs | Resolver = (),
     outputs: StaticSpecs | Resolver = (),
     process: NodeSpec | str | Resolver | None = None,
     tenant_id: str | Callable[..., str] | None = None,
+    realm: str | Callable[..., str] | None = None,
     origin: str | None = None,
     metadata: Mapping[str, Any] | None = None,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
@@ -340,6 +384,9 @@ def track_lineage(
             represents; its URN prefix must be ``action:`` when given.
         tenant_id: Explicit tenant, a zero/extra-arg resolver, or ``None`` to
             use the ambient request/task tenant (``get_tenant_id()``).
+        realm: Explicit realm claim, or a resolver returning it. Unlike
+            ``tenant_id`` there is no ambient realm — a blank realm is refused
+            (a realm is never invented).
         origin: Emission origin label; defaults to the wrapped function's
             ``module.qualname``.
         metadata: Extra context merged onto every emitted edge.
@@ -373,6 +420,7 @@ def track_lineage(
                 process=(
                     _resolve_process(process, result, args, kwargs) if process is not None else None
                 ),
+                realm=_resolve_realm(realm, result, args, kwargs),
                 origin=resolved_origin,
                 metadata=metadata,
             )

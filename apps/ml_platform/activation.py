@@ -203,6 +203,10 @@ def request_activation(
     run_ids = [result.run_id for result in verdict.suites if result.run_id]
     request = ApprovalService.create_request(
         tenant_id=tenant_id,
+        # VOY-ARCH-LAW-00 (P0-F reported, lead-fixed): the activation item is
+        # for THIS agent — the realm is the resource's stated claim, never an
+        # invented default.
+        realm=agent.realm,
         request_type=ApprovalRequest.RequestType.ACTION_EXECUTION,
         resource_type=ACTIVATION_RESOURCE_TYPE,
         resource_id=str(agent.id),

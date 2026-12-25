@@ -21,7 +21,9 @@ class OntologyResource(_Resource):
     def get_type(self, type_id: str) -> dict:
         return self._client._get(f"/v1/ontology/types/{type_id}")
 
-    def create_type(self, *, name: str, description: str = "", properties: list[dict] | None = None) -> dict:
+    def create_type(
+        self, *, name: str, description: str = "", properties: list[dict] | None = None
+    ) -> dict:
         body: dict[str, Any] = {"name": name, "description": description}
         if properties:
             body["properties"] = properties
@@ -67,7 +69,9 @@ class OntologyResource(_Resource):
             json={"object_type_id": object_type_id, "properties": properties},
         )
 
-    def traverse(self, object_id: str, *, depth: int = 2, link_types: list[str] | None = None) -> dict:
+    def traverse(
+        self, object_id: str, *, depth: int = 2, link_types: list[str] | None = None
+    ) -> dict:
         body: dict[str, Any] = {"depth": depth}
         if link_types:
             body["link_types"] = link_types
@@ -110,13 +114,16 @@ class OntologyResource(_Resource):
         cardinality: str = "one_to_many",
         description: str = "",
     ) -> dict:
-        return self._client._post("/v1/ontology/link-types", json={
-            "name": name,
-            "source_object_type_id": source_object_type_id,
-            "target_object_type_id": target_object_type_id,
-            "cardinality": cardinality,
-            "description": description,
-        })
+        return self._client._post(
+            "/v1/ontology/link-types",
+            json={
+                "name": name,
+                "source_object_type_id": source_object_type_id,
+                "target_object_type_id": target_object_type_id,
+                "cardinality": cardinality,
+                "description": description,
+            },
+        )
 
     # Actions
     def list_actions(self, *, limit: int = 100) -> list[dict]:
@@ -215,7 +222,9 @@ class ScraperResource(_Resource):
 
     def ocr(self, *, image_url: str, language: str = "spa+eng") -> dict:
         """Run OCR on an image."""
-        return self._client._post("/v1/scrape/ocr", json={"image_url": image_url, "language": language})
+        return self._client._post(
+            "/v1/scrape/ocr", json={"image_url": image_url, "language": language}
+        )
 
     def parse_pdf(self, *, pdf_url: str, extract_tables: bool = False) -> dict:
         """Parse a PDF document."""

@@ -268,11 +268,8 @@ class TestCheckRules:
         finally:
             current_user_var.reset(token)
 
-    def test_default_checker_fails_closed_without_user(
-        self, executor, object_type, ticket, monkeypatch
-    ):
-        """With auth enforcement on and no user in context, deny."""
-        monkeypatch.setattr("apps.core.security.auth._auth_disabled", lambda: False)
+    def test_default_checker_fails_closed_without_user(self, executor, object_type, ticket):
+        """With no user in context, deny — always (VOY-ARCH-LAW-00)."""
         action = ActionType.objects.create(
             tenant_id=TENANT,
             name="admin_only_no_user",
@@ -322,6 +319,7 @@ class TestExecute:
             str(active_action.id),
             str(obj.id),
             {"assignee": "bob"},
+            actor="admin",
         )
         assert result.success is False
         assert any(e["code"] == "status_check_failed" for e in result.errors)
@@ -360,6 +358,7 @@ class TestExecute:
             str(uuid.uuid4()),
             str(uuid.uuid4()),
             {},
+            actor="admin",
         )
         assert result.success is False
         assert result.errors[0]["code"] == "not_found"
@@ -371,6 +370,7 @@ class TestExecute:
             str(draft_action.id),
             str(ticket.id),
             {},
+            actor="admin",
         )
         assert result.success is False
         assert result.errors[0]["code"] == "inactive"
@@ -452,6 +452,7 @@ class TestSideEffects:
             str(action.id),
             str(ticket.id),
             {},
+            actor="admin",
         )
         assert result.success is True
         assert "notification" in result.side_effects_executed
@@ -498,6 +499,7 @@ class TestUndo:
             str(action.id),
             str(ticket.id),
             {},
+            actor="admin",
         )
         assert result.success is True
 

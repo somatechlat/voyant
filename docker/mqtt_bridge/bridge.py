@@ -60,6 +60,7 @@ from urllib.parse import quote
 
 logger = logging.getLogger("voyant.mqtt_bridge")
 
+
 # Structured log fields are emitted as a JSON "details" attribute so operators
 # can grep/filter without parsing free text.
 def _log(level: int, event: str, **details: Any) -> None:
@@ -182,10 +183,7 @@ class BridgeConfig:
     @classmethod
     def from_env(cls) -> BridgeConfig:
         """Build configuration from the documented environment variables."""
-        tokens_raw = (
-            _read_secret("VOYANT_DEVICE_TOKENS_FILE", "VOYANT_DEVICE_TOKENS")
-            or "{}"
-        )
+        tokens_raw = _read_secret("VOYANT_DEVICE_TOKENS_FILE", "VOYANT_DEVICE_TOKENS") or "{}"
         try:
             tokens = json.loads(tokens_raw)
         except ValueError as exc:
@@ -194,8 +192,7 @@ class BridgeConfig:
             isinstance(k, str) and isinstance(v, str) for k, v in tokens.items()
         ):
             raise SystemExit(
-                "Device token mapping must be a JSON object of "
-                "{external_id: token} strings."
+                "Device token mapping must be a JSON object of {external_id: token} strings."
             )
 
         topics = tuple(
@@ -209,15 +206,9 @@ class BridgeConfig:
             mqtt_host=os.environ.get("VOYANT_MQTT_HOST", "voyant_mqtt"),
             mqtt_port=int(os.environ.get("VOYANT_MQTT_PORT", "1883")),
             mqtt_username=os.environ.get("VOYANT_MQTT_USERNAME", "voyant-device"),
-            mqtt_password=_read_secret(
-                "VOYANT_MQTT_PASSWORD_FILE", "VOYANT_MQTT_PASSWORD"
-            ),
-            mqtt_client_id=os.environ.get(
-                "VOYANT_MQTT_CLIENT_ID", "voyant-mqtt-bridge"
-            ),
-            mqtt_topic_regex=os.environ.get(
-                "VOYANT_MQTT_TOPIC_REGEX", cls.mqtt_topic_regex
-            ),
+            mqtt_password=_read_secret("VOYANT_MQTT_PASSWORD_FILE", "VOYANT_MQTT_PASSWORD"),
+            mqtt_client_id=os.environ.get("VOYANT_MQTT_CLIENT_ID", "voyant-mqtt-bridge"),
+            mqtt_topic_regex=os.environ.get("VOYANT_MQTT_TOPIC_REGEX", cls.mqtt_topic_regex),
             mqtt_subscribe_topics=topics or ("voyant/sensors/+/telemetry",),
             mqtt_qos=int(os.environ.get("VOYANT_MQTT_QOS", "1")),
             ingest_base_url=os.environ.get(
@@ -227,12 +218,8 @@ class BridgeConfig:
                 "VOYANT_INGEST_ENDPOINT_TEMPLATE",
                 "/v1/sensors/{external_id}/readings",
             ),
-            ingest_timeout_seconds=float(
-                os.environ.get("VOYANT_INGEST_TIMEOUT_SECONDS", "10")
-            ),
-            ingest_max_attempts=int(
-                os.environ.get("VOYANT_INGEST_MAX_ATTEMPTS", "5")
-            ),
+            ingest_timeout_seconds=float(os.environ.get("VOYANT_INGEST_TIMEOUT_SECONDS", "10")),
+            ingest_max_attempts=int(os.environ.get("VOYANT_INGEST_MAX_ATTEMPTS", "5")),
             ingest_backoff_base_seconds=float(
                 os.environ.get("VOYANT_INGEST_BACKOFF_BASE_SECONDS", "0.5")
             ),
@@ -240,15 +227,9 @@ class BridgeConfig:
                 os.environ.get("VOYANT_INGEST_BACKOFF_MAX_SECONDS", "30")
             ),
             device_tokens=tokens,
-            default_device_token=os.environ.get(
-                "VOYANT_DEFAULT_DEVICE_TOKEN", ""
-            ),
-            max_payload_bytes=int(
-                os.environ.get("VOYANT_BRIDGE_MAX_PAYLOAD_BYTES", "65536")
-            ),
-            forward_queue_size=int(
-                os.environ.get("VOYANT_BRIDGE_QUEUE_SIZE", "1000")
-            ),
+            default_device_token=os.environ.get("VOYANT_DEFAULT_DEVICE_TOKEN", ""),
+            max_payload_bytes=int(os.environ.get("VOYANT_BRIDGE_MAX_PAYLOAD_BYTES", "65536")),
+            forward_queue_size=int(os.environ.get("VOYANT_BRIDGE_QUEUE_SIZE", "1000")),
             health_file=os.environ.get(
                 "VOYANT_BRIDGE_HEALTH_FILE", "/tmp/voyant_mqtt_bridge_health"
             ),
@@ -258,29 +239,19 @@ class BridgeConfig:
             kafka_bootstrap_servers=os.environ.get(
                 "VOYANT_BRIDGE_KAFKA_BOOTSTRAP_SERVERS", ""
             ).strip(),
-            kafka_topic=os.environ.get(
-                "VOYANT_BRIDGE_KAFKA_TOPIC", "voyant.sensor.readings"
-            ),
+            kafka_topic=os.environ.get("VOYANT_BRIDGE_KAFKA_TOPIC", "voyant.sensor.readings"),
             kafka_security_protocol=os.environ.get(
                 "VOYANT_BRIDGE_KAFKA_SECURITY_PROTOCOL", "SSL"
             ).strip()
             or "SSL",
-            kafka_ssl_ca_cert=os.environ.get(
-                "VOYANT_BRIDGE_KAFKA_SSL_CA_CERT", ""
-            ).strip(),
-            kafka_ssl_client_cert=os.environ.get(
-                "VOYANT_BRIDGE_KAFKA_SSL_CLIENT_CERT", ""
-            ).strip(),
-            kafka_ssl_client_key=os.environ.get(
-                "VOYANT_BRIDGE_KAFKA_SSL_CLIENT_KEY", ""
-            ).strip(),
+            kafka_ssl_ca_cert=os.environ.get("VOYANT_BRIDGE_KAFKA_SSL_CA_CERT", "").strip(),
+            kafka_ssl_client_cert=os.environ.get("VOYANT_BRIDGE_KAFKA_SSL_CLIENT_CERT", "").strip(),
+            kafka_ssl_client_key=os.environ.get("VOYANT_BRIDGE_KAFKA_SSL_CLIENT_KEY", "").strip(),
         )
 
     def resolve_token(self, external_id: str) -> str | None:
         """Resolve a device bearer token (None = unknown device, fail closed)."""
-        return self.device_tokens.get(external_id) or (
-            self.default_device_token or None
-        )
+        return self.device_tokens.get(external_id) or (self.default_device_token or None)
 
 
 # =============================================================================
@@ -301,12 +272,12 @@ class IngestForwarder:
         if self._client is None:
             import httpx
 
-            self._client = httpx.Client(
-                timeout=self.config.ingest_timeout_seconds
-            )
+            self._client = httpx.Client(timeout=self.config.ingest_timeout_seconds)
         return self._client
 
-    def _build_request(self, external_id: str, payload: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    def _build_request(
+        self, external_id: str, payload: dict[str, Any]
+    ) -> tuple[str, dict[str, Any]]:
         url = (
             f"{self.config.ingest_base_url}"
             f"{self.config.ingest_endpoint_template.format(external_id=quote(external_id, safe=''))}"
@@ -417,9 +388,7 @@ class KafkaMirror:
         if protocol == "PLAINTEXT":
             return {"security.protocol": "PLAINTEXT"}
         if protocol != "SSL":
-            raise RuntimeError(
-                f"Unsupported VOYANT_BRIDGE_KAFKA_SECURITY_PROTOCOL {protocol!r}"
-            )
+            raise RuntimeError(f"Unsupported VOYANT_BRIDGE_KAFKA_SECURITY_PROTOCOL {protocol!r}")
         cfg: dict[str, str] = {"security.protocol": "SSL"}
         for key, path in (
             ("ssl.ca.location", self.config.kafka_ssl_ca_cert),
@@ -427,9 +396,7 @@ class KafkaMirror:
             ("ssl.key.location", self.config.kafka_ssl_client_key),
         ):
             if not path or not os.path.isfile(path) or os.path.getsize(path) == 0:
-                raise RuntimeError(
-                    f"Kafka mTLS material missing or unreadable: {path!r}"
-                )
+                raise RuntimeError(f"Kafka mTLS material missing or unreadable: {path!r}")
             cfg[key] = path
         cfg["ssl.endpoint.identification.algorithm"] = "https"
         return cfg
@@ -505,9 +472,7 @@ class MqttBridge:
         self.config = config
         self.forwarder = forwarder or IngestForwarder(config)
         self.mirror = mirror or KafkaMirror(config)
-        self._queue: queue.Queue[ForwardJob | None] = queue.Queue(
-            maxsize=config.forward_queue_size
-        )
+        self._queue: queue.Queue[ForwardJob | None] = queue.Queue(maxsize=config.forward_queue_size)
         self._connected = threading.Event()
         self._shutdown = threading.Event()
         self._worker: threading.Thread | None = None
@@ -516,8 +481,9 @@ class MqttBridge:
 
     # -- MQTT callbacks ------------------------------------------------------
 
-    def _on_connect(self, client: Any, _userdata: Any, _flags: Any,
-                    reason_code: Any, _properties: Any = None) -> None:
+    def _on_connect(
+        self, client: Any, _userdata: Any, _flags: Any, reason_code: Any, _properties: Any = None
+    ) -> None:
         # paho v2 hands over a ReasonCode (has .value); tolerate plain ints too.
         code = int(getattr(reason_code, "value", reason_code))
         if code != 0:
@@ -550,9 +516,7 @@ class MqttBridge:
             )
             return
 
-        external_id, topic_error = parse_topic(
-            self.config.mqtt_topic_regex, job.topic
-        )
+        external_id, topic_error = parse_topic(self.config.mqtt_topic_regex, job.topic)
         if external_id is None:
             self.rejected += 1
             _log(
@@ -619,16 +583,12 @@ class MqttBridge:
             clean_session=False,
         )
         if self.config.mqtt_username:
-            self._client.username_pw_set(
-                self.config.mqtt_username, self.config.mqtt_password
-            )
+            self._client.username_pw_set(self.config.mqtt_username, self.config.mqtt_password)
         self._client.on_connect = self._on_connect
         self._client.on_message = self._on_message
 
         try:
-            self._client.connect(
-                self.config.mqtt_host, self.config.mqtt_port, keepalive=60
-            )
+            self._client.connect(self.config.mqtt_host, self.config.mqtt_port, keepalive=60)
         except Exception as exc:
             raise SystemExit(
                 f"Cannot connect to MQTT broker "

@@ -72,7 +72,8 @@ export class VoyantGraphViewInteract extends VoyantGraphViewSim {
             }
         }
         this._selectedNodeIds = selected;
-        this._selectedNode = selected.size === 1 ? this._simNodeMap.get([...selected][0]) || null : null;
+        const selectedId = [...selected][0];
+        this._selectedNode = selected.size === 1 && selectedId ? this._simNodeMap.get(selectedId) || null : null;
         this.dispatchEvent(new CustomEvent('selection-change', { detail: { selectedIds: selected } }));
     }
 
@@ -287,7 +288,7 @@ export class VoyantGraphViewInteract extends VoyantGraphViewSim {
        ──────────────────────────────────────────── */
 
     protected _getNodeColor(node: GraphNode): string {
-        return node.color || TYPE_COLORS[node.label] || TYPE_COLORS[node.type] || TYPE_COLORS.default;
+        return node.color || TYPE_COLORS[node.label] || TYPE_COLORS[node.type] || TYPE_COLORS['default'] || 'var(--vy-viz-1)';
     }
 
     protected _nodeRadius(node: GraphNode): number {

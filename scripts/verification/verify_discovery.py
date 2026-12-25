@@ -39,9 +39,7 @@ def test_parser():
 
     url = os.getenv("VOYANT_VERIFY_DISCOVERY_SPEC_URL", "").strip()
     if not url:
-        logger.warning(
-            "VOYANT_VERIFY_DISCOVERY_SPEC_URL missing. Skipping parser URL test."
-        )
+        logger.warning("VOYANT_VERIFY_DISCOVERY_SPEC_URL missing. Skipping parser URL test.")
         return
 
     try:

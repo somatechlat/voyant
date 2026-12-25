@@ -2,8 +2,10 @@
 
 from typing import Any
 
+from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
 from ninja import Schema
+from ninja.errors import HttpError
 
 from apps.core.security.auth import require_permission
 
@@ -51,14 +53,26 @@ def create_agent_skill(request, payload: AgentSkillCreateSchema):
     from .models import AgentSkill
 
     tenant_id = require_tenant_id(request)
-    skill = AgentSkill.objects.create(
-        tenant_id=tenant_id,
-        name=payload.name,
-        description=payload.description,
-        steps=payload.steps,
-        tools=payload.tools,
-        parameters=payload.parameters,
-    )
+    # AgentSkill.name is unique (global constraint, models.py). A name
+    # collision surfaces as an explicit 409 — never an auto-suffix/rename and
+    # never a masked IntegrityError (VOY-ARCH-LAW-00).
+    try:
+        with transaction.atomic():
+            skill = AgentSkill.objects.create(
+                tenant_id=tenant_id,
+                name=payload.name,
+                description=payload.description,
+                steps=payload.steps,
+                tools=payload.tools,
+                parameters=payload.parameters,
+            )
+    except IntegrityError as exc:
+        raise HttpError(
+            409,
+            f"AgentSkill name '{payload.name}' already exists: names must be "
+            "globally unique — choose a different name (nothing is renamed or "
+            "suffixed automatically)",
+        ) from exc
     return 201, {
         "id": str(skill.id),
         "name": skill.name,
@@ -125,7 +139,18 @@ def update_agent_skill(request, skill_id: str, payload: AgentSkillUpdateSchema):
     skill = get_object_or_404(AgentSkill, id=skill_id, tenant_id=tenant_id)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(skill, field, value)
-    skill.save()
+    try:
+        with transaction.atomic():
+            skill.save()
+    except IntegrityError as exc:
+        # A rename onto a taken name collides with the unique constraint:
+        # explicit 409 — the rename is refused, never silently re-suffixed.
+        raise HttpError(
+            409,
+            f"AgentSkill name '{skill.name}' already exists: names must be "
+            "globally unique — choose a different name (nothing is renamed or "
+            "suffixed automatically)",
+        ) from exc
     return {
         "id": str(skill.id),
         "name": skill.name,

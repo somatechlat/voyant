@@ -19,7 +19,12 @@ class ResearchConfig(BaseModel):
     breadth: int = Field(default=3, ge=1, le=10, description="Number of parallel sub-queries.")
     depth: int = Field(default=2, ge=1, le=5, description="Recursive depth levels.")
     tenant_id: str = Field(..., description="Tenant isolation identifier.")
-    realm: str = Field(default="default", description="Security / data realm.")
+    # VOY-ARCH-LAW-00 §7 (no fallbacks): a realm is never invented. Honest
+    # empty, documented: this config claim is currently consumed nowhere, and
+    # a blank is never substituted into any realm-scoped read or write.
+    realm: str = Field(
+        default="", description="Security / data realm (stated claim; never invented)."
+    )
     user_id: str = Field(default="", description="Initiating user identifier.")
     max_urls_per_query: int = Field(
         default=5, ge=1, le=20, description="Max URLs to fetch per sub-query."

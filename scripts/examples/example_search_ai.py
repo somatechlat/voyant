@@ -61,8 +61,7 @@ async def main():
                 sample = {
                     "buyer": records[0].get("buyer"),
                     "suppliers": records[0].get("suppliers"),
-                    "description": str(records[0].get("description") or "")[:150]
-                    + "...",
+                    "description": str(records[0].get("description") or "")[:150] + "...",
                     "amount": records[0].get("amount"),
                     "title": records[0].get("title"),
                 }

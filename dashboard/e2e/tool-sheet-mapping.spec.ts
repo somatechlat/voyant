@@ -386,24 +386,24 @@ test.describe('M3b · MCP Playground binds the REAL gateway (AC-07-001 REQUIRED 
     });
 
     async function openTool(page: Page, name: string) {
-        await page.locator(`view-mcp button[aria-label^="MCP tool: ${name} - "]`).click();
+        await page.locator(`view-mcp [data-testid="mcp-tool-row"][data-tool-name="${name}"]`).click();
     }
 
     async function runTool(page: Page) {
-        await page.locator('view-mcp button[aria-label="Run tool"]').click();
+        await page.locator('view-mcp [data-testid="mcp-run-tool"]').click();
     }
 
     test('rows render exactly the GET /mcp-gateway/tools/list payload — never the static catalog', async ({ page }) => {
         await page.goto('/admin/mcp', { waitUntil: 'domcontentloaded' });
-        const rows = page.locator('view-mcp button[aria-label^="MCP tool: "]');
+        const rows = page.locator('view-mcp [data-testid="mcp-tool-row"]');
         await expect(rows.first()).toBeVisible({ timeout: 15_000 });
         const names = await rows.evaluateAll((nodes) =>
-            nodes.map((n) => (n.getAttribute('aria-label') ?? '').slice('MCP tool: '.length).split(' - ')[0]).sort(),
+            nodes.map((n) => n.getAttribute('data-tool-name') ?? '').sort(),
         );
         expect(names).toEqual([...PLAYGROUND_TOOLS].sort());
         // A static-catalog-only name never appears (AC-07-001: denied/absent
         // tools are invisible — not greyed, not counted).
-        await expect(page.locator('view-mcp button[aria-label^="MCP tool: voyant.search"]')).toHaveCount(0);
+        await expect(page.locator('view-mcp [data-testid="mcp-tool-row"][data-tool-name="voyant.search"]')).toHaveCount(0);
         // Honest badges: marker-2 behaviours permanent; rows otherwise
         // `registered` (they ARE the live payload since the re-point).
         const states = await page.locator('view-mcp [data-tool-badge]').evaluateAll((nodes) =>
@@ -468,7 +468,7 @@ test.describe('M3b · MCP Playground binds the REAL gateway (AC-07-001 REQUIRED 
         await mockApi(page, { failCatalog: true });
         await page.goto('/admin/mcp', { waitUntil: 'domcontentloaded' });
         await expect(page.locator('view-mcp [data-tool-catalog-unavailable]').first()).toBeVisible({ timeout: 15_000 });
-        await expect(page.locator('view-mcp button[aria-label^="MCP tool: "]')).toHaveCount(0);
+        await expect(page.locator('view-mcp [data-testid="mcp-tool-row"]')).toHaveCount(0);
         // AC-13-002 silent-empty-list law: when the failure clears the list,
         // the ERROR STATE is the surface's truth — reason + retry — never a
         // bare empty list that would read as "this caller has zero tools".
@@ -488,7 +488,7 @@ test.describe('M3b · MCP Playground binds the REAL gateway (AC-07-001 REQUIRED 
         await expect(page.locator('view-mcp [data-tool-retry]')).toBeVisible({ timeout: 15_000 });
         await mockApi(page); // the gateway is back
         await page.locator('view-mcp [data-tool-retry]').click();
-        await expect(page.locator('view-mcp button[aria-label^="MCP tool: "]').first()).toBeVisible({ timeout: 15_000 });
+        await expect(page.locator('view-mcp [data-testid="mcp-tool-row"]').first()).toBeVisible({ timeout: 15_000 });
         await expect(page.locator('view-mcp [data-tool-catalog-unavailable]')).toHaveCount(0);
     });
 });
@@ -588,7 +588,7 @@ test.describe('M3b · D-02 zero model-brand strings — agent Model field = gove
         await page.goto('/admin/agents', { waitUntil: 'domcontentloaded' });
         const view = page.locator('view-agents');
         await expect(view).toBeAttached({ timeout: 15_000 });
-        await view.locator('tr[role="button"][aria-label="Agent: Analyst One"]').click();
+        await view.locator('tr[data-testid="agent-row"][data-agent-name="Analyst One"]').click();
         // The Model display is the governed config id only — no provider echo.
         const id = view.locator('[data-d02-config-id] [title="cfg-org-7f3a-91b2-longref-0042"]').first();
         await expect(id).toBeVisible({ timeout: 15_000 });

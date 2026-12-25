@@ -451,44 +451,55 @@ def ac_status(entry: dict, outcomes: dict[str, tuple[str, str]]) -> tuple[str, l
     problems: list[str] = []
     per_test: list[str] = []
     for node in entry["tests"]:
-        kind, reason = outcomes.get(node, ("unresolved", ""))
-        if kind == "unresolved":
+        # A registered node may name a parametrized test function without the
+        # ``[param]`` suffix; pytest reports each expansion separately. Every
+        # expansion must then measure green for the registered node to pass.
+        if node in outcomes:
+            node_outcomes = [(node, outcomes[node])]
+        else:
+            prefix = node + "["
+            node_outcomes = [(nid, oc) for nid, oc in outcomes.items() if nid.startswith(prefix)]
+        if not node_outcomes:
             per_test.append("not-implemented")
-        elif kind == "pass":
-            per_test.append("pass")
-        elif kind in ("fail", "xpass", "error"):
-            if kind == "xpass":
-                problems.append(
-                    f"{entry['id']}: {node} xfail-marked but passed — the declared "
-                    f"expectation is stale (reason: {reason})"
-                )
-            if kind != "xpass" and is_db_contention(reason):
-                # Transient DB contention (a concurrent agent's ObjectInUse
-                # etc.) — measurement noise, not product truth: never pass,
-                # never FAIL, never an integrity abort.
-                logger.warning(
-                    "transient: %s: %s inconclusive (DB contention) → not-measured",
-                    entry["id"],
-                    node,
-                )
-                per_test.append("not-measured")
-            else:
+            continue
+        for nid, (kind, reason) in node_outcomes:
+            if kind == "unresolved":
+                per_test.append("not-implemented")
+            elif kind == "pass":
+                per_test.append("pass")
+            elif kind in ("fail", "xpass", "error"):
+                if kind == "xpass":
+                    problems.append(
+                        f"{entry['id']}: {nid} xfail-marked but passed — the declared "
+                        f"expectation is stale (reason: {reason})"
+                    )
+                if kind != "xpass" and is_db_contention(reason):
+                    # Transient DB contention (a concurrent agent's ObjectInUse
+                    # etc.) — measurement noise, not product truth: never pass,
+                    # never FAIL, never an integrity abort.
+                    logger.warning(
+                        "transient: %s: %s inconclusive (DB contention) → not-measured",
+                        entry["id"],
+                        nid,
+                    )
+                    per_test.append("not-measured")
+                else:
+                    per_test.append("fail")
+            elif kind in ("xfail", "skip"):
+                if reason.startswith(GAP_REASON_PREFIX):
+                    per_test.append("spec-only-gap")
+                elif reason.startswith(DEFERRED_REASON_PREFIX):
+                    per_test.append("milestone-deferred")
+                else:
+                    problems.append(
+                        f"{entry['id']}: {nid} {kind}ed without a `{GAP_REASON_PREFIX}` "
+                        f"or `{DEFERRED_REASON_PREFIX}` reason — silent skips are "
+                        f"forbidden (reason: {reason!r})"
+                    )
+                    per_test.append("fail")
+            else:  # 'pending' left over = measured but never reported
+                problems.append(f"{entry['id']}: {nid} produced no report")
                 per_test.append("fail")
-        elif kind in ("xfail", "skip"):
-            if reason.startswith(GAP_REASON_PREFIX):
-                per_test.append("spec-only-gap")
-            elif reason.startswith(DEFERRED_REASON_PREFIX):
-                per_test.append("milestone-deferred")
-            else:
-                problems.append(
-                    f"{entry['id']}: {node} {kind}ed without a `{GAP_REASON_PREFIX}` or "
-                    f"`{DEFERRED_REASON_PREFIX}` reason — silent skips are forbidden "
-                    f"(reason: {reason!r})"
-                )
-                per_test.append("fail")
-        else:  # 'pending' left over = measured but never reported
-            problems.append(f"{entry['id']}: {node} produced no report")
-            per_test.append("fail")
 
     if "fail" in per_test:
         status = "fail"

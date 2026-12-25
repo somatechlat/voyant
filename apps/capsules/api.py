@@ -48,6 +48,67 @@ capsules_router = Router(auth=require_permission("read:*"))
 router = capsules_router  # backward compat
 
 
+def _require_tenant_identity(user: Any) -> tuple[str, str]:
+    """Resolve the verified ``(tenant_id, realm)`` identity of a capsule request.
+
+    Fail-closed (VOY-ARCH-LAW-00 §7 — no fallbacks): a missing or unverifiable
+    tenant identity is REFUSED with a named reason, mirroring the verified
+    binding shape of :mod:`apps.core.security.tenant_binding`. A missing tenant
+    (or realm) claim is a broken identity claim — it is never substituted with
+    a shared ``"default"`` tenant or realm.
+
+    Args:
+        user: The authenticated principal (``request.auth``) or ``None``.
+
+    Returns:
+        The principal's non-empty tenant id and realm.
+
+    Raises:
+        HttpError: 403 when there is no authenticated principal, or when the
+            principal's ``tenant_id`` / ``realm`` claim is absent or blank.
+    """
+    if user is None:
+        raise HttpError(
+            403,
+            "Capsule request has no authenticated principal; "
+            "refusing to scope capsule data to an unclaimed tenant",
+        )
+    tenant_id = (getattr(user, "tenant_id", "") or "").strip()
+    if not tenant_id:
+        raise HttpError(
+            403,
+            "Authenticated token has no tenant claim (tenant_id); "
+            "refusing to scope capsule data to an unclaimed tenant",
+        )
+    realm = (getattr(user, "realm", "") or "").strip()
+    if not realm:
+        raise HttpError(
+            403,
+            "Authenticated token has no realm claim; "
+            "refusing to scope capsule data to an unclaimed realm",
+        )
+    return tenant_id, realm
+
+
+def _refuse_tenant_mismatch(claimed: str | None, bound_tenant: str, surface: str) -> None:
+    """Refuse an explicit tenant claim that disagrees with the bound identity.
+
+    Mirrors the verified-binding law (``tenant_binding.py``): a stated tenant
+    that does not match the authenticated token's claim is a spoofing attempt
+    or a client bug — both must surface, never be silently re-scoped.
+
+    Raises:
+        HttpError: 403 when ``claimed`` is stated and differs from the bound
+            tenant.
+    """
+    if claimed is not None and claimed != bound_tenant:
+        raise HttpError(
+            403,
+            f"Capsule {surface} payload tenant '{claimed}' does not match the "
+            f"authenticated token's tenant '{bound_tenant}'",
+        )
+
+
 # ── Registry / Discovery ────────────────────────────────────────────────────
 
 
@@ -59,8 +120,7 @@ def list_registry(
 ):
     """List all discoverable capsules for the tenant."""
     user = getattr(request, "auth", None)
-    tenant_id = getattr(user, "tenant_id", "default") if user else "default"
-    realm = getattr(user, "realm", "default") if user else "default"
+    tenant_id, realm = _require_tenant_identity(user)
     return discover_capsules(tenant_id, realm, category, include_public)
 
 
@@ -68,7 +128,7 @@ def list_registry(
 def get_capsule_definition(request, capsule_id: str):
     """Get a single capsule definition."""
     user = getattr(request, "auth", None)
-    tenant_id = getattr(user, "tenant_id", "default") if user else "default"
+    tenant_id, _ = _require_tenant_identity(user)
 
     try:
         capsule = Capsule.objects.get(
@@ -109,8 +169,8 @@ def get_capsule_definition(request, capsule_id: str):
 def install_capsule_endpoint(request, payload: CapsuleInstallRequest):
     """Install a capsule for the tenant."""
     user = getattr(request, "auth", None)
-    tenant_id = getattr(user, "tenant_id", "default") if user else (payload.tenant_id or "default")
-    realm = getattr(user, "realm", "default") if user else "default"
+    tenant_id, realm = _require_tenant_identity(user)
+    _refuse_tenant_mismatch(payload.tenant_id, tenant_id, "install")
 
     try:
         installation = install_capsule(
@@ -118,7 +178,7 @@ def install_capsule_endpoint(request, payload: CapsuleInstallRequest):
             tenant_id=tenant_id,
             realm=realm,
             parameter_overrides=payload.parameter_overrides,
-            installed_by=getattr(user, "user_id", "") if user else "",
+            installed_by=getattr(user, "user_id", ""),
         )
         return {
             "installation_id": str(installation.id),
@@ -133,7 +193,7 @@ def install_capsule_endpoint(request, payload: CapsuleInstallRequest):
 def list_installed(request):
     """List all capsules installed for this tenant."""
     user = getattr(request, "auth", None)
-    tenant_id = getattr(user, "tenant_id", "default") if user else "default"
+    tenant_id, _ = _require_tenant_identity(user)
     return list_installed_capsules(tenant_id)
 
 
@@ -141,7 +201,7 @@ def list_installed(request):
 def uninstall_capsule_endpoint(request, installation_id: str):
     """Uninstall a capsule."""
     user = getattr(request, "auth", None)
-    tenant_id = getattr(user, "tenant_id", "default") if user else "default"
+    tenant_id, _ = _require_tenant_identity(user)
 
     success = uninstall_capsule(installation_id, tenant_id)
     if not success:
@@ -156,8 +216,8 @@ def uninstall_capsule_endpoint(request, installation_id: str):
 def run_capsule(request, payload: CapsuleRunRequest):
     """Execute an installed capsule. Returns job_urn for polling."""
     user = getattr(request, "auth", None)
-    tenant_id = getattr(user, "tenant_id", "default") if user else (payload.tenant_id or "default")
-    realm = getattr(user, "realm", "default") if user else "default"
+    tenant_id, realm = _require_tenant_identity(user)
+    _refuse_tenant_mismatch(payload.tenant_id, tenant_id, "run")
 
     try:
         installation = CapsuleInstallation.objects.select_related("capsule").get(
@@ -179,10 +239,11 @@ def run_capsule(request, payload: CapsuleRunRequest):
     if not valid:
         raise HttpError(400, error or "Invalid parameters")
 
-    # RBAC: check required permission
+    # RBAC: check required permission (identity is verified above — the
+    # permission gate can never be skipped by a missing principal)
     rbac = capsule.rbac_rules or {}
     required = rbac.get("required_permission", "execute:research")
-    if user and not user.has_permission(required):
+    if not user.has_permission(required):
         raise HttpError(403, f"Permission '{required}' required")
 
     # Dispatch
@@ -203,14 +264,14 @@ def run_capsule(request, payload: CapsuleRunRequest):
 def get_instance(request, instance_id: str):
     """Get status of a running capsule instance."""
     user = getattr(request, "auth", None)
-    tenant_id = getattr(user, "tenant_id", "default") if user else "default"
+    tenant_id, _ = _require_tenant_identity(user)
 
     try:
         instance = CapsuleInstance.objects.select_related("capsule").get(id=instance_id)
     except CapsuleInstance.DoesNotExist:
         raise HttpError(404, "Instance not found")
 
-    if instance.tenant_id != tenant_id and not (user and "voyant-admin" in user.roles):
+    if instance.tenant_id != tenant_id and "voyant-admin" not in user.roles:
         raise HttpError(403, "Access denied")
 
     return get_instance_status(instance_id)
@@ -223,8 +284,7 @@ def get_instance(request, instance_id: str):
 def create_capsule(request, payload: CapsuleCreateRequest):
     """Create a new capsule (DRAFT status)."""
     user = getattr(request, "auth", None)
-    tenant_id = getattr(user, "tenant_id", "default") if user else "default"
-    realm = getattr(user, "realm", "default") if user else "default"
+    tenant_id, realm = _require_tenant_identity(user)
 
     capsule = Capsule.objects.create(
         name=payload.name,
@@ -260,7 +320,7 @@ def create_capsule(request, payload: CapsuleCreateRequest):
 def certify_capsule_endpoint(request, capsule_id: str):
     """Certify a draft capsule."""
     user = getattr(request, "auth", None)
-    tenant_id = getattr(user, "tenant_id", "default") if user else "default"
+    tenant_id, _ = _require_tenant_identity(user)
 
     try:
         capsule = Capsule.objects.get(id=capsule_id, tenant_id=tenant_id)
@@ -283,7 +343,7 @@ def certify_capsule_endpoint(request, capsule_id: str):
 def activate_capsule_endpoint(request, capsule_id: str):
     """Activate a certified capsule."""
     user = getattr(request, "auth", None)
-    tenant_id = getattr(user, "tenant_id", "default") if user else "default"
+    tenant_id, _ = _require_tenant_identity(user)
 
     try:
         capsule = Capsule.objects.get(id=capsule_id, tenant_id=tenant_id)
@@ -298,7 +358,7 @@ def activate_capsule_endpoint(request, capsule_id: str):
 def suspend_capsule_endpoint(request, capsule_id: str, reason: str = ""):
     """Suspend a capsule."""
     user = getattr(request, "auth", None)
-    tenant_id = getattr(user, "tenant_id", "default") if user else "default"
+    tenant_id, _ = _require_tenant_identity(user)
 
     try:
         capsule = Capsule.objects.get(id=capsule_id, tenant_id=tenant_id)
@@ -313,7 +373,7 @@ def suspend_capsule_endpoint(request, capsule_id: str, reason: str = ""):
 def archive_capsule_endpoint(request, capsule_id: str):
     """Archive a capsule."""
     user = getattr(request, "auth", None)
-    tenant_id = getattr(user, "tenant_id", "default") if user else "default"
+    tenant_id, _ = _require_tenant_identity(user)
 
     try:
         capsule = Capsule.objects.get(id=capsule_id, tenant_id=tenant_id)
@@ -331,8 +391,7 @@ def archive_capsule_endpoint(request, capsule_id: str):
 def import_capsule_endpoint(request, payload: dict):
     """Import a capsule from a JSON bundle."""
     user = getattr(request, "auth", None)
-    tenant_id = getattr(user, "tenant_id", "default") if user else "default"
-    realm = getattr(user, "realm", "default") if user else "default"
+    tenant_id, realm = _require_tenant_identity(user)
 
     result = import_capsule(
         export_data=payload,
@@ -351,7 +410,7 @@ def import_capsule_endpoint(request, payload: dict):
 def export_capsule_endpoint(request, capsule_id: str):
     """Export a capsule to a JSON bundle."""
     user = getattr(request, "auth", None)
-    tenant_id = getattr(user, "tenant_id", "default") if user else "default"
+    tenant_id, _ = _require_tenant_identity(user)
 
     try:
         capsule = Capsule.objects.get(id=capsule_id, tenant_id=tenant_id)

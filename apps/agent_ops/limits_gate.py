@@ -54,10 +54,12 @@ from apps.governance.receipts import ReceiptLedger
 
 __all__ = [
     "LIMITS_DENY_ACTION",
+    "ActorRequiredError",
     "LimitsDecision",
     "evaluate_limits",
     "extract_hosts",
     "record_spend",
+    "require_actor",
 ]
 
 logger = logging.getLogger(__name__)
@@ -80,6 +82,27 @@ KIND_RATE = "rate"
 KIND_SPEND = "spend"
 
 _URL_RE = re.compile(r"https?://[^\s\"'<>\\]+", re.IGNORECASE)
+
+
+class ActorRequiredError(ValueError):
+    """A receipt-writing sink was handed an empty actor — programming error.
+
+    VOY-ARCH-LAW-00: a sink NEVER invents an actor.  Callers name their actor
+    explicitly at the source (a genuinely system-initiated dispatch passes its
+    system label explicitly, e.g. ``agent_id="system"``); an empty/missing
+    actor raises here instead of being silently replaced and receipted under
+    an invented identity.
+    """
+
+
+def require_actor(actor: str) -> str:
+    """Validate the named actor of a write path (the source must state it)."""
+    if not (actor or "").strip():
+        raise ActorRequiredError(
+            "actor is required: the caller must name its actor explicitly at "
+            "the source (a sink never invents one — VOY-ARCH-LAW-00)"
+        )
+    return actor
 
 
 @dataclass(frozen=True)
@@ -143,6 +166,24 @@ def extract_hosts(arguments: Any) -> tuple[str, ...]:
 # ── Metering (O-07: the ONE agent/LLM spend truth) ─────────────────────────
 
 
+def _require_realm(realm: str, surface: str) -> str:
+    """Resolve a non-empty stated realm identity — fail-closed.
+
+    VOY-ARCH-LAW-00 §7 (no fallbacks): a realm is never invented. The caller
+    states the realm of the metered fact; a blank realm cannot be attributed
+    and is REFUSED with a named reason — the spend ledger drives limit
+    decisions and is never stamped on an unclaimed realm.
+    """
+    resolved = (realm or "").strip()
+    if not resolved:
+        raise ValueError(
+            f"{surface}: realm identity required — state the caller's realm "
+            "claim; a realm is never invented and a limit decision is never "
+            "made on an unclaimed realm"
+        )
+    return resolved
+
+
 def record_spend(
     tenant_id: str,
     *,
@@ -151,7 +192,7 @@ def record_spend(
     tokens: int = 0,
     cost_usd: Decimal | float | int | str = 0,
     source: str,
-    realm: str = "default",
+    realm: str = "",
 ) -> SpendEntry:
     """Append one metered spend event to the ONE spend ledger (O-07).
 
@@ -159,6 +200,7 @@ def record_spend(
     be the metered values.  Enforcement reads this ledger at dispatch; no
     surface composes an independent spend number (AC-24-013).
     """
+    realm = _require_realm(realm, "record_spend")
     if not tenant_id:
         raise ValueError("tenant_id is required to record spend")
     if not source:
@@ -275,14 +317,20 @@ def _deny(
     request_id: str,
     extra: dict[str, Any] | None = None,
 ) -> LimitsDecision:
-    """Write the DENIAL receipt first (never a silent no), then the decision."""
+    """Write the DENIAL receipt first (never a silent no), then the decision.
+
+    VOY-ARCH-LAW-00: the receipt's actor is the dispatch subject the CALLER
+    passed — an empty ``agent_id`` raises :class:`ActorRequiredError` (the
+    sink never invents ``"system"`` for an unnamed principal).
+    """
+    require_actor(agent_id)
     receipt_id = ""
     try:
         denial = ReceiptLedger.write(
             tenant_id,
             kind=Receipt.Kind.DENIAL,
             action=LIMITS_DENY_ACTION,
-            actor=agent_id or "system",
+            actor=agent_id,
             actor_lane=actor_lane,
             resource_type=TOOL_RESOURCE_TYPE,
             resource_id=tool_name,
@@ -338,7 +386,15 @@ def evaluate_limits(
     denies too (an outage is DENY, never "no policies").  Allowed dispatches
     meter one rate token per rate policy row; spend rows are read against the
     metered ledger (:func:`record_spend`).
+
+    ``agent_id`` is the dispatch subject the CALLER resolved (the gateway's
+    ``Caller.subject``) and it names the actor of every denial receipt — an
+    empty one is a programming error (:class:`ActorRequiredError`), never a
+    silent ``"system"`` label (VOY-ARCH-LAW-00).  It is validated before any
+    state is read so the programming error is never disguised as a limits
+    denial.
     """
+    require_actor(agent_id)
     args = dict(arguments or {})
     try:
         rows = _effective_policies(tenant_id, agent_id)
@@ -489,6 +545,10 @@ def evaluate_limits(
             limit_kind="",
             reason="within every configured spend/rate/guardrail limit",
         )
+    except ActorRequiredError:
+        # A programming error (unnamed actor) is not a "limits state" — it is
+        # never converted into a denial receipt under an invented identity.
+        raise
     except Exception as exc:  # policy/usage state unresolvable — DENY, never allow
         return _deny(
             tenant_id=tenant_id,

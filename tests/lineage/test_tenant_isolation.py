@@ -13,6 +13,7 @@ from django.test import TestCase
 from django.utils import timezone
 from ninja.testing import TestClient
 
+from apps.core.config import get_settings
 from apps.lineage.api import lineage_router
 from apps.lineage.emitter import emit_build
 from apps.lineage.errors import CrossTenantLineage, LineageNodeNotFound
@@ -22,6 +23,10 @@ from apps.lineage.models import LineageEdge, LineageNode
 
 TENANT_A = "tenant-a"
 TENANT_B = "tenant-b"
+
+#: The caller's verified realm claim at every emit site (apps/lineage/emitter.py
+#: refuses a blank realm — a realm is never invented).
+REALM = get_settings().keycloak_realm
 
 
 @pytest.mark.django_db
@@ -34,12 +39,14 @@ class TestTenantIsolation(TestCase):
         # Same URNs in both tenants, different shapes.
         emit_build(
             tenant_id=TENANT_A,
+            realm=REALM,
             inputs=["dataset:shared"],
             outputs=["dataset:only_in_a"],
             process="action:step",
         )
         emit_build(
             tenant_id=TENANT_B,
+            realm=REALM,
             inputs=["dataset:shared"],
             outputs=["dataset:only_in_b"],
             process="action:step",
@@ -84,6 +91,7 @@ class TestTenantIsolation(TestCase):
         with pytest.raises(CrossTenantLineage):
             LineageEdge.objects.create(
                 tenant_id=TENANT_A,
+                realm=REALM,
                 source=node_a,
                 target=node_b,
                 edge_type=LineageEdge.EdgeType.DERIVES_FROM,
@@ -91,13 +99,31 @@ class TestTenantIsolation(TestCase):
             )
 
     def test_api_cross_tenant_denied(self):
+        from tests.auth_support import TokenSession, jwks_patched
+
         client = TestClient(lineage_router)
-        ok = client.get("/dataset:only_in_a", headers={"X-Tenant-ID": TENANT_A})
-        assert ok.status_code == 200
+        with jwks_patched():
+            # Real principals per tenant (VOY-ARCH-LAW-00). Each identity is
+            # minted immediately before its request, exactly like production's
+            # per-request RBACMiddleware context: the binding layer checks the
+            # header against the CURRENT principal and refuses a mismatch.
+            tokens = TokenSession()
 
-        denied = client.get("/dataset:only_in_a", headers={"X-Tenant-ID": TENANT_B})
-        assert denied.status_code == 404  # not another tenant's data
+            ok = client.get(
+                "/dataset:only_in_a",
+                headers=tokens.headers(tenant=TENANT_A, uid="u-a"),
+            )
+            assert ok.status_code == 200
 
-        empty = client.get("", headers={"X-Tenant-ID": "tenant-empty"})
-        assert empty.status_code == 200
-        assert empty.json() == []
+            denied = client.get(
+                "/dataset:only_in_a",
+                headers=tokens.headers(tenant=TENANT_B, uid="u-b"),
+            )
+            assert denied.status_code == 404  # not another tenant's data
+
+            empty = client.get(
+                "",
+                headers=tokens.headers(tenant="tenant-empty", uid="u-e"),
+            )
+            assert empty.status_code == 200
+            assert empty.json() == []

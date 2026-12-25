@@ -68,7 +68,17 @@ async def writer(cfg: CrawlConfig, outq: asyncio.Queue, total: int) -> None:
     done = 0
     start = time.time()
     while done < total:
-        vehicle_id, url, title, price, location, attrs_json, html, fetched_at, err = await outq.get()
+        (
+            vehicle_id,
+            url,
+            title,
+            price,
+            location,
+            attrs_json,
+            html,
+            fetched_at,
+            err,
+        ) = await outq.get()
         try:
             if err is not None:
                 con.execute(

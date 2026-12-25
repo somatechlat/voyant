@@ -15,7 +15,9 @@ def dashboards():
 
 @dashboards.command("list")
 @click.option("--limit", "-l", default=50, help="Maximum number of dashboards to return")
-@click.option("--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format")
+@click.option(
+    "--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format"
+)
 def list_dashboards(limit: int, output: str):
     """List all dashboards."""
     client = VoyantClient()
@@ -26,7 +28,9 @@ def list_dashboards(limit: int, output: str):
 
 @dashboards.command("get")
 @click.argument("dashboard_id")
-@click.option("--output", "-o", type=click.Choice(["table", "json"]), default="json", help="Output format")
+@click.option(
+    "--output", "-o", type=click.Choice(["table", "json"]), default="json", help="Output format"
+)
 def get_dashboard(dashboard_id: str, output: str):
     """Get details for a specific dashboard."""
     client = VoyantClient()
@@ -37,7 +41,9 @@ def get_dashboard(dashboard_id: str, output: str):
 
 @dashboards.command("widgets")
 @click.argument("dashboard_id")
-@click.option("--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format")
+@click.option(
+    "--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format"
+)
 def list_widgets(dashboard_id: str, output: str):
     """List widgets on a specific dashboard."""
     client = VoyantClient()

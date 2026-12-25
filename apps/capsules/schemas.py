@@ -102,9 +102,15 @@ class CapsuleHands(BaseModel):
 
 
 class CapsuleMemoryPointer(BaseModel):
-    """somaAgent01 capsule-v2 memory pointer (reference, not payload)."""
+    """somaAgent01 capsule-v2 memory pointer (reference, not payload).
 
-    tenant: str = Field(default="default")
+    ``tenant`` defaults to honest empty — a memory tenant is never invented
+    (VOY-ARCH-LAW-00 §7). Export resolves an un-named memory tenant to the
+    capsule's own verified tenant claim and REFUSES a capsule whose tenant is
+    unset; an empty value here is an honest "not stated", never ``"default"``.
+    """
+
+    tenant: str = Field(default="")
     namespace: str = Field(default="")
     recall_limit: int = Field(default=10, ge=0)
     similarity_threshold: float = Field(default=0.7, ge=0.0, le=1.0)

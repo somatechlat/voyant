@@ -39,6 +39,7 @@ from django.test import Client
 
 from apps.scraper.models import ScrapeJob, ScrapeTemplate
 from apps.scraper.template_api import execute_template
+from tests.auth_support import TokenSession, jwks_patched
 
 # ---------------------------------------------------------------------------
 # Test-database isolation for this module (mirrors
@@ -61,6 +62,33 @@ BASE = "/v1/scraper"
 TENANT_A = "tenant-templates-a"
 TENANT_B = "tenant-templates-b"
 
+#: Real RS256 identities (VOY-ARCH-LAW-00): the bare X-Tenant-ID header-trust
+#: convention is gone — every request authenticates with a genuinely signed,
+#: genuinely validated token whose tenant claim matches its header.
+_TOKENS = TokenSession()
+
+
+@pytest.fixture(autouse=True)
+def _real_identity_boundary():
+    """The IdP key-document stand-in is active for every test here; minted
+    principals are unbound at teardown (tests/auth_support.py)."""
+    with jwks_patched():
+        yield
+        _TOKENS.unbind()
+
+
+def _identity(tenant: str) -> dict[str, str]:
+    return _TOKENS.headers(tenant=tenant, uid=f"u-{tenant}", bind_context=False)
+
+
+def _auth_only() -> dict[str, str]:
+    """A real identity that states NO tenant claim.
+
+    The fail-closed tenant surface must reject it with the named 400 —
+    never a shared ``default`` fallback.
+    """
+    return {"Authorization": _identity(TENANT_A)["Authorization"]}
+
 
 def _make_template(
     tenant_id: str, name: str = "Public URL listing", category: str = "listings"
@@ -79,7 +107,7 @@ def _make_template(
 
 def _get(path: str, tenant: str | None = TENANT_A) -> dict:
     client = Client()
-    headers = {"X-Tenant-ID": tenant} if tenant is not None else {}
+    headers = _identity(tenant) if tenant is not None else _auth_only()
     response = client.get(path, headers=headers)
     return {"status": response.status_code, "json": response.json()}
 
@@ -107,23 +135,30 @@ def _get(path: str, tenant: str | None = TENANT_A) -> dict:
     ],
 )
 def test_missing_tenant_header_is_400_on_every_surface(method, path, payload):
+    # A REAL identity that states no tenant claim (VOY-ARCH-LAW-00): the
+    # fail-closed tenant surface rejects it 400 — nothing assumed, no default
+    # tenant substituted.
     client = Client()
+    headers = _auth_only()
     if method == "get":
-        response = client.get(path)
+        response = client.get(path, headers=headers)
     else:
-        response = client.post(path, data=json.dumps(payload), content_type="application/json")
+        response = client.post(
+            path, data=json.dumps(payload), content_type="application/json", headers=headers
+        )
     assert response.status_code == 400
 
 
 def test_run_never_falls_back_to_shared_default_tenant():
-    """The banned shared-``default`` fallback is gone: no tenant ⇒ 400 and no
-    job row is created under a default tenant."""
+    """The banned shared-``default`` fallback is gone: a real identity with no
+    tenant claim ⇒ 400 and no job row is created under a default tenant."""
     template = _make_template(TENANT_A)
     client = Client()
     response = client.post(
         f"{BASE}/templates/{template.id}/run",
         data=json.dumps({"parameters": {"path": "listings/1"}}),
         content_type="application/json",
+        headers=_auth_only(),
     )
     assert response.status_code == 400
     assert not ScrapeJob.objects.filter(tenant_id="default").exists()
@@ -193,7 +228,7 @@ def test_template_run_is_404_cross_tenant_without_side_effects():
         f"{BASE}/templates/{template.id}/run",
         data=json.dumps({"parameters": {"path": "listings/1"}}),
         content_type="application/json",
-        headers={"X-Tenant-ID": TENANT_B},
+        headers=_identity(TENANT_B),
     )
     assert response.status_code == 404
     assert not ScrapeJob.objects.exists()
@@ -215,7 +250,7 @@ def test_template_run_creates_the_job_under_the_callers_tenant(monkeypatch):
         f"{BASE}/templates/{template.id}/run",
         data=json.dumps({"parameters": {"path": "listings/1"}}),
         content_type="application/json",
-        headers={"X-Tenant-ID": TENANT_A},
+        headers=_identity(TENANT_A),
     )
 
     assert response.status_code == 200

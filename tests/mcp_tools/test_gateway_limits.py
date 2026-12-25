@@ -97,6 +97,7 @@ class TestGatewayLimitsEnforcement:
             agent_id=ops.subject,
             cost_usd=Decimal("11.00"),
             source="llm_completion",
+            realm="realm-test",
         )
 
         # Alarm-only: the alarm fires on paper and blocks nothing.

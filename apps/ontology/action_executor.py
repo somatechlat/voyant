@@ -21,11 +21,13 @@ import httpx  # noqa: F401
 from django.db import models, transaction
 
 from apps.core.models import AuditLog, TenantModel, UUIDModel  # noqa: F401
+from apps.ontology.action_apply import apply_params_to_object, full_revert
 from apps.ontology.action_handlers import (  # noqa: F401
     _PARAM_TYPE_MAP,
     _RULE_HANDLERS,
     _SIDE_EFFECT_HANDLERS,
     _UNDO_HANDLERS,
+    ActorRequiredError,
     _check_param_type,
     _rule_field_exists,
     _rule_field_value,
@@ -38,6 +40,7 @@ from apps.ontology.action_handlers import (  # noqa: F401
     _undo_field_revert,
     _undo_status_revert,
     default_permission_check,
+    require_actor,
 )
 from apps.ontology.action_results import ActionResult, UndoResult
 from apps.ontology.models import ActionType, Object
@@ -162,7 +165,15 @@ class ActionExecutor:
 
         Returns:
             ActionResult with success flag, changes, and any errors.
+
+        Raises:
+            ActorRequiredError: the caller named no actor. VOY-ARCH-LAW-00 —
+                the source must state its actor explicitly (a genuinely
+                system-initiated execution passes ``actor="system"``); the
+                chain never reaches a receipt sink with an invented one.
         """
+        actor = require_actor(actor)
+
         # 1. Load and validate action type + target object
         action_type, error = self._load_action_type(tenant_id, action_type_id)
         if error:
@@ -324,6 +335,10 @@ class ActionExecutor:
         Returns:
             List of side effect type names that were executed.
         """
+        # VOY-ARCH-LAW-00: the chain carries its named actor into every
+        # receipt sink — an unnamed actor raises here, before any side effect
+        # runs (and is never absorbed by a handler's error log below).
+        require_actor(actor)
         executed: list[str] = []
         effects: list[dict[str, Any]] = action_type.side_effects or []
 
@@ -344,6 +359,10 @@ class ActionExecutor:
                     actor=actor,
                 )
                 executed.append(effect_type)
+            except ActorRequiredError:
+                # A programming error (unnamed actor) is never absorbed as a
+                # "failed side effect" — it fails loudly (VOY-ARCH-LAW-00).
+                raise
             except Exception:
                 logger.exception(
                     "Side effect '%s' failed for action %s", effect_type, action_type.id
@@ -439,7 +458,7 @@ class ActionExecutor:
 
             # If no explicit undo rules, fall back to full property revert
             if not undo_rules:
-                reverted_fields = self._full_revert(obj, execution)
+                reverted_fields = full_revert(obj, execution)
 
             obj.version += 1
             obj.save(update_fields=["properties", "version", "updated_at"])
@@ -512,10 +531,16 @@ class ActionExecutor:
         *,
         actor: str = "",
     ) -> ActionResult:
-        """Snapshot previous state, apply changes, run side effects, record."""
+        """Snapshot previous state, apply changes, run side effects, record.
+
+        VOY-ARCH-LAW-00: the recorded ``ActionExecution.actor`` is exactly
+        what the caller named at the source — an unnamed actor raises
+        (:class:`ActorRequiredError`), never an invented identity.
+        """
+        actor = require_actor(actor)
         with transaction.atomic():
             previous_values = dict(obj.properties)
-            changes = self._apply_params_to_object(obj, params)
+            changes = apply_params_to_object(obj, params)
             obj.version += 1
             obj.save(update_fields=["properties", "version", "updated_at"])
 
@@ -571,12 +596,22 @@ class ActionExecutor:
         """
         from apps.approvals.services import ApprovalService
 
+        # VOY-ARCH-LAW-00: the approval item's requester is exactly what the
+        # caller named at the source — an empty actor raises (never
+        # `or "system"`): an unattributed approval request forges receipts.
+        actor = require_actor(actor)
+
         approval = ApprovalService.request_action_approval(
             tenant_id=tenant_id,
+            # VOY-ARCH-LAW-00 (P0-F reported, lead-fixed): the approval is for
+            # acting on THIS action type — the realm is the resource's stated
+            # claim (cf. `realm=run.realm` / `realm=dataset.realm`), never an
+            # invented default.
+            realm=action_type.realm,
             action_type_id=str(action_type.id),
             action_type_name=action_type.name,
             object_id=object_id,
-            requester_id=actor or "system",
+            requester_id=actor,
             params=params,
         )
 
@@ -602,42 +637,3 @@ class ActionExecutor:
                 }
             ],
         )
-
-    @staticmethod
-    def _apply_params_to_object(
-        obj: Object,
-        params: dict[str, Any],
-    ) -> dict[str, Any]:
-        """
-        Merge relevant param values into object properties.
-
-        Only keys that exist in ``params`` and are meant for the object
-        (i.e. top-level scalar values) are merged. Returns the diff of
-        what actually changed.
-        """
-        changes: dict[str, Any] = {}
-        for key, value in params.items():
-            old_value = obj.properties.get(key)
-            if old_value != value:
-                changes[key] = {"old": old_value, "new": value}
-                obj.properties[key] = value
-        return changes
-
-    @staticmethod
-    def _full_revert(
-        obj: Object,
-        execution: ActionExecution,
-    ) -> list[str]:
-        """Revert all properties to the snapshot taken before execution."""
-        reverted = []
-        for key, old_val in execution.previous_values.items():
-            current = obj.properties.get(key)
-            if current != old_val:
-                obj.properties[key] = old_val
-                reverted.append(key)
-        # Remove keys that were added during the action
-        for key in list(obj.properties.keys()):
-            if key not in execution.previous_values:
-                del obj.properties[key]
-                reverted.append(key)
-        return reverted

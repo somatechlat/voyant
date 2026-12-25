@@ -234,7 +234,7 @@ test.describe('WYSIWYG — All 27 Views', () => {
         '/admin/governance', '/admin/capsules', '/admin/ontology',
         '/admin/audit', '/admin/sql', '/admin/search', '/admin/scraper',
         '/admin/settings', '/admin/tenants', '/admin/agents', '/admin/mcp',
-        '/admin/pipelines', '/admin/dashboards', '/admin/drift',
+        '/admin/pipelines', '/admin/dashboards',
         '/admin/notifications', '/admin/workspaces', '/admin/approvals',
         '/admin/features', '/admin/models', '/admin/connectors',
         '/admin/webhooks', '/admin/streaming', '/admin/alerting',

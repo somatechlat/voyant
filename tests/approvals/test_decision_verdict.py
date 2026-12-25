@@ -71,6 +71,11 @@ def _request(
 ) -> ApprovalRequest:
     request = ApprovalService.create_request(
         tenant_id=TENANT,
+        # Stated test data: this file's principals carry the realm claim
+        # "default" (see `_user`) — the approval is filed in THAT realm. The
+        # SERVICE never invents a realm (VOY-ARCH-LAW-00): a caller that does
+        # not state one is refused.
+        realm="default",
         request_type=ApprovalRequest.RequestType.ACTION_EXECUTION,
         resource_type="ActionType",
         resource_id="at-0001",
@@ -262,7 +267,7 @@ def _decide_attempt(verb: str, principal: User, request: ApprovalRequest) -> str
 def test_can_decide_mirrors_the_server_refusal_chain(verb, case, monkeypatch):
     from apps.core.security import auth as auth_module
 
-    monkeypatch.setattr(auth_module, "_auth_disabled", lambda: False)
+    # Enforcement is unconditional (VOY-ARCH-LAW-00) — no switch to flip.
     principal = _case_principal(case)
     monkeypatch.setattr(auth_module, "get_current_user", lambda request: principal)
 

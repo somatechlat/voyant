@@ -24,7 +24,7 @@ explain**.
 | Lane | Surface | Powers | Limits |
 |---|---|---|---|
 | Agent-driven | MCP tool via `/mcp-gateway` (`execute:tool:<name>`) + agent sheet | draft configs, workflows, templates, queries, comments; execute within grants | never approves its own request (AC-AG-003); unpermitted tools invisible (fail-closed); never sees secrets |
-| Human-driven | Console UI (TS + Vue 3 + Tauri 2, all platforms) | author the same artifacts; approve / amend / reject / kill / undo | unattended agent drafts still pass approval gates (J4) |
+| Human-driven | Console UI (TypeScript + Lit 3 + Vite web console) | author the same artifacts; approve / amend / reject / kill / undo | unattended agent drafts still pass approval gates (J4) |
 
 Both lanes write the **same receipts** (`audit_id`, lineage edges, before/after) into one ledger —
 one truth, two drivers. "Agent-only" or "human-only" surfaces are permitted **only** where security
@@ -46,7 +46,7 @@ LLM-agnostic (**VOY-UIUX-D-02**, §12).
 | `07-CONTENT-I18N.md` | Voice/i18n/privacy | ES-EC/EN/Kichwa, LOPDP/ARCO content patterns |
 | `08-PALANTIR-BENCHMARK.md` | Parity evidence | screen/feature/WHY benchmark + clone decisions |
 | `09-AGENTIC-ADMIN.md` · `10-FLOWS.md` | Governance model · journeys | flows, swimlanes, permission model |
-| `11-STACK-STANDARD.md` | UI stack standard | TS + Vue 3 + Tauri 2 one-code-all-platforms; budgets; migration |
+| `11-STACK-STANDARD.md` | UI stack standard | TypeScript + Lit 3 + Vite console (code truth); budgets |
 | `mockups/` (index.html) | Visual contract | token-locked screen mockups presented for approval before build |
 | `research/leading-systems-benchmark.md` | Competitive evidence | Octoparse · Databricks · catalogs/observability; dual-drive law §0; exceed matrix |
 

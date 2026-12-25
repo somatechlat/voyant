@@ -263,7 +263,17 @@ class IngestActivities:
 
         connection_id = params.get("connection_id")
         generic_uri = params.get("generic_uri")
-        tenant_id = params.get("tenant_id", "default")
+        # Identity law (VOY-ARCH-LAW-00 §7): activity params carry the STATED
+        # tenant of the workflow source (the API that started it). A missing
+        # tenant is REFUSED with a named reason (Temporal ApplicationError,
+        # message intact) — a tenant is never invented (it namespaces the
+        # Airbyte workspace and destination below).
+        tenant_id = params.get("tenant_id") or ""
+        if not str(tenant_id).strip():
+            raise ApplicationError(
+                "identity required: state the caller's tenant claim; tenant_id is never invented",
+                non_retryable=True,
+            )
         job_id = params.get("job_id")
         wait_for_completion = params.get("wait_for_completion", False)
 
@@ -379,7 +389,17 @@ class IngestActivities:
         """
         job_id = params.get("job_id")
         source_id = params.get("source_id")
-        tenant_id = params.get("tenant_id", "default")
+        # Identity law (VOY-ARCH-LAW-00 §7): activity params carry the STATED
+        # tenant of the workflow source (the API that started it). A missing
+        # tenant is REFUSED with a named reason (Temporal ApplicationError,
+        # message intact) — a tenant is never invented; a stated one proceeds
+        # verbatim into the lineage write below.
+        tenant_id = params.get("tenant_id") or ""
+        if not str(tenant_id).strip():
+            raise ApplicationError(
+                "identity required: state the caller's tenant claim; tenant_id is never invented",
+                non_retryable=True,
+            )
 
         graph = get_lineage_graph()
 

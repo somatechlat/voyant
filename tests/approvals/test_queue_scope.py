@@ -63,6 +63,9 @@ def _item(requester: str, tenant: str = TENANT) -> ApprovalRequest:
         resource_id="at-0001",
         requester_id=requester,
         reason="needs approval",
+        # Explicit test data (VOY-ARCH-LAW-00: test data may state any realm,
+        # including "default"): mirrors the realm claim of this file's principals.
+        realm="default",
     )
 
 

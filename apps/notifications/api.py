@@ -110,6 +110,25 @@ def _get_user_id(request) -> str:
     return ""
 
 
+def _require_request_realm(request, surface: str) -> str:
+    """Resolve the verified realm claim of the request principal — fail-closed.
+
+    VOY-ARCH-LAW-00 §7 (no fallbacks): a realm is never invented. The API
+    passes the verified realm claim of the authenticated principal (mirroring
+    the capsule surface's ``_require_tenant_identity``); a missing claim is a
+    broken identity claim and is REFUSED with a named reason — a notification
+    is never addressed into an unclaimed realm.
+    """
+    realm = (getattr(getattr(request, "user", None), "realm", "") or "").strip()
+    if not realm:
+        raise HttpError(
+            403,
+            f"{surface}: authenticated token has no realm claim; "
+            "refusing to address a notification into an unclaimed realm",
+        )
+    return realm
+
+
 # ── Notification endpoints ───────────────────────────────────────────────────
 
 
@@ -161,6 +180,9 @@ def create_notification(request, payload: NotificationCreateIn):
         notification_type=payload.type,
         resource_type=payload.resource_type,
         resource_id=payload.resource_id,
+        # Realm identity (VOY-ARCH-LAW-00 §7 — no fallbacks): the verified
+        # realm claim of the principal, stated explicitly at the boundary.
+        realm=_require_request_realm(request, "create_notification"),
     )
     return 201, _to_notification_out(notification)
 

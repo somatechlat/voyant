@@ -9,6 +9,7 @@ import json
 import logging
 
 from django_mcp import mcp_app
+from openpyxl import Workbook
 
 from apps.mcp.tools_core import _tenant
 
@@ -109,47 +110,45 @@ def tool_scraper_export(
             }
 
         if format == "xlsx":
-            try:
-                import io
+            # openpyxl is REQUIRED (requirements.txt) and imported
+            # unconditionally at module level — a broken install fails at
+            # import/boot; this export never degrades (VOY-ARCH-LAW-00 §7).
+            import io
 
-                from openpyxl import Workbook
+            wb = Workbook()
+            ws = wb.active
+            ws.title = "Scrape Results"  # type: ignore[reportOptionalMemberAccess]
 
-                wb = Workbook()
-                ws = wb.active
-                ws.title = "Scrape Results"  # type: ignore[reportOptionalMemberAccess]
+            if all_data and isinstance(all_data[0], dict):
+                # Flatten nested dicts
+                flat_data = []
+                for row in all_data:
+                    flat = {}
+                    for k, v in row.items():
+                        if isinstance(v, (dict, list)):
+                            flat[k] = json.dumps(v, default=str)
+                        else:
+                            flat[k] = v
+                    flat_data.append(flat)
 
-                if all_data and isinstance(all_data[0], dict):
-                    # Flatten nested dicts
-                    flat_data = []
-                    for row in all_data:
-                        flat = {}
-                        for k, v in row.items():
-                            if isinstance(v, (dict, list)):
-                                flat[k] = json.dumps(v, default=str)
-                            else:
-                                flat[k] = v
-                        flat_data.append(flat)
+                if flat_data:
+                    headers = list(flat_data[0].keys())
+                    ws.append(headers)  # type: ignore[reportOptionalMemberAccess]
+                    for row in flat_data:
+                        ws.append([row.get(h) for h in headers])  # type: ignore[reportOptionalMemberAccess]
 
-                    if flat_data:
-                        headers = list(flat_data[0].keys())
-                        ws.append(headers)  # type: ignore[reportOptionalMemberAccess]
-                        for row in flat_data:
-                            ws.append([row.get(h) for h in headers])  # type: ignore[reportOptionalMemberAccess]
+            buffer = io.BytesIO()
+            wb.save(buffer)
+            content_bytes = buffer.getvalue()
 
-                buffer = io.BytesIO()
-                wb.save(buffer)
-                content_bytes = buffer.getvalue()
-
-                return {
-                    "format": "xlsx",
-                    "job_id": str(job.job_id),
-                    "artifact_count": len(all_data),
-                    "content_base64": __import__("base64").b64encode(content_bytes).decode(),
-                    "size_bytes": len(content_bytes),
-                    "filename": f"scrape_{job_id[:8]}.xlsx",
-                }
-            except ImportError:
-                return {"error": "openpyxl not installed — XLSX export unavailable"}
+            return {
+                "format": "xlsx",
+                "job_id": str(job.job_id),
+                "artifact_count": len(all_data),
+                "content_base64": __import__("base64").b64encode(content_bytes).decode(),
+                "size_bytes": len(content_bytes),
+                "filename": f"scrape_{job_id[:8]}.xlsx",
+            }
 
         return {"error": f"Unsupported format: {format}. Use 'json', 'csv', or 'xlsx'."}
     except Exception as exc:

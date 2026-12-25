@@ -7,7 +7,6 @@ import pandas as pd
 import pytest
 
 from apps.analysis.lib.anomaly_detection import (
-    SKLEARN_AVAILABLE,
     AnomalyDetector,
 )
 
@@ -17,7 +16,6 @@ def detector():
     return AnomalyDetector()
 
 
-@pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
 def test_detects_outliers(detector):
     """Test simple outlier detection with synthetic data."""
     # 100 normal points
@@ -40,7 +38,6 @@ def test_detects_outliers(detector):
         assert outlying_id in top_ids
 
 
-@pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
 def test_insufficient_data(detector):
     """Test handling of too few rows."""
     df = pd.DataFrame({"value": [1, 2, 3]})
@@ -57,7 +54,6 @@ def test_empty_data(detector):
     assert result["reason"] == "empty_data"
 
 
-@pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
 def test_input_conversion(detector):
     """Test input passed as list of dicts."""
     data = [{"val": 10}, {"val": 12}, {"val": 1000}, *[{"val": 10} for _ in range(20)]]

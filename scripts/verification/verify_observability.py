@@ -40,17 +40,13 @@ def test_metrics_server():
 
     # Record some sample metrics
     logger.info("Recording metrics...")
-    registry.activity_executions.labels(
-        activity_type="test_activity", status="success"
-    ).inc()
+    registry.activity_executions.labels(activity_type="test_activity", status="success").inc()
     registry.activity_duration.labels(activity_type="test_activity").observe(0.5)
 
     # Fetch metrics
     metrics_base_url = os.getenv("VOYANT_VERIFY_METRICS_BASE_URL", "").strip()
     if not metrics_base_url:
-        logger.warning(
-            "VOYANT_VERIFY_METRICS_BASE_URL missing. Skipping metrics scrape test."
-        )
+        logger.warning("VOYANT_VERIFY_METRICS_BASE_URL missing. Skipping metrics scrape test.")
         return
     url = f"{metrics_base_url.rstrip('/')}/metrics"
     logger.info(f"Scraping {url}...")

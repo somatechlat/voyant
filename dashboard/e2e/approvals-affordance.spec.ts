@@ -162,7 +162,7 @@ async function openDetail(
     // — a genuine user interaction either way, and pointer-overlay-proof.
     await row.focus();
     await page.keyboard.press('Enter');
-    const panel = page.locator('[role="dialog"][aria-label="Approval request detail"]');
+    const panel = page.locator('[role="dialog"][data-testid="approval-detail-dialog"]');
     await expect(panel).toBeVisible();
     return panel;
 }

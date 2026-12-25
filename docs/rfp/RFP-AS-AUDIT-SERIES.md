@@ -32,7 +32,7 @@ ranges) · `RULES.md` §12/§15/§16.
 
 1. **Automated AC sweep + counts.** Every `AC-*` of the milestone's screens (AC ranges per
    implementation plan §9) exists as ≥1 automated test in the harness; the audit record stores the
-   sweep counts (ACs total · ACs with tests · delta = 0 before exit). Harness baseline: 3,583 test
+   sweep counts (ACs total · ACs with tests · delta = 0 before exit). Harness baseline: 4,348 test
    functions (measured 2026-12-16 via `verify_doc_counts.py`; live count = CI).
 2. **Playwright HITL-gate sweep.** Every HITL gate (the 16 adjudication G-rows instantiated on the
    milestone's screens) is exercised end-to-end: typed-confirm destructive verbs · human-only
@@ -88,7 +88,7 @@ PLAN-M* shalls are cited, not restated, from the implementation plan §7.
 
 | Milestone | MUST be green to exit (beyond A1–A4 + sweeps) | Explicit honesty gates |
 |---|---|---|
-| **M0** Foundation (PKG-F) | PLAN-M0-01 app runs Tauri 2 login → shell → theme → language · PLAN-M0-02 every chrome region exists · PLAN-M0-03 `X-Tenant-ID` binding + 403 card · receipts spine boot (RFP-00 §5) · SDK typed client for live endpoints | shell renders `unavailable` as truth; no optimistic defaults |
+| **M0** Foundation (PKG-F) | PLAN-M0-01 app runs in the Lit 3 + Vite console: login → shell → theme → language · PLAN-M0-02 every chrome region exists · PLAN-M0-03 `X-Tenant-ID` binding + 403 card · receipts spine boot (RFP-00 §5) · SDK typed client for live endpoints | shell renders `unavailable` as truth; no optimistic defaults |
 | **M1** Trust core (PKG-G) | PLAN-M1-01 REJECT-SELF refused service-side with denial receipt · PLAN-M1-02 undo = inverse receipt, ledger forward-only · PLAN-M1-03 policy-store outage = DENY · PLAN-M1-04 DSR statutory clocks start, erasure human-only · **approvals + receipts + AEGIS + REJECT-SELF live · and the self-approval guard T-05 implemented (`apps/approvals/services.py`, REQUIRED fix — verified missing 2026-12-16)** | multi-approver display rule (G-04) enforced; `tipo pendiente` chip live for unmatched types |
 | **M2** Data ops (PKG-D/Dx) | PLAN-M2-01 screens 02–05 bind only to live endpoints · PLAN-M2-02 agents never see secrets (credential bind human-only) · PLAN-M2-03 buffer restatement law holds in 03/32 · snapshot-pinned runs + immutable dataset snapshots proven by tests | drift-remediation extensions that are not built stay `spec-only · gap` (kestra study §9.3) |
 | **M3** Agent platform (PKG-A/Ax) | PLAN-M3-01 every tool-sheet maps to registered MCP tools · PLAN-M3-02 no agent activates without a passing CRUCIBLE gate (`not-evaluated` = deny) · PLAN-M3-03 spend/rate/guardrail limits fail closed · tune-run immutability proven | tool-catalog drift pinned at implementation from `GET /mcp-gateway/tools/list` (80-vs-82 honesty row) |
@@ -111,7 +111,7 @@ implementation plan's sequencing for PKG-X work and records the discrepancy for 
 | Script | What it proves | Notes |
 |---|---|---|
 | `scripts/verification/check_doc_truth.py` | numeric doc claims vs code ground truth (single measurement source `verify_doc_counts.measure_all`) | lint scope verified: README.md · `docs/README.md` §9 · `docs/operations/DEPLOYMENT.md` · v4.1 functional spec §4.2 · V5 master plan §1.3 — **does not yet lint `docs/rfp/**`** (drives N1 below) |
-| `scripts/verification/verify_doc_counts.py` | pinned snapshot counts still true | run 2026-12-16 green: 505 REST endpoints · 80 MCP tools · 3,583 test functions · 31 app packages · 28 INSTALLED apps · 170 OpenAPI paths · 18 Temporal workflows · 63 activities (2 snapshot metrics reported) |
+| `scripts/verification/verify_doc_counts.py` | pinned snapshot counts still true | run 2026-12-25 green: 510 REST endpoints · 80 MCP tools · 4,348 test functions · 32 app packages · 29 INSTALLED apps · 170 OpenAPI paths · 18 Temporal workflows · 63 activities (2 snapshot metrics reported) |
 | `scripts/verification/verify_benchmark.py` | benchmark workflow on Temporal | live stack required |
 | `scripts/verification/verify_circuit_breakers.py` | circuit breakers against real downstream failures | real integration, no mocks |
 | `scripts/verification/verify_vault.py` | Vault secret path behavior | live stack required |

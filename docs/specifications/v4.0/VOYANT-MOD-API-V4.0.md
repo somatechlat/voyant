@@ -289,9 +289,9 @@ $ voyant scrape templates list
 
 ```python
 class VoyantAPIError(Exception):
-    status_code: int     # HTTP status code
-    error_code: str      # Application error code
-    detail: Any          # Response body (JSON or text)
+    status_code: int  # HTTP status code
+    error_code: str  # Application error code
+    detail: Any  # Response body (JSON or text)
 ```
 
 ### 5.2 Client Configuration
@@ -300,10 +300,10 @@ class VoyantAPIError(Exception):
 
 ```python
 class VoyantClient:
-    base_url: str    # Default: "http://localhost:8000"
-    token: str       # Bearer token
-    timeout: float   # Default: 60.0 seconds
-    tenant_id: str   # Sent as X-Tenant-ID header
+    base_url: str  # Default: "http://localhost:8000"
+    token: str  # Bearer token
+    timeout: float  # Default: 60.0 seconds
+    tenant_id: str  # Sent as X-Tenant-ID header
 ```
 
 #### TypeScript

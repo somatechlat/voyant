@@ -12,12 +12,21 @@ from __future__ import annotations
 
 import io
 import logging
+import pickle
 import threading
 import time
 from collections import OrderedDict
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+# REQUIRED dependencies (requirements.txt) — imported unconditionally so a
+# broken install fails at import/boot, never degrades (VOY-ARCH-LAW-00 §7).
+# joblib and onnxruntime are the ONLY loaders for their artifact formats:
+# there is no pickle fallback and no optional-runtime probe.
+import joblib
+import onnxruntime as ort  # type: ignore[import-untyped]
+from minio import Minio  # type: ignore[import-untyped]
 
 logger = logging.getLogger(__name__)
 
@@ -96,48 +105,31 @@ def _detect_format(storage_path: str) -> str:
 def _deserialize_model(content: bytes, fmt: str) -> Any:
     """Deserialize a model artifact from raw bytes."""
     if fmt == "onnx":
-        try:
-            import onnxruntime as ort  # type: ignore[import-untyped]
-
-            return ort.InferenceSession(io.BytesIO(content))
-        except ImportError:
-            raise RuntimeError(
-                "onnxruntime is required to load ONNX models. "
-                "Install it with: pip install onnxruntime"
-            )
+        # onnxruntime is REQUIRED (requirements.txt) and imported
+        # unconditionally at module level — the real runtime is the only path
+        # (VOY-ARCH-LAW-00 §7). InferenceSession takes bytes directly.
+        return ort.InferenceSession(content)
 
     if fmt == "joblib":
-        try:
-            import joblib  # type: ignore[import-untyped]
+        # joblib is REQUIRED (requirements.txt) and imported unconditionally at
+        # module level. There is NO pickle fallback: a joblib artifact is never
+        # silently reinterpreted by a second loader (VOY-ARCH-LAW-00 §7).
+        return joblib.load(io.BytesIO(content))
 
-            return joblib.load(io.BytesIO(content))
-        except ImportError:
-            # Fall back to pickle if joblib not available
-            import pickle
-
-            return pickle.loads(content)  # noqa: S301
-
-    # Default: pickle
-    import pickle
-
+    # Pickle is a REAL artifact format (.pkl) with its own path — not a fallback.
     return pickle.loads(content)  # noqa: S301
 
 
 def _run_prediction(model: Any, input_data: Any, fmt: str) -> Any:
     """Run a prediction on a loaded model, handling format differences."""
     if fmt == "onnx":
-        # onnxruntime is an optional dependency — probe the import separately
-        # so ONNX inference errors below are never masked as "not installed".
-        try:
-            import onnxruntime as ort  # type: ignore[import-untyped]
-        except ImportError:
-            ort = None  # type: ignore[assignment]
-
-        if ort is not None and isinstance(model, ort.InferenceSession):
-            input_name = model.get_inputs()[0].name
-            outputs = model.run(None, {input_name: input_data})
-            result = outputs[0]
-            return result.tolist() if hasattr(result, "tolist") else result
+        # ONNX runs through the real onnxruntime session ONLY — format routing
+        # is the single path, with no type-probe fall-through to another engine
+        # (VOY-ARCH-LAW-00 §7).
+        input_name = model.get_inputs()[0].name
+        outputs = model.run(None, {input_name: input_data})
+        result = outputs[0]
+        return result.tolist() if hasattr(result, "tolist") else result
 
     # sklearn-compatible models (pickle / joblib)
     if hasattr(model, "predict"):
@@ -289,12 +281,9 @@ class ModelServingEngine:
 
             bucket, key = parts[0], parts[1]
 
-            try:
-                from minio import Minio  # type: ignore[import-untyped]
-            except ImportError:
-                logger.error("minio package not installed — cannot fetch %s", uri)
-                return None
-
+            # minio is REQUIRED (requirements.txt) and imported unconditionally
+            # at module level — a broken install fails at import/boot
+            # (VOY-ARCH-LAW-00 §7).
             from apps.core.config import get_settings
             from apps.core.lib.transport import minio_client_kwargs
 

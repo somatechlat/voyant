@@ -10,6 +10,8 @@ version context.
 Reference: docs/CANONICAL_ROADMAP.md - P3 Extensibility (API Versioning)
 """
 
+import json
+
 from apps.core.middleware import (
     CURRENT_VERSION,
     DEFAULT_VERSION,
@@ -63,56 +65,98 @@ class TestVersionNegotiationIntegration:
 
     These tests simulate HTTP requests with various versioning headers to ensure
     the API middleware correctly processes and responds according to the version.
+
+    Auth posture (VOY-ARCH-LAW-00): requests carry real RS256 identities
+    (tests/auth_support.py) — version negotiation is tested on the
+    production path, not behind a bypass.
     """
 
-    def test_version_endpoint_exists(self, client):
+    def test_version_endpoint_exists(self, client, signed_token_env):
         """
         Verifies that the `/version` endpoint is accessible and returns
         the expected API version information.
         """
-        response = client.get("/version")
+        response = client.get("/version", headers=signed_token_env.headers(tenant="tenant-ver"))
         assert response.status_code == 200
         data = response.json()
         assert data["current_version"] == "v1"
         assert "v1" in data["supported_versions"]
 
-    def test_response_includes_version_header(self, client):
+    def test_response_includes_version_header(self, client, signed_token_env):
         """
         Ensures that all API responses include the `X-API-Version` header.
         """
-        response = client.get("/version")
+        response = client.get("/version", headers=signed_token_env.headers(tenant="tenant-ver"))
         assert "X-API-Version" in response.headers
         assert response.headers["X-API-Version"] == "v1"
 
-    def test_accept_header_with_vendor_format(self, client):
+    def test_accept_header_with_vendor_format(self, client, signed_token_env):
         """
         Verifies that the API correctly parses and uses the version specified
         in the `Accept` header using the custom vendor media type format
         (e.g., `application/vnd.voyant.v1+json`).
         """
-        response = client.get("/version", headers={"Accept": "application/vnd.voyant.v1+json"})
+        response = client.get(
+            "/version",
+            headers={
+                **signed_token_env.headers(tenant="tenant-ver"),
+                "Accept": "application/vnd.voyant.v1+json",
+            },
+        )
         assert response.status_code == 200
         assert response.headers["X-API-Version"] == "v1"
 
-    def test_x_api_version_header_override(self, client):
+    def test_x_api_version_header_override(self, client, signed_token_env):
         """
         Checks that the `X-API-Version` header takes precedence over the `Accept` header
         when both are present.
         """
-        response = client.get("/version", headers={"X-API-Version": "v1"})
+        response = client.get(
+            "/version",
+            headers={
+                **signed_token_env.headers(tenant="tenant-ver"),
+                "X-API-Version": "v1",
+            },
+        )
         assert response.status_code == 200
         assert response.headers["X-API-Version"] == "v1"
 
-    def test_unsupported_version_returns_406(self, client):
+    def test_unsupported_version_returns_406(self, client, signed_token_env):
         """
         Ensures that requests for unsupported API versions result in a 406 Not Acceptable status.
         """
-        response = client.get("/version", headers={"Accept": "application/vnd.voyant.v99+json"})
+        response = client.get(
+            "/version",
+            headers={
+                **signed_token_env.headers(tenant="tenant-ver"),
+                "Accept": "application/vnd.voyant.v99+json",
+            },
+        )
         assert response.status_code == 406
         data = response.json()
         assert data["error"] == "Not Acceptable"
         assert "v99" in data["message"]
         assert "supported_versions" in data
+
+    def test_version_is_declared_ops_surface_served_without_identity(self, client):
+        """
+        Lead-ruled at the wave gate: ``/version`` is a governance-EXEMPT
+        declared ops surface — build/version facts with zero tenant-scoped
+        data, probed unauthenticated by load balancers and operators. Exempt
+        is consistency with ``/health``, never a bypass: no tenant data is
+        served on it.
+
+        (The earlier premise — "version info is never served to an unscoped
+        request" — is overturned by that ruling; both refusals and this
+        surface are pinned as ruled, not re-litigated here.)
+        """
+        response = client.get("/version")
+        assert response.status_code == 200
+        data = response.json()
+        assert "current_version" in data
+        assert "supported_versions" in data
+        # The exempt surface carries zero tenant-scoped data.
+        assert "tenant" not in json.dumps(data).lower()
 
     def test_health_endpoints_skip_version_check(self, client):
         """
@@ -123,12 +167,12 @@ class TestVersionNegotiationIntegration:
         assert response.status_code == 200
         # Should work even without an explicit version header.
 
-    def test_default_version_when_no_header(self, client):
+    def test_default_version_when_no_header(self, client, signed_token_env):
         """
         Confirms that the API defaults to `DEFAULT_VERSION` when no specific
         version is provided in the request headers.
         """
-        response = client.get("/version")
+        response = client.get("/version", headers=signed_token_env.headers(tenant="tenant-ver"))
         assert response.status_code == 200
         assert response.headers["X-API-Version"] == "v1"
 

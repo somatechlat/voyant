@@ -278,7 +278,10 @@ class ScraperJobListItem(Schema):
 
 class TenantInfo(Schema):
     tenant_id: str
-    realm: str
+    # The REAL realm(s) of the tenant's rows, or None when not resolvable to
+    # exactly one realm — never invented (VOY-ARCH-LAW-00 honesty doctrine).
+    # Consumers render the unavailable state (`—`) for None.
+    realm: str | None = None
     job_count: int = 0
     source_count: int = 0
     artifact_count: int = 0

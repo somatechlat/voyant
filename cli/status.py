@@ -10,7 +10,9 @@ from cli.client import VoyantClient, format_output, handle_response
 
 
 @click.command()
-@click.option("--output", "-o", type=click.Choice(["table", "json"]), default="json", help="Output format")
+@click.option(
+    "--output", "-o", type=click.Choice(["table", "json"]), default="json", help="Output format"
+)
 @click.option("--verbose", "-v", is_flag=True, help="Show detailed status")
 def status(output: str, verbose: bool):
     """Show Voyant system status and health."""
@@ -29,13 +31,17 @@ def status(output: str, verbose: bool):
 
     # Get version
     version_response = root_client.get("/version", timeout=5.0)
-    version_data = handle_response(version_response, output) if version_response.status_code == 200 else {}
+    version_data = (
+        handle_response(version_response, output) if version_response.status_code == 200 else {}
+    )
 
     # Build status info
     info = {
         "api_url": client.base_url,
         "health": "healthy" if health_ok else "unreachable",
-        "version": version_data.get("version", "unknown") if isinstance(version_data, dict) else "unknown",
+        "version": version_data.get("version", "unknown")
+        if isinstance(version_data, dict)
+        else "unknown",
         "tenant_id": client.tenant_id,
     }
 
@@ -45,9 +51,7 @@ def status(output: str, verbose: bool):
         jobs_response = client.get("/jobs", params={"limit": 100})
         jobs = handle_response(jobs_response, "json")
         if not isinstance(jobs, list):
-            raise click.ClickException(
-                f"Unexpected /jobs payload shape: {type(jobs).__name__}"
-            )
+            raise click.ClickException(f"Unexpected /jobs payload shape: {type(jobs).__name__}")
         status_counts: dict[str, int] = {}
         for job in jobs:
             s = job.get("status", "unknown")

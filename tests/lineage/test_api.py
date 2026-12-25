@@ -12,24 +12,39 @@ import pytest
 from django.test import TestCase
 from ninja.testing import TestClient
 
+from apps.core.config import get_settings
 from apps.lineage.api import lineage_router
 from apps.lineage.emitter import emit_build, emit_edge
+from tests.auth_support import TokenSession, jwks_patched
 
 TENANT = "tenant-api"
-HEADERS = {"X-Tenant-ID": TENANT}
+
+#: The caller's verified realm claim at every emit site (apps/lineage/emitter.py
+#: refuses a blank realm — a realm is never invented).
+REALM = get_settings().keycloak_realm
+# Real RS256 identity (VOY-ARCH-LAW-00): the router's require_permission
+# validates this token for real on every request and the binding layer checks
+# it against the tenant claim (jwks_patched() in setUp supplies the IdP key
+# document; setUp refreshes this dict with a per-test identity). The bare
+# X-Tenant-ID header-trust convention is gone — a request must be a genuinely
+# authenticated principal.
+HEADERS: dict[str, str] = {}
 
 
 def _build_fixture_graph() -> None:
     emit_build(
         tenant_id=TENANT,
+        realm=REALM,
         inputs=["dataset:raw.orders"],
         outputs=["dataset:clean.orders"],
         process="action:clean",
         origin="tests.api",
     )
-    emit_build(tenant_id=TENANT, inputs=["dataset:clean.orders"], outputs=["object:Order"])
-    emit_build(tenant_id=TENANT, inputs=["object:Order"], outputs=["app:crm"])
-    emit_edge(tenant_id=TENANT, source="dataset:clean.orders", target="app:bi")
+    emit_build(
+        tenant_id=TENANT, realm=REALM, inputs=["dataset:clean.orders"], outputs=["object:Order"]
+    )
+    emit_build(tenant_id=TENANT, realm=REALM, inputs=["object:Order"], outputs=["app:crm"])
+    emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:clean.orders", target="app:bi")
 
 
 @pytest.mark.django_db
@@ -38,6 +53,17 @@ class TestLineageApi(TestCase):
 
     def setUp(self):
         self.client = TestClient(lineage_router)
+        self._jwks_ctx = jwks_patched()
+        self._jwks_ctx.__enter__()
+        self.addCleanup(self._jwks_ctx.__exit__, None, None, None)
+        # Mirror RBACMiddleware per request: the genuinely validated principal
+        # is propagated into current_user_var — the binding layer resolves the
+        # tenant claim from it (and refuses a mismatched header). Reset at
+        # cleanup so nothing leaks into later tests.
+        self._tokens = TokenSession()
+        self.addCleanup(self._tokens.unbind)
+        HEADERS.clear()
+        HEADERS.update(self._tokens.headers(tenant=TENANT, ttl=3600))
         _build_fixture_graph()
 
     # ── Nodes ───────────────────────────────────────────────────────────────
@@ -75,9 +101,14 @@ class TestLineageApi(TestCase):
         assert self.client.get("/mystery:thing", headers=HEADERS).status_code == 400
 
     def test_tenant_header_required(self):
-        resp = self.client.get("/dataset:raw.orders")
-        assert resp.status_code == 400
-        blank = self.client.get("/dataset:raw.orders", headers={"X-Tenant-ID": "  "})
+        # Unauthenticated: the named 401 comes first (VOY-ARCH-LAW-00).
+        assert self.client.get("/dataset:raw.orders").status_code == 401
+        # Authenticated (real token) with no or blank tenant header: this
+        # router's own fail-closed 400 — it scopes by the explicit header.
+        auth_only = {"Authorization": HEADERS["Authorization"]}
+        no_header = self.client.get("/dataset:raw.orders", headers=auth_only)
+        assert no_header.status_code == 400
+        blank = self.client.get("/dataset:raw.orders", headers={**auth_only, "X-Tenant-ID": "  "})
         assert blank.status_code == 400
 
     # ── Traversal ───────────────────────────────────────────────────────────

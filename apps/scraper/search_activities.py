@@ -28,7 +28,17 @@ class SearchActivities:
         """
         query = params.get("query", "")
         max_results = params.get("max_results", 10)
-        tenant_id = params.get("tenant_id", "default")
+        # VOY-ARCH-LAW-00 §7 (no fallbacks): a tenant is never invented — the
+        # search runs FOR a stated tenant and its egress log attributes it. A
+        # blank tenant cannot attribute egress and is REFUSED with a named
+        # reason (mirrors the deep-research search clients).
+        tenant_id = str(params.get("tenant_id") or "")
+        if not tenant_id.strip():
+            raise ValueError(
+                "execute_searxng_query: tenant identity required — state the "
+                "caller's tenant claim; a tenant is never invented and a "
+                "search is never run for an unclaimed tenant"
+            )
 
         logger.info(f"[SEARCH_NODE] Executing Deep Research query for {tenant_id}: '{query}'")
 

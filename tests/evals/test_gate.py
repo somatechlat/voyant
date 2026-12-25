@@ -63,7 +63,7 @@ ONE_EVALUATOR = (("exact_match", "exact", {}),)
 
 def run_passing(suite, *, target_label=TARGET):
     return SuiteRunner(lambda case_input: case_input).run(
-        suite, target_label=target_label, tenant_id=TENANT
+        suite, target_label=target_label, tenant_id=TENANT, realm="realm-a"
     )
 
 
@@ -71,7 +71,7 @@ def run_failing_on_c2(suite, *, target_label=TARGET):
     """Real run where c2's target output differs from expected (exact fails)."""
     outputs = {"alpha": "alpha", "beta": "BETA"}
     return SuiteRunner(lambda case_input: outputs[case_input]).run(
-        suite, target_label=target_label, tenant_id=TENANT
+        suite, target_label=target_label, tenant_id=TENANT, realm="realm-a"
     )
 
 

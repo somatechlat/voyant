@@ -14,7 +14,7 @@
 
 | Metric | Value |
 |--------|-------|
-| Test counts (files/functions) | Volatile — measured 2026-12-15: 3,583 test functions defined (`tests/` + `apps/`), 3,308 collected by pytest (`tests/`); cite the CI test report for the current run |
+| Test counts (files/functions) | Volatile — measured 2026-12-25: 4,348 test functions defined (`tests/` + `apps/`), 3,308 collected by pytest (`tests/`); cite the CI test report for the current run |
 | Passing status | Not "all green": the full run of 2026-12-15 against the Docker stack measured 3,308 collected — 3,281 passed, 4 failed, 23 skipped: the 4 failures are load tests that require a live API server (infra-dependent). All database traffic runs over `sslmode=verify-full` against the internal CA; the real-SpiceDB check runs over the TLS channel; Kafka clients run mTLS and the MinIO/Milvus clients verify the internal CA |
 | Coverage | Measured 46% on the 2026-12-09 full-stack run (`pytest --cov=apps`) — below the CI gate (`--cov-fail-under=50`); live figure: CI |
 

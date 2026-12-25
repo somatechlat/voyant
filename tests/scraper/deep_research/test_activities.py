@@ -220,7 +220,9 @@ class TestSearchAllEngines:
         """No source configured at all is a failure, not an empty search."""
         self._configure(monkeypatch, searxng_url="", serper_key="")
         with pytest.raises(RuntimeError, match="no search sources configured"):
-            await DeepResearchActivities().search_all_engines({"query": "q"})
+            await DeepResearchActivities().search_all_engines(
+                {"query": "q", "tenant_id": "tenant-dr"}
+            )
 
     @pytest.mark.asyncio
     async def test_all_sources_failed_raises(self, monkeypatch):
@@ -232,7 +234,9 @@ class TestSearchAllEngines:
             serper_url=UNREACHABLE,
         )
         with pytest.raises(RuntimeError, match="all search sources failed") as exc:
-            await DeepResearchActivities().search_all_engines({"query": "q"})
+            await DeepResearchActivities().search_all_engines(
+                {"query": "q", "tenant_id": "tenant-dr"}
+            )
         assert "searxng" in str(exc.value)
         assert "serper" in str(exc.value)
 
@@ -254,7 +258,7 @@ class TestSearchAllEngines:
             )
             with caplog.at_level(logging.WARNING):
                 out = await DeepResearchActivities().search_all_engines(
-                    {"query": "q", "max_results": 5}
+                    {"query": "q", "max_results": 5, "tenant_id": "tenant-dr"}
                 )
         assert [d["url"] for d in out] == ["https://a.com"]
         assert "DEGRADED" in caplog.text
@@ -269,7 +273,9 @@ class TestSearchAllEngines:
         with http_server(200, sx_body) as (sx_url, _):
             self._configure(monkeypatch, searxng_url=sx_url, serper_key="")
             with caplog.at_level(logging.WARNING):
-                out = await DeepResearchActivities().search_all_engines({"query": "q"})
+                out = await DeepResearchActivities().search_all_engines(
+                    {"query": "q", "tenant_id": "tenant-dr"}
+                )
         assert [d["url"] for d in out] == ["https://a.com"]
         assert "serper=unavailable" in caplog.text
         assert "DEGRADED" in caplog.text
@@ -288,7 +294,9 @@ class TestSearchAllEngines:
                 serper_key="test-key",
                 serper_url=sp_url,
             )
-            out = await DeepResearchActivities().search_all_engines({"query": "q"})
+            out = await DeepResearchActivities().search_all_engines(
+                {"query": "q", "tenant_id": "tenant-dr"}
+            )
         assert out == []
 
     @pytest.mark.asyncio
@@ -316,6 +324,8 @@ class TestSearchAllEngines:
                 serper_key="test-key",
                 serper_url=sp_url,
             )
-            out = await DeepResearchActivities().search_all_engines({"query": "q"})
+            out = await DeepResearchActivities().search_all_engines(
+                {"query": "q", "tenant_id": "tenant-dr"}
+            )
         urls = [d["url"] for d in out]
         assert urls == ["https://a.com", "https://shared.com", "https://b.com"]

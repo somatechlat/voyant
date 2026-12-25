@@ -17,7 +17,9 @@ def jobs():
 @click.option("--status", "-s", help="Filter by status (queued, running, completed, failed)")
 @click.option("--type", "-t", "job_type", help="Filter by job type")
 @click.option("--limit", "-l", default=50, help="Maximum number of jobs to return")
-@click.option("--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format")
+@click.option(
+    "--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format"
+)
 def list_jobs(status: str | None, job_type: str | None, limit: int, output: str):
     """List all jobs."""
     client = VoyantClient()
@@ -34,7 +36,9 @@ def list_jobs(status: str | None, job_type: str | None, limit: int, output: str)
 
 @jobs.command("get")
 @click.argument("job_id")
-@click.option("--output", "-o", type=click.Choice(["table", "json"]), default="json", help="Output format")
+@click.option(
+    "--output", "-o", type=click.Choice(["table", "json"]), default="json", help="Output format"
+)
 def get_job(job_id: str, output: str):
     """Get details for a specific job."""
     client = VoyantClient()

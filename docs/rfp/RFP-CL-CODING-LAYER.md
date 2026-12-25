@@ -26,16 +26,16 @@ shalls) · `RULES.md` (coding law) · `docs/design/research/competitive/vendor/k
 |---|---|---|
 | `12-ENGINEERING-STACK.md` §0 | VOY-ENG-LAW-01/02/03 (clean-room · adoption · claim-means-works) | RFP-CL-013 · RFP-CL-012 · RFP-CL-006 |
 | §1.1 | Backend: Python ≥3.11 · Django 5 + Django Ninja · Channels · `django-mcp` at `/mcp` · Temporal · Kafka/Flink · Django ORM · Postgres/DuckDB/MinIO · Vault+OPA · Redis · OTEL · `uv`/`pyproject` · `cli/` · `sdk/` | RFP-CL-025 · RFP-CL-026 · RFP-CL-002 |
-| §1.2 | Frontend: TypeScript 5 strict · Vue 3.5 Composition API · Vite 7 · Pinia · Vue Router 4 · Tauri 2 (one codebase → Web/Desktop/Mobile) · ECharts 6 + Monaco · tokens SSOT · es/en | RFP-CL-018 · RFP-CL-019 |
-| §1.3 | Test toolchain: pytest harness · Vitest · Playwright · doc-truth scripts · two-party QC | RFP-CL-009 … RFP-CL-011 · RFP-CL-021 |
+| §1.2 | Frontend (code truth): TypeScript 5 strict · Lit 3 web components · Vite 7 · hand-rolled router · web console (`dashboard/`) · ECharts 6 + Monaco · tokens SSOT · es/en | RFP-CL-018 · RFP-CL-019 |
+| §1.3 | Test toolchain: pytest harness · Playwright · doc-truth scripts · two-party QC | RFP-CL-009 … RFP-CL-011 · RFP-CL-021 |
 | §2 | Module system: one module = one bounded unit · API boundary · write law · REJECT-SELF law · honesty law · 31-package registry · frontend mirroring | RFP-CL-001 … RFP-CL-005 |
 | §3 | Features-in-code registry per milestone ("work" = route/tool registered + behavior + passing test + measured doc claim) | RFP-CL-006 (registry rows M0–M7 are cited from there and from RFP-00 §5 — not restated) |
 | §4 | Coding rules (RULES §4–§16 restated without drift) | RFP-CL-014 … RFP-CL-023 |
 | §5 | Verification gates (code-vs-docs contract) | RFP-CL-027 · tooling chapter of `RFP-AS-AUDIT-SERIES.md` §5 |
 
 Stack summary for orientation (each item = the annex row above, nothing new): backend Django 5 +
-Django Ninja + Channels + `django-mcp` + Temporal + Kafka/Flink + Vault/OPA/OTEL; frontend Vue 3 +
-TypeScript + Tauri 2; persistence Postgres / DuckDB / MinIO-S3 / Redis; one module = Django app +
+Django Ninja + Channels + `django-mcp` + Temporal + Kafka/Flink + Vault/OPA/OTEL; frontend Lit 3 +
+TypeScript + Vite; persistence Postgres / DuckDB / MinIO-S3 / Redis; one module = Django app +
 router + tests + spec.
 
 ---
@@ -53,7 +53,7 @@ docs/architecture/modules/doc_<module>.md   module reference
 
 Verified against the repository 2026-12-16: `tests/` mirrors modules (`tests/approvals`,
 `tests/versioning`, `tests/lineage`, `tests/ontology`, `tests/governance`, `tests/evals`, …) and the
-harness count is pinned by `scripts/verification/verify_doc_counts.py` (3,583 test functions,
+harness count is pinned by `scripts/verification/verify_doc_counts.py` (4,348 test functions,
 re-measured green 2026-12-16 — the live count is whatever CI measures).
 
 - **API boundary:** a module exposes ONLY its `api.py` router(s) plus MCP tools registered in the
@@ -68,9 +68,9 @@ re-measured green 2026-12-16 — the live count is whatever CI measures).
   M1 exits (`RFP-AS-AUDIT-SERIES.md` §4).
 - **Honesty law:** a module's doc and mockup claim only what its code does; gaps carry
   `spec-only · gap`; no TODOs, no stubs, no placeholder returns (RULES §5/§6).
-- **Frontend mirror** (`12-ENGINEERING-STACK.md` §2.3): `src/shell/` · `src/stores/` (one Pinia
-  store per domain module) · `src/screens/NN/` · `src/ui/`; a screen folder imports only its own
-  components, `src/ui/`, shell chrome events and the typed SDK — **never raw fetch**.
+- **Frontend mirror** (`12-ENGINEERING-STACK.md` §2.3, code truth): `src/views/` (one `view-*.ts`
+  per screen) · `src/components/` · `src/lib/` (typed client + router); a view imports only its own
+  components, shared components, and the typed client — **never raw fetch**.
 
 ---
 
@@ -86,9 +86,9 @@ re-measured green 2026-12-16 — the live count is whatever CI measures).
 | RFP-CL-006 | "Works" shall mean exactly: route/tool registered + behavior implemented + automated test passing + doc claim measured by `scripts/verification/` — per the features-in-code registry milestones (`12-ENGINEERING-STACK.md` §3) | VOY-ENG-LAW-03 · §3 registry | A2 doc-truth + per-milestone AC sweep counts |
 | RFP-CL-007 | Every console action shall exist as REST + MCP tool + CLI verb (dual-drive parity at API level); the typed SDK shall be the only client path for the frontend | RFP-NF-009 · §1.1 CLI/SDK rows · PLAN-GOV | parity sweep: console action ↔ REST ↔ MCP ↔ CLI registry diff |
 | RFP-CL-008 | Both lanes shall produce the same artifact and the same receipt shape (dual-lane parity test) | PLAN §3 definitions · D-01 | dual-lane parity tests per screen (A3) |
-| RFP-CL-009 | Every AC-* shall exist as at least one automated test in the harness (3,583 functions measured 2026-12-16 via `verify_doc_counts.py`; live count = CI) | §1.3 · PLAN-VV-01 · `tests/<module>/` (verified layout) | AC↔test coverage sweep + `verify_doc_counts.py` |
-| RFP-CL-010 | Every HITL gate shall be exercised end-to-end by Playwright (the `dashboard/e2e` pattern → Vue app `e2e/`) | §1.3 · PLAN-VV-02 | Playwright HITL sweep per milestone (RFP-AS) |
-| RFP-CL-011 | Every component state declared in a screen spec shall have a frontend unit test (Vitest + Vue Test Utils) | §1.3 | frontend unit counts in the audit record |
+| RFP-CL-009 | Every AC-* shall exist as at least one automated test in the harness (4,348 functions measured 2026-12-25 via `verify_doc_counts.py`; live count = CI) | §1.3 · PLAN-VV-01 · `tests/<module>/` (verified layout) | AC↔test coverage sweep + `verify_doc_counts.py` |
+| RFP-CL-010 | Every HITL gate shall be exercised end-to-end by Playwright (`dashboard/e2e`, Lit 3 + Vite console) | §1.3 · PLAN-VV-02 | Playwright HITL sweep per milestone (RFP-AS) |
+| RFP-CL-011 | Every component state declared in a screen spec shall have frontend test coverage in the Playwright lane | §1.3 | frontend test counts in the audit record |
 | RFP-CL-012 | Every adopted engine shall ship with its license recorded and its boundary written down before adoption (ADOPT/ADAPT/BUILD recorded); plugin licenses shall be checked per repo | VOY-EXC-LAW-02 · kestra study §3/§5 matrix | A2: license/boundary record exists per adopted dependency |
 | RFP-CL-013 | Competitor code shall never be copied, transpiled or adapted; only feature-level clean-room reimplementation from our own specs | VOY-EXC-LAW-01 · §0 law | A4 + code review gate |
 | RFP-CL-014 | Shims, mocks, fakes and stubs shall be absent from product paths; incomplete code is fixed or deleted, never wrapped (`delete, don't decorate`) | RULES §5 · §14 | fake-scan per diff (RULES §16) |
@@ -150,4 +150,4 @@ not duplicated here**. Binding delivery references:
   it cites it as the binding rather than paraphrasing its text.
 - Changelog: 2026-12-16 · v1 · authored from `12-ENGINEERING-STACK.md` (bound as normative annex),
   the implementation plan, RULES.md and code verified in `apps/`, `tests/`, `apps/mcp/` and
-  `scripts/verification/` (harness count 3,583 re-measured green 2026-12-16).
+  `scripts/verification/` (harness count 4,348 re-measured green 2026-12-25).

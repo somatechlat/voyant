@@ -162,6 +162,13 @@ def export_capsule(
 
 def export_tenant_capsules(tenant_id: str) -> dict:
     """Export all active capsules for a tenant."""
+    # VOY-ARCH-LAW-00 §7 (no fallbacks): an absent tenant is REFUSED with a
+    # named reason — an export is never labeled with an invented tenant.
+    if not (tenant_id or "").strip():
+        raise ValueError(
+            "Export requested with no tenant claim (tenant_id); "
+            "refusing to export capsules into an unclaimed tenant"
+        )
     capsules = Capsule.objects.filter(tenant_id=tenant_id, status=Capsule.STATUS_ACTIVE)
     exports = []
     for capsule in capsules:
@@ -190,6 +197,14 @@ def verify_export_checksum(export_data: dict) -> bool:
 
 def _export_capsule_core(capsule: Capsule) -> CapsuleExport:
     """Export core Capsule data in the somaAgent01 capsule-v2 shape."""
+    # VOY-ARCH-LAW-00 §7 (no fallbacks): a capsule with no tenant claim is a
+    # broken identity — the export FAILS loudly with a named error. It is
+    # never exported into an invented "default" tenant.
+    if not (capsule.tenant_id or "").strip():
+        raise ValueError(
+            f"Capsule {capsule.id} has no tenant claim (tenant_id); "
+            "refusing to export a capsule into an unclaimed tenant"
+        )
     mp = capsule.memory_pointer or {}
     brain = capsule.brain or {}
     return CapsuleExport(
@@ -226,7 +241,11 @@ def _export_capsule_core(capsule: Capsule) -> CapsuleExport:
             tool_policy=capsule.tool_policy,
         ),
         memory_pointer=CapsuleMemoryPointerExport(
-            tenant=mp.get("tenant", capsule.tenant_id or "default"),
+            # The memory pointer's tenant is its own stated claim, else the
+            # capsule's verified tenant claim — never an invented "default"
+            # tenant (VOY-ARCH-LAW-00 §7; the capsule tenant is non-empty by
+            # the refusal guard above).
+            tenant=mp.get("tenant") or capsule.tenant_id,
             namespace=mp.get("namespace", f"agent_{str(capsule.id)[:8]}_chat_history"),
             recall_limit=mp.get("recall_limit", 10),
             similarity_threshold=mp.get("similarity_threshold", 0.7),

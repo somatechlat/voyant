@@ -11,6 +11,7 @@ import pytest
 from django.test import RequestFactory
 from ninja.errors import HttpError
 
+from apps.core.config import get_settings
 from apps.core.middleware import current_user_var
 from apps.core.security.auth import User
 from apps.evals.api import (
@@ -23,9 +24,28 @@ from apps.evals.api import (
     trigger_run,
 )
 from apps.evals.models import EvalMetric, EvalRun, EvalSuite, EvalTestCase, Evaluator
+from tests.auth_support import TokenSession, jwks_patched
 from tests.evals.support import ensure_test_targets  # noqa: F401  (registers test targets)
 
 pytestmark = pytest.mark.django_db
+
+#: Real RS256 identities (VOY-ARCH-LAW-00, P0-E test sweep): the REST half
+#: used to trust a bare X-Tenant-ID header with no principal — the killed
+#: bypass. Now every request states a genuinely signed token authenticated
+#: through the real ``validate_token``, bound exactly as ``RBACMiddleware``
+#: binds it. A real principal carries ONE realm (cross-realm tokens are
+#: rejected by the auth gate), so the API-level seeds below live in that
+#: realm; the ORM half (``TestRBACManagerIsolation``) keeps exercising realm
+#: isolation with explicitly constructed principals.
+_TOKENS = TokenSession()
+REALM = get_settings().keycloak_realm
+
+
+@pytest.fixture(autouse=True)
+def _real_identity_boundary():
+    with jwks_patched():
+        yield
+    _TOKENS.unbind()
 
 
 def make_user(tenant_id: str, realm: str, roles=()) -> User:
@@ -43,7 +63,12 @@ def make_user(tenant_id: str, realm: str, roles=()) -> User:
 
 def request_for(tenant: str, method: str = "get"):
     factory = RequestFactory()
-    return getattr(factory, method)("/v1/evals/", headers={"X-Tenant-ID": tenant})
+    return getattr(factory, method)(
+        "/v1/evals/",
+        headers=_TOKENS.headers(
+            tenant=tenant, uid=f"u-{tenant}", roles=("voyant-viewer",), bind_context=True
+        ),
+    )
 
 
 def seed_suite(tenant: str, realm: str, name: str) -> EvalSuite:
@@ -155,8 +180,8 @@ class TestAPIIsolation:
         return result["id"]
 
     def test_list_suites_and_runs_never_cross_tenants(self):
-        self._seed_and_run("tenant-a", "realm-a", "suite-a")
-        self._seed_and_run("tenant-b", "realm-b", "suite-b")
+        self._seed_and_run("tenant-a", REALM, "suite-a")
+        self._seed_and_run("tenant-b", REALM, "suite-b")
 
         names_a = [s["name"] for s in list_suites(request_for("tenant-a"))]
         names_b = [s["name"] for s in list_suites(request_for("tenant-b"))]
@@ -168,13 +193,13 @@ class TestAPIIsolation:
         assert runs_a[0]["id"] != runs_b[0]["id"]
 
     def test_cross_tenant_suite_is_404(self):
-        suite = seed_suite("tenant-a", "realm-a", "private-suite")
+        suite = seed_suite("tenant-a", REALM, "private-suite")
         with pytest.raises(HttpError) as exc:
             get_suite(request_for("tenant-b"), str(suite.id))
         assert exc.value.status_code == 404
 
     def test_cross_tenant_run_and_metrics_are_404(self):
-        run_id = self._seed_and_run("tenant-a", "realm-a", "suite-a")
+        run_id = self._seed_and_run("tenant-a", REALM, "suite-a")
         with pytest.raises(HttpError) as exc:
             get_run(request_for("tenant-b"), run_id)
         assert exc.value.status_code == 404
@@ -185,7 +210,7 @@ class TestAPIIsolation:
         assert get_run(request_for("tenant-a"), run_id)["id"] == run_id
 
     def test_cross_tenant_evaluator_write_is_404(self):
-        suite = seed_suite("tenant-a", "realm-a", "suite-a")
+        suite = seed_suite("tenant-a", REALM, "suite-a")
         with pytest.raises(HttpError) as exc:
             create_evaluator(
                 request_for("tenant-b", "post"),
@@ -195,7 +220,7 @@ class TestAPIIsolation:
         assert exc.value.status_code == 404
 
     def test_runner_persists_run_under_calling_tenant(self):
-        suite = seed_suite("tenant-a", "realm-a", "suite-a")
+        suite = seed_suite("tenant-a", REALM, "suite-a")
         result = trigger_run(
             request_for("tenant-a", "post"),
             str(suite.id),

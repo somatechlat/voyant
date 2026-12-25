@@ -21,7 +21,9 @@ def types_group():
 
 @types_group.command("list")
 @click.option("--limit", "-l", default=50, help="Maximum number of types to return")
-@click.option("--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format")
+@click.option(
+    "--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format"
+)
 def list_types(limit: int, output: str):
     """List all object types."""
     client = VoyantClient()
@@ -32,7 +34,9 @@ def list_types(limit: int, output: str):
 
 @types_group.command("get")
 @click.argument("type_id")
-@click.option("--output", "-o", type=click.Choice(["table", "json"]), default="json", help="Output format")
+@click.option(
+    "--output", "-o", type=click.Choice(["table", "json"]), default="json", help="Output format"
+)
 def get_type(type_id: str, output: str):
     """Get details for a specific object type."""
     client = VoyantClient()
@@ -50,7 +54,9 @@ def objects_group():
 @objects_group.command("list")
 @click.argument("type_id")
 @click.option("--limit", "-l", default=50, help="Maximum number of objects to return")
-@click.option("--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format")
+@click.option(
+    "--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format"
+)
 def list_objects(type_id: str, limit: int, output: str):
     """List objects of a specific type."""
     client = VoyantClient()
@@ -64,7 +70,9 @@ def list_objects(type_id: str, limit: int, output: str):
 
 @objects_group.command("get")
 @click.argument("object_id")
-@click.option("--output", "-o", type=click.Choice(["table", "json"]), default="json", help="Output format")
+@click.option(
+    "--output", "-o", type=click.Choice(["table", "json"]), default="json", help="Output format"
+)
 def get_object(object_id: str, output: str):
     """Get details for a specific object."""
     client = VoyantClient()
@@ -81,7 +89,9 @@ def links_group():
 
 @links_group.command("list-types")
 @click.option("--limit", "-l", default=50, help="Maximum number of link types to return")
-@click.option("--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format")
+@click.option(
+    "--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format"
+)
 def list_link_types(limit: int, output: str):
     """List all link types."""
     client = VoyantClient()

@@ -1,9 +1,10 @@
 """
 Voyant Security Configuration Module.
 
-This module provides security-specific configuration that can be enabled
-in production environments to enhance security posture and meet compliance
-requirements.
+This module provides the security-specific configuration (headers, rate
+limiting, CORS, database TLS, secrets, audit) that is active in every
+environment. It is not a feature toggle: security posture is unconditional
+(VOY-ARCH-LAW-00).
 """
 
 from __future__ import annotations
@@ -45,9 +46,8 @@ class SecuritySettings(BaseSettings):
     # --------------------------------------------------------------------------
     # Security Headers
     # --------------------------------------------------------------------------
-    security_enabled: bool = Field(
-        default=True, description="Enable security headers and protections."
-    )
+    # Security headers are unconditional (VOY-ARCH-LAW-00: no false switch
+    # can turn CSP / X-Frame-Options / etc. off).
     hsts_enabled: bool = Field(default=True, description="Enable HTTP Strict Transport Security.")
     hsts_max_age: int = Field(default=31536000, description="HSTS max age in seconds (1 year).")
     hsts_include_subdomains: bool = Field(
@@ -207,14 +207,6 @@ class SecuritySettings(BaseSettings):
             return [header.strip() for header in v.split(",") if header.strip()]
         return v or []
 
-    @field_validator("security_enabled", mode="before")
-    @classmethod
-    def parse_security_enabled(cls, v):
-        """Parse boolean security_enabled from env string."""
-        if isinstance(v, str):
-            return v.lower() not in ("false", "0", "no", "off")
-        return bool(v)
-
     @field_validator("secrets_backend")
     @classmethod
     def validate_secrets_backend(cls, v, info: ValidationInfo):
@@ -245,32 +237,31 @@ class SecuritySettings(BaseSettings):
         """
         Get security headers for HTTP responses.
 
+        Unconditional (VOY-ARCH-LAW-00): there is no switch that turns the
+        security headers off — every environment gets them.
+
         Returns:
             Dictionary of security headers.
         """
-        headers = {}
-
-        if self.security_enabled:
+        headers = {
             # Content Security Policy
-            headers["Content-Security-Policy"] = self.content_security_policy
-
+            "Content-Security-Policy": self.content_security_policy,
             # X-Frame-Options
-            headers["X-Frame-Options"] = self.x_frame_options
-
+            "X-Frame-Options": self.x_frame_options,
             # X-Content-Type-Options
-            headers["X-Content-Type-Options"] = self.x_content_type_options
-
+            "X-Content-Type-Options": self.x_content_type_options,
             # Referrer Policy
-            headers["Referrer-Policy"] = self.referrer_policy
+            "Referrer-Policy": self.referrer_policy,
+        }
 
-            # HSTS (if enabled)
-            if self.hsts_enabled:
-                hsts_value = f"max-age={self.hsts_max_age}"
-                if self.hsts_include_subdomains:
-                    hsts_value += "; includeSubDomains"
-                if self.hsts_preload:
-                    hsts_value += "; preload"
-                headers["Strict-Transport-Security"] = hsts_value
+        # HSTS (if enabled)
+        if self.hsts_enabled:
+            hsts_value = f"max-age={self.hsts_max_age}"
+            if self.hsts_include_subdomains:
+                hsts_value += "; includeSubDomains"
+            if self.hsts_preload:
+                hsts_value += "; preload"
+            headers["Strict-Transport-Security"] = hsts_value
 
         return headers
 

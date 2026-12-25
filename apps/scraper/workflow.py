@@ -74,7 +74,18 @@ class ScrapeWorkflow:
         urls = params.get("urls", [])
         selectors = params.get("selectors")  # These selectors are agent-provided.
         options = params.get("options", {})
-        tenant_id = params.get("tenant_id", "default")
+        # Identity law (VOY-ARCH-LAW-00 §7): the workflow runs for the STATED
+        # tenant of the source that started it (every dispatch chain states
+        # one — API, scheduler, MCP tools, UPTP). A missing tenant is REFUSED
+        # with a named reason (Temporal ApplicationError, message intact) — a
+        # tenant is never invented; a stated one proceeds verbatim into every
+        # activity parameter below.
+        tenant_id = params.get("tenant_id") or ""
+        if not str(tenant_id).strip():
+            raise ApplicationError(
+                "identity required: state the caller's tenant claim; tenant_id is never invented",
+                non_retryable=True,
+            )
         settings = get_settings()
         retry_policy = RetryPolicy(maximum_attempts=ACTIVITY_MAX_ATTEMPTS)
 

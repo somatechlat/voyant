@@ -43,7 +43,12 @@ def run_tests():
         page = context.new_page()
 
         # Collect console errors
-        page.on("console", lambda msg: console_errors.append(f"[{msg.type}] {msg.text}") if msg.type == "error" else None)
+        page.on(
+            "console",
+            lambda msg: (
+                console_errors.append(f"[{msg.type}] {msg.text}") if msg.type == "error" else None
+            ),
+        )
 
         # Test login page first
         page.goto("http://localhost:3000/admin/login", wait_until="networkidle", timeout=15000)
@@ -65,7 +70,7 @@ def run_tests():
                 time.sleep(2)  # Wait for Lit components to render
 
                 # Screenshot
-                screenshot_path = SCREENSHOTS_DIR / f"{i+1:02d}_{name}.png"
+                screenshot_path = SCREENSHOTS_DIR / f"{i + 1:02d}_{name}.png"
                 page.screenshot(path=str(screenshot_path))
 
                 # Check expected text exists
@@ -77,25 +82,32 @@ def run_tests():
                 new_errors = console_errors[errors_before:]
 
                 status = "PASS" if not missing else "PARTIAL"
-                results.append({
-                    "page": name,
-                    "path": path,
-                    "status": status,
-                    "found": found,
-                    "missing": missing,
-                    "console_errors": len(new_errors),
-                    "screenshot": str(screenshot_path),
-                })
+                results.append(
+                    {
+                        "page": name,
+                        "path": path,
+                        "status": status,
+                        "found": found,
+                        "missing": missing,
+                        "console_errors": len(new_errors),
+                        "screenshot": str(screenshot_path),
+                    }
+                )
 
-                print(f"  {'✅' if status == 'PASS' else '⚠️'} {name}: {status} — found: {found}" + (f", missing: {missing}" if missing else ""))
+                print(
+                    f"  {'✅' if status == 'PASS' else '⚠️'} {name}: {status} — found: {found}"
+                    + (f", missing: {missing}" if missing else "")
+                )
 
             except Exception as exc:
-                results.append({
-                    "page": name,
-                    "path": path,
-                    "status": "ERROR",
-                    "error": str(exc)[:200],
-                })
+                results.append(
+                    {
+                        "page": name,
+                        "path": path,
+                        "status": "ERROR",
+                        "error": str(exc)[:200],
+                    }
+                )
                 print(f"  ❌ {name}: ERROR — {exc}")
 
         browser.close()
@@ -105,14 +117,24 @@ def run_tests():
     partial = sum(1 for r in results if r["status"] == "PARTIAL")
     errors = sum(1 for r in results if r["status"] == "ERROR")
 
-    print(f"\n{'='*60}")
-    print(f"Results: {passed} passed, {partial} partial, {errors} errors, {len(console_errors)} console errors")
+    print(f"\n{'=' * 60}")
+    print(
+        f"Results: {passed} passed, {partial} partial, {errors} errors, {len(console_errors)} console errors"
+    )
     print(f"Screenshots: {SCREENSHOTS_DIR}")
 
     # Save results
     results_path = SCREENSHOTS_DIR / "results.json"
     with open(results_path, "w") as f:
-        json.dump({"results": results, "console_errors": console_errors, "summary": {"passed": passed, "partial": partial, "errors": errors}}, f, indent=2)
+        json.dump(
+            {
+                "results": results,
+                "console_errors": console_errors,
+                "summary": {"passed": passed, "partial": partial, "errors": errors},
+            },
+            f,
+            indent=2,
+        )
 
     return passed, partial, errors
 

@@ -390,7 +390,7 @@ export class ViewOntologyViews extends ViewOntologyBase {
         const filteredTypes = this._filterSearch(this.types);
         const getColor = (i: number) => {
             const colors = ['var(--vy-viz-1)', 'var(--vy-viz-2)', 'var(--vy-viz-3)', 'var(--vy-viz-4)', 'var(--vy-viz-5)', 'var(--vy-viz-6)', 'var(--vy-viz-7)', 'var(--vy-viz-8)'];
-            return colors[i % colors.length];
+            return colors[i % colors.length] ?? 'var(--vy-viz-1)';
         };
 
         return html`

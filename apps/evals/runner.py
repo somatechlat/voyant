@@ -61,7 +61,7 @@ class SuiteRunner:
         *,
         target_label: str,
         tenant_id: str,
-        realm: str = "default",
+        realm: str = "",
         triggered_by: str = "",
         config: dict[str, Any] | None = None,
     ) -> EvalRun:
@@ -70,6 +70,16 @@ class SuiteRunner:
             raise EvalRunError("target_label must be a non-empty string")
         if not tenant_id:
             raise EvalRunError("tenant_id is required to persist a run")
+        # VOY-ARCH-LAW-00 §7 (no fallbacks): a realm is never invented. The
+        # caller states the realm claim (the API passes the verified realm of
+        # the principal); a blank realm cannot scope the run/metric rows and is
+        # REFUSED with a named reason.
+        if not (realm or "").strip():
+            raise EvalRunError(
+                "run: realm identity required — state the caller's realm "
+                "claim; a realm is never invented and an eval run is never "
+                "stamped on an unclaimed realm"
+            )
 
         cases = list(suite.test_cases.order_by("order", "created_at"))
         if not cases:

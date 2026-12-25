@@ -7,6 +7,9 @@ Real ContextVar state and middleware instantiation. No mocks.
 
 import uuid
 
+import pytest
+from ninja.errors import HttpError
+
 from apps.core.middleware import (
     CURRENT_VERSION,
     DEFAULT_VERSION,
@@ -42,9 +45,13 @@ from apps.core.middleware import (
 class FakeRequest:
     """Minimal request object for middleware testing."""
 
-    def __init__(self, path="/api/v1/test", headers=None):
+    def __init__(self, path="/api/v1/test", headers=None, method="GET"):
         self.path = path
         self.headers = headers or {}
+        # The real request contract (Django HttpRequest): method + path are
+        # always present — RBACMiddleware's route-auth registry check reads
+        # both (apps/core/security/route_auth.py).
+        self.method = method
 
     @property
     def META(self):  # noqa: N802
@@ -63,6 +70,22 @@ class FakeResponse:
 
     def __getitem__(self, key):
         return self.headers[key]
+
+
+def _user(tenant: str):
+    """A validated principal as RBACMiddleware leaves it in context."""
+    from apps.core.security.auth import User
+
+    return User(
+        user_id="u-1",
+        email="u@example.com",
+        username="u",
+        tenant_id=tenant,
+        realm="voyant",
+        roles=[],
+        permissions=[],
+        token="real-jwt",
+    )
 
 
 def _make_middleware(middleware_class, path="/api/v1/test", headers=None):
@@ -107,29 +130,53 @@ class TestContextVarAccessors:
         request_id_var.set("")
 
     def test_get_tenant_id_default(self):
-        tenant_id_var.set("default")
-        assert get_tenant_id() == "default"
+        # Honest unscoped empty — the context var's default is never a shared
+        # "default" tenant (VOY-ARCH-LAW-00).
+        tenant_id_var.set("")
+        assert get_tenant_id() == ""
 
     def test_get_tenant_id_set(self):
         tenant_id_var.set("tenant-abc")
         assert get_tenant_id() == "tenant-abc"
-        tenant_id_var.set("default")
+        tenant_id_var.set("")
 
     def test_get_tenant_id_with_request(self):
-        """When request is provided, should read from request headers."""
+        """With a request, the tenant binds to the principal's claim.
+
+        The ``X-Tenant-ID`` header is accepted only when it agrees with the
+        authenticated principal (VOY-ARCH-LAW-00 — header trust without a
+        principal is refused, never granted).
+        """
+        current_user_var.set(_user("from-request"))
+        req = FakeRequest(headers={"X-Tenant-ID": "from-request"})
+        assert get_tenant_id(request=req) == "from-request"
+        current_user_var.set(None)
+        tenant_id_var.set("")
+
+    def test_get_tenant_id_request_bare_header_is_refused(self):
+        """The former header-trust fallback FAILS: named 403, no binding."""
         req = FakeRequest(headers={"X-Tenant-ID": "from-request"})
         tenant_id_var.set("from-context")
-        result = get_tenant_id(request=req)
-        assert result == "from-request"
-        tenant_id_var.set("default")
+        with pytest.raises(HttpError) as exc:
+            get_tenant_id(request=req)
+        assert exc.value.status_code == 403
+        tenant_id_var.set("")
 
     def test_get_tenant_id_request_no_header(self):
-        """When request has no X-Tenant-ID, should fall back to context var."""
+        """With a request and no identity at all, fail-closed: named 400.
+
+        The former fallback to the stale context binding is gone
+        (VOY-ARCH-LAW-00) — an unscoped request is refused, never re-scoped
+        to a leftover thread binding. Background calls (``request=None``)
+        still read the context var (``test_get_tenant_id_set``).
+        """
         req = FakeRequest(headers={})
         tenant_id_var.set("from-context")
-        result = get_tenant_id(request=req)
-        assert result == "from-context"
-        tenant_id_var.set("default")
+        with pytest.raises(HttpError) as exc:
+            get_tenant_id(request=req)
+        assert exc.value.status_code == 400
+        assert "Tenant identity required" in exc.value.message
+        tenant_id_var.set("")
 
     def test_get_api_version_default(self):
         api_version_var.set("v1")
@@ -217,7 +264,8 @@ class TestTenantMiddleware:
     def test_sets_tenant_from_header(self):
         # The tenant is request-scoped: bound for the request (visible to the
         # handler) and restored after it — no leak into later work on the
-        # same thread.
+        # same thread. Binding is the PRINCIPAL's claim; the header must
+        # agree with it (VOY-ARCH-LAW-00).
         seen = {}
         response = FakeResponse()
 
@@ -226,12 +274,19 @@ class TestTenantMiddleware:
             return response
 
         mw = TenantMiddleware(get_response)
+        tenant_id_var.set("")  # honest unscoped ambient state
+        current_user_var.set(_user("tenant-xyz"))
         req = FakeRequest(headers={"X-Tenant-ID": "tenant-xyz"})
         mw(req)
+        current_user_var.set(None)
         assert seen["tenant"] == "tenant-xyz"
-        assert tenant_id_var.get() == "default"
+        # After the request the binding is restored to the honest empty
+        # (unscoped) — never a shared "default" tenant.
+        assert tenant_id_var.get() == ""
 
-    def test_defaults_to_default_tenant(self):
+    def test_bare_header_without_principal_is_refused(self):
+        # The former dev/test header-trust convention is deleted: the failure
+        # FAILS with the named 403 and the handler never runs.
         seen = {}
         response = FakeResponse()
 
@@ -240,10 +295,29 @@ class TestTenantMiddleware:
             return response
 
         mw = TenantMiddleware(get_response)
+        tenant_id_var.set("")
+        req = FakeRequest(headers={"X-Tenant-ID": "tenant-xyz"})
+        result = mw(req)
+        assert result.status_code == 403
+        assert "tenant" not in seen
+
+    def test_unscoped_request_binds_honest_empty(self):
+        # VOY-ARCH-LAW-00: a request with no tenant header is unscoped (""),
+        # never silently assigned to a shared default tenant. Downstream
+        # consumers that need a tenant refuse on empty (named 400/403).
+        seen = {}
+        response = FakeResponse()
+
+        def get_response(request):
+            seen["tenant"] = tenant_id_var.get()
+            return response
+
+        mw = TenantMiddleware(get_response)
+        tenant_id_var.set("")  # honest unscoped ambient state
         req = FakeRequest(headers={})
         mw(req)
-        assert seen["tenant"] == "default"
-        assert tenant_id_var.get() == "default"
+        assert seen["tenant"] == ""
+        assert tenant_id_var.get() == ""
 
 
 # ── SomaContextMiddleware ─────────────────────────────────────────────────────

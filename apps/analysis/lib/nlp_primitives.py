@@ -9,13 +9,10 @@ Adheres to Vibe Coding Rules: Uses NLTK VADER or TextBlob.
 import logging
 from typing import Any
 
-try:
-    import nltk
-    from nltk.sentiment.vader import SentimentIntensityAnalyzer
-
-    NLTK_AVAILABLE = True
-except ImportError:
-    NLTK_AVAILABLE = False  # type: ignore[reportPossiblyUnbound]
+# nltk is REQUIRED (requirements.txt) — imported unconditionally so a broken
+# install fails at import/boot, never degrades (VOY-ARCH-LAW-00 §7).
+import nltk
+from nltk.sentiment.vader import SentimentIntensityAnalyzer
 
 logger = logging.getLogger(__name__)
 
@@ -32,14 +29,12 @@ class NLPPrimitives:
 
     def _get_sia(self):
         """Return a ready SentimentIntensityAnalyzer, downloading data if needed."""
-        if not NLTK_AVAILABLE:
-            raise ImportError("NLTK is not installed. Run: pip install nltk")
         if self._sia is None:
             try:
-                nltk.data.find("sentiment/vader_lexicon.zip")  # type: ignore[reportPossiblyUnbound]
+                nltk.data.find("sentiment/vader_lexicon.zip")
             except LookupError:
-                nltk.download("vader_lexicon", quiet=True)  # type: ignore[reportPossiblyUnbound]
-            self._sia = SentimentIntensityAnalyzer()  # type: ignore[reportPossiblyUnbound]
+                nltk.download("vader_lexicon", quiet=True)
+            self._sia = SentimentIntensityAnalyzer()
         return self._sia
 
     def analyze_sentiment(self, texts: list[str]) -> list[dict[str, Any]]:

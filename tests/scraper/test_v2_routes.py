@@ -17,8 +17,29 @@ import pytest
 from django.test import Client
 from django.urls import resolve
 
+from tests.auth_support import TokenSession, jwks_patched
+
 BASE = "/v1/scraper/v2"
 TENANT = "tenant-a-routes"
+
+#: Real RS256 identity (VOY-ARCH-LAW-00): the bare X-Tenant-ID header-trust
+#: convention is gone — the request authenticates with a genuinely signed,
+#: genuinely validated token whose tenant claim matches its header.
+_TOKENS = TokenSession()
+
+
+@pytest.fixture(autouse=True)
+def _real_identity_boundary():
+    """The IdP key-document stand-in is active for every test here; minted
+    principals are unbound at teardown (tests/auth_support.py)."""
+    with jwks_patched():
+        yield
+        _TOKENS.unbind()
+
+
+def _identity(tenant: str) -> dict[str, str]:
+    return _TOKENS.headers(tenant=tenant, uid=f"u-{tenant}", bind_context=False)
+
 
 # Every key of the generate payload: the declared FingerprintGeneratedSchema
 # and the handler's returned dict must match exactly (nothing stripped,
@@ -66,7 +87,7 @@ def test_generate_endpoint_is_reachable_and_not_405():
     client = Client()
     resp = client.post(
         f"{BASE}/fingerprints/generate",
-        headers={"X-Tenant-ID": TENANT},
+        headers=_identity(TENANT),
     )
     assert resp.status_code != 405, "generate route is still shadowed (405)"
     assert resp.status_code == 201, resp.content

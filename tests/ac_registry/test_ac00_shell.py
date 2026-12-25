@@ -75,14 +75,14 @@ def test_ac_00_002_jwt_tenant_mismatch_is_403_with_reason():
         permissions=[],
         token="jwt",
     )
-    for enforced in (True, False):
-        with pytest.raises(HttpError) as excinfo:
-            bind_tenant(user, "tenant-b", token_present=True, enforced=enforced)
-        error = excinfo.value
-        assert error.status_code == 403, f"AC-00-002: mismatch must be 403, got {error.status_code}"
-        assert "tenant-b" in error.message and "tenant-a" in error.message, (
-            f"AC-00-002: the 403 must carry the reason (both tenant ids), got: {error.message!r}"
-        )
+    # Single posture since VOY-ARCH-LAW-00: there is no non-enforcing mode.
+    with pytest.raises(HttpError) as excinfo:
+        bind_tenant(user, "tenant-b", token_present=True)
+    error = excinfo.value
+    assert error.status_code == 403, f"AC-00-002: mismatch must be 403, got {error.status_code}"
+    assert "tenant-b" in error.message and "tenant-a" in error.message, (
+        f"AC-00-002: the 403 must carry the reason (both tenant ids), got: {error.message!r}"
+    )
 
 
 def test_ac_00_002_request_id_propagates_on_denial():

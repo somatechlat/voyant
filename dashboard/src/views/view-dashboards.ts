@@ -1,4 +1,4 @@
-import { LitElement, html, nothing, css } from 'lit';
+import { LitElement, html, nothing, css, type PropertyValues } from 'lit';
 import { customElement, state, property } from 'lit/decorators.js';
 import { api } from '../lib/api';
 import '../components/saas-sidebar';
@@ -12,6 +12,34 @@ import { ViewDashboardsList } from './view-dashboards-list';
 
 @customElement('view-dashboards')
 export class ViewDashboards extends ViewDashboardsList {
+    /**
+     * Per-surface error state for the widget config panel (VOY-ARCH-LAW-00):
+     * a structured field edit whose Config JSON merge fails is SURFACED here
+     * and rendered as an error banner — never swallowed by an empty catch.
+     */
+    @state() private configMergeError: string | null = null;
+
+    /** A new widget/panel session starts honest (no stale error banner). */
+    willUpdate(changed: PropertyValues) {
+        if (changed.has('editingWidget')) this.configMergeError = null;
+    }
+
+    /**
+     * Merge one structured field into the Config JSON — fail-closed and loud:
+     * when the Config JSON is not valid JSON the edit is NOT applied and the
+     * panel's error state names the failure and what to do next (error
+     * grammar §5). On success the error state clears.
+     */
+    private mergeWidgetConfigField(key: string, value: string) {
+        try {
+            this.widgetFormConfig = JSON.stringify({ ...JSON.parse(this.widgetFormConfig), [key]: value });
+            this.configMergeError = null;
+        } catch {
+            this.configMergeError =
+                'Config JSON is invalid — this field change was not applied. Fix the Config JSON, then edit the field again.';
+        }
+    }
+
     // ── Render ───────────────────────────────────────────────────────────
 
     render() {
@@ -217,6 +245,12 @@ export class ViewDashboards extends ViewDashboardsList {
                     <button class="text-ink-2 hover:text-ink" @click=${() => this.closeWidgetConfig()}>&#10005;</button>
                 </div>
                 <div class="p-5 space-y-5">
+                    <!-- Per-surface error state (VOY-ARCH-LAW-00): the merge
+                         failure is rendered, never swallowed -->
+                    ${this.configMergeError ? html`
+                    <div class="rounded-lg border border-danger/30 bg-danger-bg px-3 py-2 text-xs text-danger" role="alert">
+                        ${this.configMergeError}
+                    </div>` : nothing}
                     <!-- Widget Type Badge -->
                     <div class="flex items-center gap-2">
                         <svg class="h-5 w-5 text-ink-2" viewBox="0 0 24 24" fill="none"
@@ -243,14 +277,14 @@ export class ViewDashboards extends ViewDashboardsList {
                             placeholder="SQL query or endpoint URL"
                             .value=${(w.config as Record<string, string>)?.dataSource || ''}
                             @input=${(e: Event) => {
-                                try { this.widgetFormConfig = JSON.stringify({ ...JSON.parse(this.widgetFormConfig), dataSource: (e.target as HTMLInputElement).value }); } catch {}
+                                this.mergeWidgetConfigField('dataSource', (e.target as HTMLInputElement).value);
                             }} />
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-ink-2 mb-1">Chart Type</label>
                         <select class="w-full px-3 py-2 text-sm border border-line rounded-lg"
                             @change=${(e: Event) => {
-                                try { this.widgetFormConfig = JSON.stringify({ ...JSON.parse(this.widgetFormConfig), chartType: (e.target as HTMLSelectElement).value }); } catch {}
+                                this.mergeWidgetConfigField('chartType', (e.target as HTMLSelectElement).value);
                             }}>
                             <option value="bar">Bar</option>
                             <option value="line">Line</option>
@@ -267,7 +301,7 @@ export class ViewDashboards extends ViewDashboardsList {
                             placeholder="https://example.com/embed"
                             .value=${(w.config as Record<string, string>)?.url || ''}
                             @input=${(e: Event) => {
-                                try { this.widgetFormConfig = JSON.stringify({ ...JSON.parse(this.widgetFormConfig), url: (e.target as HTMLInputElement).value }); } catch {}
+                                this.mergeWidgetConfigField('url', (e.target as HTMLInputElement).value);
                             }} />
                     </div>` : nothing}
 
@@ -278,14 +312,14 @@ export class ViewDashboards extends ViewDashboardsList {
                             placeholder="/metrics/my-kpi"
                             .value=${(w.config as Record<string, string>)?.endpoint || ''}
                             @input=${(e: Event) => {
-                                try { this.widgetFormConfig = JSON.stringify({ ...JSON.parse(this.widgetFormConfig), endpoint: (e.target as HTMLInputElement).value }); } catch {}
+                                this.mergeWidgetConfigField('endpoint', (e.target as HTMLInputElement).value);
                             }} />
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-ink-2 mb-1">Format</label>
                         <select class="w-full px-3 py-2 text-sm border border-line rounded-lg"
                             @change=${(e: Event) => {
-                                try { this.widgetFormConfig = JSON.stringify({ ...JSON.parse(this.widgetFormConfig), format: (e.target as HTMLSelectElement).value }); } catch {}
+                                this.mergeWidgetConfigField('format', (e.target as HTMLSelectElement).value);
                             }}>
                             <option value="number">Number</option>
                             <option value="currency">Currency</option>

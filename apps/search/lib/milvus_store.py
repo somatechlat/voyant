@@ -97,10 +97,21 @@ class _MilvusConnection:
         # https:// = gRPC TLS (the deployed stack runs tlsMode=1). An explicit
         # http:// MILVUS_URI is the plaintext opt-out; the default is TLS.
         uri = self._uri or (s.milvus_uri or f"https://{s.milvus_host}:{s.milvus_port}")
+        # The Milvus database name is EXPLICIT config (MILVUS_DB_NAME, declared
+        # default "voyant" in apps/core/config_services.py) — never a sink
+        # fallback to the engine's built-in "default" database. An empty
+        # override is refused loudly instead of being guessed (VOY-ARCH-LAW-00).
+        if not s.milvus_db_name:
+            raise MilvusException(
+                message=(
+                    "MILVUS_DB_NAME is empty: refusing to guess a Milvus "
+                    "database name (declared config default is 'voyant')"
+                )
+            )
         cfg: dict[str, Any] = {
             "uri": uri,
             "token": s.milvus_token or None,
-            "db_name": s.milvus_db_name or "default",
+            "db_name": s.milvus_db_name,
             "auto_create": s.milvus_auto_create,
         }
         if uri.startswith("https://"):
@@ -226,12 +237,30 @@ class VectorStore:
         metadata: dict[str, Any] | None = None,
         sparse_vector: dict[int, float] | None = None,
     ) -> None:
-        """Insert or upsert a document."""
+        """Insert or upsert a document.
+
+        Identity law (VOY-ARCH-LAW-00 §7): index metadata is an access
+        boundary. The document's stated claims are the source — an
+        unattributed document (blank tenant or realm) is REFUSED with a
+        named reason and never indexed; a stated identity proceeds verbatim.
+        ``ValueError`` is the surface's input-error type (surfaced as a named
+        400 by ``apps/search/api.py``).
+        """
         meta = metadata or {}
+        tenant_id = meta.get("tenant_id") or ""
+        if not str(tenant_id).strip():
+            raise ValueError(
+                "identity required: state the caller's tenant claim; tenant_id is never invented"
+            )
+        realm = meta.get("realm") or ""
+        if not str(realm).strip():
+            raise ValueError(
+                "identity required: state the caller's realm claim; realm is never invented"
+            )
         row: dict[str, Any] = {
             "doc_id": id,
-            "tenant_id": str(meta.get("tenant_id", "default")),
-            "realm": str(meta.get("realm", "default")),
+            "tenant_id": str(tenant_id),
+            "realm": str(realm),
             "content": str(meta.get("text_preview", ""))[:65535],
             "embedding": vector,
             "sparse_embedding": sparse_vector or {},
@@ -287,9 +316,21 @@ class VectorStore:
     ) -> list[tuple[VectorItem, float]]:
         """
         Hybrid search using dense + sparse vectors with weighted RRF merge.
+
+        Identity law (VOY-ARCH-LAW-00 §7): the tenant scoping key of a query
+        filter is an access boundary — it must be the caller's stated claim
+        or the query is REFUSED with a named reason (never a default scope,
+        which would read another tenant's partition). A stated ``realm``
+        filter narrows verbatim; its absence means the caller scoped within
+        its stated tenant only (no realm constraint stated — never an
+        invented one).
         """
         filters = filter_metadata or {}
-        tenant_id = str(filters.get("tenant_id", "default"))
+        tenant_id = filters.get("tenant_id") or ""
+        if not str(tenant_id).strip():
+            raise ValueError(
+                "identity required: state the caller's tenant claim; tenant_id is never invented"
+            )
         realm = filters.get("realm")
 
         expr_parts = [f'tenant_id == "{tenant_id}"']

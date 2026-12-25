@@ -26,14 +26,34 @@ from apps.evals.api import (
     trigger_run,
 )
 from apps.evals.models import EvalRun
+from tests.auth_support import TokenSession, jwks_patched
 
 pytestmark = pytest.mark.django_db
+
+#: Real RS256 identities (VOY-ARCH-LAW-00, P0-E test sweep): these handler
+#: tests used to trust a bare X-Tenant-ID header with no principal — the
+#: killed bypass. Now every request states a genuinely signed token whose
+#: claims are authenticated through the real ``validate_token`` and whose
+#: validated principal is bound exactly as ``RBACMiddleware`` does.
+_TOKENS = TokenSession()
+
+
+@pytest.fixture(autouse=True)
+def _real_identity_boundary():
+    with jwks_patched():
+        yield
+    _TOKENS.unbind()
 
 
 def request_for(tenant="tenant-a", method="get"):
     factory = RequestFactory()
     maker = getattr(factory, method)
-    return maker("/v1/evals/", headers={"X-Tenant-ID": tenant})
+    return maker(
+        "/v1/evals/",
+        headers=_TOKENS.headers(
+            tenant=tenant, uid=f"u-{tenant}", roles=("voyant-viewer",), bind_context=True
+        ),
+    )
 
 
 def make_suite(tenant="tenant-a", name="suite-1"):

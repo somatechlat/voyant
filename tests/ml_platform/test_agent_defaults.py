@@ -19,14 +19,33 @@ from apps.ml_platform.api_agents import (
     list_agents,
 )
 from apps.ml_platform.models import AgentDefinition, AgentEvaluation
+from tests.auth_support import TokenSession, jwks_patched
 
 pytestmark = pytest.mark.django_db
 
 TENANT = "tenant-agent-defaults"
 
+#: Real RS256 identity (VOY-ARCH-LAW-00, P0-E test sweep): the bare
+#: X-Tenant-ID header-trust convention is gone — the request authenticates
+#: with a genuinely signed, genuinely validated ``voyant-admin`` token (the
+#: RBACManager's documented unfiltered path — the fixture rows here are
+#: realm-less), bound exactly as ``RBACMiddleware`` binds it.
+_TOKENS = TokenSession()
+
+
+@pytest.fixture(autouse=True)
+def _real_identity_boundary():
+    with jwks_patched():
+        _TOKENS.headers(tenant=TENANT, uid="u-agent-defaults", bind_context=True)
+        yield
+    _TOKENS.unbind()
+
 
 def request_for():
-    return RequestFactory().post("/v1/ml/agents/", headers={"X-Tenant-ID": TENANT})
+    return RequestFactory().post(
+        "/v1/ml/agents/",
+        headers=_TOKENS.headers(tenant=TENANT, uid="u-agent-defaults", bind_context=False),
+    )
 
 
 class TestNoSeededDefaults:

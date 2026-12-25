@@ -88,6 +88,7 @@ def publish_job_status(
     progress: int = 0,
     data: dict[str, Any] | None = None,
     user_id: str = "",
+    realm: str = "",
 ) -> None:
     """
     Publish a job status update.
@@ -99,6 +100,10 @@ def publish_job_status(
         progress: Integer progress percentage (0-100).
         data: Additional payload fields.
         user_id: User to notify (if empty, no notification is created).
+        realm: RBAC realm for the in-app notification — the caller's stated
+            realm claim (the job's own realm claim; never invented). A blank
+            claim is refused by the notification service with a named reason
+            and the notification is dropped (fire-and-forget — see below).
     """
     payload = {
         "job_id": job_id,
@@ -110,7 +115,7 @@ def publish_job_status(
 
     # Create an in-app notification for terminal job states
     if user_id and status in ("completed", "failed"):
-        _create_job_notification(tenant_id, job_id, status, user_id, data)
+        _create_job_notification(tenant_id, job_id, status, user_id, data, realm=realm)
 
 
 def _create_job_notification(
@@ -119,6 +124,7 @@ def _create_job_notification(
     status: str,
     user_id: str,
     data: dict[str, Any] | None = None,
+    realm: str = "",
 ) -> None:
     """
     Create an in-app notification for a job status change.
@@ -149,6 +155,11 @@ def _create_job_notification(
             notification_type=notification_type,
             resource_type="job",
             resource_id=job_id,
+            # Realm identity (VOY-ARCH-LAW-00 §7 — no fallbacks): the stated
+            # claim threaded by the caller — never invented here. A blank
+            # claim is refused with a named reason and surfaces in the log
+            # below (fire-and-forget: the event pipeline is never blocked).
+            realm=realm,
         )
     except Exception as exc:
         # Notification creation is fire-and-forget; never block the event pipeline

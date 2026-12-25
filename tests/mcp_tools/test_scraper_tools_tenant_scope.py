@@ -45,6 +45,7 @@ from apps.scraper.models import (
 )
 from apps.scraper.template_api import execute_template
 from apps.workflows.models import PresetJob
+from tests.auth_support import TokenSession, jwks_patched
 from tests.mcp_tools.test_gateway_common import unique_tenant
 
 pytestmark = pytest.mark.django_db
@@ -52,6 +53,23 @@ pytestmark = pytest.mark.django_db
 TENANT_A = unique_tenant()
 TENANT_B = unique_tenant()
 BASE = "/v1/scraper"
+
+#: Real RS256 identity (VOY-ARCH-LAW-00, P0-E test sweep): the bare
+#: X-Tenant-ID header-trust convention is gone — the HTTP surface requests
+#: authenticate with a genuinely signed, genuinely validated token whose
+#: tenant claim matches their header.
+_TOKENS = TokenSession()
+
+
+@pytest.fixture(autouse=True)
+def _real_identity_boundary():
+    with jwks_patched():
+        yield
+    _TOKENS.unbind()
+
+
+def _identity(tenant: str) -> dict[str, str]:
+    return _TOKENS.headers(tenant=tenant, uid=f"u-{tenant}", bind_context=False)
 
 
 # ---------------------------------------------------------------------------
@@ -387,7 +405,7 @@ class TestMalformedIdsAreRefusedNotFiveHundred:
     )
     def test_http_surface_malformed_id_is_400_not_500(self, method, path):
         client = Client()
-        headers = {"X-Tenant-ID": TENANT_A}
+        headers = _identity(TENANT_A)
         if method == "get":
             response = client.get(path, headers=headers)
         else:
@@ -408,5 +426,5 @@ class TestMalformedIdsAreRefusedNotFiveHundred:
     )
     def test_http_surface_absent_id_is_404(self, path_fn):
         client = Client()
-        response = client.get(path_fn(str(uuid4())), headers={"X-Tenant-ID": TENANT_A})
+        response = client.get(path_fn(str(uuid4())), headers=_identity(TENANT_A))
         assert response.status_code == 404

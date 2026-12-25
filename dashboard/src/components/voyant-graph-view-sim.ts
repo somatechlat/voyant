@@ -129,7 +129,7 @@ export class VoyantGraphViewSim extends LitElement {
         // Reset forces → apply as acceleration into vx/vy directly
         for (let i = 0; i < n; i++) {
             const a = nodes[i];
-            if (a === this._draggingNode) continue;
+            if (!a || a === this._draggingNode) continue;
 
             let fx = 0;
             let fy = 0;
@@ -138,6 +138,7 @@ export class VoyantGraphViewSim extends LitElement {
             for (let j = 0; j < n; j++) {
                 if (i === j) continue;
                 const b = nodes[j];
+                if (!b) continue;
                 let dx = a.x - b.x;
                 let dy = a.y - b.y;
                 let dist = Math.sqrt(dx * dx + dy * dy);
@@ -174,6 +175,7 @@ export class VoyantGraphViewSim extends LitElement {
             for (let j = i + 1; j < n; j++) {
                 const a = nodes[i];
                 const b = nodes[j];
+                if (!a || !b) continue;
                 let dx = b.x - a.x;
                 let dy = b.y - a.y;
                 let dist = Math.sqrt(dx * dx + dy * dy);
@@ -207,8 +209,9 @@ export class VoyantGraphViewSim extends LitElement {
         }
         // Roots = nodes with no incoming edge
         const roots = this._simNodes.filter(n => !hasParent.has(n.id)).map(n => n.id);
-        if (roots.length === 0 && this._simNodes.length > 0) {
-            roots.push(this._simNodes[0].id);
+        const firstNode = this._simNodes[0];
+        if (roots.length === 0 && firstNode) {
+            roots.push(firstNode.id);
         }
 
         // BFS level assignment
@@ -233,14 +236,20 @@ export class VoyantGraphViewSim extends LitElement {
         // Group by level
         const maxLvl = Math.max(...level.values(), 0);
         const groups: string[][] = Array.from({ length: maxLvl + 1 }, () => []);
-        for (const [id, lvl] of level) groups[lvl].push(id);
+        for (const [id, lvl] of level) {
+            const group = groups[lvl];
+            if (group) group.push(id);
+        }
 
         const yStep = this._canvasH / (maxLvl + 2);
         for (let lvl = 0; lvl <= maxLvl; lvl++) {
             const ids = groups[lvl];
+            if (!ids) continue;
             const xStep = this._canvasW / (ids.length + 1);
             for (let i = 0; i < ids.length; i++) {
-                const node = this._simNodeMap.get(ids[i]);
+                const nodeId = ids[i];
+                if (!nodeId) continue;
+                const node = this._simNodeMap.get(nodeId);
                 if (node) {
                     node.x = xStep * (i + 1);
                     node.y = yStep * (lvl + 1);

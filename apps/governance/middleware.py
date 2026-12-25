@@ -35,11 +35,17 @@ logger = logging.getLogger("voyant.governance")
 audit_logger = logging.getLogger("voyant.audit")
 
 # Paths that should never be blocked by governance policies.
+# /health + /status + /version are the declared OPS surface (component health,
+# build version): system-level facts with zero tenant-scoped data, probed
+# unauthenticated by load balancers and operators (VOY-ARCH-LAW-00: exempt is
+# consistency with /health here, never a bypass — no tenant data is served).
 _EXEMPT_PATH_PREFIXES: tuple[str, ...] = (
     "/health",
     "/ready",
     "/healthz",
     "/readyz",
+    "/status",
+    "/version",
     "/admin",
     "/static",
     "/favicon.ico",
@@ -267,12 +273,21 @@ class GovernancePolicyMiddleware:
         self._enforcer = PolicyEnforcer()
 
     def __call__(self, request: Any) -> Any:
+        from ninja.errors import HttpError
+
         # Skip exempt paths (health checks, static files, admin).
         if request.path.startswith(_EXEMPT_PATH_PREFIXES):
             return self.get_response(request)
 
         start = time.monotonic()
-        context = _build_context(request)
+        try:
+            context = _build_context(request)
+        except HttpError as exc:
+            # VOY-ARCH-LAW-00: a named refusal is a RECEIPTED refusal — the
+            # tenant seam's 400/403 with its verbatim reason, exactly like
+            # TenantMiddleware/RBACMiddleware (never an un-receipted 500 at
+            # the WSGI boundary).
+            return JsonResponse({"detail": exc.message}, status=exc.status_code)
         tenant_id = context["tenant_id"]
 
         # 1. Fetch active policies for this tenant.

@@ -11,6 +11,7 @@ from __future__ import annotations
 import pytest
 from django.test import TestCase
 
+from apps.core.config import get_settings
 from apps.core.middleware import tenant_id_var
 from apps.lineage.emitter import (
     emit_build,
@@ -28,6 +29,10 @@ from apps.lineage.urns import NodeSpec
 
 TENANT = "tenant-emitter"
 
+#: The caller's verified realm claim at every emit site (apps/lineage/emitter.py
+#: refuses a blank realm — a realm is never invented).
+REALM = get_settings().keycloak_realm
+
 
 @pytest.mark.django_db
 class TestEmitBuild(TestCase):
@@ -36,6 +41,7 @@ class TestEmitBuild(TestCase):
     def test_build_with_process_records_input_and_output_edges(self):
         result = emit_build(
             tenant_id=TENANT,
+            realm=REALM,
             inputs=["dataset:raw.orders"],
             outputs=[NodeSpec(urn="dataset:clean.orders", name="Clean orders")],
             process="action:clean_orders",
@@ -62,6 +68,7 @@ class TestEmitBuild(TestCase):
     def test_build_without_process_records_direct_derivations(self):
         result = emit_build(
             tenant_id=TENANT,
+            realm=REALM,
             inputs=["dataset:a", "dataset:b"],
             outputs=["dataset:c", "dataset:d"],
         )
@@ -78,8 +85,10 @@ class TestEmitBuild(TestCase):
         }
 
     def test_object_to_app_chain(self):
-        emit_build(tenant_id=TENANT, inputs=["dataset:clean.orders"], outputs=["object:Order"])
-        emit_build(tenant_id=TENANT, inputs=["object:Order"], outputs=["app:crm"])
+        emit_build(
+            tenant_id=TENANT, realm=REALM, inputs=["dataset:clean.orders"], outputs=["object:Order"]
+        )
+        emit_build(tenant_id=TENANT, realm=REALM, inputs=["object:Order"], outputs=["app:crm"])
         assert (
             LineageEdge.objects.get(source__urn="dataset:clean.orders").edge_type
             == LineageEdge.EdgeType.DERIVES_FROM
@@ -92,6 +101,7 @@ class TestEmitBuild(TestCase):
     def test_emit_is_idempotent(self):
         kwargs = dict(
             tenant_id=TENANT,
+            realm=REALM,
             inputs=["dataset:raw.orders"],
             outputs=["dataset:clean.orders"],
             process="action:clean_orders",
@@ -116,12 +126,14 @@ class TestEmitBuild(TestCase):
     def test_reemit_merges_metadata(self):
         emit_build(
             tenant_id=TENANT,
+            realm=REALM,
             inputs=["dataset:x"],
             outputs=["dataset:y"],
             metadata={"run_id": "r-1"},
         )
         emit_build(
             tenant_id=TENANT,
+            realm=REALM,
             inputs=["dataset:x"],
             outputs=["dataset:y"],
             metadata={"build": "b-9"},
@@ -133,6 +145,7 @@ class TestEmitBuild(TestCase):
     def test_duplicate_specs_do_not_duplicate_edges(self):
         result = emit_build(
             tenant_id=TENANT,
+            realm=REALM,
             inputs=["dataset:x", "dataset:x"],
             outputs=["dataset:y"],
         )
@@ -145,6 +158,7 @@ class TestEmitBuild(TestCase):
         with pytest.raises(InvalidLineageRequest):
             emit_build(
                 tenant_id=TENANT,
+                realm=REALM,
                 inputs=["dataset:same"],
                 outputs=["dataset:same"],
             )
@@ -155,6 +169,7 @@ class TestEmitBuild(TestCase):
         with pytest.raises(InvalidLineageRequest):
             emit_build(
                 tenant_id=TENANT,
+                realm=REALM,
                 inputs=["dataset:x"],
                 outputs=["dataset:y"],
                 process="dataset:not_an_action",
@@ -162,20 +177,21 @@ class TestEmitBuild(TestCase):
 
     def test_empty_specs_rejected(self):
         with pytest.raises(InvalidLineageRequest):
-            emit_build(tenant_id=TENANT, inputs=[], outputs=["dataset:y"])
+            emit_build(tenant_id=TENANT, realm=REALM, inputs=[], outputs=["dataset:y"])
         with pytest.raises(InvalidLineageRequest):
-            emit_build(tenant_id=TENANT, inputs=["dataset:x"], outputs=[])
+            emit_build(tenant_id=TENANT, realm=REALM, inputs=["dataset:x"], outputs=[])
         with pytest.raises(InvalidLineageRequest):
-            emit_build(tenant_id=TENANT, inputs=[], outputs=[], process="action:p")
+            emit_build(tenant_id=TENANT, realm=REALM, inputs=[], outputs=[], process="action:p")
         with pytest.raises(InvalidLineageRequest):
             emit_build(tenant_id="", inputs=["dataset:x"], outputs=["dataset:y"])
 
     def test_unknown_urn_kind_rejected(self):
         with pytest.raises(InvalidLineageUrn):
-            emit_build(tenant_id=TENANT, inputs=["table:x"], outputs=["dataset:y"])
+            emit_build(tenant_id=TENANT, realm=REALM, inputs=["table:x"], outputs=["dataset:y"])
         with pytest.raises(InvalidLineageRequest):
             emit_edge(
                 tenant_id=TENANT,
+                realm=REALM,
                 source="dataset:x",
                 target="dataset:y",
                 edge_type="mystery",
@@ -202,6 +218,7 @@ class TestEdgeInference(TestCase):
     def test_explicit_type_overrides_inference(self):
         emitted = emit_edge(
             tenant_id=TENANT,
+            realm=REALM,
             source="app:crm",
             target="dataset:export",
             edge_type=LineageEdge.EdgeType.PRODUCED_BY,
@@ -210,8 +227,12 @@ class TestEdgeInference(TestCase):
         assert emitted.created is True
 
     def test_emit_edge_idempotent(self):
-        first = emit_edge(tenant_id=TENANT, source="dataset:x", target="object:X", origin="tests")
-        second = emit_edge(tenant_id=TENANT, source="dataset:x", target="object:X", origin="tests")
+        first = emit_edge(
+            tenant_id=TENANT, realm=REALM, source="dataset:x", target="object:X", origin="tests"
+        )
+        second = emit_edge(
+            tenant_id=TENANT, realm=REALM, source="dataset:x", target="object:X", origin="tests"
+        )
         assert first.created is True
         assert second.created is False
         assert first.edge.id == second.edge.id
@@ -227,6 +248,7 @@ class TestUpsertNode(TestCase):
         node, created = upsert_node(
             NodeSpec(urn="action:etl", name="ETL", metadata={"team": "data"}),
             tenant_id=TENANT,
+            realm=REALM,
         )
         assert created is True
         assert node.name == "ETL"
@@ -234,18 +256,19 @@ class TestUpsertNode(TestCase):
         node2, created2 = upsert_node(
             NodeSpec(urn="action:etl", name="ETL v2", metadata={"owner": "ops"}),
             tenant_id=TENANT,
+            realm=REALM,
         )
         assert created2 is False
         assert node2.id == node.id
         assert node2.name == "ETL v2"
         assert node2.metadata == {"team": "data", "owner": "ops"}
 
-        node3, _ = upsert_node("action:etl", tenant_id=TENANT)
+        node3, _ = upsert_node("action:etl", tenant_id=TENANT, realm=REALM)
         assert node3.name == "ETL v2"  # untouched when unspecified
 
     def test_rejects_empty_tenant(self):
         with pytest.raises(InvalidLineageRequest):
-            upsert_node("dataset:x", tenant_id="")
+            upsert_node("dataset:x", tenant_id="", realm=REALM)
 
 
 @pytest.mark.django_db
@@ -260,6 +283,7 @@ class TestTrackLineageDecorator(TestCase):
             outputs=lambda result, raw, **kwargs: [result],
             process="action:ingest",
             tenant_id=TENANT,
+            realm=REALM,
         )
         def ingest(raw: str) -> str:
             calls["ran"] = True
@@ -278,6 +302,7 @@ class TestTrackLineageDecorator(TestCase):
             outputs=["dataset:out"],
             process="action:boom",
             tenant_id=TENANT,
+            realm=REALM,
         )
         def boom():
             raise RuntimeError("build failed")
@@ -293,6 +318,7 @@ class TestTrackLineageDecorator(TestCase):
             outputs=lambda result, **kwargs: result["not_a_list"],  # type: ignore[index]
             process="action:p",
             tenant_id=TENANT,
+            realm=REALM,
         )
         def bad():
             return "not-a-dict"
@@ -306,6 +332,7 @@ class TestTrackLineageDecorator(TestCase):
             inputs=["dataset:ctx_in"],
             outputs=["dataset:ctx_out"],
             process="action:ctx",
+            realm=REALM,
         )
         def run():
             return None
@@ -317,19 +344,23 @@ class TestTrackLineageDecorator(TestCase):
             tenant_id_var.reset(token)
         assert LineageNode.objects.filter(tenant_id="tenant-from-context").count() == 3
 
-    def test_tenant_defaults_to_platform_context(self):
-        # With no explicit tenant, the platform tenant context applies
-        # (apps.core.middleware.tenant_id_var defaults to "default").
+    def test_no_tenant_context_fails_closed(self):
+        # The former shared "default" tenant fabrication is gone
+        # (VOY-ARCH-LAW-00): tenant_id_var defaults to the honest empty, so a
+        # background call with no tenant context FAILS loudly (named refusal)
+        # instead of silently writing into a shared fabricated tenant.
         @track_lineage(
             inputs=["dataset:d_in"],
             outputs=["dataset:d_out"],
             process="action:d",
+            realm=REALM,
         )
         def run():
             return None
 
-        run()
-        assert LineageNode.objects.filter(tenant_id="default").count() == 3
+        with pytest.raises(InvalidLineageRequest):
+            run()
+        assert not LineageNode.objects.filter(tenant_id="default").exists()
 
     def test_empty_tenant_resolver_fails_closed(self):
         @track_lineage(
@@ -337,6 +368,7 @@ class TestTrackLineageDecorator(TestCase):
             outputs=["dataset:f"],
             process="action:e",
             tenant_id=lambda *args, **kwargs: "",
+            realm=REALM,
         )
         def run():
             return None
@@ -362,4 +394,5 @@ class TestTrackLineageDecorator(TestCase):
                 outputs=["dataset:b"],
                 process="action:p",
                 tenant_id=TENANT,
+                realm=REALM,
             )(arun)

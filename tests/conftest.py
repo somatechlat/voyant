@@ -114,7 +114,10 @@ if not _secret_key:
 os.environ["VOYANT_SECRET_KEY"] = _secret_key
 os.environ["VOYANT_ALLOWED_HOSTS"] = '["*"]'  # Must be valid JSON for Pydantic list[str]
 os.environ["VOYANT_DEBUG"] = "false"
-os.environ["VOYANT_SECURITY_ENABLED"] = "false"
+# NOTE: the former VOYANT_SECURITY_ENABLED=false knob is gone — the switch no
+# longer exists (VOY-ARCH-LAW-00): auth enforcement and security headers are
+# unconditional in every environment. Tests authenticate with real signed
+# tokens or assert the named refusal.
 
 # 2. Reset Settings and Service Singletons
 from apps.core.config import get_settings  # noqa: E402
@@ -235,3 +238,46 @@ def force_settings_isolation(settings):
     _db = _database_config()
     _db["TEST"] = {**_db["TEST"], **dict(_prev_test)}
     settings.DATABASES = {**settings.DATABASES, "default": _db}
+
+
+# ---------------------------------------------------------------------------
+# VOY-ARCH-LAW-00 test posture: TLS transport + real-token authentication
+# ---------------------------------------------------------------------------
+# Same doctrine as the transport-security env block above: the test suite runs
+# with PRODUCTION posture. SECURE_SSL_REDIRECT / SESSION_COOKIE_SECURE /
+# CSRF_COOKIE_SECURE are unconditional in every environment, so test requests
+# speak TLS (TlsTestClient) — nothing is disabled; the redirect gate runs and
+# passes on a genuinely secure request (a plain-HTTP request is still
+# redirected: tests/security/test_no_dev_bypass.py). Auth enforcement is
+# likewise unconditional: tests authenticate with REAL RS256 tokens through
+# the real KeycloakAuth.validate_token (tests/auth_support.py) or assert the
+# named 401/403 refusal. There is no bypass mode to fall back on.
+from tests.auth_support import (  # noqa: E402
+    TlsTestClient,
+    TokenSession,
+    install_tls_transport,
+    jwks_patched,
+)
+
+install_tls_transport()
+
+
+@pytest.fixture
+def client():
+    """Django test client over TLS — the production transport (VOY-ARCH-LAW-00)."""
+    return TlsTestClient()
+
+
+@pytest.fixture
+def signed_token_env():
+    """Real RS256 tokens validated by the real gate (see tests/auth_support.py).
+
+    The only stand-in is the JWKS document (the external IdP boundary) — the
+    fixture pattern of tests/unit/core/test_tenant_no_fallback.py. For
+    unittest-style TestCase classes (no fixture injection) use
+    ``with jwks_patched(): TokenSession()`` in ``setUp`` instead.
+    """
+    with jwks_patched():
+        session = TokenSession()
+        yield session
+        session.unbind()

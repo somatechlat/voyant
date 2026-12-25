@@ -222,6 +222,7 @@ export class ViewDashboardsBase extends LitElement {
 
         const widgets = [...(this.selectedDashboard.widgets || [])];
         const [moved] = widgets.splice(srcIndex, 1);
+        if (!moved) return;
         widgets.splice(targetIndex, 0, moved);
         this.selectedDashboard.widgets = widgets;
         this.saveWidgetLayout();
@@ -282,8 +283,9 @@ export class ViewDashboardsBase extends LitElement {
 
         const widgets = this.selectedDashboard.widgets || [];
         const idx = widgets.findIndex(w => w.id === this.editingWidget!.id);
-        if (idx >= 0) {
-            widgets[idx] = { ...widgets[idx], title: this.widgetFormTitle, config: parsedConfig };
+        const current = idx >= 0 ? widgets[idx] : undefined;
+        if (current) {
+            widgets[idx] = { ...current, title: this.widgetFormTitle, config: parsedConfig };
             this.selectedDashboard.widgets = [...widgets];
             this.saveWidgetLayout();
         }
@@ -315,7 +317,7 @@ export class ViewDashboardsBase extends LitElement {
 
     protected widgetIcon(type: string): string {
         const item = WIDGET_PALETTE.find(p => p.type === type);
-        return item?.icon || WIDGET_PALETTE[0].icon;
+        return item?.icon || WIDGET_PALETTE[0]?.icon || '';
     }
 
 }

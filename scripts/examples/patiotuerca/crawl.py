@@ -214,7 +214,10 @@ async def run(cfg: CrawlConfig) -> None:
     limiter = RateLimiter(cfg.min_interval_sec)
 
     async with httpx.AsyncClient() as client:
-        workers = [asyncio.create_task(worker(client, limiter, cfg, inq, outq)) for _ in range(cfg.concurrency)]
+        workers = [
+            asyncio.create_task(worker(client, limiter, cfg, inq, outq))
+            for _ in range(cfg.concurrency)
+        ]
         writer_task = asyncio.create_task(writer(cfg, outq, total))
 
         for t in targets:

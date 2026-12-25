@@ -74,13 +74,18 @@ class GraphQLView(View):
         schema = get_schema()
 
         # Inject tenant_id into context for tenant-scoped queries
+        from ninja.errors import HttpError
+
         from apps.core.middleware import get_tenant_id
 
         context = type("GraphQLContext", (), {"META": request.META})()
         try:
             context.tenant_id = get_tenant_id(request)
-        except Exception:
-            context.tenant_id = "default"
+        except HttpError as exc:
+            # VOY-ARCH-LAW-00: no fallback tenant — an unidentifiable caller is
+            # REFUSED with the named reason (the depth-limit 400 shape above).
+            # The failure is surfaced, never swallowed into a shared tenant.
+            return JsonResponse({"errors": [{"message": str(exc)}]}, status=exc.status_code)
 
         result = schema.execute(
             query,

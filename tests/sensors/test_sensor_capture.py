@@ -31,9 +31,19 @@ class TestSensorCaptureApi:
 
     @pytest.fixture(autouse=True)
     def setup_system(self):
-        self.client = Client()
-        self.tenant_id = "test-tenant-sensors"
-        self.headers = {"X-Tenant-ID": self.tenant_id}
+        # Auth posture (VOY-ARCH-LAW-00): real RS256 identity through the real
+        # validation gate (tests/auth_support.py) — the bare X-Tenant-ID
+        # header-trust convention is gone. bind_context=False: the Django test
+        # client runs RBACMiddleware and resolves the principal per request.
+        from tests.auth_support import TokenSession, jwks_patched
+
+        with jwks_patched():
+            self.client = Client()
+            self.tenant_id = "test-tenant-sensors"
+            self.headers = TokenSession().headers(
+                tenant=self.tenant_id, roles=("voyant-admin",), bind_context=False
+            )
+            yield
 
     def _register(self, external_id="eui-test-0001", **overrides):
         payload = {
@@ -54,10 +64,14 @@ class TestSensorCaptureApi:
             headers=self.headers,
         )
 
-    def _auth_headers(self, token):
-        return {**self.headers, "Authorization": f"Bearer {token}"}
-
     def _push(self, external_id, token, values, ts=None, quality="ok"):
+        # Device pushes exercise the DECLARED device-auth seam end-to-end
+        # (lane P0-E2): the full Django stack, the real device-hash check
+        # (apps/sensors/auth.authenticate_device via require_device_identity)
+        # and the authenticated device's own tenant claim. The JWT gate never
+        # sees this route (apps/core/security/route_auth.py) and no fallback
+        # chain exists — the seam is pinned in
+        # tests/security/test_no_dev_bypass.py::TestDeviceTokenHeaderSeam.
         body = {"values": values, "quality": quality}
         if ts is not None:
             body["ts"] = ts
@@ -65,7 +79,7 @@ class TestSensorCaptureApi:
             f"/v1/sensors/{external_id}/readings",
             data=json.dumps(body),
             content_type="application/json",
-            headers=self._auth_headers(token),
+            headers={"Authorization": f"Bearer {token}"},
         )
 
     # ── Catalog ─────────────────────────────────────────────────────────────
@@ -153,6 +167,7 @@ class TestSensorCaptureApi:
         assert token != "vdt_not-the-token"
         resp = self._push("eui-test-0001", "vdt_not-the-token", {"soil_moisture": 1.0})
         assert resp.status_code == 401
+        assert "Device authentication failed" in resp.json()["detail"]
         assert SensorReading.objects.count() == 0
 
     def test_push_readings_missing_token_rejected(self):
@@ -161,9 +176,9 @@ class TestSensorCaptureApi:
             "/v1/sensors/eui-test-0001/readings",
             data=json.dumps({"values": {"soil_moisture": 1.0}}),
             content_type="application/json",
-            headers=self.headers,
         )
         assert resp.status_code == 401
+        assert "Device authentication required" in resp.json()["detail"]
 
     def test_push_readings_unknown_sensor_rejected(self):
         token = self._register().json()["device_token"]
@@ -400,6 +415,10 @@ class TestSensorServices:
             external_id=external_id,
             name="Service probe",
             sensor_type="soil_moisture",
+            # Stated test data — the identity law (P0-F): the service refuses
+            # to register a device into an unclaimed realm; a realm is never
+            # invented. Mirrors the lead's test_decision_verdict.py convention.
+            realm="default",
         )
 
     def test_store_reading_updates_last_seen_and_records_event(self):
@@ -471,4 +490,5 @@ class TestSensorServices:
                 external_id="eui-svc-0002",
                 name="Unknown type probe",
                 sensor_type="not_a_type",
+                realm="default",
             )

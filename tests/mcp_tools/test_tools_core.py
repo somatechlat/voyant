@@ -47,18 +47,15 @@ class TestTenantHelper:
                 _tenant(blank)
 
     def test_no_silent_default_tenant_fallback(self):
-        """The banned fallback namespace is gone: a missing tenant never
-        resolves to settings.default_tenant_id."""
+        """The banned fallback namespace is gone: the ``default_tenant_id``
+        setting no longer exists and a missing tenant never resolves to a
+        default."""
         from apps.core.config import get_settings
         from apps.mcp.tools_core import TenantRequiredError, _tenant
 
-        default_tenant = get_settings().default_tenant_id
+        assert not hasattr(get_settings(), "default_tenant_id")
         with pytest.raises(TenantRequiredError):
-            resolved = _tenant(None)
-            raise AssertionError(
-                f"missing tenant silently resolved to {resolved!r} "
-                f"(default tenant is {default_tenant!r})"
-            )
+            _tenant(None)
 
 
 # =========================================================================

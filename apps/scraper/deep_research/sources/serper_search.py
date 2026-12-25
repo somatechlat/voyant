@@ -41,7 +41,7 @@ class SerperSearchClient:
         self,
         query: str,
         max_results: int = 10,
-        tenant_id: str = "default",
+        tenant_id: str = "",
     ) -> list[SearchResultItem]:
         """
         Execute a query against Serper and return normalized results.
@@ -49,19 +49,29 @@ class SerperSearchClient:
         Args:
             query: The search query string.
             max_results: Maximum number of results (Serper caps 100 per call).
-            tenant_id: Tenant identifier for logging.
+            tenant_id: Tenant identity for egress attribution (the request log
+                is the search-egress receipt). The caller's stated tenant claim
+                — never invented; blank is refused.
 
         Returns:
             List of SearchResultItem objects — ``[]`` only when the search ran
             successfully and Serper reported zero organic results.
 
         Raises:
-            SearchSourceError: If Serper is not configured (missing
-                SERPER_API_KEY or SERPER_SEARCH_URL), the request fails, the
-                response is not HTTP 200, or the response body is not the
-                expected JSON. A failed search never masquerades as
-                "no results".
+            SearchSourceError: If the caller states no tenant identity, Serper
+                is not configured (missing SERPER_API_KEY or
+                SERPER_SEARCH_URL), the request fails, the response is not
+                HTTP 200, or the response body is not the expected JSON. A
+                failed search never masquerades as "no results".
         """
+        # VOY-ARCH-LAW-00 §7 (no fallbacks): a tenant is never invented — the
+        # search runs FOR a stated tenant and its egress is attributable to it.
+        if not (tenant_id or "").strip():
+            raise SearchSourceError(
+                "SerperSearch: tenant identity required — state the caller's "
+                "tenant claim; a tenant is never invented and a search is "
+                "never run for an unclaimed tenant"
+            )
         if not self.api_key:
             raise SearchSourceError(
                 f"SERPER_API_KEY is not configured — cannot run Serper search for query: '{query}'"

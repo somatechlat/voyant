@@ -50,6 +50,8 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Protocol
 
 from apps.core.config import get_settings
+from apps.core.lib.duckdb_helpers import duckdb_parameters as _duckdb_parameters
+from apps.core.lib.duckdb_helpers import merge_directives as _merge_directives
 from apps.core.lib.trino import QueryResult
 from apps.governance.enforcement import (
     AccessAction,
@@ -632,20 +634,3 @@ class DuckDBGovernedClient:
         if not cursor.description:
             return ()
         return tuple(desc[0] for desc in cursor.description)
-
-
-def _merge_directives(
-    target: dict[str, ColumnDirective], directives: Sequence[ColumnDirective]
-) -> None:
-    """Merge per-table directives; DENY (suppression) is the most protective."""
-    for directive in directives:
-        current = target.get(directive.column)
-        if current is None or (current.effect is Effect.MASK and directive.effect is Effect.DENY):
-            target[directive.column] = directive
-
-
-def _duckdb_parameters(
-    parameters: Sequence[Any] | Mapping[str, Any] | None,
-) -> Sequence[Any] | Mapping[str, Any]:
-    """duckdb's execute() takes no parameters argument when none are supplied."""
-    return parameters if parameters is not None else []

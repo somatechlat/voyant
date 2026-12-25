@@ -64,9 +64,7 @@ def _list_titles() -> tuple[dict[str, set[str]] | None, str]:
         file_part = parts[1].split(":", 2)[0]  # e2e/file.spec.ts:12:5 → e2e/file.spec.ts
         if not file_part.endswith(".spec.ts"):
             continue
-        inventory.setdefault(f"{E2E_PREFIX}{file_part}", set()).add(
-            _TITLE_SEP.join(parts[2:])
-        )
+        inventory.setdefault(f"{E2E_PREFIX}{file_part}", set()).add(_TITLE_SEP.join(parts[2:]))
     return inventory, ""
 
 

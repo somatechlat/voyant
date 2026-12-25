@@ -23,7 +23,7 @@ export class ViewAgentsTabs extends ViewAgentsBase {
                     ${vt('agentsTabs.definitions.empty')}
                 </td></tr>` : ''}
                 ${this.agents.map(a => html`
-                <tr class="border-b border-line hover:bg-card-hover cursor-pointer" role="button" tabindex="0" aria-label="${vtWith('agentsTabs.definitions.rowAria', { name: a.name })}" @click=${() => this.loadAgentDetail(a.id)} @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.loadAgentDetail(a.id); } }}>
+                <tr class="border-b border-line hover:bg-card-hover cursor-pointer" role="button" tabindex="0" data-testid="agent-row" data-agent-name=${a.name} aria-label="${vtWith('agentsTabs.definitions.rowAria', { name: a.name })}" @click=${() => this.loadAgentDetail(a.id)} @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.loadAgentDetail(a.id); } }}>
                     <td class="px-5 py-3">
                         <div class="font-semibold">${a.name}</div>
                         <div class="text-xs text-ink-2 truncate max-w-xs">${a.description || vt('agentsTabs.definitions.noDescription')}</div>

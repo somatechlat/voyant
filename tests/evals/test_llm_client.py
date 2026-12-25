@@ -102,6 +102,7 @@ class TestJudgeModelFlowsThroughTheRun:
             suite,
             target_label="t",
             tenant_id="t-judge",
+            realm="realm-a",
             config={"judge_model": "cfg-judge-01"},
         )
 
@@ -122,7 +123,7 @@ class TestJudgeModelFlowsThroughTheRun:
         suite = make_judge_suite("judge-model-governed")
 
         run = SuiteRunner(lambda case_input: case_input).run(
-            suite, target_label="t", tenant_id="t-judge"
+            suite, target_label="t", tenant_id="t-judge", realm="realm-a"
         )
 
         assert run.status == "completed"
@@ -135,7 +136,7 @@ class TestJudgeModelFlowsThroughTheRun:
 
         with pytest.raises(EvalExecutionError) as exc:
             SuiteRunner(lambda case_input: case_input).run(
-                suite, target_label="t", tenant_id="t-judge"
+                suite, target_label="t", tenant_id="t-judge", realm="realm-a"
             )
         assert "No judge model resolves" in str(exc.value)
 

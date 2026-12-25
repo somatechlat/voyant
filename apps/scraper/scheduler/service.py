@@ -156,6 +156,11 @@ def request_enable(
         requester_id=requester_id,
         reason=reason or "Trigger-enable of a stored schedule (VOY-19-013 human-only)",
         metadata={"verb": SCHEDULE_ENABLE_VERB, "cron_expr": schedule.cron_expr},
+        # Realm identity (VOY-ARCH-LAW-00 §7 — no fallbacks): the schedule's
+        # own realm claim is the stated source in chain (the schedule IS the
+        # resource being approved) — stated verbatim, never invented; a blank
+        # claim is REFUSED by the service with a named reason.
+        realm=schedule.realm,
     )
     ReceiptLedger.write(
         tenant_id,

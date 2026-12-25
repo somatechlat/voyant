@@ -1,11 +1,13 @@
 """Pipeline Builder — Django ORM models.
 
 Provides Pipeline and PipelineStep models for building and scheduling
-multi-step data pipelines. Pipeline execution is tracked by the Temporal
-worker (CHRONOS), not by a Django model.
+multi-step data pipelines, and PipelineExecution rows for real DAG runs
+(executed by apps.pipelines.engine, VOY-F-048).
 """
 
 from __future__ import annotations
+
+import uuid
 
 from django.db import models
 
@@ -157,3 +159,61 @@ class PipelineStep(UUIDModel):
     def __str__(self) -> str:
         label = self.name or f"Step {self.order}"
         return f"{self.pipeline.name}::{label} ({self.step_type})"
+
+
+class PipelineExecution(TenantModel, UUIDModel):
+    """One real execution of a Pipeline DAG (VOY-F-048).
+
+    States: ``running`` -> ``succeeded`` | ``failed``. A failed run carries the
+    error text and a failure receipt; there is no silent partial-success state.
+    """
+
+    class Status(models.TextChoices):
+        RUNNING = "running", "Running"
+        SUCCEEDED = "succeeded", "Succeeded"
+        FAILED = "failed", "Failed"
+
+    run_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    pipeline = models.ForeignKey(
+        Pipeline,
+        on_delete=models.CASCADE,
+        related_name="executions",
+        help_text="Executed pipeline",
+    )
+    status = models.CharField(
+        max_length=16,
+        choices=Status.choices,
+        default=Status.RUNNING,
+        db_index=True,
+        help_text="Execution status",
+    )
+    created_by = models.CharField(
+        max_length=255,
+        help_text="Authenticated actor that triggered the run",
+    )
+    execution_order = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Step ids in validated topological execution order",
+    )
+    step_results = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Per-step summary: [{step_id, name, step_type, rows}] or {.., error}",
+    )
+    started_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+    error = models.TextField(null=True, blank=True, default=None)
+
+    class Meta(TenantModel.Meta, UUIDModel.Meta):  # type: ignore[reportIncompatibleVariableOverride]
+        db_table = "voyant_pipeline_execution"
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(
+                fields=["tenant_id", "pipeline_id", "-created_at"],
+                name="idx_pipeline_exec_tenant_pipeline",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"PipelineExecution({self.pipeline_id} [{self.status}])"

@@ -15,10 +15,30 @@ import json
 import pytest
 from django.test import Client
 
+from tests.auth_support import TokenSession, jwks_patched
+
 BASE = "/v1/scrape"
 TENANT = "tenant-a-scrape-errors"
 
 pytestmark = pytest.mark.django_db
+
+#: Real RS256 identity (VOY-ARCH-LAW-00): the bare X-Tenant-ID header-trust
+#: convention is gone — every request authenticates with a genuinely signed,
+#: genuinely validated token whose tenant claim matches its header.
+_TOKENS = TokenSession()
+
+
+@pytest.fixture(autouse=True)
+def _real_identity_boundary():
+    """The IdP key-document stand-in is active for every test here; minted
+    principals are unbound at teardown (tests/auth_support.py)."""
+    with jwks_patched():
+        yield
+        _TOKENS.unbind()
+
+
+def _identity(tenant: str) -> dict[str, str]:
+    return _TOKENS.headers(tenant=tenant, uid=f"u-{tenant}", bind_context=False)
 
 
 def _post(client, path, payload):
@@ -26,7 +46,7 @@ def _post(client, path, payload):
         path,
         data=json.dumps(payload),
         content_type="application/json",
-        headers={"X-Tenant-ID": TENANT},
+        headers=_identity(TENANT),
     )
 
 

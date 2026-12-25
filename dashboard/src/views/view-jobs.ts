@@ -102,7 +102,9 @@ export class ViewJobs extends LitElement {
                 if (this.createTable.trim()) body.table = this.createTable.trim();
                 body.sample_size = this.createSampleSize;
             }
-            const res = await api.post<{ job_id: string }>(endpoints[this.createType], body);
+            const endpoint = endpoints[this.createType];
+            if (!endpoint) throw new Error(`No live endpoint for job type: ${this.createType}`);
+            const res = await api.post<{ job_id: string }>(endpoint, body);
             this.createResult = `Job created: ${res.job_id}`;
             this.showCreate = false;
             this.createSourceId = '';

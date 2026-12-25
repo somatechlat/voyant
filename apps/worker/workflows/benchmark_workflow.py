@@ -80,7 +80,19 @@ class BenchmarkBrandWorkflow:
         comp_sources = params.get("competitor_source_ids", [])
         metric = params.get("metric", "revenue")
         job_id = params.get("job_id", f"benchmark_{brand_source}")
-        tenant_id = params.get("tenant_id", "default")
+        # Identity law (VOY-ARCH-LAW-00 §7): the workflow runs for the STATED
+        # tenant of the source that started it. A missing tenant is REFUSED
+        # with a named reason (Temporal ApplicationError, message intact) — a
+        # tenant is never invented; a stated one proceeds verbatim into every
+        # activity parameter below (fetch_sample, run_generators, ...).
+        tenant_id = params.get("tenant_id") or ""
+        if not str(tenant_id).strip():
+            from temporalio.exceptions import ApplicationError
+
+            raise ApplicationError(
+                "identity required: state the caller's tenant claim; tenant_id is never invented",
+                non_retryable=True,
+            )
         ingest_specs = params.get("ingest")
         if ingest_specs is None:
             ingest_specs = {}

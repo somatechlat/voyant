@@ -12,6 +12,7 @@ from django.test import Client
 from pymilvus import MilvusException
 
 from apps.search.lib.milvus_store import get_vector_store
+from tests.auth_support import TokenSession, jwks_patched
 
 # Heartbeat Milvus once at module level; skip all tests if down.
 try:
@@ -31,7 +32,17 @@ class TestSearchApiIntegration:
         self.store = get_vector_store()
         self.client = Client()
         self.tenant_id = "test-tenant-search"
-        self.headers = {"X-Tenant-ID": self.tenant_id}
+        # Real RS256 identities (VOY-ARCH-LAW-00): the bare X-Tenant-ID
+        # header-trust convention is gone — each request authenticates with a
+        # genuinely signed, genuinely validated token whose tenant claim
+        # matches its header.
+        self._tokens = TokenSession()
+        with jwks_patched():
+            self.headers = self._tokens.headers(
+                tenant=self.tenant_id, uid="u-search", bind_context=False
+            )
+            yield
+        self._tokens.unbind()
 
     def test_indexing_and_search_lifecycle(self):
         """Verify full lifecycle: index -> search -> get -> delete."""
@@ -89,7 +100,9 @@ class TestSearchApiIntegration:
             headers=self.headers,
         )
 
-        other_headers = {"X-Tenant-ID": "other-tenant"}
+        other_headers = self._tokens.headers(
+            tenant="other-tenant", uid="u-other", bind_context=False
+        )
         resp = self.client.post(
             "/v1/search/query",
             data=json.dumps({"query": "Private", "limit": 10}),

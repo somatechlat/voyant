@@ -34,9 +34,7 @@ def test_anomaly_detection():
 
     try:
         result = ml.detect_anomalies(data, contamination=0.05)
-        logger.info(
-            f"Anomaly Count: {result['anomaly_count']} / {result['total_records']}"
-        )
+        logger.info(f"Anomaly Count: {result['anomaly_count']} / {result['total_records']}")
         logger.info(f"Anomalies: {result['anomalies']}")
     except Exception as e:
         logger.error(f"Anomaly Detection Failed: {e}")

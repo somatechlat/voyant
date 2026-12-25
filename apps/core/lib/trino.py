@@ -14,6 +14,10 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
+# REQUIRED dependency (requirements.txt) — imported unconditionally so a broken
+# install fails at import/boot (VOY-ARCH-LAW-00 §7).
+import trino
+
 from apps.core.config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -47,8 +51,6 @@ class TrinoClient:
     def _get_connection(self):
         if self._connection is None:
             try:
-                import trino
-
                 self._connection = trino.dbapi.connect(
                     host=self.host,
                     port=self.port,
@@ -57,8 +59,6 @@ class TrinoClient:
                     schema=self.schema,
                 )
                 logger.info("Trino connection established: %s:%s", self.host, self.port)
-            except ImportError:
-                raise RuntimeError("Trino client is not installed. Run: pip install 'trino[dbapi]'")
             except Exception as e:
                 logger.error("Failed to establish connection to Trino: %s", e)
                 raise

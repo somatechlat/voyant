@@ -123,7 +123,9 @@ class TestFullSuiteRun:
             cases=(("c1", 3.14, 3.0),),
             evaluators=(("numeric_tolerance", "tol", {"tolerance": 0.2}),),
         )
-        run = SuiteRunner(lambda _: 3.14).run(suite, target_label="const", tenant_id="t1")
+        run = SuiteRunner(lambda _: 3.14).run(
+            suite, target_label="const", tenant_id="t1", realm="realm-a"
+        )
         metric = run.metrics.get(scope=EvalMetric.Scope.CASE)
         assert metric.evaluator_key == "numeric_tolerance"
         assert metric.test_case.name == "c1"
@@ -136,7 +138,7 @@ class TestFullSuiteRun:
         )
         client = ScriptedJudgeClient(verdict(0.9, True), verdict(0.4, False, "wrong"))
         runner = SuiteRunner(lambda case_input: f"answer to {case_input}", judge_client=client)
-        run = runner.run(suite, target_label="agent", tenant_id="t1")
+        run = runner.run(suite, target_label="agent", tenant_id="t1", realm="realm-a")
 
         scores = {
             m.test_case.name: m.score for m in run.metrics.filter(scope=EvalMetric.Scope.CASE)
@@ -180,7 +182,7 @@ class TestFailClosed:
 
         runner = SuiteRunner(flaky)
         with pytest.raises(EvalExecutionError) as excinfo:
-            runner.run(suite, target_label="flaky", tenant_id="t1")
+            runner.run(suite, target_label="flaky", tenant_id="t1", realm="realm-a")
 
         assert "target exploded" in str(excinfo.value)
         run = EvalRun.objects.get(suite=suite)
@@ -198,7 +200,7 @@ class TestFailClosed:
         )
         runner = SuiteRunner(lambda _: "not-a-number-vs-expected")
         with pytest.raises(EvalExecutionError) as excinfo:
-            runner.run(suite, target_label="t", tenant_id="t1")
+            runner.run(suite, target_label="t", tenant_id="t1", realm="realm-a")
         # numeric expected "y" is an authoring error -> evaluator raises.
         assert "numeric" in str(excinfo.value).lower()
         assert EvalRun.objects.get(suite=suite).status == EvalRun.Status.FAILED
@@ -211,7 +213,7 @@ class TestFailClosed:
         suite = build_suite(cases=(("c1", "x", "x"),), evaluators=((key, "junk", {}),))
         runner = SuiteRunner(lambda i: i)
         with pytest.raises(EvalExecutionError) as excinfo:
-            runner.run(suite, target_label="t", tenant_id="t1")
+            runner.run(suite, target_label="t", tenant_id="t1", realm="realm-a")
         assert "expected EvalOutcome" in str(excinfo.value)
         assert EvalRun.objects.get(suite=suite).status == EvalRun.Status.FAILED
         # The junk outcome was never converted into a score.
@@ -220,7 +222,7 @@ class TestFailClosed:
     def test_unknown_evaluator_key_raises_before_any_run(self):
         suite = build_suite(cases=(("c1", "x", "x"),), evaluators=(("bogus_eval", "bogus", {}),))
         with pytest.raises(UnknownEvaluatorError):
-            SuiteRunner(lambda i: i).run(suite, target_label="t", tenant_id="t1")
+            SuiteRunner(lambda i: i).run(suite, target_label="t", tenant_id="t1", realm="realm-a")
         assert EvalRun.objects.count() == 0
 
     def test_invalid_evaluator_params_raise_before_any_run(self):
@@ -230,19 +232,19 @@ class TestFailClosed:
             cases=(("c1", "x", "x"),), evaluators=(("regex", "re", {"pattern": "("}),)
         )
         with pytest.raises(EvaluatorParamsError, match="invalid regex"):
-            SuiteRunner(lambda i: i).run(suite, target_label="t", tenant_id="t1")
+            SuiteRunner(lambda i: i).run(suite, target_label="t", tenant_id="t1", realm="realm-a")
         assert EvalRun.objects.count() == 0
 
     def test_empty_suite_raises_without_run(self):
         suite = build_suite(evaluators=(("exact_match", "exact", {}),))
         with pytest.raises(EvalRunError):
-            SuiteRunner(lambda i: i).run(suite, target_label="t", tenant_id="t1")
+            SuiteRunner(lambda i: i).run(suite, target_label="t", tenant_id="t1", realm="realm-a")
         assert EvalRun.objects.count() == 0
 
     def test_suite_without_evaluators_raises_without_run(self):
         suite = build_suite(cases=(("c1", "x", "x"),))
         with pytest.raises(EvalRunError):
-            SuiteRunner(lambda i: i).run(suite, target_label="t", tenant_id="t1")
+            SuiteRunner(lambda i: i).run(suite, target_label="t", tenant_id="t1", realm="realm-a")
         assert EvalRun.objects.count() == 0
 
     def test_non_callable_target_raises(self):
@@ -252,12 +254,12 @@ class TestFailClosed:
     def test_missing_tenant_id_raises(self):
         suite = build_suite(cases=(("c1", "x", "x"),), evaluators=(("exact_match", "exact", {}),))
         with pytest.raises(EvalRunError):
-            SuiteRunner(lambda i: i).run(suite, target_label="t", tenant_id="")
+            SuiteRunner(lambda i: i).run(suite, target_label="t", tenant_id="", realm="realm-a")
 
     def test_empty_target_label_raises(self):
         suite = build_suite(cases=(("c1", "x", "x"),), evaluators=(("exact_match", "exact", {}),))
         with pytest.raises(EvalRunError):
-            SuiteRunner(lambda i: i).run(suite, target_label="", tenant_id="t1")
+            SuiteRunner(lambda i: i).run(suite, target_label="", tenant_id="t1", realm="realm-a")
 
     def test_judge_client_error_fails_run(self):
         from apps.evals.errors import LLMJudgeError
@@ -272,7 +274,7 @@ class TestFailClosed:
         )
         runner = SuiteRunner(lambda i: i, judge_client=ExplodingClient())
         with pytest.raises(EvalExecutionError):
-            runner.run(suite, target_label="t", tenant_id="t1")
+            runner.run(suite, target_label="t", tenant_id="t1", realm="realm-a")
         run = EvalRun.objects.get(suite=suite)
         assert run.status == EvalRun.Status.FAILED
         assert "provider down" in run.error

@@ -27,6 +27,13 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+# REQUIRED dependencies (requirements.txt) — imported unconditionally so a
+# broken install fails at import/boot, never degrades silently. File-secrets
+# encryption is MANDATORY when configured ("secrets will not be encrypted" is
+# forbidden) and Vault access is the production path (VOY-ARCH-LAW-00 §7).
+import hvac
+from cryptography.fernet import Fernet
+
 from apps.core.config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -256,14 +263,13 @@ class FileSecretsBackend(SecretsBackend):
         self._fernet = None
 
         if self._encrypt_key:
-            try:
-                from cryptography.fernet import Fernet
-
-                # Derive 32-byte key from password
-                key = base64.urlsafe_b64encode(hashlib.sha256(self._encrypt_key.encode()).digest())
-                self._fernet = Fernet(key)
-            except ImportError:
-                logger.warning("cryptography package not installed, secrets will not be encrypted")
+            # Encryption is MANDATORY when a key is configured: Fernet comes
+            # from a REQUIRED dependency imported unconditionally at module
+            # level — a broken install fails at import, never writes plaintext
+            # secrets (VOY-ARCH-LAW-00 §7).
+            # Derive 32-byte key from password
+            key = base64.urlsafe_b64encode(hashlib.sha256(self._encrypt_key.encode()).digest())
+            self._fernet = Fernet(key)
 
     @property
     def provider_name(self) -> str:
@@ -394,15 +400,13 @@ class VaultSecretsBackend(SecretsBackend):
     def _get_client(self):
         """Lazy load Vault client."""
         if self._client is None:
-            try:
-                import hvac
-
-                self._client = hvac.Client(url=self._addr, token=self._token)
-                if not self._client.is_authenticated():
-                    logger.error("Vault authentication failed")
-                    self._client = None
-            except ImportError:
-                logger.error("hvac package not installed")
+            # hvac is REQUIRED (requirements.txt), imported unconditionally at
+            # module level — a broken install fails at import/boot
+            # (VOY-ARCH-LAW-00 §7).
+            self._client = hvac.Client(url=self._addr, token=self._token)
+            if not self._client.is_authenticated():
+                logger.error("Vault authentication failed")
+                self._client = None
         return self._client
 
     async def get(self, key: str) -> str | None:

@@ -238,7 +238,7 @@ class TestToolPermissionFormat:
             raise AssertionError("invoke_tool without a Caller must be denied")
 
     def test_invoke_rejects_non_mapping_arguments(self):
-        caller = Caller(tenant_id="t", subject="u", permissions=("*",))
+        caller = Caller(tenant_id="t", subject="u", realm="realm-stated", permissions=("*",))
         try:
             invoke_tool(caller, "gwtest.echo", "message=x")
         except TypeError as exc:

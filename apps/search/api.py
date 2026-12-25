@@ -210,9 +210,14 @@ def index_item(request: HttpRequest, payload: IndexRequest) -> IndexResponse:
         # Generate or use provided item ID
         item_id = payload.item_id or str(uuid.uuid4())
 
-        # Prepare metadata with tenant isolation
+        # Prepare metadata with tenant isolation. Identity law
+        # (VOY-ARCH-LAW-00 §7): the document's stated claim (a) wins, else the
+        # authenticated principal's stated realm claim (b); the store REFUSES
+        # an unattributed document — a realm/tenant is never invented here.
         metadata = payload.metadata or {}
         metadata["tenant_id"] = tenant_id
+        if not str(metadata.get("realm") or "").strip():
+            metadata["realm"] = getattr(request.auth, "realm", "") or ""
         metadata["text_preview"] = payload.text[:200]
 
         # Add item to vector store (Milvus only)

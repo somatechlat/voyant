@@ -26,7 +26,8 @@ export class VoyantGraphView extends VoyantGraphViewInteract {
                 newSet.add(node.id);
             }
             this._selectedNodeIds = newSet;
-            this._selectedNode = newSet.size === 1 ? this._simNodeMap.get([...newSet][0]) || null : null;
+            const onlyId = [...newSet][0];
+            this._selectedNode = newSet.size === 1 && onlyId ? this._simNodeMap.get(onlyId) || null : null;
         } else {
             // Single select
             this._selectedNode = node;

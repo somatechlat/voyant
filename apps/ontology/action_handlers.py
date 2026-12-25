@@ -20,6 +20,29 @@ if TYPE_CHECKING:
 logger = logging.getLogger("apps.ontology.action_executor")
 
 
+class ActorRequiredError(ValueError):
+    """A receipt-writing sink was handed an empty actor — programming error.
+
+    VOY-ARCH-LAW-00: a sink NEVER invents an actor.  The chain entry
+    (``ActionExecutor.execute``) and every audit/approval sink validate the
+    named actor their caller passed; a genuinely system-initiated execution
+    passes ``actor="system"`` explicitly at its call site (a truthful label
+    written at the source).  An empty/missing actor raises here instead of
+    being silently replaced with ``"system"`` and receipted under an invented
+    identity.
+    """
+
+
+def require_actor(actor: str) -> str:
+    """Validate the named actor of a write path (the source must state it)."""
+    if not (actor or "").strip():
+        raise ActorRequiredError(
+            "actor is required: the caller must name its actor explicitly at "
+            "the source (a sink never invents one — VOY-ARCH-LAW-00)"
+        )
+    return actor
+
+
 # ---------------------------------------------------------------------------
 # Permission checker hook
 # ---------------------------------------------------------------------------
@@ -31,20 +54,27 @@ def default_permission_check(tenant_id: str, actor: str, permission: str) -> boo
 
     Delegates to the authenticated user's derived permissions — the same
     machinery enforced by ``apps.core.security.auth.require_permission``.
-    When no user is in context (background execution), the check is allowed
-    only if auth enforcement is disabled (local dev); otherwise it fails
-    closed. ``actor`` is informational: identity comes from the request
-    context, not from the free-form actor string.
+    When no user is in context the check DENIES (fail-closed, named refusal
+    ``permission_denied``): no principal means no permission, in every
+    environment — the former ``_auth_disabled()`` allow was a dev-mode
+    bypass and is gone (VOY-ARCH-LAW-00). ``actor`` is informational:
+    identity comes from the request context, not from the free-form actor
+    string.
     """
     from apps.core.middleware import get_current_user
 
     user = get_current_user()
-    if user is not None:
-        return bool(user.has_permission(permission))
-
-    from apps.core.security.auth import _auth_disabled
-
-    return _auth_disabled()
+    if user is None:
+        logger.warning(
+            "permission denied (no principal in context): tenant=%r actor=%r "
+            "permission=%r — no principal means no permission "
+            "(VOY-ARCH-LAW-00 fail-closed)",
+            tenant_id,
+            actor,
+            permission,
+        )
+        return False
+    return bool(user.has_permission(permission))
 
 
 # ---------------------------------------------------------------------------
@@ -197,8 +227,13 @@ def _side_effect_notification(
     must reach external systems should use the ``webhook`` side effect.
 
     Side effect format: ``{"type": "notification", "channel": "email"}``
+
+    Identity law (VOY-ARCH-LAW-00 §7): ``channel`` is the authored routing
+    label — the effect's own stated value (a) passes verbatim; when the
+    effect states none the log carries an honest empty (unstated) — a
+    routing label is never invented.
     """
-    channel = effect.get("channel", "default")
+    channel = effect.get("channel", "")
     logger.info(
         "[NOTIFICATION] channel=%s action=%s object=%s",
         channel,
@@ -256,9 +291,12 @@ def _side_effect_audit_log(
 
     Side effect format: ``{"type": "audit_log"}``
     """
+    # VOY-ARCH-LAW-00: the AuditLog row's actor is exactly what the caller
+    # named at the source — an empty actor raises (never `or "system"`).
+    actor = require_actor(actor)
     AuditLog.objects.create(
         tenant_id=tenant_id,
-        actor=actor or "system",
+        actor=actor,
         action=f"action.{action_type.name}",
         resource_type="ontology_object",
         resource_id=str(obj.id),

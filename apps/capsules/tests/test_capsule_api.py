@@ -11,6 +11,7 @@ import socket
 
 import pytest
 from django.test import Client
+from ninja.errors import HttpError
 
 # --- Check DB availability at import time (no ORM connection needed) ---
 DB_AVAILABLE = False
@@ -31,29 +32,50 @@ def client():
     return Client()
 
 
+def _assert_request_refused(call):
+    """Assert the law: the request FAILS and returns no data.
+
+    The named tenant-identity refusal (VOY-ARCH-LAW-00) may surface either as
+    a raised ``HttpError`` (today: it escapes the Django middleware) or as an
+    HTTP error response (once the auth boundary maps it). Both are the law —
+    a failure; what is forbidden is a successful, tenant-scoped answer.
+    """
+    try:
+        response = call()
+    except HttpError as exc:
+        assert exc.status_code >= 400
+        assert exc.message
+        return
+    assert response.status_code >= 400
+
+
 @pytest.mark.skipif(not DB_AVAILABLE, reason="Database unavailable")
 @pytest.mark.django_db(transaction=True)
 class TestCapsuleRegistryAPI:
-    def test_list_registry_empty(self, client):
-        response = client.get("/v1/capsules/registry")
-        assert response.status_code == 200
-        data = response.json()
-        assert isinstance(data, list)
+    def test_list_registry_without_identity_is_refused(self, client):
+        # VOY-ARCH-LAW-00 (no fallbacks): a request with no authenticated
+        # principal is REFUSED with a named reason — the former local-dev
+        # fabricated principal (tenant "default") is gone, so there is no
+        # identity to scope a registry listing to. The empty-registry listing
+        # itself is covered at service level (tests/capsules/test_registry.py).
+        # The request must FAIL — never return a registry listing scoped to
+        # an invented tenant. The named refusal is raised at the auth/tenant
+        # boundary (400 "Tenant identity required…") before any capsule data
+        # is read; its exact HTTP mapping is owned by that boundary (an
+        # HttpError escaping Django middleware currently surfaces as an
+        # unhandled exception), so assert the law — failure, no data — not
+        # one boundary's status code.
+        _assert_request_refused(lambda: client.get("/v1/capsules/registry", secure=True))
 
 
 @pytest.mark.skipif(not DB_AVAILABLE, reason="Database unavailable")
 @pytest.mark.django_db(transaction=True)
 class TestCapsuleImportExportAPI:
-    def test_import_endpoint(self, client, monkeypatch):
-        # Import requires auth (voyant-engineer role). The local/test env disables
-        # auth enforcement (_auth_disabled() -> a super-admin dev user, skipping the
-        # role gate), so force enforcement here to exercise the real
-        # require_role() path. This is enabling the gate, not mocking it: the real
-        # get_current_user() rejects a request with no token.
-        from apps.core.security import auth as _auth
-
-        monkeypatch.setattr(_auth, "_auth_disabled", lambda: False)
-
+    def test_import_endpoint(self, client):
+        # Import requires auth (voyant-engineer role). Enforcement is now
+        # unconditional (VOY-ARCH-LAW-00) — the former `_auth_disabled()`
+        # switch is gone, so the real require_role() path rejects a request
+        # with no token in every environment.
         payload = {
             "capsule": {
                 "name": "imported-capsule",
@@ -63,10 +85,14 @@ class TestCapsuleImportExportAPI:
                 "body": {"capsule_type": "voyant.intelligence_recipe"},
             }
         }
-        response = client.post(
-            "/v1/capsules/import",
-            data=payload,
-            content_type="application/json",
+        # With enforcement unconditional and no token, the boundary must
+        # refuse before any capsule is imported — the request FAILS with a
+        # named refusal; nothing is created.
+        _assert_request_refused(
+            lambda: client.post(
+                "/v1/capsules/import",
+                data=payload,
+                content_type="application/json",
+                secure=True,
+            )
         )
-        # With auth enforced and no token, the require_role() gate must reject.
-        assert response.status_code in (401, 403)

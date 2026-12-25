@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 import graphene
+from graphql import GraphQLError
 
 from apps.graphql.schema_types import (
     ExperimentType,
@@ -21,6 +22,28 @@ from apps.ontology.models import (
     ObjectType as OntObjectType,
 )
 from apps.pipelines.models import Pipeline
+
+# ---------------------------------------------------------------------------
+# Tenant seam
+# ---------------------------------------------------------------------------
+
+
+def _require_tenant(info: Any) -> str:
+    """Tenant for mutation writes — the identity the request entry point bound
+    from the verified JWT ↔ X-Tenant-ID binding.
+
+    Fail-closed (VOY-ARCH-LAW-00): a missing or empty tenant identity is
+    REFUSED with a named GraphQL error. It is never substituted with a shared
+    default tenant — a write without a stated tenant must fail, loudly.
+    """
+    tenant_id = (getattr(info.context, "tenant_id", "") or "").strip()
+    if not tenant_id:
+        raise GraphQLError(
+            "Tenant identity required: this mutation refuses to write without "
+            "a bound tenant (authenticate or state X-Tenant-ID)"
+        )
+    return tenant_id
+
 
 # ---------------------------------------------------------------------------
 # Mutations
@@ -47,7 +70,7 @@ class CreatePipeline(graphene.Mutation):
         schedule: str = "",
         config: dict | None = None,
     ) -> CreatePipeline:
-        tenant_id = getattr(info.context, "tenant_id", "default")
+        tenant_id = _require_tenant(info)
         pipeline = Pipeline.objects.create(
             tenant_id=tenant_id,
             name=name,
@@ -124,7 +147,7 @@ class CreateObjectType(graphene.Mutation):
         description: str = "",
         backing_dataset: str = "",
     ) -> CreateObjectType:
-        tenant_id = getattr(info.context, "tenant_id", "default")
+        tenant_id = _require_tenant(info)
         ot = OntObjectType.objects.create(
             tenant_id=tenant_id,
             name=name,
@@ -199,7 +222,7 @@ class CreateExperiment(graphene.Mutation):
         description: str = "",
         tags: dict | None = None,
     ) -> CreateExperiment:
-        tenant_id = getattr(info.context, "tenant_id", "default")
+        tenant_id = _require_tenant(info)
         exp = Experiment.objects.create(
             tenant_id=tenant_id,
             name=name,
@@ -252,7 +275,7 @@ class CreateRegisteredModel(graphene.Mutation):
         description: str = "",
         tags: dict | None = None,
     ) -> CreateRegisteredModel:
-        tenant_id = getattr(info.context, "tenant_id", "default")
+        tenant_id = _require_tenant(info)
         model = RegisteredModel.objects.create(
             tenant_id=tenant_id,
             name=name,

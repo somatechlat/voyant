@@ -9,7 +9,7 @@ Adheres to Vibe Coding Rules: Uses REngine for actual computation.
 import logging
 from typing import Any
 
-from apps.core.lib.errors import AnalysisError
+from apps.core.lib.errors import AnalysisError, SystemError
 from apps.core.lib.r_bridge import REngine
 
 logger = logging.getLogger(__name__)
@@ -70,6 +70,10 @@ class RStatsPrimitives:
             result = self.r.eval(script)
             return dict(result)
 
+        except SystemError:
+            # Named VYNT-6010 capability state propagates untouched — it must
+            # never be renamed into an analysis failure (VOY-ARCH-LAW-00 §7).
+            raise
         except Exception as e:
             logger.error(f"Failed to describe column: {e}")
             raise AnalysisError("VYNT-6020", f"R Describe Error: {e}")
@@ -102,6 +106,9 @@ class RStatsPrimitives:
             result = self.r.eval(script)
             return dict(result)
 
+        except SystemError:
+            # Named VYNT-6010 capability state propagates untouched (law §7).
+            raise
         except Exception as e:
             raise AnalysisError("VYNT-6021", f"Correlation Error: {e}")
 
@@ -133,5 +140,8 @@ class RStatsPrimitives:
             result = self.r.eval(script)
             return dict(result)
 
+        except SystemError:
+            # Named VYNT-6010 capability state propagates untouched (law §7).
+            raise
         except Exception as e:
             raise AnalysisError("VYNT-6022", f"Dist Fit Error: {e}")

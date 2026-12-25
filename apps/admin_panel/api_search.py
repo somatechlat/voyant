@@ -25,11 +25,13 @@ def index_document(request, payload: SearchIndexRequest):
     """Index a document for semantic search."""
     import uuid
 
-    from apps.core.middleware import get_tenant_id
+    from apps.core.security.tenant_binding import require_request_tenant
     from apps.search.lib.embeddings import get_embedding_extractor, get_sparse_embedder
     from apps.search.lib.milvus_store import get_vector_store
 
-    tenant_id = get_tenant_id(request) or "default"
+    # The write is tenant-scoped via the verified binding; an unscoped request
+    # is refused (400, named reason) — never indexed under a default tenant.
+    tenant_id = require_request_tenant(request)
     store = get_vector_store()
     dense = get_embedding_extractor(model="dense", dimensions=1536)
     sparse = get_sparse_embedder()
@@ -142,10 +144,20 @@ def list_tenants(request):
         artifact_count = Artifact.objects.filter(tenant_id=tid).count()
         last_job = Job.objects.filter(tenant_id=tid).order_by("-created_at").first()
 
+        # The tenant's REAL realm: the realm of its stored rows. Exactly one
+        # distinct non-blank realm → that value; zero or several → None
+        # (honest unavailable). Never a fabricated "default" (VOY-ARCH-LAW-00).
+        realms = {
+            r
+            for r in Job.objects.filter(tenant_id=tid).values_list("realm", flat=True)
+            if r and r.strip()
+        }
+        realm = realms.pop() if len(realms) == 1 else None
+
         result.append(
             TenantInfo(
                 tenant_id=tid,
-                realm="default",
+                realm=realm,
                 job_count=job_count,
                 source_count=source_count,
                 artifact_count=artifact_count,

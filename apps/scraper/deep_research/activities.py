@@ -136,7 +136,7 @@ class DeepResearchActivities:
         """
         query = str(params.get("query", ""))
         max_results = int(params.get("max_results", 5))
-        tenant_id = str(params.get("tenant_id", "default"))
+        tenant_id = str(params.get("tenant_id") or "")
 
         sx = SearXNGClient()
         serper_key = django_settings.SERPER_API_KEY
@@ -217,7 +217,7 @@ class DeepResearchActivities:
             Dict with html, url, status_code, fetched_at, error.
         """
         url = str(params.get("url", ""))
-        tenant_id = str(params.get("tenant_id", "default"))
+        tenant_id = str(params.get("tenant_id") or "")
         job_id = str(params.get("job_id", ""))
         arm = str(params.get("arm", "auto"))
 
@@ -442,7 +442,7 @@ class DeepResearchActivities:
         from apps.core.lib.artifact_store import store_artifact
 
         job_id = str(params.get("job_id", ""))
-        tenant_id = str(params.get("tenant_id", "default"))
+        tenant_id = str(params.get("tenant_id") or "")
         report_dict = params.get("report", {})
 
         ref = store_artifact(

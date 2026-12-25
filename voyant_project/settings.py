@@ -113,17 +113,12 @@ DEBUG = app_settings.debug
 # '*' is insecure and should not be used in a production environment.
 ALLOWED_HOSTS = app_settings.allowed_hosts
 
-# SECURITY WARNING: Always use HTTPS in production.
-# Local/dev environments commonly run without TLS; enforce HTTPS only outside local.
-SECURE_SSL_REDIRECT = (
-    security_settings.security_enabled and not DEBUG and app_settings.env != "local"
-)
-SESSION_COOKIE_SECURE = (
-    security_settings.security_enabled and not DEBUG and app_settings.env != "local"
-)
-CSRF_COOKIE_SECURE = (
-    security_settings.security_enabled and not DEBUG and app_settings.env != "local"
-)
+# SECURITY WARNING: Always use HTTPS. TLS is the deployment contract
+# everywhere (fail-closed boot without CA/keys) — VOY-ARCH-LAW-00: no
+# environment runs without TLS enforcement.
+SECURE_SSL_REDIRECT = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
 # Trust X-Forwarded-Proto from reverse proxy (nginx, Vite dev server, ALB)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
@@ -171,13 +166,10 @@ INSTALLED_APPS = [
     "apps.graphql",  # GraphQL API endpoint
 ]
 
-# Add channels if installed (optional WebSocket support)
-try:
-    import channels  # noqa: F401
-
-    INSTALLED_APPS.append("channels")
-except ImportError:
-    pass
+# channels is REQUIRED (requirements.txt) and registered unconditionally:
+# a broken install must fail at boot when the app loads — never skipped
+# silently (VOY-ARCH-LAW-00 §7: no degraded mode).
+INSTALLED_APPS.append("channels")
 
 # --- Middleware Configuration ---
 # The order of middleware is critical.
@@ -337,12 +329,12 @@ STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Security Headers Configuration ---
-# Apply security headers based on security settings
+# Security headers are unconditional (VOY-ARCH-LAW-00: no false switch).
 SECURE_HSTS_SECONDS = security_settings.hsts_max_age if security_settings.hsts_enabled else 0
 SECURE_HSTS_INCLUDE_SUBDOMAINS = security_settings.hsts_include_subdomains
 SECURE_HSTS_PRELOAD = security_settings.hsts_preload
-SECURE_CONTENT_TYPE_NOSNIFF = security_settings.security_enabled
-SECURE_BROWSER_XSS_FILTER = security_settings.security_enabled
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_BROWSER_XSS_FILTER = True
 SECURE_REFERRER_POLICY = security_settings.referrer_policy
 
 # --- Cross-Origin Resource Sharing (CORS) Settings ---
@@ -367,7 +359,7 @@ AUTHENTICATION_BACKENDS = [
 # --- Session Settings ---
 SESSION_ENGINE = "django.contrib.sessions.backends.cache"
 SESSION_CACHE_ALIAS = "default"
-SESSION_COOKIE_SECURE = security_settings.security_enabled and not DEBUG
+SESSION_COOKIE_SECURE = True
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 

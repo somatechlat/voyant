@@ -80,6 +80,11 @@ class Caller:
 
     tenant_id: str
     subject: str
+    #: The caller's STATED realm claim (VOY-ARCH-LAW-00: never invented).
+    #: Honest empty at construction; ``invoke_tool`` refuses a blank realm
+    #: BEFORE dispatch (fail-closed, pre-execution) and ``resolve_caller``
+    #: only ever produces a caller carrying the verified realm claim.
+    realm: str = ""
     roles: tuple[str, ...] = ()
     permissions: tuple[str, ...] = ()
     markings: tuple[str, ...] = ()
@@ -161,9 +166,19 @@ def resolve_caller(
         )
     if not auth.user_id:
         raise CallerResolutionError("authenticated identity has no subject claim")
+    realm = (getattr(auth, "realm", "") or "").strip()
+    if not realm:
+        # VOY-ARCH-LAW-00: the realm claim is part of the verified identity.
+        # A token with no resolvable realm never reaches the gateway — a realm
+        # is never invented and lineage/audit facts are never keyed to an
+        # unclaimed realm.
+        raise CallerResolutionError(
+            "authenticated identity has no realm claim: MCP gateway calls must be realm-scoped"
+        )
     return Caller(
         tenant_id=tenant_id,
         subject=auth.user_id,
+        realm=realm,
         roles=tuple(auth.roles),
         permissions=tuple(auth.permissions),
         markings=tuple(markings),
@@ -257,6 +272,7 @@ def _emit_invocation_lineage(caller: Caller, tool_name: str, outcome: str, call_
     session_key = caller.session_key
     emit_edge(
         tenant_id=caller.tenant_id,
+        realm=caller.realm,
         source=NodeSpec(
             urn=f"action:mcp-tool.{_urn_identifier(tool_name)}",
             name=tool_name,

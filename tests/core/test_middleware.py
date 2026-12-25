@@ -1,3 +1,5 @@
+import json
+
 from django.http import HttpResponse
 
 from apps.core.middleware import (
@@ -6,6 +8,7 @@ from apps.core.middleware import (
     SomaContextMiddleware,
     TenantMiddleware,
     api_version_var,
+    current_user_var,
     request_id_var,
     tenant_id_var,
 )
@@ -34,7 +37,12 @@ class TestMiddleware:
 
     def test_tenant_middleware(self, rf):
         # The tenant is request-scoped: bound for the request and restored
-        # after it (no leak into later work on the same thread).
+        # after it (no leak into later work on the same thread). The binding
+        # is the PRINCIPAL's tenant claim (VOY-ARCH-LAW-00) — the header is
+        # accepted only when it agrees with the authenticated principal, the
+        # state RBACMiddleware leaves after real token validation.
+        from apps.core.security.auth import User
+
         seen = {}
 
         def capture(request):
@@ -42,13 +50,31 @@ class TestMiddleware:
             return HttpResponse("OK")
 
         middleware = TenantMiddleware(capture)
+        tenant_id_var.set("")  # honest unscoped ambient state
+        current_user_var.set(
+            User(
+                user_id="u-1",
+                email="u@example.com",
+                username="u",
+                tenant_id="tenant-123",
+                realm="voyant",
+                roles=[],
+                permissions=[],
+                token="real-jwt",
+            )
+        )
         request = rf.get("/", HTTP_X_TENANT_ID="tenant-123")
         middleware(request)
+        current_user_var.set(None)
 
         assert seen["tenant"] == "tenant-123"
-        assert tenant_id_var.get() == "default"
+        # Restored to the honest unscoped empty — never a shared "default".
+        assert tenant_id_var.get() == ""
 
-    def test_tenant_middleware_default(self, rf):
+    def test_tenant_middleware_bare_header_without_principal_is_refused(self, rf):
+        # The former dev/test opt-out trusted a bare X-Tenant-ID header with no
+        # principal. The failure now FAILS (VOY-ARCH-LAW-00): named 403, and
+        # the handler never runs.
         seen = {}
 
         def capture(request):
@@ -56,11 +82,30 @@ class TestMiddleware:
             return HttpResponse("OK")
 
         middleware = TenantMiddleware(capture)
+        tenant_id_var.set("")
+        request = rf.get("/", HTTP_X_TENANT_ID="tenant-123")
+        response = middleware(request)
+
+        assert response.status_code == 403
+        assert "principal" in json.loads(response.content)["detail"]
+        assert "tenant" not in seen
+
+    def test_tenant_middleware_default(self, rf):
+        # VOY-ARCH-LAW-00: no tenant header = unscoped (""), never a
+        # substituted "default" tenant.
+        seen = {}
+
+        def capture(request):
+            seen["tenant"] = tenant_id_var.get()
+            return HttpResponse("OK")
+
+        middleware = TenantMiddleware(capture)
+        tenant_id_var.set("")
         request = rf.get("/")
         middleware(request)
 
-        assert seen["tenant"] == "default"
-        assert tenant_id_var.get() == "default"
+        assert seen["tenant"] == ""
+        assert tenant_id_var.get() == ""
 
     def test_soma_context_middleware(self, rf):
         middleware = SomaContextMiddleware(get_response)

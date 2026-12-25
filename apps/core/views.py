@@ -22,6 +22,7 @@ from django.http import JsonResponse
 
 from apps.core.config import get_settings
 from apps.core.lib.circuit_breaker import _circuit_breakers
+from apps.core.lib.errors import VoyantError
 from apps.core.middleware import get_version_info
 
 logger = logging.getLogger(__name__)
@@ -119,7 +120,13 @@ def ready(_request) -> JsonResponse:
                 }
                 overall_ready = False
         except Exception as exc:
-            checks["r_engine"] = {"status": "down", "error": str(exc)}
+            # Honest unavailable state per the fail-closed surface pattern;
+            # named errors (e.g. VYNT-6010 R-bridge designed-forward) keep their
+            # code visible — the named failure is never relabeled or swallowed.
+            checks["r_engine"] = {
+                "status": "down",
+                "error": f"{exc.code}: {exc}" if isinstance(exc, VoyantError) else str(exc),
+            }
             overall_ready = False
     else:
         checks["r_engine"] = {
@@ -192,7 +199,12 @@ def status_view(_request) -> JsonResponse:
             "port": r_engine.port,
         }
     except Exception as exc:
-        status_info["services"]["r_engine"] = {"healthy": False, "error": str(exc)}
+        # Named errors keep their code visible (e.g. VYNT-6010) — an honest
+        # unavailable state, never a relabel or swallow (VOY-ARCH-LAW-00 §7).
+        status_info["services"]["r_engine"] = {
+            "healthy": False,
+            "error": f"{exc.code}: {exc}" if isinstance(exc, VoyantError) else str(exc),
+        }
 
     try:
         for name, cb in _circuit_breakers.items():

@@ -50,21 +50,21 @@ module requirements are implemented exactly as specified here.
 
 ### 1.2 Frontend (per `11-STACK-STANDARD.md` — summary)
 
-TypeScript 5 strict · Vue 3.5 Composition API · Vite 7 · Pinia · Vue Router 4 · Tauri 2 =
-one codebase → Web · macOS · Windows · Linux · iOS · Android. ECharts 6 + Monaco where charts/editors
-are required. Tokens SSOT = `docs/design/tokens/voyant-tokens.json` (no raw hex in code — token
-references only). i18n es/en (Spanish UI copy is canonical).
+TypeScript 5 strict · Lit 3 web components · Vite 7 · hand-rolled router (`src/lib/router.ts`) ·
+shadow DOM disabled app-wide (ADR-004). One codebase: web console (`dashboard/`). ECharts 6 +
+Monaco where charts/editors are required. Tokens SSOT = `docs/design/tokens/voyant-tokens.json`
+(no raw hex in code — token references only). i18n es/en (Spanish UI copy is canonical).
 
-Legacy note (honest): `dashboard/` is the shipped v4.x Lit 3 dashboard, described by superseded
-ADR-004. It is NOT the standard for new work; the Vue 3 console in `docs/design/mockups/` is.
+Code is the source of truth: the shipped stack is `dashboard/` (Lit 3 + Vite + TypeScript per
+ADR-004). Vue 3 / Tauri 2 is not used anywhere in the code and is not the standard.
 
 ### 1.3 Test & quality toolchain
 
 | Layer | Tool | Obligation |
 |---|---|---|
-| Backend unit/integration | pytest (4,150 test functions today; live count = CI) | every AC = ≥1 automated test |
-| Frontend unit | Vitest + Vue Test Utils | every component state in the screen spec = test |
-| E2E | Playwright (`dashboard/e2e` pattern → Vue app `e2e/`) | every HITL gate exercised end-to-end |
+| Backend unit/integration | pytest (4,348 test functions today; live count = CI) | every AC = ≥1 automated test |
+| Frontend unit | Playwright component coverage (no Vitest in repo) | every component state in the screen spec = test |
+| E2E | Playwright (`dashboard/e2e`) | every HITL gate exercised end-to-end |
 | Doc truth | `scripts/verification/check_doc_truth.py` + `verify_doc_counts.py` | every numeric doc claim measured against code |
 | Doc gates | ID/section/line-cap/hex/mermaid sweeps | ≤650 lines per file, no raw hex, honest markers |
 | Independent QC | two-party verification | RULES §16 — a change is done when a second party verifies |
@@ -116,9 +116,9 @@ ownership map. Shared components (trace row, remediation card) are built once an
 
 ```
 src/shell/        00 chrome · palette · command-k · panes · inbox · agent fab
-src/stores/       one Pinia store per domain module (typed to the SDK)
-src/screens/NN/   one folder per screen: components · stores slice · i18n keys · tests
-src/ui/           design-system components (from 03-COMPONENTS, tokens only)
+src/lib/          API client + shared state helpers (typed to the SDK)
+src/views/        one view module per screen (`view-*.ts`, `@customElement`)
+src/components/   design-system components (from 03-COMPONENTS, tokens only)
 ```
 
 A screen folder may only import: its own components, `src/ui/`, `src/shell/` chrome events, and
@@ -129,8 +129,8 @@ the SDK (never raw fetch — every call goes through the typed SDK client).
 ## 3. Features-in-code registry — what MUST work per milestone
 
 "Work" = VOY-ENG-LAW-03: registered route/tool + real behavior + passing test + measured doc claim.
-Live spine (measured 2026-12-16): 152,662 LOC Python · 505 REST endpoints · 80 MCP tools · 3,583 test functions
-(measured 2026-12-15, pinned by verification scripts).
+Live spine (measured 2026-12-25): 177,585 LOC Python · 510 REST endpoints · 80 MCP tools · 4,348 test functions
+(pinned by verification scripts).
 
 | Milestone | Features that MUST work in code (exit = tests green + doc-truth green) |
 |---|---|
@@ -166,7 +166,7 @@ module → test file.
 |---|---|---|
 | Doc truth | `python scripts/verification/check_doc_truth.py` | every numeric claim = measured code |
 | Doc counts | `python scripts/verification/verify_doc_counts.py` | pinned snapshot counts still true |
-| Test suite | pytest (Docker stack) | 4,150+ functions green; AC coverage grows with every feature |
+| Test suite | pytest (Docker stack) | 4,348 functions green; AC coverage grows with every feature |
 | Frontend | vitest + playwright | component states + HITL gates |
 | Doc gates | ID · sections · ≤650 lines · hex · mermaid sweeps | ISO hygiene of every spec |
 

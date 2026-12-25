@@ -27,9 +27,9 @@ harness. **Out of scope:** the decided CUTs recorded in `research/leading-system
 | [R2] | `docs/design/screens/*.md` (39) | Requirements `VOY-*` · ACs `AC-*` · API bindings |
 | [R3] | `docs/design/06-TRACEABILITY.md` + Appendices B/D/E/E.1 | AC registry (~500 rows) |
 | [R4] | `docs/design/mockups/index.html` (38 screens) | Approved-target UI |
-| [R5] | `docs/design/11-STACK-STANDARD.md` | Vue 3 + TypeScript + Tauri 2 |
+| [R5] | `docs/design/11-STACK-STANDARD.md` | Lit 3 + TypeScript + Vite (code truth) |
 | [R6] | `docs/design/research/leading-systems-benchmark.md` | Palantir §8 · Databricks §2.1/§2.1a · Octoparse §1 |
-| [R7] | `apps/core/api.py` + test harness | Live spine: 507 endpoints · 4,150 tests (measured) |
+| [R7] | `apps/core/api.py` + test harness | Live spine: 510 endpoints · 4,348 tests (measured) |
 | [R8] | ISO/IEC/IEEE 29148 · WCAG 2.2 AA · LOPDP/GDPR | Requirements quality · a11y · DSR clocks |
 
 ## 3. Definitions
@@ -130,7 +130,7 @@ Everything not connected sideways (D · A · W · O · X · V1…V6) is **parall
 
 | Milestone | Packages | Exit shalls |
 |---|---|---|
-| **M0** Foundation | PKG-F | PLAN-M0-01 app shall run in Tauri 2 with login → shell → theme → language. PLAN-M0-02 every [R4] chrome region shall exist (sidebar · topbar 3 pane-toggles · detail · inbox · tool-sheet · agent-fab). PLAN-M0-03 tenant binding shall send `X-Tenant-ID` and render the 403 card on mismatch. |
+| **M0** Foundation | PKG-F | PLAN-M0-01 app shall run in the Lit 3 + Vite console with login → shell → theme → language. PLAN-M0-02 every [R4] chrome region shall exist (sidebar · topbar 3 pane-toggles · detail · inbox · tool-sheet · agent-fab). PLAN-M0-03 tenant binding shall send `X-Tenant-ID` and render the 403 card on mismatch. |
 | **M1** Trust engine | PKG-G | PLAN-M1-01 REJECT-SELF shall be refused service-side with denial receipt (test). PLAN-M1-02 undo shall write an inverse receipt; the ledger shall stay forward-only. PLAN-M1-03 policy-store outage shall fail closed to DENY. PLAN-M1-04 DSR requests shall start statutory clocks (LOPDP/GDPR) with human-only erasure. |
 | **M2** Data ops | PKG-D (+Dx async) | PLAN-M2-01 screens 02–05 shall bind only to live [R7] endpoints. PLAN-M2-02 agents shall never see secrets (credential bind human-only). PLAN-M2-03 buffer restatement law shall hold in 03/32 (no unobserved results). |
 | **M3** Agentic | PKG-A (+Ax async) | PLAN-M3-01 every screen's tool-sheet shall map to registered MCP tools. PLAN-M3-02 no agent shall activate without a passing CRUCIBLE gate. PLAN-M3-03 spend/rate/guardrail limits shall fail closed when exceeded. |
@@ -141,7 +141,7 @@ Everything not connected sideways (D · A · W · O · X · V1…V6) is **parall
 
 ## 8. Verification & validation (V&V)
 
-- **PLAN-VV-01** Every AC in [R3] shall exist as an automated test (extend the 4,150-test harness).
+- **PLAN-VV-01** Every AC in [R3] shall exist as an automated test (extend the 4,348-test harness).
 - **PLAN-VV-02** Each screen shall pass: dual-lane parity · REJECT-SELF denial · fail-closed
   degradation · undo=inverse-receipt · tenant-binding 403 · string sweep (D-02) · WCAG 2.2 AA.
 - **PLAN-VV-03** UI↔spec button parity shall be checked mechanically against each spec §4.
@@ -231,7 +231,7 @@ Changelog: 2026-12-16 · v1 · plan created (basis: 38 mockups + 39 specs + [R3]
 integration commit pending; matrix: 572 captured · 193 registered · 63 pass · 1 red fixed
 pending regen · 99 `spec-only · gap` · 33 `not-implemented · milestone`).
 2026-12-17 · v3 · restart integration: one-time ruff format + lint normalization `7296f21`
-(both CI gates green for the first time) · counts re-pin `47d5019` (507 REST endpoints ·
+(both CI gates green for the first time) · counts re-pin `47d5019` (510 REST endpoints ·
 4,150 test functions · `check_doc_truth` 40/40) · v5 full suite **3,646 passed / 26 skipped /
 232 xfailed / 0 failed** · scheduler-string FLIP + two-string honesty split `bb53283`
 (`SCHEDULER_GAP` implemented wording · `PIPELINE_SCHEDULER_GAP` for 05/27 — the W1 runner

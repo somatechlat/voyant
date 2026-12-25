@@ -4,6 +4,11 @@ from __future__ import annotations
 
 from apps.intent.engine_tool_handlers import _handle_search
 
+#: Source-stated actor for system-initiated dispatches from the intent engine
+#: (VOY-ARCH-LAW-00 — the sink never invents an actor; cf. the repo's
+#: ``system:scheduler-runner`` / ``system:activation-service`` receipt pattern).
+SYSTEM_ACTOR = "system:intent-engine"
+
 # ── Prefix-based handlers ──────────────────────────────────────────────────
 
 
@@ -124,6 +129,11 @@ def _handle_ontology(tool: str, params: dict, tenant_id: str) -> dict:
             params.get("action_type_id", ""),
             params.get("object_id", ""),
             params.get("params", {}),
+            # VOY-ARCH-LAW-00: the intent engine is a genuinely system-initiated
+            # dispatch — its actor is stated at the SOURCE (the repo's
+            # system-actor receipt pattern, cf. "system:scheduler-runner") and
+            # never invented at a sink.
+            actor=SYSTEM_ACTOR,
         )
         return {
             "success": result.success,

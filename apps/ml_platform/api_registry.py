@@ -130,6 +130,10 @@ def transition_stage(request, version_id: str, payload: dict[str, Any]):
         user = get_current_user(request)
         approval = ApprovalService.request_deployment_approval(
             tenant_id=tenant_id,
+            # VOY-ARCH-LAW-00 (P0-F reported, lead-fixed): the deployment item
+            # is for THIS model version — the realm is the resource's stated
+            # claim, never an invented default.
+            realm=mv.realm,
             model_version_id=str(mv.id),
             model_name=mv.registered_model.name,
             version=mv.version,

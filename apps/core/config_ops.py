@@ -129,11 +129,10 @@ class OperationsSettingsMixin:
     )
     session_ttl_hours: int = Field(default=8, description="Maximum session lifetime in hours.")
     session_idle_minutes: int = Field(default=30, description="Session idle timeout in minutes.")
-    default_tenant_id: str = Field(
-        default="default",
-        alias="DEFAULT_TENANT_ID",
-        description="Default tenant identifier when request context is missing.",
-    )
+    # VOY-ARCH-LAW-00: the `default_tenant_id` setting is GONE. There is no
+    # default tenant: every consumer requires a stated tenant identity and
+    # refuses without one (tenant_binding.require_request_tenant /
+    # scraper tenant_scope.require_tenant_id). Do not reintroduce it.
     scraper_default_engine: str = Field(
         default="playwright",
         alias="SCRAPER_DEFAULT_ENGINE",

@@ -29,6 +29,7 @@ from apps.scraper.models import (
     ScrapeStep,
     ScrapeWorkflow,
 )
+from tests.auth_support import TokenSession, jwks_patched
 
 pytestmark = pytest.mark.django_db
 
@@ -36,10 +37,28 @@ BASE = "/v1/scraper/v2"
 TENANT_A = "tenant-a-scraper"
 TENANT_B = "tenant-b-scraper"
 
+#: Real RS256 identities (VOY-ARCH-LAW-00): the bare X-Tenant-ID header-trust
+#: convention is gone — every request authenticates with a genuinely signed,
+#: genuinely validated token whose tenant claim matches its header.
+_TOKENS = TokenSession()
+
+
+@pytest.fixture(autouse=True)
+def _real_identity_boundary():
+    """The IdP key-document stand-in is active for every test here; minted
+    principals are unbound at teardown (tests/auth_support.py)."""
+    with jwks_patched():
+        yield
+        _TOKENS.unbind()
+
+
+def _identity(tenant: str) -> dict[str, str]:
+    return _TOKENS.headers(tenant=tenant, uid=f"u-{tenant}", bind_context=False)
+
 
 def _request(client, method, path, tenant, payload=None):
-    """Issue an API request as ``tenant`` (headers carry the tenant identity)."""
-    headers = {"X-Tenant-ID": tenant}
+    """Issue an API request as ``tenant`` (real identity + matching claim)."""
+    headers = _identity(tenant)
     if method in ("get", "delete"):
         return getattr(client, method)(path, headers=headers)
     return getattr(client, method)(
@@ -90,21 +109,39 @@ class TestMissingTenantHeaderFailClosed:
         ],
     )
     def test_request_without_tenant_header_is_rejected(self, method, path, payload):
+        # A REAL identity with no tenant claim: the scraper's fail-closed 400
+        # (it scopes by the explicit X-Tenant-ID header). Without any identity
+        # the named refusal comes first — asserted below (VOY-ARCH-LAW-00).
         client = Client()
+        headers = {"Authorization": _identity(TENANT_A)["Authorization"]}
         if method in ("get", "delete"):
-            resp = getattr(client, method)(path)
+            resp = getattr(client, method)(path, headers=headers)
         else:
             resp = getattr(client, method)(
                 path,
                 data=json.dumps(payload if payload is not None else {}),
                 content_type="application/json",
+                headers=headers,
             )
         assert resp.status_code == 400, resp.content
 
     def test_blank_tenant_header_is_rejected(self):
         client = Client()
-        resp = client.get(f"{BASE}/fingerprints", headers={"X-Tenant-ID": "   "})
+        resp = client.get(
+            f"{BASE}/fingerprints",
+            headers={**_identity(TENANT_A), "X-Tenant-ID": "   "},
+        )
         assert resp.status_code == 400, resp.content
+
+    def test_request_without_identity_is_named_refusal(self):
+        # No identity at all: the named refusal "Tenant identity required"
+        # (apps/core/middleware.py get_tenant_id) comes first — never a
+        # fabricated dev principal (VOY-ARCH-LAW-00). The refusal is a 400 JSON
+        # body with the named reason (same seam as tests/unit/test_analyze_failure.py).
+        client = Client()
+        resp = client.get(f"{BASE}/fingerprints")
+        assert resp.status_code == 400, resp.content
+        assert "Tenant identity required" in resp.json().get("detail", "")
 
 
 class TestFingerprintIsolation:

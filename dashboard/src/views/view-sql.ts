@@ -76,9 +76,14 @@ export class ViewSql extends LitElement {
         // execution path here; the whole buffer is what runs.
         const bufferText = this.sql;
         try {
-            const res = await api.post('/sql/query', { sql: bufferText, limit: 1000 });
+            const res = (await api.post('/sql/query', { sql: bufferText, limit: 1000 })) as {
+                columns: string[];
+                rows: unknown[][];
+                row_count: number;
+                execution_time_ms: number;
+            };
             const elapsed = Math.round(performance.now() - start);
-            this.results = res as typeof this.results;
+            this.results = res;
             this.history = [{ sql: bufferText, time: elapsed, rows: (this.results?.row_count || 0) }, ...this.history.slice(0, 19)];
         } catch (e: unknown) {
             this.error = (e as Error).message || 'Query failed';

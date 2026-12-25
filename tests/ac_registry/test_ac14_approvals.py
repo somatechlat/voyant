@@ -49,6 +49,10 @@ pytestmark = pytest.mark.django_db
 def _request(requester: str = "user-1", metadata: dict | None = None) -> ApprovalRequest:
     return ApprovalService.create_request(
         tenant_id=TENANT,
+        # Stated test data: the approvals test surface files its requests in the
+        # stated realm "default" (cf. tests/approvals/test_queue_scope.py). The
+        # SERVICE never invents a realm (VOY-ARCH-LAW-00).
+        realm="default",
         request_type=ApprovalRequest.RequestType.ACTION_EXECUTION,
         resource_type="ActionType",
         resource_id="at-0001",

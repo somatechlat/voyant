@@ -2,25 +2,27 @@
 
 import pytest
 
-from apps.analysis.lib.nlp_primitives import NLTK_AVAILABLE, NLPPrimitives
+from apps.analysis.lib.nlp_primitives import NLPPrimitives
 
-# Check if VADER data is actually available (not just NLTK installed)
+# NLTK is REQUIRED (requirements.txt) and imported unconditionally in the
+# module. The VADER LEXICON is DATA, not a package: when it is absent the
+# honest state is a skip, never a pretend pass (VOY-ARCH-LAW-00 §7 keeps
+# honest empty states).
 _VADER_AVAILABLE = False
-if NLTK_AVAILABLE:
-    try:
-        import nltk
+try:
+    import nltk
 
-        try:
-            nltk.data.find("sentiment/vader_lexicon.zip")
-            _VADER_AVAILABLE = True
-        except LookupError:
-            # Try downloading
-            nltk.download("vader_lexicon", quiet=True)
-            # Verify download succeeded
-            nltk.data.find("sentiment/vader_lexicon.zip")
-            _VADER_AVAILABLE = True
-    except Exception:
-        pass
+    try:
+        nltk.data.find("sentiment/vader_lexicon.zip")
+        _VADER_AVAILABLE = True
+    except LookupError:
+        # Try downloading
+        nltk.download("vader_lexicon", quiet=True)
+        # Verify download succeeded
+        nltk.data.find("sentiment/vader_lexicon.zip")
+        _VADER_AVAILABLE = True
+except Exception:
+    pass
 
 _skip_no_vader = pytest.mark.skipif(not _VADER_AVAILABLE, reason="NLTK VADER lexicon not available")
 

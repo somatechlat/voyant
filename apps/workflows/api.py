@@ -7,6 +7,7 @@ import logging
 from typing import Any
 
 from django.http import StreamingHttpResponse
+from minio import Minio  # type: ignore[import-untyped]
 from ninja import Field, Router, Schema
 from ninja.errors import HttpError
 from temporalio.service import RPCError, RPCStatusCode
@@ -53,9 +54,10 @@ _minio_client = None
 def get_minio_client():
     global _minio_client
     if _minio_client is None:
+        # minio is REQUIRED (requirements.txt) and imported unconditionally at
+        # module level — a broken install fails at import/boot, never a silent
+        # "not installed" degrade (VOY-ARCH-LAW-00 §7).
         try:
-            from minio import Minio
-
             from apps.core.lib.transport import minio_client_kwargs
 
             _minio_client = Minio(
@@ -64,8 +66,6 @@ def get_minio_client():
                 secret_key=settings.minio_secret_key,
                 **minio_client_kwargs(),
             )
-        except ImportError:
-            logger.warning("MinIO package not installed")
         except Exception as exc:
             logger.error("MinIO connection failed: %s", exc)
     return _minio_client
@@ -158,7 +158,9 @@ def _create_job(request, job_type: str, source_id: str, params: dict[str, Any]) 
         progress=0,
         parameters=params,
     )
-    publish_job_status(tenant_id, str(job.job_id), "queued", 0)
+    # Realm identity (VOY-ARCH-LAW-00 §7 — no fallbacks): the job's own realm
+    # claim is the stated source in chain — stated verbatim, never invented.
+    publish_job_status(tenant_id, str(job.job_id), "queued", 0, realm=job.realm)
     return job
 
 
@@ -206,12 +208,14 @@ def trigger_ingest(request, payload: IngestRequest):
         )
         job.status = "running"
         job.save(update_fields=["status"])
-        publish_job_status(tenant_id, str(job.job_id), "running")
+        publish_job_status(tenant_id, str(job.job_id), "running", realm=job.realm)
     except Exception as exc:
         job.status = "failed"
         job.error_message = str(exc)
         job.save(update_fields=["status", "error_message"])
-        publish_job_status(tenant_id, str(job.job_id), "failed", data={"error": str(exc)})
+        publish_job_status(
+            tenant_id, str(job.job_id), "failed", data={"error": str(exc)}, realm=job.realm
+        )
 
     return _to_job_response(job)
 
@@ -255,12 +259,14 @@ def trigger_profile(request, payload: ProfileRequest):
         )
         job.status = "running"
         job.save(update_fields=["status"])
-        publish_job_status(tenant_id, str(job.job_id), "running")
+        publish_job_status(tenant_id, str(job.job_id), "running", realm=job.realm)
     except Exception as exc:
         job.status = "failed"
         job.error_message = str(exc)
         job.save(update_fields=["status", "error_message"])
-        publish_job_status(tenant_id, str(job.job_id), "failed", data={"error": str(exc)})
+        publish_job_status(
+            tenant_id, str(job.job_id), "failed", data={"error": str(exc)}, realm=job.realm
+        )
 
     return _to_job_response(job)
 
@@ -301,12 +307,14 @@ def trigger_quality(request, payload: QualityRequest):
         )
         job.status = "running"
         job.save(update_fields=["status"])
-        publish_job_status(tenant_id, str(job.job_id), "running")
+        publish_job_status(tenant_id, str(job.job_id), "running", realm=job.realm)
     except Exception as exc:
         job.status = "failed"
         job.error_message = str(exc)
         job.save(update_fields=["status", "error_message"])
-        publish_job_status(tenant_id, str(job.job_id), "failed", data={"error": str(exc)})
+        publish_job_status(
+            tenant_id, str(job.job_id), "failed", data={"error": str(exc)}, realm=job.realm
+        )
 
     return _to_job_response(job)
 
@@ -385,7 +393,7 @@ def cancel_job(request, job_id: str):
 
     job.status = "cancelled"
     job.save(update_fields=["status"])
-    publish_job_status(tenant_id, str(job.job_id), "cancelled")
+    publish_job_status(tenant_id, str(job.job_id), "cancelled", realm=job.realm)
     return {"status": "cancelled", "job_id": str(job.job_id)}
 
 

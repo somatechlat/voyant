@@ -15,7 +15,9 @@ def pipelines():
 
 @pipelines.command("list")
 @click.option("--limit", "-l", default=50, help="Maximum number of pipelines to return")
-@click.option("--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format")
+@click.option(
+    "--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format"
+)
 def list_pipelines(limit: int, output: str):
     """List all pipelines."""
     client = VoyantClient()
@@ -26,7 +28,9 @@ def list_pipelines(limit: int, output: str):
 
 @pipelines.command("get")
 @click.argument("pipeline_id")
-@click.option("--output", "-o", type=click.Choice(["table", "json"]), default="json", help="Output format")
+@click.option(
+    "--output", "-o", type=click.Choice(["table", "json"]), default="json", help="Output format"
+)
 def get_pipeline(pipeline_id: str, output: str):
     """Get details for a specific pipeline."""
     client = VoyantClient()

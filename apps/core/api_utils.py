@@ -5,16 +5,14 @@ from asgiref.sync import async_to_sync
 from ninja.errors import HttpError
 
 from admin.common.messages import get_message
-from apps.core.config import get_settings
 from apps.core.lib.policy import (
     SomaContextError,
     SomaPolicyDenied,
     SomaPolicyUnavailable,
     enforce_policy,
 )
-from apps.core.security.auth import get_current_user, get_optional_user
+from apps.core.security.auth import get_current_user
 
-settings = get_settings()
 logger = logging.getLogger(__name__)
 
 
@@ -25,19 +23,23 @@ def run_async(func, *args, **kwargs):
 
 def auth_guard(request):
     """
-    Enforce authentication outside local environments.
+    Enforce authentication on every guarded endpoint, in every environment.
 
-    In local mode we allow missing tokens for developer ergonomics; in other
-    environments we require a valid Keycloak JWT.
+    VOY-ARCH-LAW-00 (lane P0-E2, lead-ruled adjudication (a)): the local-mode
+    bypass that returned ``True`` — a fabricated "authenticated" principal —
+    whenever ``env == "local"`` and no token was presented is deleted with NO
+    replacement. A guarded endpoint is authenticated by a real RS256 token
+    (``validate_token``) or it is refused with the named reason; there is no
+    auth-disabled mode and no fabricated identity on any path.
 
     Returns:
-        User object or True (to allow access in local mode without token)
+        User: the authenticated principal (never ``True``, never a stand-in).
+
+    Raises:
+        HttpError 401/403: Missing, invalid, expired or cross-realm token, or
+            a denied role/permission — the named refusal from
+            :func:`apps.core.security.auth.get_current_user`.
     """
-    if settings.env == "local":
-        user = get_optional_user(request)
-        # In local mode, if no token is provided, allow access by returning True
-        # Django Ninja accepts True as "authenticated"
-        return user if user is not None else True
     return get_current_user(request)
 
 

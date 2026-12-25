@@ -33,6 +33,24 @@ from apps.governance.models_receipts import Receipt
 logger = logging.getLogger(__name__)
 
 
+def _require_realm(realm: str, surface: str) -> str:
+    """Resolve a non-empty stated realm identity — fail-closed.
+
+    VOY-ARCH-LAW-00 §7 (no fallbacks): a realm is never invented. The caller
+    states the realm (the API passes the verified realm claim of the
+    principal); a blank realm cannot scope the approval queue and is REFUSED
+    with a named reason.
+    """
+    resolved = (realm or "").strip()
+    if not resolved:
+        raise ValueError(
+            f"{surface}: realm identity required — state the caller's realm "
+            "claim; a realm is never invented and an approval request is never "
+            "filed in an unclaimed realm"
+        )
+    return resolved
+
+
 class ApprovalService:
     """
     Stateless service for approval workflow operations.
@@ -52,7 +70,7 @@ class ApprovalService:
         requester_id: str,
         reason: str = "",
         metadata: dict[str, Any] | None = None,
-        realm: str = "default",
+        realm: str = "",
     ) -> ApprovalRequest:
         """
         Create an approval request. Checks auto-approve rules first.
@@ -65,11 +83,14 @@ class ApprovalService:
             requester_id: User or service requesting the operation.
             reason: Human-readable context for the request.
             metadata: Arbitrary payload (action params, metrics, etc.).
-            realm: RBAC realm.
+            realm: RBAC realm — the caller's stated realm claim (never
+                invented; blank is refused).
 
         Returns:
             The created (or auto-approved) ApprovalRequest.
         """
+        realm = _require_realm(realm, "ApprovalService.create_request")
+
         # Check if any enabled rule auto-approves this request
         auto_approved = ApprovalService.check_auto_approve(
             tenant_id=tenant_id,
@@ -465,6 +486,7 @@ class ApprovalService:
         object_id: str,
         requester_id: str,
         params: dict[str, Any] | None = None,
+        realm: str = "",
     ) -> ApprovalRequest:
         """
         Convenience wrapper for creating an action execution approval request.
@@ -476,6 +498,8 @@ class ApprovalService:
             object_id: UUID of the target Object.
             requester_id: User requesting the action.
             params: Action parameters (stored in metadata).
+            realm: RBAC realm — the caller's stated realm claim (never
+                invented; blank is refused downstream).
 
         Returns:
             The created ApprovalRequest.
@@ -492,6 +516,7 @@ class ApprovalService:
                 "target_object_id": object_id,
                 "params": params or {},
             },
+            realm=realm,
         )
 
     @staticmethod
@@ -502,6 +527,7 @@ class ApprovalService:
         version: int,
         requester_id: str,
         metrics: dict[str, Any] | None = None,
+        realm: str = "",
     ) -> ApprovalRequest:
         """
         Convenience wrapper for creating a model deployment approval request.
@@ -513,6 +539,8 @@ class ApprovalService:
             version: Version number.
             requester_id: User requesting the deployment.
             metrics: Model metrics (stored in metadata).
+            realm: RBAC realm — the caller's stated realm claim (never
+                invented; blank is refused downstream).
 
         Returns:
             The created ApprovalRequest.
@@ -532,4 +560,5 @@ class ApprovalService:
                 "stage": "production",
                 "metrics": metrics or {},
             },
+            realm=realm,
         )

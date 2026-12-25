@@ -443,7 +443,7 @@ export class ViewApprovals extends LitElement {
         const r = this.selectedRequest!;
 
         return html`
-        <div class="fixed inset-0 flex justify-end" style="z-index:var(--vy-zindex-overlay)" role="dialog" aria-modal="true" aria-label=${vt('approvalsView.detail.aria')}>
+        <div class="fixed inset-0 flex justify-end" style="z-index:var(--vy-zindex-overlay)" role="dialog" aria-modal="true" data-testid="approval-detail-dialog" aria-label=${vt('approvalsView.detail.aria')}>
             <div class="absolute inset-0 bg-ink-default/20" @click=${() => { this.selectedRequest = null; }}></div>
             <div class="relative w-full max-w-lg bg-card shadow-2xl flex flex-col overflow-hidden">
                 <!-- Panel Header -->

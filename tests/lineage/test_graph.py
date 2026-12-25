@@ -26,18 +26,22 @@ from apps.lineage.graph import (
 from apps.lineage.models import LineageEdge
 
 TENANT = "tenant-graph"
+REALM = "realm-test"
 
 
 def _build_chain() -> None:
     """dataset:raw.orders -> action:clean -> dataset:clean.orders -> object:Order -> app:crm."""
     emit_build(
         tenant_id=TENANT,
+        realm=REALM,
         inputs=["dataset:raw.orders"],
         outputs=["dataset:clean.orders"],
         process="action:clean",
     )
-    emit_build(tenant_id=TENANT, inputs=["dataset:clean.orders"], outputs=["object:Order"])
-    emit_build(tenant_id=TENANT, inputs=["object:Order"], outputs=["app:crm"])
+    emit_build(
+        tenant_id=TENANT, realm=REALM, inputs=["dataset:clean.orders"], outputs=["object:Order"]
+    )
+    emit_build(tenant_id=TENANT, realm=REALM, inputs=["object:Order"], outputs=["app:crm"])
 
 
 def _depth_map(traversal) -> dict[str, int]:
@@ -87,7 +91,9 @@ class TestDirectedTraversal(TestCase):
         assert _depth_map(upstream) == {"app:crm": 0, "object:Order": 1}
 
     def test_node_without_lineage(self):
-        emit_build(tenant_id=TENANT, inputs=["dataset:standalone"], outputs=["dataset:also"])
+        emit_build(
+            tenant_id=TENANT, realm=REALM, inputs=["dataset:standalone"], outputs=["dataset:also"]
+        )
         assert _depth_map(self.graph.descendants("dataset:standalone")) == {
             "dataset:standalone": 0,
             "dataset:also": 1,
@@ -113,9 +119,9 @@ class TestDirectedTraversal(TestCase):
 
     def test_induced_edges_include_skipping_links(self):
         # a -> b -> d and a -> d: the traversal edge set must include the skip edge.
-        emit_edge(tenant_id=TENANT, source="dataset:a", target="dataset:b")
-        emit_edge(tenant_id=TENANT, source="dataset:b", target="dataset:d")
-        emit_edge(tenant_id=TENANT, source="dataset:a", target="dataset:d")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:a", target="dataset:b")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:b", target="dataset:d")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:a", target="dataset:d")
         result = self.graph.descendants("dataset:a", max_depth=1)
         assert _depth_map(result) == {"dataset:a": 0, "dataset:b": 1, "dataset:d": 1}
         # dataset:d is at depth 1 via the skip edge; edges among visited nodes
@@ -141,10 +147,10 @@ class TestDiamondAndCycles(TestCase):
 
     def test_diamond_shortest_depths(self):
         # a -> b -> d, a -> c -> d
-        emit_edge(tenant_id=TENANT, source="dataset:a", target="dataset:b")
-        emit_edge(tenant_id=TENANT, source="dataset:b", target="dataset:d")
-        emit_edge(tenant_id=TENANT, source="dataset:a", target="dataset:c")
-        emit_edge(tenant_id=TENANT, source="dataset:c", target="dataset:d")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:a", target="dataset:b")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:b", target="dataset:d")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:a", target="dataset:c")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:c", target="dataset:d")
 
         down = _depth_map(self.graph.descendants("dataset:a"))
         assert down == {"dataset:a": 0, "dataset:b": 1, "dataset:c": 1, "dataset:d": 2}
@@ -153,8 +159,8 @@ class TestDiamondAndCycles(TestCase):
 
     def test_cycle_terminates(self):
         # x -> t -> x (read-modify-write cycle)
-        emit_edge(tenant_id=TENANT, source="dataset:x", target="action:t")
-        emit_edge(tenant_id=TENANT, source="action:t", target="dataset:x")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:x", target="action:t")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="action:t", target="dataset:x")
 
         down = self.graph.descendants("dataset:x")
         assert _depth_map(down) == {"dataset:x": 0, "action:t": 1}
@@ -172,9 +178,9 @@ class TestSubgraph(TestCase):
 
     def test_subgraph_is_induced(self):
         # a -> b (root) -> c, plus a -> c skipping the root.
-        emit_edge(tenant_id=TENANT, source="dataset:a", target="dataset:b")
-        emit_edge(tenant_id=TENANT, source="dataset:b", target="dataset:c")
-        emit_edge(tenant_id=TENANT, source="dataset:a", target="dataset:c")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:a", target="dataset:b")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:b", target="dataset:c")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:a", target="dataset:c")
 
         result = self.graph.subgraph("dataset:b", depth=1)
         assert result.root.urn == "dataset:b"
@@ -186,15 +192,15 @@ class TestSubgraph(TestCase):
         } == {(edge.source.urn, edge.target.urn) for edge in result.edges}
 
     def test_subgraph_depth_zero_is_root_only(self):
-        emit_edge(tenant_id=TENANT, source="dataset:a", target="dataset:b")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:a", target="dataset:b")
         result = self.graph.subgraph("dataset:b", depth=0)
         assert _depth_map(result) == {"dataset:b": 0}
         assert result.edges == []
 
     def test_subgraph_orders_nodes_by_depth_then_urn(self):
-        emit_edge(tenant_id=TENANT, source="dataset:zz", target="dataset:root")
-        emit_edge(tenant_id=TENANT, source="dataset:aa", target="dataset:root")
-        emit_edge(tenant_id=TENANT, source="dataset:root", target="dataset:mm")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:zz", target="dataset:root")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:aa", target="dataset:root")
+        emit_edge(tenant_id=TENANT, realm=REALM, source="dataset:root", target="dataset:mm")
         result = self.graph.subgraph("dataset:root", depth=1)
         assert [(item.depth, item.node.urn) for item in result.nodes] == [
             (0, "dataset:root"),

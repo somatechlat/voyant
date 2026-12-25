@@ -25,7 +25,9 @@ class TestResearchConfig:
         assert cfg.query == "test"
         assert cfg.breadth == 3
         assert cfg.depth == 2
-        assert cfg.realm == "default"
+        # VOY-ARCH-LAW-00 §7: a realm is never invented — the schema's honest
+        # empty default (stated claim or blank; blank is never substituted).
+        assert cfg.realm == ""
 
     def test_custom_depth_and_breadth(self):
         cfg = ResearchConfig(query="q", tenant_id="t1", depth=4, breadth=5)

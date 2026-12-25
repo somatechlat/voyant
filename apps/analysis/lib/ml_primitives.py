@@ -11,23 +11,20 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-try:
-    from sklearn.cluster import KMeans  # DBSCAN not yet used
-    from sklearn.ensemble import (
-        IsolationForest,
-        RandomForestClassifier,
-        # RandomForestRegressor not yet used
-    )
-    from sklearn.impute import SimpleImputer
-    from sklearn.linear_model import LinearRegression
-    from sklearn.metrics import (
-        silhouette_score,
-    )  # r2_score and accuracy_score calculated manually
-    from sklearn.preprocessing import LabelEncoder, StandardScaler
-
-    SKLEARN_AVAILABLE = True
-except ImportError:
-    SKLEARN_AVAILABLE = False
+# scikit-learn is REQUIRED (requirements.txt) — imported unconditionally so a
+# broken install fails at import/boot, never degrades (VOY-ARCH-LAW-00 §7).
+from sklearn.cluster import KMeans  # DBSCAN not yet used
+from sklearn.ensemble import (
+    IsolationForest,
+    RandomForestClassifier,
+    # RandomForestRegressor not yet used
+)
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import (
+    silhouette_score,
+)  # r2_score and accuracy_score calculated manually
+from sklearn.preprocessing import LabelEncoder, StandardScaler
 
 from apps.core.lib.errors import AnalysisError
 
@@ -38,14 +35,6 @@ class MLPrimitives:
     """
     Core ML operations powered by Scikit-Learn.
     """
-
-    def __init__(self):
-        if not SKLEARN_AVAILABLE:
-            logger.warning("Scikit-learn not found. ML primitives will fail.")
-
-    def _check_deps(self):
-        if not SKLEARN_AVAILABLE:
-            raise AnalysisError("VYNT-7001", "Scikit-learn is not installed.")
 
     def detect_anomalies(
         self, data: list[dict[str, float]], contamination: float = 0.1
@@ -60,8 +49,6 @@ class MLPrimitives:
         Returns:
             Dict with total_records, anomaly_count, anomaly_indices, and anomaly records.
         """
-        self._check_deps()
-
         if not data:
             raise AnalysisError("VYNT-7005", "No data provided for anomaly detection")
 
@@ -74,11 +61,11 @@ class MLPrimitives:
                 raise AnalysisError("VYNT-7006", "No numeric data found for anomaly detection")
 
             # Handle NaN
-            imputer = SimpleImputer(strategy="median")  # type: ignore[reportPossiblyUnbound]
+            imputer = SimpleImputer(strategy="median")
             X = imputer.fit_transform(df_numeric)
 
             # Fit Isolation Forest
-            clf = IsolationForest(contamination=contamination, random_state=42)  # type: ignore[reportPossiblyUnboundVariable,reportArgumentType]
+            clf = IsolationForest(contamination=contamination, random_state=42)
             preds = clf.fit_predict(X)
             # -1 is anomaly, 1 is normal
 
@@ -104,24 +91,22 @@ class MLPrimitives:
         """
         Perform K-Means clustering.
         """
-        self._check_deps()
-
         if not data:
             raise AnalysisError("VYNT-7002", "No data provided for clustering")
 
         try:
             df = pd.DataFrame(data)
-            scaler = StandardScaler()  # type: ignore[reportPossiblyUnboundVariable]
+            scaler = StandardScaler()
             X_scaled = scaler.fit_transform(df)
 
             # Fit K-Means
-            kmeans = KMeans(n_clusters=n_clusters, random_state=42, n_init="auto")  # type: ignore[reportPossiblyUnboundVariable]
+            kmeans = KMeans(n_clusters=n_clusters, random_state=42, n_init="auto")
             labels = kmeans.fit_predict(X_scaled)
 
             # Metrics
             score = -1.0
             if len(data) > n_clusters:
-                score = silhouette_score(X_scaled, labels)  # type: ignore[reportPossiblyUnboundVariable]
+                score = silhouette_score(X_scaled, labels)
 
             df["cluster"] = labels.tolist()
 
@@ -142,8 +127,6 @@ class MLPrimitives:
         """
         Train a Random Forest Classifier.
         """
-        self._check_deps()
-
         try:
             df = pd.DataFrame(data)
 
@@ -160,17 +143,17 @@ class MLPrimitives:
             if not numeric_features:
                 raise AnalysisError("VYNT-7010", "No numeric feature columns found")
             X = X[numeric_features]
-            imputer = SimpleImputer(strategy="mean")  # type: ignore[reportPossiblyUnbound]
+            imputer = SimpleImputer(strategy="mean")
             X_imputed = imputer.fit_transform(X)
 
             # Encoder for target if needed
             le = None
             if y.dtype == "object":
-                le = LabelEncoder()  # type: ignore[reportPossiblyUnboundVariable]
+                le = LabelEncoder()
                 y = le.fit_transform(y)
 
             # Train
-            clf = RandomForestClassifier(n_estimators=100, random_state=42)  # type: ignore[reportPossiblyUnboundVariable]
+            clf = RandomForestClassifier(n_estimators=100, random_state=42)
             clf.fit(X_imputed, y)
 
             # Feature Importance - use numeric_features to match model's feature count
@@ -201,8 +184,6 @@ class MLPrimitives:
             target_col: Name of target variable
             feature_cols: List of feature column names
         """
-        self._check_deps()
-
         try:
             df = pd.DataFrame(data)
 
@@ -215,11 +196,11 @@ class MLPrimitives:
             y = df[target_col].values
 
             # Handle NaN
-            imputer = SimpleImputer(strategy="mean")  # type: ignore[reportPossiblyUnbound]
+            imputer = SimpleImputer(strategy="mean")
             X = imputer.fit_transform(X)
 
             # Train model
-            model = LinearRegression()  # type: ignore[reportPossiblyUnboundVariable]
+            model = LinearRegression()
             model.fit(X, y)
 
             # Predictions and metrics

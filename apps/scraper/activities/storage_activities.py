@@ -7,10 +7,16 @@ from typing import Any
 
 from temporalio import activity
 
-from apps.core.config import get_settings
-
 logger = logging.getLogger(__name__)
-settings = get_settings()
+
+
+class TenantRequiredError(ValueError):
+    """A storage activity was invoked without a tenant identity.
+
+    Fail-closed (VOY-ARCH-LAW-00): artifact storage is tenant-scoped; an
+    activity with no stated tenant FAILS loudly and is never stored under a
+    default or shared tenant.
+    """
 
 
 class StorageActivities:
@@ -46,7 +52,9 @@ class StorageActivities:
                 - run_id (str): Per-firing ``ScrapeRun`` PK to transition to a
                   terminal state exactly once (scheduler path; empty on the
                   API path, which has no run record).
-                - tenant_id (str): Tenant ID for partitioning.
+                - tenant_id (str): REQUIRED tenant ID for partitioning. A
+                  missing/blank tenant raises ``TenantRequiredError`` — the
+                  activity fails, it is never stored under a default tenant.
                 - url (str): Original source URL.
                 - data (dict): Extracted data to persist.
 
@@ -57,7 +65,12 @@ class StorageActivities:
 
         _, ScrapeArtifact, _ = self._load_models()
         job_id = params.get("job_id")
-        tenant_id = params.get("tenant_id", settings.default_tenant_id)
+        tenant_id = (params.get("tenant_id") or "").strip()
+        if not tenant_id:
+            raise TenantRequiredError(
+                "store_artifact requires params['tenant_id']: artifact storage "
+                "is tenant-scoped and refuses to store without a stated tenant"
+            )
         url = params.get("url", "")
         data = params.get("data", {})
 

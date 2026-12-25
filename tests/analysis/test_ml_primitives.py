@@ -2,7 +2,7 @@
 
 import pytest
 
-from apps.analysis.lib.ml_primitives import SKLEARN_AVAILABLE, MLPrimitives
+from apps.analysis.lib.ml_primitives import MLPrimitives
 from apps.core.lib.errors import AnalysisError
 
 
@@ -12,30 +12,17 @@ def ml():
 
 
 # ---------------------------------------------------------------------------
-# Dependency check
-# ---------------------------------------------------------------------------
-
-
-class TestDependencyCheck:
-    @pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
-    def test_check_deps_passes(self, ml):
-        ml._check_deps()  # Should not raise
-
-
-# ---------------------------------------------------------------------------
 # detect_anomalies (Isolation Forest)
 # ---------------------------------------------------------------------------
 
 
 class TestDetectAnomalies:
-    @pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
     def test_basic_anomaly_detection(self, ml):
         data = [{"val": float(i)} for i in range(100)] + [{"val": 10000.0}]
         result = ml.detect_anomalies(data, contamination=0.05)
         assert result["total_records"] == 101
         assert result["anomaly_count"] >= 1
 
-    @pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
     def test_no_anomalies_in_normal_data(self, ml):
         data = [{"val": float(i)} for i in range(100)]
         result = ml.detect_anomalies(data, contamination=0.01)
@@ -45,13 +32,11 @@ class TestDetectAnomalies:
         with pytest.raises(AnalysisError):
             ml.detect_anomalies([])
 
-    @pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
     def test_no_numeric_data_raises(self, ml):
         data = [{"name": "Alice"}, {"name": "Bob"}]
         with pytest.raises(AnalysisError):
             ml.detect_anomalies(data)
 
-    @pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
     def test_result_structure(self, ml):
         data = [{"val": float(i)} for i in range(50)]
         result = ml.detect_anomalies(data)
@@ -67,7 +52,6 @@ class TestDetectAnomalies:
 
 
 class TestClusterKMeans:
-    @pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
     def test_basic_clustering(self, ml):
         data = [{"x": float(i), "y": float(i * 2)} for i in range(30)]
         result = ml.cluster_kmeans(data, n_clusters=3)
@@ -75,7 +59,6 @@ class TestClusterKMeans:
         assert len(result["centroids"]) == 3
         assert "silhouette_score" in result
 
-    @pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
     def test_two_clusters(self, ml):
         data = [{"x": float(i)} for i in range(20)]
         result = ml.cluster_kmeans(data, n_clusters=2)
@@ -86,7 +69,6 @@ class TestClusterKMeans:
         with pytest.raises(AnalysisError):
             ml.cluster_kmeans([])
 
-    @pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
     def test_labeled_data_returned(self, ml):
         data = [{"x": float(i), "y": float(i)} for i in range(10)]
         result = ml.cluster_kmeans(data, n_clusters=2)
@@ -100,7 +82,6 @@ class TestClusterKMeans:
 
 
 class TestTrainClassifier:
-    @pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
     def test_basic_classification(self, ml):
         data = [
             {"feature1": 1.0, "feature2": 2.0, "target": "A"},
@@ -115,13 +96,11 @@ class TestTrainClassifier:
         assert 0.0 <= result["accuracy"] <= 1.0
         assert "feature_importance" in result
 
-    @pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
     def test_numeric_target(self, ml):
         data = [{"f1": float(i), "f2": float(i * 2), "t": i % 2} for i in range(40)]
         result = ml.train_classifier(data, target_col="t", feature_cols=["f1", "f2"])
         assert result["classes"] == "numeric"
 
-    @pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
     def test_missing_target_raises(self, ml):
         data = [{"f1": 1.0}]
         with pytest.raises(Exception):
@@ -134,7 +113,6 @@ class TestTrainClassifier:
 
 
 class TestTrainRegression:
-    @pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
     def test_basic_regression(self, ml):
         data = [{"x": float(i), "y": float(i * 2 + 1)} for i in range(50)]
         result = ml.train_regression(data, target_col="y", feature_cols=["x"])
@@ -144,20 +122,17 @@ class TestTrainRegression:
         assert "intercept" in result
         assert "rmse" in result
 
-    @pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
     def test_multiple_features(self, ml):
         data = [{"a": float(i), "b": float(i * 2), "y": float(i * 3)} for i in range(50)]
         result = ml.train_regression(data, target_col="y", feature_cols=["a", "b"])
         assert len(result["coefficients"]) == 2
         assert len(result["features"]) == 2
 
-    @pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
     def test_missing_columns_raises(self, ml):
         data = [{"x": 1.0}]
         with pytest.raises(AnalysisError):
             ml.train_regression(data, target_col="missing", feature_cols=["x"])
 
-    @pytest.mark.skipif(not SKLEARN_AVAILABLE, reason="scikit-learn not installed")
     def test_feature_importance(self, ml):
         data = [{"x": float(i), "y": float(i * 2)} for i in range(50)]
         result = ml.train_regression(data, target_col="y", feature_cols=["x"])

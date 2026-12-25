@@ -22,13 +22,32 @@ logger = logging.getLogger(__name__)
 _REGISTRY_DIR = os.path.join(os.path.dirname(__file__), "..", "registry")
 
 
+def _require_realm(realm: str, surface: str) -> str:
+    """Resolve a non-empty stated realm identity — fail-closed.
+
+    VOY-ARCH-LAW-00 §7 (no fallbacks): a realm is never invented. The caller
+    states the realm (the API passes the verified realm claim via
+    ``_require_tenant_identity``); a blank realm cannot drive an access
+    decision and is REFUSED with a named reason.
+    """
+    resolved = (realm or "").strip()
+    if not resolved:
+        raise ValueError(
+            f"{surface}: realm identity required — state the caller's realm "
+            "claim; a realm is never invented and an access decision is never "
+            "made on an unclaimed realm"
+        )
+    return resolved
+
+
 def discover_capsules(
     tenant_id: str,
-    realm: str = "default",
+    realm: str = "",
     category: str | None = None,
     include_public: bool = True,
 ) -> list[dict[str, Any]]:
     """Discover all capsules available to a tenant."""
+    realm = _require_realm(realm, "discover_capsules")
     q = Capsule.objects.filter(
         status=Capsule.STATUS_ACTIVE,
         is_active=True,
@@ -123,11 +142,12 @@ def validate_capsule_definition(data: dict) -> tuple[bool, str | None]:
 def install_capsule(
     capsule_id: str,
     tenant_id: str,
-    realm: str = "default",
+    realm: str = "",
     parameter_overrides: dict | None = None,
     installed_by: str = "",
 ) -> CapsuleInstallation:
     """Install a capsule for a tenant."""
+    realm = _require_realm(realm, "install_capsule")
     try:
         capsule = Capsule.objects.get(
             id=capsule_id,
@@ -169,8 +189,9 @@ def install_capsule(
     return installation
 
 
-def load_capsule_by_id(capsule_id: str, tenant_id: str, realm: str = "default") -> Capsule:
+def load_capsule_by_id(capsule_id: str, tenant_id: str, realm: str = "") -> Capsule:
     """Load a capsule by ID, checking tenant + realm access."""
+    realm = _require_realm(realm, "load_capsule_by_id")
     try:
         capsule = Capsule.objects.get(id=capsule_id)
     except Capsule.DoesNotExist:

@@ -106,21 +106,27 @@ class JobsResource(_Resource):
         """Cancel a running job."""
         return self._client._post(f"/v1/jobs/{job_id}/cancel")
 
-    def ingest(self, *, source_id: str, tables: list[str] | None = None, mode: str = "full") -> dict:
+    def ingest(
+        self, *, source_id: str, tables: list[str] | None = None, mode: str = "full"
+    ) -> dict:
         """Start a data ingestion job."""
         body: dict[str, Any] = {"source_id": source_id, "mode": mode}
         if tables:
             body["tables"] = tables
         return self._client._post("/v1/jobs/ingest", json=body)
 
-    def profile(self, *, source_id: str, table: str | None = None, sample_size: int = 10000) -> dict:
+    def profile(
+        self, *, source_id: str, table: str | None = None, sample_size: int = 10000
+    ) -> dict:
         """Run data profiling."""
         body: dict[str, Any] = {"source_id": source_id, "sample_size": sample_size}
         if table:
             body["table"] = table
         return self._client._post("/v1/jobs/profile", json=body)
 
-    def quality(self, *, source_id: str, table: str | None = None, checks: list[str] | None = None) -> dict:
+    def quality(
+        self, *, source_id: str, table: str | None = None, checks: list[str] | None = None
+    ) -> dict:
         """Run data quality checks."""
         body: dict[str, Any] = {"source_id": source_id}
         if table:

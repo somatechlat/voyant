@@ -334,7 +334,14 @@ definition artifact {
 ```python
 # apps/core/security/policy.py — SpiceDB integration
 class SpiceDBClient:
-    def check_permission(self, resource_type: str, resource_id: str, permission: str, subject_type: str, subject_id: str) -> bool:
+    def check_permission(
+        self,
+        resource_type: str,
+        resource_id: str,
+        permission: str,
+        subject_type: str,
+        subject_id: str,
+    ) -> bool:
         """
         Check if subject has permission on resource.
         Example: check_permission("source", "src-456", "view", "user", "user-123")
@@ -362,11 +369,21 @@ class SpiceDBClient:
 ```python
 # apps/core/lib/spicedb_rbac.py — High-level RBAC interface
 class SpiceRBAC:
-    def check_permission(self, resource_type, resource_id, permission, subject_type, subject_id, subject_relation=None) -> bool:
+    def check_permission(
+        self,
+        resource_type,
+        resource_id,
+        permission,
+        subject_type,
+        subject_id,
+        subject_relation=None,
+    ) -> bool:
         """Check whether subject has permission on resource."""
         ...
-    
-    def ensure_tenant_access(self, user_id: str, tenant_id: str, required_permission: str = "view") -> bool:
+
+    def ensure_tenant_access(
+        self, user_id: str, tenant_id: str, required_permission: str = "view"
+    ) -> bool:
         """Verify that user_id has required_permission on the tenant."""
         return self.check_permission(
             resource_type="tenant",
@@ -375,12 +392,16 @@ class SpiceRBAC:
             subject_type="user",
             subject_id=user_id,
         )
-    
-    def add_relationship(self, resource_type, resource_id, relation, subject_type, subject_id, subject_relation=None) -> bool:
+
+    def add_relationship(
+        self, resource_type, resource_id, relation, subject_type, subject_id, subject_relation=None
+    ) -> bool:
         """Idempotently write a relationship tuple to SpiceDB (OPERATION_TOUCH)."""
         ...
-    
-    def remove_relationship(self, resource_type, resource_id, relation, subject_type, subject_id, subject_relation=None) -> bool:
+
+    def remove_relationship(
+        self, resource_type, resource_id, relation, subject_type, subject_id, subject_relation=None
+    ) -> bool:
         """Delete a relationship tuple from SpiceDB."""
         ...
 ```
@@ -398,14 +419,14 @@ class RBACMilvusStore:
         # ROLE CHECK: does user have read:vectors?
         if not user.has_permission("read:vectors"):
             raise HttpError(403, "ERR_AUTH_VECTORS_READ")
-        
+
         # TENANT FILTER: always inject tenant_id + realm
         filter_expr = f'tenant_id == "{user.tenant_id}" AND realm == "{user.realm}"'
-        
+
         # VIEWER RESTRICTION: viewers can only search their own indexed docs
         if "voyant-viewer" in user.roles and "voyant-admin" not in user.roles:
             filter_expr += f' AND owner_id == "{user.user_id}"'
-        
+
         return self.collection.search(
             data=[query_embedding],
             anns_field="embedding",
@@ -414,25 +435,27 @@ class RBACMilvusStore:
             expr=filter_expr,
             output_fields=["doc_id", "content", "metadata"],
         )
-    
+
     def index_document(self, doc, user: User):
         # ROLE CHECK: only engineers+ can index
         if not user.has_permission("write:vectors"):
             raise HttpError(403, "ERR_AUTH_VECTORS_WRITE")
-        
+
         # Inject ownership
         doc.metadata["owner_id"] = user.user_id
         doc.tenant_id = user.tenant_id
         doc.realm = user.realm
-        
+
         return self.collection.insert(doc)
-    
+
     def delete_document(self, doc_id, user: User):
         # ROLE CHECK: owner or admin or manage:vectors
         doc = self.get_by_doc_id(doc_id)
-        if doc.metadata.get("owner_id") != user.user_id and not user.has_permission("delete:vectors"):
+        if doc.metadata.get("owner_id") != user.user_id and not user.has_permission(
+            "delete:vectors"
+        ):
             raise HttpError(403, "ERR_AUTH_VECTORS_DELETE")
-        
+
         return self.collection.delete(f'doc_id == "{doc_id}"')
 ```
 
@@ -650,13 +673,13 @@ Every RBAC decision is logged:
 
 ```python
 class AuditEvent(Enum):
-    AUTH_DENIED_ROLE = "auth.denied.role"          # Wrong role
-    AUTH_DENIED_REALM = "auth.denied.realm"        # Cross-realm attempt
-    AUTH_DENIED_TENANT = "auth.denied.tenant"      # Cross-tenant attempt
+    AUTH_DENIED_ROLE = "auth.denied.role"  # Wrong role
+    AUTH_DENIED_REALM = "auth.denied.realm"  # Cross-realm attempt
+    AUTH_DENIED_TENANT = "auth.denied.tenant"  # Cross-tenant attempt
     AUTH_DENIED_PERMISSION = "auth.denied.permission"  # Missing permission
     AUTH_DENIED_RESOURCE = "auth.denied.resource"  # SpiceDB denied
-    AUTH_GRANTED = "auth.granted"                  # Successful access
-    ADMIN_OVERRIDE = "auth.admin_override"         # Admin bypass used
+    AUTH_GRANTED = "auth.granted"  # Successful access
+    ADMIN_OVERRIDE = "auth.admin_override"  # Admin bypass used
 ```
 
 ### 10.2 Immutable Audit Log
@@ -664,18 +687,18 @@ class AuditEvent(Enum):
 ```python
 # apps/core/models.py
 class AuditLog(TenantModel):
-    actor = models.CharField(max_length=128)        # user_id
-    action = models.CharField(max_length=64)        # e.g. "source.create"
-    resource_type = models.CharField(max_length=64) # e.g. "source"
+    actor = models.CharField(max_length=128)  # user_id
+    action = models.CharField(max_length=64)  # e.g. "source.create"
+    resource_type = models.CharField(max_length=64)  # e.g. "source"
     resource_id = models.CharField(max_length=128)  # e.g. "src-123"
-    outcome = models.CharField(max_length=32)       # "allowed" | "denied"
-    details = models.JSONField(default=dict)        # query, roles, permissions
+    outcome = models.CharField(max_length=32)  # "allowed" | "denied"
+    details = models.JSONField(default=dict)  # query, roles, permissions
     ip_address = models.GenericIPAddressField()
     user_agent = models.TextField()
     realm = models.CharField(max_length=64, db_index=True)
     tenant_id = models.CharField(max_length=64, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
-    
+
     class Meta:
         # Append-only, no updates, no deletes
         managed = True

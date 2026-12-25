@@ -328,19 +328,27 @@ def tool_ontology_actions_execute(
     object_id: str,
     params: dict = None,  # type: ignore[reportArgumentType]
     tenant_id=None,
+    actor: str = "",
 ):
     """Execute an action type on an object instance.
 
     Validates parameters against the action schema, checks pre-condition
     rules, applies changes, runs side effects, and records execution for
     undo support.
+
+    ``actor`` is force-bound to the caller's subject by the MCP gateway
+    (``apps.mcp.gateway.invoke_tool``) — the source states the actor; a call
+    that reaches this tool with an empty actor fails loudly
+    (``ActorRequiredError``, VOY-ARCH-LAW-00) instead of receipting an
+    invented identity.
     """
     from apps.ontology.action_executor import ActionExecutor
+    from apps.ontology.action_handlers import ActorRequiredError
 
     tid = _tenant(tenant_id)
     try:
         executor = ActionExecutor()
-        result = executor.execute(tid, action_type_id, object_id, params or {})
+        result = executor.execute(tid, action_type_id, object_id, params or {}, actor=actor)
         return {
             "success": result.success,
             "action_id": result.action_id,
@@ -349,6 +357,10 @@ def tool_ontology_actions_execute(
             "side_effects_executed": result.side_effects_executed,
             "errors": result.errors,
         }
+    except ActorRequiredError:
+        # A programming error (unnamed actor) is never absorbed as a tool
+        # error payload — it fails loudly (VOY-ARCH-LAW-00).
+        raise
     except Exception as exc:
         logger.exception("Failed to execute action %s on %s", action_type_id, object_id)
         return {"error": str(exc)}

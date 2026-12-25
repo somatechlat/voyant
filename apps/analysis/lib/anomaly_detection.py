@@ -11,13 +11,9 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-# Try importing sklearn, handle case if missing (though required for ML)
-try:
-    from sklearn.ensemble import IsolationForest
-
-    SKLEARN_AVAILABLE = True
-except ImportError:
-    SKLEARN_AVAILABLE = False
+# scikit-learn is REQUIRED (requirements.txt) — imported unconditionally so a
+# broken install fails at import/boot, never degrades (VOY-ARCH-LAW-00 §7).
+from sklearn.ensemble import IsolationForest
 
 from apps.core.lib.errors import AnalysisError
 from apps.core.lib.plugin_registry import (
@@ -53,9 +49,6 @@ class AnomalyDetector(AnalyzerPlugin):
             - stats: Summary statistics
             - visualization: Plotly-ready JSON
         """
-        if not SKLEARN_AVAILABLE:
-            raise AnalysisError("VYNT-ML-001", "scikit-learn is required for anomaly detection")
-
         # 1. Data Prep
         df = self._to_dataframe(data)
         if df.empty:
@@ -79,7 +72,7 @@ class AnomalyDetector(AnalyzerPlugin):
         # 2. Model Training
         # Contamination: 'auto' or float (0.0 to 0.5)
         contamination = context.get("contamination", "auto")
-        model = IsolationForest(contamination=contamination, random_state=42, n_jobs=-1)  # type: ignore[reportPossiblyUnbound]
+        model = IsolationForest(contamination=contamination, random_state=42, n_jobs=-1)
 
         model.fit(X)
 

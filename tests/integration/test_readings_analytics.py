@@ -262,6 +262,7 @@ def _register_sensor(external_id: str):
     )
     return register_sensor(
         tenant_id=TENANT,
+        realm="realm-test",
         external_id=external_id,
         name=f"Sensor {external_id} (test)",
         sensor_type="soil_moisture",

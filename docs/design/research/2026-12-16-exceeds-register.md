@@ -32,7 +32,7 @@ Format: capability | the vendor best we measured | why Voyant is better | eviden
 | Receipts + forward-only undo | Palantir Action Log stores PKs only; revert is toast-only and dies after any later edit; Databricks audit has no before/after; CDP vendors receipt nothing | before/after + policy trace + lineage + undo handle per receipt; undo = INVERSE RECEIPT, never silent revert; conflict blocks undo | AC-15-003/006 · `15-receipts-ledger.md` | CR2 · CR3 · CR7 ("zero of 10 studied surfaces show a receipt ledger") |
 | Fail-closed default | both Palantir & Databricks degrade per RBAC | policy-store outage → DENY (deny-overrides AEGIS), nothing optimistic-rendered, `unavailable` never fabricated | AC-09-002 · N-02 | CR3 · CR5 |
 | Honest status semantics | vendors render optimistic defaults | `unavailable` / `STALE` / `unknown ≠ 0` / `desconocido` — stale never green, unknown never 0 | N-02 invariant | CR3 · CR5 |
-| One codebase console+desktop+mobile | every vendor is web-SaaS only | Vue 3 + TS + Tauri 2, one codebase | `11-STACK-STANDARD.md` | benchmark §2.2 |
+| Web console (code truth) | every vendor is web-SaaS only | TS + Lit 3 + Vite web console (`dashboard/`) | `11-STACK-STANDARD.md` | benchmark §2.2 |
 | LLM-agnostic | Adobe/Salesforce copilots locked to their models | zero model brands; "LLM (configurable, System Settings)" | VOY-UIUX-D-02 | CR7 |
 | Sovereignty + statutory DSR clocks | nobody (CDPs delegate to OneTrust-class tools; Databricks/Palantir partial) | EC residency + cell-level sovereignty + LOPDP/GDPR clocks in the same screens, erasure human-only + per-destination receipts | AC-30-007/008 · 09-04 | benchmark §2.2 row · CR7 |
 

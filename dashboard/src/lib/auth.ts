@@ -196,11 +196,23 @@ export function getJwtTenant(): string | null {
 }
 
 /**
- * The tenant the server resolves for this token: the `tenant_id` claim or the
- * deployment default `default` (`apps/core/security/auth.py` contract).
+ * Named refusal state for a missing tenant (VOY-ARCH-LAW-00 — honesty
+ * vocabulary, the `dataops-api.ts` `unavailable` constant pattern): a missing
+ * tenant is NEVER invented as `default` (or any other value) — it resolves to
+ * this refusal token and the server refuses unbound requests with a named
+ * reason (`X-Tenant-ID` seam, ARCH §7.2).
+ */
+export const TENANT_UNAVAILABLE = 'unavailable';
+
+/**
+ * The tenant the server resolves for this token: the `tenant_id` claim, or
+ * the named refusal `TENANT_UNAVAILABLE` when the claim is absent (never a
+ * fabricated `default` — VOY-ARCH-LAW-00). Surfaces honestly in the binding
+ * chip / denial state; a session with no tenant claim never binds a tenant
+ * (requests go without `X-Tenant-ID` and the server refuses, named reason).
  */
 export function resolveTokenTenant(): string {
-    return getJwtTenant() ?? 'default';
+    return getJwtTenant() ?? TENANT_UNAVAILABLE;
 }
 
 export function getBoundTenant(): string | null {
@@ -229,6 +241,11 @@ export function getBindingStatus(): BindingStatus {
     if (!isAuthenticated()) return 'anonymous';
     const bound = getBoundTenant();
     if (!bound) return 'bound';
+    // Fail-closed (VOY-ARCH-LAW-00): a token without a `tenant_id` claim
+    // resolves to the named refusal `TENANT_UNAVAILABLE`, so a stored binding
+    // can never be "verified" against an absent claim — it renders `mismatch`
+    // (the server adjudicates and refuses, named reason) rather than a green
+    // agreement nothing backs.
     return bound === resolveTokenTenant() ? 'bound' : 'mismatch';
 }
 
@@ -320,8 +337,11 @@ function applyTheme(): void {
 applyTheme();
 
 // Seed the bound tenant from the session when the store first loads, so the
-// X-Tenant-ID header is bound without any shell chrome present.
+// X-Tenant-ID header is bound without any shell chrome present. Only a
+// GENUINE tenant is ever bound (VOY-ARCH-LAW-00): a session with no tenant
+// claim stays unbound (requests carry no X-Tenant-ID and the server refuses
+// with a named reason) — never a fabricated `default` binding.
 if (isAuthenticated() && !getBoundTenant()) {
     const principal = getPrincipal();
-    setBoundTenant(principal?.tenant_id || resolveTokenTenant());
+    setBoundTenant(principal?.tenant_id || getJwtTenant());
 }

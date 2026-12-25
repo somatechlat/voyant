@@ -57,6 +57,7 @@ from apps.scraper.scheduler import (
     request_enable,
 )
 from apps.scraper.scheduler.service import SCHEDULE_RESOURCE_TYPE, apply_enable
+from tests.auth_support import TokenSession, jwks_patched
 
 # ---------------------------------------------------------------------------
 # Test-database isolation for this module (module import is collection time —
@@ -76,6 +77,26 @@ pytestmark = pytest.mark.django_db
 
 TENANT = "tenant-sched-runner"
 CRON = "0 6 * * *"
+
+#: Real RS256 identity (VOY-ARCH-LAW-00): the bare X-Tenant-ID header-trust
+#: convention is gone — the request authenticates with a genuinely signed,
+#: genuinely validated token whose tenant claim matches its header.
+_TOKENS = TokenSession()
+
+
+@pytest.fixture(autouse=True)
+def _real_identity_boundary():
+    """The IdP key-document stand-in is active for every test here; minted
+    principals are unbound at teardown (tests/auth_support.py)."""
+    with jwks_patched():
+        yield
+        _TOKENS.unbind()
+
+
+def _identity(tenant: str) -> dict[str, str]:
+    return _TOKENS.headers(tenant=tenant, uid=f"u-{tenant}", bind_context=False)
+
+
 #: The clock everything is measured against (controlled — never the wall clock).
 CREATED_AT = datetime(2026, 12, 16, 5, 0, tzinfo=UTC)
 SLOT = datetime(2026, 12, 16, 6, 0, tzinfo=UTC)
@@ -181,7 +202,7 @@ def test_api_create_forces_disabled_and_requests_enable_item(job, client):
             {"task_id": str(job.job_id), "cron_expr": CRON, "timezone": "UTC", "enabled": True}
         ),
         content_type="application/json",
-        headers={"X-Tenant-ID": TENANT},
+        headers=_identity(TENANT),
     )
     assert resp.status_code == 201, resp.content
     body = resp.json()

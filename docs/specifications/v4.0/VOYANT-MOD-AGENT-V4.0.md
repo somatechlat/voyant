@@ -868,16 +868,16 @@ response = httpx.post(
         "Content-Type": "application/json",
     },
     json={
-        "model": self._settings.llm_model,          # e.g. "openai/gpt-oss-120b"
+        "model": self._settings.llm_model,  # e.g. "openai/gpt-oss-120b"
         "messages": [
             {"role": "system", "content": INTENT_SYSTEM_PROMPT},
             {"role": "user", "content": user_message},
         ],
         "temperature": self._settings.llm_temperature,  # 0.1 (deterministic)
-        "max_tokens": self._settings.llm_max_tokens,     # 4096
-        "response_format": {"type": "json_object"},       # Forces valid JSON
+        "max_tokens": self._settings.llm_max_tokens,  # 4096
+        "response_format": {"type": "json_object"},  # Forces valid JSON
     },
-    timeout=self._settings.llm_timeout_seconds,           # 30 seconds
+    timeout=self._settings.llm_timeout_seconds,  # 30 seconds
 )
 ```
 
@@ -911,12 +911,12 @@ The validator converts the LLM's JSON response into an `IntentPlan` dataclass:
 ```python
 @dataclass
 class IntentPlan:
-    intent_type: IntentType    # Must be a valid enum value
-    confidence: float          # 0.0-1.0
+    intent_type: IntentType  # Must be a valid enum value
+    confidence: float  # 0.0-1.0
     steps: list[dict[str, Any]]  # Each step: {"tool": "...", "params": {...}}
-    assumptions: list[str]     # List of assumptions made
-    cached: bool = False       # Whether this came from cache
-    raw_llm_response: str = "" # Full LLM response for debugging
+    assumptions: list[str]  # List of assumptions made
+    cached: bool = False  # Whether this came from cache
+    raw_llm_response: str = ""  # Full LLM response for debugging
 ```
 
 **Validation checks:**
@@ -946,18 +946,18 @@ handler = _TOOL_HANDLERS.get(tool)
 
 # Tier 2: Prefix match (O(n) where n = 12 prefixes)
 prefix_handlers = {
-    "voyant.ontology.":   _handle_ontology,      # 14 sub-tools
-    "voyant.discovery.":  _handle_discovery,       # 4 sub-tools
-    "voyant.quotas.":     _handle_quotas,          # 4 sub-tools
-    "voyant.kpi_templates.": _handle_kpi_templates, # 4 sub-tools
-    "voyant.presets.":    _handle_presets,          # 2 sub-tools
-    "voyant.vector.":     _handle_vector,           # 2 sub-tools
-    "voyant.sources.":    _handle_sources,          # 3 sub-tools
-    "voyant.jobs.":       _handle_jobs,             # 2 sub-tools
-    "voyant.artifacts.":  _handle_artifacts,        # 1 sub-tool
-    "voyant.tables.":     _handle_tables,           # 2 sub-tools
-    "voyant.governance.": _handle_governance,        # 1 sub-tool
-    "scrape.":            _handle_scrape,            # 7 sub-tools
+    "voyant.ontology.": _handle_ontology,  # 14 sub-tools
+    "voyant.discovery.": _handle_discovery,  # 4 sub-tools
+    "voyant.quotas.": _handle_quotas,  # 4 sub-tools
+    "voyant.kpi_templates.": _handle_kpi_templates,  # 4 sub-tools
+    "voyant.presets.": _handle_presets,  # 2 sub-tools
+    "voyant.vector.": _handle_vector,  # 2 sub-tools
+    "voyant.sources.": _handle_sources,  # 3 sub-tools
+    "voyant.jobs.": _handle_jobs,  # 2 sub-tools
+    "voyant.artifacts.": _handle_artifacts,  # 1 sub-tool
+    "voyant.tables.": _handle_tables,  # 2 sub-tools
+    "voyant.governance.": _handle_governance,  # 1 sub-tool
+    "scrape.": _handle_scrape,  # 7 sub-tools
 }
 ```
 
@@ -1128,6 +1128,7 @@ def main() -> None:
     host = settings.mcp_host
     port = settings.mcp_port
     from daphne.server import Server
+
     Server(
         application="voyant_project.asgi:application",
         endpoints=build_endpoint_description_strings(host=host, port=port),
@@ -2017,12 +2018,19 @@ ws://voyant.example.com/ws?token=JWT_TOKEN
 ```python
 # Publisher (in service code)
 import redis
+
 r = redis.Redis()
-r.publish(f"jobs:{tenant_id}", json.dumps({
-    "event": "job.completed",
-    "data": {"job_id": str(job.job_id), "status": "completed"},
-    "timestamp": datetime.utcnow().isoformat(),
-}))
+r.publish(
+    f"jobs:{tenant_id}",
+    json.dumps(
+        {
+            "event": "job.completed",
+            "data": {"job_id": str(job.job_id), "status": "completed"},
+            "timestamp": datetime.utcnow().isoformat(),
+        }
+    ),
+)
+
 
 # Subscriber (Django Channels consumer)
 class JobConsumer(AsyncWebsocketConsumer):
@@ -2081,31 +2089,33 @@ class AgentDefinition(TenantModel, UUIDModel):
 
 ```python
 # Via API
-agent = client.agents.create({
-    "name": "Sales Analyst",
-    "description": "Analyzes sales data and generates reports",
-    "system_prompt": """You are a sales data analyst for Acme Corp. 
+agent = client.agents.create(
+    {
+        "name": "Sales Analyst",
+        "description": "Analyzes sales data and generates reports",
+        "system_prompt": """You are a sales data analyst for Acme Corp. 
     You have access to the sales database and can run SQL queries, 
     perform anomaly detection, and generate KPI reports. 
     Always explain your reasoning before running queries.""",
-    "model_provider": "groq",
-    "model_name": "openai/gpt-oss-120b",
-    "temperature": 0.1,
-    "max_tokens": 4096,
-    "tools": [
-        "voyant.sql",
-        "voyant.search",
-        "voyant.analyze",
-        "voyant.kpi",
-        "voyant.status",
-        "voyant.artifact",
-    ],
-    "guardrails": {
-        "max_queries_per_session": 50,
-        "blocked_tables": ["users_pii"],
-        "max_sql_rows": 10000,
-    },
-})
+        "model_provider": "groq",
+        "model_name": "openai/gpt-oss-120b",
+        "temperature": 0.1,
+        "max_tokens": 4096,
+        "tools": [
+            "voyant.sql",
+            "voyant.search",
+            "voyant.analyze",
+            "voyant.kpi",
+            "voyant.status",
+            "voyant.artifact",
+        ],
+        "guardrails": {
+            "max_queries_per_session": 50,
+            "blocked_tables": ["users_pii"],
+            "max_sql_rows": 10000,
+        },
+    }
+)
 ```
 
 ### 9.3 Agent Evaluation
@@ -2119,9 +2129,9 @@ class AgentEvaluation(TenantModel, UUIDModel):
     agent = models.ForeignKey(AgentDefinition, ...)
     name = models.CharField(max_length=255)
     status = models.CharField(choices=["pending", "running", "completed"])
-    
+
     test_cases = models.JSONField()  # Input/expected pairs
-    results = models.JSONField()     # Actual outputs + scores
+    results = models.JSONField()  # Actual outputs + scores
     overall_score = models.FloatField()  # 0.0-1.0 aggregate
     judge_model = models.CharField(default="openai/gpt-oss-120b")
     run_count = models.PositiveIntegerField()
@@ -2191,27 +2201,25 @@ result = client.agents.evaluations.run(eval.id)
 client.agents.activate("agent-123")
 
 # 2. (Optional) Create a Capsule from the agent
-capsule = client.capsules.create({
-    "name": "Sales Analyst Capsule",
-    "soul": {
-        "system_prompt": agent.system_prompt,
-        "personality_traits": {},
-        "neuromodulator_baseline": {},
-    },
-    "body": {
-        "capsule_type": "voyant.intelligence_recipe",
-        "execution_graph": [
-            {"action": "voyant.sql", "params": {"sql": "{{query}}"}}
-        ],
-        "parameters": {
-            "query": {"type": "string", "required": true}
+capsule = client.capsules.create(
+    {
+        "name": "Sales Analyst Capsule",
+        "soul": {
+            "system_prompt": agent.system_prompt,
+            "personality_traits": {},
+            "neuromodulator_baseline": {},
         },
-        "rbac": {"required_permission": "execute:research"},
-        "capabilities_whitelist": agent.tools,
-        "resource_limits": {"max_execution_seconds": 300},
-        "output_formats": ["json", "markdown"],
-    },
-})
+        "body": {
+            "capsule_type": "voyant.intelligence_recipe",
+            "execution_graph": [{"action": "voyant.sql", "params": {"sql": "{{query}}"}}],
+            "parameters": {"query": {"type": "string", "required": true}},
+            "rbac": {"required_permission": "execute:research"},
+            "capabilities_whitelist": agent.tools,
+            "resource_limits": {"max_execution_seconds": 300},
+            "output_formats": ["json", "markdown"],
+        },
+    }
+)
 
 # 3. Certify and activate the capsule
 client.capsules.certify(capsule.id)

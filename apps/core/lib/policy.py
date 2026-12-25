@@ -121,6 +121,12 @@ def _require_context_for_policy(context: PolicyContext) -> None:
             "Missing X-Soma-Session-ID or X-User-ID in request context. "
             "Policy enforcement requires both headers."
         )
+    if not context.tenant_id:
+        raise SomaContextError(
+            "Missing tenant identity in request context (X-Tenant-ID). "
+            "Policy evaluation is tenant-scoped: an unscoped request is "
+            "refused, never evaluated under a shared default tenant."
+        )
 
 
 # ── Enforce Policy ─────────────────────────────────────────────────────────────
@@ -153,7 +159,7 @@ async def enforce_policy(
 
     payload = {
         "session_id": context.session_id,
-        "tenant": context.tenant_id or "default",
+        "tenant": context.tenant_id,
         "user": context.user_id,
         "prompt": prompt,
         "role": "agent",

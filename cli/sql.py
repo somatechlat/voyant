@@ -16,7 +16,9 @@ def sql():
 @sql.command("query")
 @click.argument("sql_text")
 @click.option("--limit", "-l", default=1000, help="Maximum number of rows to return")
-@click.option("--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format")
+@click.option(
+    "--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format"
+)
 def run_query(sql_text: str, limit: int, output: str):
     """Execute a SQL query. Only SELECT queries are allowed."""
     client = VoyantClient()
@@ -46,17 +48,23 @@ def run_query(sql_text: str, limit: int, output: str):
         click.echo(header)
         click.echo(separator)
         for row in rows:
-            line = "  ".join(str(row[i]).ljust(widths[i]) if i < len(row) else "" for i in range(len(columns)))
+            line = "  ".join(
+                str(row[i]).ljust(widths[i]) if i < len(row) else "" for i in range(len(columns))
+            )
             click.echo(line)
 
-        click.echo(f"\n{data.get('row_count', len(rows))} rows returned"
-                    + (" (truncated)" if data.get("truncated") else "")
-                    + f" [{data.get('execution_time_ms', '?')}ms]")
+        click.echo(
+            f"\n{data.get('row_count', len(rows))} rows returned"
+            + (" (truncated)" if data.get("truncated") else "")
+            + f" [{data.get('execution_time_ms', '?')}ms]"
+        )
 
 
 @sql.command("tables")
 @click.option("--schema", "-s", help="Filter by schema name")
-@click.option("--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format")
+@click.option(
+    "--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format"
+)
 def list_tables(schema: str | None, output: str):
     """List available tables."""
     client = VoyantClient()
@@ -71,7 +79,9 @@ def list_tables(schema: str | None, output: str):
 @sql.command("columns")
 @click.argument("table_name")
 @click.option("--schema", "-s", help="Schema name")
-@click.option("--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format")
+@click.option(
+    "--output", "-o", type=click.Choice(["table", "json"]), default="table", help="Output format"
+)
 def get_columns(table_name: str, schema: str | None, output: str):
     """Get columns for a specific table."""
     client = VoyantClient()

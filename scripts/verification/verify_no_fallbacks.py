@@ -62,19 +62,22 @@ TENANT_FALLBACK_PY = re.compile(
     # getattr fallback ONLY when the default is a non-empty string: an empty
     # default feeding a refusal is the fail-closed shape (tenant_binding.py).
     r"""|getattr\([^,]+,\s*["']tenant_id["']\s*,\s*["'][^"']+["']"""
+    # direct assignment/annotation of a "default" tenant/realm value
+    # (e.g. `context.tenant_id = "default"` — a hidden fallback the `or` form
+    # cannot see; found by P0-A's review at apps/graphql/views.py:83).
+    # The optional type annotation covers typed signature defaults
+    # (`realm: str = "default"` — found at P0-D's review, capsule_registry).
+    # The annotation class excludes commas: `def f(tenant_id: str,
+    # tier: str = "default")` must NOT cross parameters — a named
+    # rate-limit tier is not a tenant/realm identity.
+    r"""|\b\w*(?:tenant|realm)\w*\s*(?::[^=,\n]+)?=\s*["']default["']"""
 )
-TENANT_FALLBACK_TS = re.compile(
-    r"""\?\?\s*["']default["']|\|\|\s*["']default["']|default_tenant"""
-)
+TENANT_FALLBACK_TS = re.compile(r"""\?\?\s*["']default["']|\|\|\s*["']default["']|default_tenant""")
 SYSTEM_ACTOR = re.compile(r"""or\s+["']system["']|\?\?\s*["']system["']""")
 DEAD_DEFENSIVENESS = re.compile(r"except\s+ImportError\s*:")
-DEV_BYPASS = re.compile(
-    r"continue_on_error|CONTINUE_ON_ERROR|skip_on_error|SKIP_ON_ERROR"
-)
+DEV_BYPASS = re.compile(r"continue_on_error|CONTINUE_ON_ERROR|skip_on_error|SKIP_ON_ERROR")
 SWALLOW_BODY = {"pass", "continue"}
-TS_CATCH_EMPTY = re.compile(
-    r"catch\s*(?:\([^)]*\))?\s*\{\s*\}", re.MULTILINE
-)
+TS_CATCH_EMPTY = re.compile(r"catch\s*(?:\([^)]*\))?\s*\{\s*\}", re.MULTILINE)
 
 
 def _docstring_spans(tree: ast.AST) -> list[tuple[int, int]]:
@@ -129,9 +132,7 @@ def scan_python(path: Path) -> list[dict]:
         rel = str(path.relative_to(ROOT))
 
         def hit(pattern: str, detail: str) -> None:
-            findings.append(
-                {"pattern": pattern, "file": rel, "line": i, "detail": detail}
-            )
+            findings.append({"pattern": pattern, "file": rel, "line": i, "detail": detail})
 
         if TENANT_FALLBACK_PY.search(code):
             hit("tenant-fallback", code.strip())
@@ -168,9 +169,7 @@ def scan_ts(path: Path) -> list[dict]:
         code = raw.split("//", 1)[0]
 
         def hit(pattern: str, detail: str) -> None:
-            findings.append(
-                {"pattern": pattern, "file": rel, "line": i, "detail": detail}
-            )
+            findings.append({"pattern": pattern, "file": rel, "line": i, "detail": detail})
 
         if TENANT_FALLBACK_TS.search(code):
             hit("tenant-fallback", code.strip())
@@ -236,11 +235,7 @@ def main() -> int:
                 continue
             findings.extend(scan_ts(path))
 
-    violations = [
-        f
-        for f in findings
-        if (f["pattern"], f["file"], f["line"]) not in allow
-    ]
+    violations = [f for f in findings if (f["pattern"], f["file"], f["line"]) not in allow]
     allowed = len(findings) - len(violations)
 
     print("verify_no_fallbacks — VOY-ARCH-LAW-00 (PLAN-GOV-09)")

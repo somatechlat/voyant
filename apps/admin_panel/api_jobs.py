@@ -19,7 +19,7 @@ from apps.admin_panel.schemas import (
     SourceCreateRequest,
     SourceListItem,
 )
-from apps.core.middleware import get_tenant_id
+from apps.core.security.tenant_binding import require_request_tenant
 
 logger = logging.getLogger("apps.admin_panel.api")
 
@@ -225,10 +225,16 @@ def list_sources(request, tenant_id: str | None = None):
 
 @admin_router.post("/sources", response=SourceListItem)
 def create_source(request, payload: SourceCreateRequest):
-    """Create a new data source (admin override — no tenant check)."""
+    """Create a new data source (admin override — tenant required, not checked
+    against the caller's grants).
+
+    The write is tenant-scoped: the tenant comes from the verified binding
+    (JWT ↔ X-Tenant-ID) and an unscoped request is refused 400 with a named
+    reason — never stamped onto a shared default tenant.
+    """
     from apps.discovery.models import Source
 
-    tenant_id = get_tenant_id(request) or "default"
+    tenant_id = require_request_tenant(request)
     source = Source.objects.create(
         tenant_id=tenant_id,
         name=payload.name,

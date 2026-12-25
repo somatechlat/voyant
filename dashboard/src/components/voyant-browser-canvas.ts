@@ -269,7 +269,7 @@ export class VoyantBrowserCanvas extends LitElement {
         }
     }
 
-    scroll(direction: 'up' | 'down' = 'down') {
+    scrollPage(direction: 'up' | 'down' = 'down') {
         this._send({ action: 'scroll', direction, amount: 500 });
     }
 
@@ -296,8 +296,8 @@ export class VoyantBrowserCanvas extends LitElement {
                 <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--vy-surface-card-hover);border-bottom:1px solid var(--vy-border)">
                     <div style="display:flex;gap:4px">
                         <button class="nav-btn" @click=${this.goBack} title="Back" style="width:28px;height:28px;border-radius:6px;border:1px solid var(--vy-border);background:var(--vy-surface-input);cursor:pointer;font-size:12px">←</button>
-                        <button class="nav-btn" @click=${() => this.scroll('up')} title="Scroll up" style="width:28px;height:28px;border-radius:6px;border:1px solid var(--vy-border);background:var(--vy-surface-input);cursor:pointer;font-size:12px">↑</button>
-                        <button class="nav-btn" @click=${() => this.scroll('down')} title="Scroll down" style="width:28px;height:28px;border-radius:6px;border:1px solid var(--vy-border);background:var(--vy-surface-input);cursor:pointer;font-size:12px">↓</button>
+                        <button class="nav-btn" @click=${() => this.scrollPage('up')} title="Scroll up" style="width:28px;height:28px;border-radius:6px;border:1px solid var(--vy-border);background:var(--vy-surface-input);cursor:pointer;font-size:12px">↑</button>
+                        <button class="nav-btn" @click=${() => this.scrollPage('down')} title="Scroll down" style="width:28px;height:28px;border-radius:6px;border:1px solid var(--vy-border);background:var(--vy-surface-input);cursor:pointer;font-size:12px">↓</button>
                     </div>
                     <div style="flex:1;display:flex;align-items:center;gap:8px;padding:4px 12px;border-radius:8px;border:1px solid var(--vy-border);background:var(--vy-surface-input)">
                         <span style="color:var(--vy-text-muted);font-size:12px">🔒</span>
