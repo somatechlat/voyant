@@ -125,6 +125,8 @@ class Settings(ServiceIntegrationsMixin, OperationsSettingsMixin, BaseSettings):
         # LLM API keys
         "groq_api_key",
         "openai_api_key",
+        # Kestra basic-auth password (adopted execution engine, PKG-Kestra-adapter)
+        "kestra_password",
     }
 
     # --------------------------------------------------------------------------

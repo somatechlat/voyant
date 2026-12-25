@@ -110,6 +110,8 @@ KEYCLOAK_ADMIN_PASSWORD="$(rand_b64_urlsafe)"
 SPICEDB_GRPC_PRESHARED_KEY="$(rand_b64_urlsafe)"
 DATAHUB_SECRET="$(rand_b64_urlsafe)"
 MQTT_PASSWORD="$(rand_b64_urlsafe)"
+# Kestra basic-auth password: >=8 chars with uppercase, lowercase and a digit.
+KESTRA_PASSWORD="Kestra-$(rand_hex)-9A"
 
 # Vault root token (matches VAULT_DEV_ROOT_TOKEN_ID in docker-compose.yml)
 # Dev-mode only — production uses auto-unseal + AppRole/Kubernetes auth.
@@ -129,6 +131,7 @@ write_secret "spicedb_grpc_preshared_key" "$SPICEDB_GRPC_PRESHARED_KEY"
 write_secret "datahub_secret" "$DATAHUB_SECRET"
 write_secret "vault_token" "$VAULT_TOKEN"
 write_secret "mqtt_password" "$MQTT_PASSWORD"
+write_secret "kestra_password" "$KESTRA_PASSWORD"
 
 # Device bearer tokens for the MQTT -> HTTP ingest bridge ({external_id: token}).
 # Starts empty (fail closed); provision device tokens here before sensors publish.

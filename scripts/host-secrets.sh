@@ -40,6 +40,11 @@ export MINIO_SECRET_KEY_FILE="$SECRETS_DIR/minio_secret_key"
 export KEYCLOAK_CLIENT_SECRET_FILE="$SECRETS_DIR/keycloak_client_secret"
 export VOYANT_SPICEDB_GRPC_PRESHARED_KEY_FILE="$SECRETS_DIR/spicedb_grpc_preshared_key"
 export VOYANT_SECRETS_VAULT_TOKEN_FILE="$SECRETS_DIR/vault_token"
+# Adopted execution engine (PKG-Kestra-adapter). Kestra is published on
+# 127.0.0.1:45410 only; the password comes from the same docker secret.
+export KESTRA_URL="${KESTRA_URL:-http://127.0.0.1:45410}"
+export KESTRA_USER="${KESTRA_USER:-kestra@voyant.local}"
+export KESTRA_PASSWORD_FILE="$SECRETS_DIR/kestra_password"
 
 for var in $(compgen -v | grep '_FILE$'); do
   f="${!var}"

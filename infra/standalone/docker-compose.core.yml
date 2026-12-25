@@ -78,6 +78,12 @@ services:
       KEYCLOAK_URL: ${KEYCLOAK_URL}
       KEYCLOAK_REALM: ${KEYCLOAK_REALM}
       KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID}
+      # Adopted execution engine (PKG-Kestra-adapter). The API is the ONLY caller
+      # of Kestra; the engine is not on a public port and agents hold no Kestra
+      # credentials. An unreachable engine fails the job loudly (no fallback).
+      KESTRA_URL: "http://voyant_kestra:8080"
+      KESTRA_USER: "kestra@voyant.local"
+      KESTRA_PASSWORD_FILE: /run/secrets/kestra_password
       TEMPORAL_HOST: ${TEMPORAL_HOST}
       TEMPORAL_TASK_QUEUE: ${TEMPORAL_TASK_QUEUE}
       VOYANT_ENABLE_QUALITY: ${VOYANT_ENABLE_QUALITY}
@@ -92,6 +98,7 @@ services:
       - keycloak_client_secret
       - vault_token
       - spicedb_grpc_preshared_key
+      - kestra_password
       - internal_ca
       - app_kafka_client_cert
       - app_kafka_client_key

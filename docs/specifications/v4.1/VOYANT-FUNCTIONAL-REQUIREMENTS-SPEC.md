@@ -84,7 +84,7 @@ Every count below is reproducible by `python3 scripts/verification/verify_doc_co
 
 | Asset | Count | Evidence |
 |---|---|---|
-| Django apps | 29 (`apps.*` in INSTALLED_APPS; 32 packages under `apps/`) | `voyant_project/settings.py`; `apps/` directory listing |
+| Django apps | 29 (`apps.*` in INSTALLED_APPS; 33 packages under `apps/`) | `voyant_project/settings.py`; `apps/` directory listing |
 | REST route declarations (Django Ninja) | 510 | `@*router.<verb>(` grep across `apps/` (`verify_doc_counts.py`) |
 | MCP tools | 80 | `apps/mcp/tools_*.py` (`@mcp_app.tool`) |
 | Ontology models | 14 model classes (ObjectType, ObjectTypeGroup, Property, Object, LinkType, Link, Interface, StructType, SharedProperty, ValueType, ActionType, Function, PIIDetection, QualityScore) plus 2 `TextChoices` enums | `apps/ontology/models.py` |
@@ -92,7 +92,7 @@ Every count below is reproducible by `python3 scripts/verification/verify_doc_co
 | Temporal activities | 63 | `@activity.defn` in `apps/` (all 63 registered in default worker mode) |
 | Dashboard views (Lit) | 26 (`view-*.ts`, each one `@customElement`) | `dashboard/src/views/` |
 | SDKs | 3 (`sdk/python`, `sdk/typescript`, `sdk/go`) | `sdk/` |
-| Test functions (`def test_`, incl. async) | 4,348 in `tests/` + `apps/`; collected by pytest (`testpaths = ["tests"]`, live count: CI) | `verify_doc_counts.py`; `python3 -m pytest --collect-only -q` |
+| Test functions (`def test_`, incl. async) | 4,369 in `tests/` + `apps/`; collected by pytest (`testpaths = ["tests"]`, live count: CI) | `verify_doc_counts.py`; `python3 -m pytest --collect-only -q` |
 | Helm charts | 2 (`infra/standalone/helm/voyant-udb`, `udb-api`) | `infra/standalone/helm/` |
 | Deployment stacks | Docker Compose (integrated + standalone), k8s manifests, Tiltfile | `infra/` |
 

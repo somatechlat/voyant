@@ -63,6 +63,38 @@ class ServiceIntegrationsMixin:
         alias="VOYANT_SEARXNG_URL",
         description="Internal URL for the SearXNG sovereign search engine.",
     )
+    kestra_url: str = Field(
+        default="",
+        alias="KESTRA_URL",
+        description=(
+            "Internal base URL of the adopted Kestra execution engine "
+            "(e.g. http://voyant_kestra:8080). Internal callers only; agents "
+            "never hold Kestra credentials."
+        ),
+    )
+    kestra_user: str = Field(
+        default="",
+        alias="KESTRA_USER",
+        description="Kestra basic-auth username (must be an email address).",
+    )
+    kestra_password: str = Field(
+        default="",
+        alias="KESTRA_PASSWORD",
+        description="Kestra basic-auth password. SECRET (Vault in deployed mode).",
+    )
+    kestra_tenant: str = Field(
+        default="main",
+        alias="KESTRA_TENANT",
+        description=("Kestra tenant path segment. Open-source Kestra runs one tenant: 'main'."),
+    )
+    kestra_callback_url: str = Field(
+        default="http://voyant-api:8000",
+        alias="KESTRA_CALLBACK_URL",
+        description=(
+            "Base URL that Kestra task flows use to call back into the Voyant API "
+            "(the stack alias for the API container)."
+        ),
+    )
     worker_metrics_port: int = Field(
         default=9090,
         alias="VOYANT_WORKER_METRICS_PORT",

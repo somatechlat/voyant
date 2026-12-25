@@ -64,6 +64,7 @@ seed_secret "keycloak_admin_password"
 seed_secret "spicedb_grpc_preshared_key"
 seed_secret "vault_token"
 seed_secret "datahub_secret"
+seed_secret "kestra_password"
 
 echo ""
 echo "=== Vault seeding complete ==="

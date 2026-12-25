@@ -171,7 +171,7 @@ Object-owner subsections (DM §2): §2.1 Receipts → **15** · §2.2 Approvals 
 | CL-004 | all 36 (14 home) | REJECT-SELF enforced ONLY by the PKG-G approval service |
 | CL-005 · 006 · 014 | all 36 | Honesty discipline: `spec-only · gap` labels · "works" definition · no shims/fakes/stubs |
 | CL-007 · 008 | all 36 | Dual-drive parity: REST + MCP tool + CLI verb, same artifact + receipt shape |
-| CL-009 · 010 · 011 | all 36 | Test laws: every AC → automated test (4,348-node harness) · Playwright gate sweeps · component states |
+| CL-009 · 010 · 011 | all 36 | Test laws: every AC → automated test (4,369-node harness) · Playwright gate sweeps · component states |
 | CL-012 · 013 · 024 | all 36 | Licenses recorded · competitor code never copied (VOY-EXC-LAW-01) · ADR for stack deviation |
 | CL-015 · 016 | all 36 | Fail-closed defaults, no silent degradation · migrations-first discipline |
 | CL-017 | all 36 (18 home) | Zero model-brand strings in product surfaces/docs (D-02) |

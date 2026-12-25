@@ -53,7 +53,7 @@ docs/architecture/modules/doc_<module>.md   module reference
 
 Verified against the repository 2026-12-16: `tests/` mirrors modules (`tests/approvals`,
 `tests/versioning`, `tests/lineage`, `tests/ontology`, `tests/governance`, `tests/evals`, …) and the
-harness count is pinned by `scripts/verification/verify_doc_counts.py` (4,348 test functions,
+harness count is pinned by `scripts/verification/verify_doc_counts.py` (4,369 test functions,
 re-measured green 2026-12-16 — the live count is whatever CI measures).
 
 - **API boundary:** a module exposes ONLY its `api.py` router(s) plus MCP tools registered in the
@@ -86,7 +86,7 @@ re-measured green 2026-12-16 — the live count is whatever CI measures).
 | RFP-CL-006 | "Works" shall mean exactly: route/tool registered + behavior implemented + automated test passing + doc claim measured by `scripts/verification/` — per the features-in-code registry milestones (`12-ENGINEERING-STACK.md` §3) | VOY-ENG-LAW-03 · §3 registry | A2 doc-truth + per-milestone AC sweep counts |
 | RFP-CL-007 | Every console action shall exist as REST + MCP tool + CLI verb (dual-drive parity at API level); the typed SDK shall be the only client path for the frontend | RFP-NF-009 · §1.1 CLI/SDK rows · PLAN-GOV | parity sweep: console action ↔ REST ↔ MCP ↔ CLI registry diff |
 | RFP-CL-008 | Both lanes shall produce the same artifact and the same receipt shape (dual-lane parity test) | PLAN §3 definitions · D-01 | dual-lane parity tests per screen (A3) |
-| RFP-CL-009 | Every AC-* shall exist as at least one automated test in the harness (4,348 functions measured 2026-12-25 via `verify_doc_counts.py`; live count = CI) | §1.3 · PLAN-VV-01 · `tests/<module>/` (verified layout) | AC↔test coverage sweep + `verify_doc_counts.py` |
+| RFP-CL-009 | Every AC-* shall exist as at least one automated test in the harness (4,369 functions measured 2026-12-25 via `verify_doc_counts.py`; live count = CI) | §1.3 · PLAN-VV-01 · `tests/<module>/` (verified layout) | AC↔test coverage sweep + `verify_doc_counts.py` |
 | RFP-CL-010 | Every HITL gate shall be exercised end-to-end by Playwright (`dashboard/e2e`, Lit 3 + Vite console) | §1.3 · PLAN-VV-02 | Playwright HITL sweep per milestone (RFP-AS) |
 | RFP-CL-011 | Every component state declared in a screen spec shall have frontend test coverage in the Playwright lane | §1.3 | frontend test counts in the audit record |
 | RFP-CL-012 | Every adopted engine shall ship with its license recorded and its boundary written down before adoption (ADOPT/ADAPT/BUILD recorded); plugin licenses shall be checked per repo | VOY-EXC-LAW-02 · kestra study §3/§5 matrix | A2: license/boundary record exists per adopted dependency |
@@ -150,4 +150,4 @@ not duplicated here**. Binding delivery references:
   it cites it as the binding rather than paraphrasing its text.
 - Changelog: 2026-12-16 · v1 · authored from `12-ENGINEERING-STACK.md` (bound as normative annex),
   the implementation plan, RULES.md and code verified in `apps/`, `tests/`, `apps/mcp/` and
-  `scripts/verification/` (harness count 4,348 re-measured green 2026-12-25).
+  `scripts/verification/` (harness count 4,369 re-measured green 2026-12-25).
