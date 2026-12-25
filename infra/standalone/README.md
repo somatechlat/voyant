@@ -53,7 +53,12 @@ This command:
 
 ## Memory Budget
 
-Total: ~10GB allocated across all services.
+Measured 2026-12-25 (local production-like profile): **21.06 GiB sum of
+`deploy.resources.limits.memory` across 30 limited services** (33 services incl.
+3 one-shot init jobs) · sum of CPU limits 16.00 (upper bounds) · reservations
+3.67 GiB · measured idle container usage ~8.5–9.5 GiB. Docker Desktop VM for
+this 64 GiB host: 24 GiB RAM / 12 CPUs / 2 GiB swap. Full table and rules:
+`docs/operations/2026-12-25-LOCAL-CLUSTER-RESOURCE-PLAN.md`.
 
 ## Persistent Volumes (Production)
 

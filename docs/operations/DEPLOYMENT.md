@@ -270,14 +270,26 @@ OpenTelemetry instrumentation helper (`apps/core/lib/skywalking.py`) configures 
 
 ### 7.2 Vertical
 
-Resource limits defined in docker-compose `deploy.resources.limits`:
+Resource limits defined in docker-compose `deploy.resources.limits`.
+Measured 2026-12-25: sum of memory limits **21.06 GiB** over 30 limited
+services, CPU limits sum 16.00 (upper bounds), reservations 3.67 GiB; local
+host VM target 24 GiB RAM / 12 CPUs / 2 GiB swap. Full budget, measured usage
+and rules: `docs/operations/2026-12-25-LOCAL-CLUSTER-RESOURCE-PLAN.md`.
 
-| Service | CPU | Memory |
-|---------|-----|--------|
-| voyant_api | 1.0 | 768M |
-| voyant_worker | 1.0 | 512M |
-| voyant_flink_* | 0.5 | 512M |
-| voyant_kestra | 2.0 | 2G |
+Key services (full table in the resource plan):
+
+| Service | CPU limit | Memory limit |
+|---------|-----------|--------------|
+| voyant_api | 1.0 | 1G |
+| voyant_worker | 1.0 | 768M |
+| voyant_flink_* | 0.5 | 768M |
+| voyant_kestra | 2.0 | 2560M |
+| voyant_trino | 1.0 | 2G |
+| voyant_datahub_gms | — | 1536M |
+| voyant_datahub_frontend | — | 1536M |
+| voyant_postgres | 0.5 | 1G |
+| voyant_minio | 0.5 | 512M |
+| voyant_temporal | 0.5 | 512M |
 
 ---
 
