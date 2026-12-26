@@ -133,23 +133,23 @@ _bootstrap_databases() {
   log "Step 4/8: Database initialization"
 
   # Create voyant database if it doesn't exist (idempotent)
-  docker exec voyant_postgres psql -U postgres -tc \
+  docker exec voyant_postgres psql -U voyant -tc \
     "SELECT 1 FROM pg_database WHERE datname = 'voyant'" | grep -q 1 || \
-    docker exec voyant_postgres psql -U postgres -c "CREATE DATABASE voyant;" 2>/dev/null || true
+    docker exec voyant_postgres psql -U voyant -c "CREATE DATABASE voyant;" 2>/dev/null || true
 
   # Create the Kestra metadata database if it doesn't exist (idempotent)
-  docker exec voyant_postgres psql -U postgres -tc \
+  docker exec voyant_postgres psql -U voyant -tc \
     "SELECT 1 FROM pg_database WHERE datname = 'kestra'" | grep -q 1 || \
-    docker exec voyant_postgres psql -U postgres -c \
+    docker exec voyant_postgres psql -U voyant -c \
     "CREATE DATABASE kestra OWNER voyant;" 2>/dev/null || true
 
   # Create voyant user if it doesn't exist (idempotent)
   local pg_pass
   pg_pass=$(cat "$SECRETS_DIR/postgres_password" 2>/dev/null || echo "")
   if [[ -n "$pg_pass" ]]; then
-    docker exec voyant_postgres psql -U postgres -tc \
+    docker exec voyant_postgres psql -U voyant -tc \
       "SELECT 1 FROM pg_roles WHERE rolname = 'voyant'" | grep -q 1 || \
-      docker exec voyant_postgres psql -U postgres -c \
+      docker exec voyant_postgres psql -U voyant -c \
       "CREATE USER voyant WITH PASSWORD '$pg_pass'; GRANT ALL PRIVILEGES ON DATABASE voyant TO voyant;" 2>/dev/null || true
   fi
 
@@ -253,7 +253,7 @@ _bootstrap_verify() {
 
   # Redis
   ((total++))
-  if docker exec voyant_redis redis-cli -a "$(cat "$SECRETS_DIR/redis_password")" ping 2>/dev/null | grep -q PONG; then
+  if docker exec voyant_redis redis-cli --tls --cacert /run/secrets/internal_ca -a "$(cat "$SECRETS_DIR/redis_password")" ping 2>/dev/null | grep -q PONG; then
     ((checks++)); log "  Redis: OK"
   else
     warn "  Redis: FAILED"
