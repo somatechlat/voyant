@@ -35,8 +35,8 @@ Do not treat the dormant Hub as the live integration.
 | Data | voyant_postgres | postgres:16-alpine | 45432:5432 |
 | Cache | voyant_redis | redis:7-alpine | 45379:6379 |
 | Messaging | voyant_kafka | apache/kafka:3.7.0 | 45092:9092 |
-| Object Storage | voyant_minio | minio/minio | 45900:9000, 45901:9001 |
-| Object Storage | voyant_minio_init | minio/mc (init job) | internal |
+| Object Storage | voyant_minio | pgsty/silo (MinIO-compatible fork; official MinIO images removed Sept 2026) | 45900:9000, 45901:9001 |
+| Object Storage | voyant_minio_init | pgsty/mc (init job) | internal |
 | Search | voyant_searxng | searxng/searxng | 45088:8080 |
 | Workflow | voyant_temporal | temporalio/auto-setup:1.24.2 | 45233:7233 |
 | Workflow UI | voyant_temporal_ui | temporalio/ui | 45089:8080 |

@@ -62,6 +62,27 @@ _bootstrap_secrets() {
     die "Missing required secrets: ${missing[*]}"
   fi
   log "  All ${#required[@]} secrets present"
+
+  # Integration provider credentials required by Vault fail-closed boot
+  # (Settings.SECRET_KEYS). Local placeholder values when absent; a real
+  # provider call fails loudly until a real key is written.
+  local integration_keys=(
+    motherduck_token unstructured_api_key oauth_google_client_secret
+    oauth_github_client_secret oauth_microsoft_client_secret
+    oauth_okta_client_secret oauth_generic_client_secret
+    groq_api_key openai_api_key
+  )
+  local generated=0
+  for s in "${integration_keys[@]}"; do
+    if [[ ! -s "$SECRETS_DIR/$s" ]]; then
+      printf '%s' "unconfigured-local-$(openssl rand -hex 24)" > "$SECRETS_DIR/$s"
+      chmod 600 "$SECRETS_DIR/$s"
+      ((generated++)) || true
+    fi
+  done
+  if (( generated > 0 )); then
+    log "  Generated $generated local integration placeholder secret(s)"
+  fi
 }
 
 _bootstrap_docker() {
@@ -162,6 +183,10 @@ _bootstrap_vault() {
   local secrets=(
     secret_key minio_access_key minio_secret_key keycloak_client_secret
     spicedb_grpc_preshared_key kestra_password
+    motherduck_token unstructured_api_key oauth_google_client_secret
+    oauth_github_client_secret oauth_microsoft_client_secret
+    oauth_okta_client_secret oauth_generic_client_secret
+    groq_api_key openai_api_key
   )
   local seeded=0
   for s in "${secrets[@]}"; do

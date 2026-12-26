@@ -12,6 +12,8 @@ Modules:
   Kestra flow YAML that is ``disabled: true`` at flow and trigger level.
 * :mod:`apps.kestra_adapter.sync` — create/update flows in Kestra. Sync never
   enables a trigger; only a human-approved enable grant flips it.
+* :mod:`apps.kestra_adapter.enable` — the grant-gated trigger flip (compiles
+  the enabled flow variant, flips the trigger, reads state back, receipts).
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ from .client import (
     KestraError,
     KestraUnavailable,
 )
+from .enable import TriggerEnableError, enable_trigger_from_grant, trigger_enabled
 from .flows import (
     FlowCompileError,
     flow_yaml,
@@ -36,6 +39,9 @@ from .sync import sync_scrape_schedule
 __all__ = [
     "OSS_TENANT",
     "FlowCompileError",
+    "TriggerEnableError",
+    "enable_trigger_from_grant",
+    "trigger_enabled",
     "KestraAPIError",
     "KestraClient",
     "KestraConfigError",

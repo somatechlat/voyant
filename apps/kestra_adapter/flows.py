@@ -66,13 +66,20 @@ def scrape_flow_id(schedule: Any) -> str:
     return f"scrape-schedule-{raw}"
 
 
-def scrape_schedule_flow(schedule: Any, *, callback_base_url: str) -> dict[str, Any]:
+def scrape_schedule_flow(
+    schedule: Any, *, callback_base_url: str, enabled: bool = False
+) -> dict[str, Any]:
     """Compile ``schedule`` to a Kestra flow definition (a plain dict).
+
+    ``enabled`` defaults to ``False``: every flow is compiled disabled at
+    flow and trigger level. Callers pass ``enabled=True`` ONLY from the
+    human-approved trigger-enable path (``apps.kestra_adapter.enable``).
 
     Fails closed with :class:`FlowCompileError` when the schedule cannot be
     fired honestly: no tenant, no task job, no URLs, invalid cron/timezone,
     unknown callback URL.
     """
+    disabled = not enabled
     tenant_id = getattr(schedule, "tenant_id", "")
     if not isinstance(tenant_id, str) or not tenant_id.strip():
         raise FlowCompileError(f"schedule {schedule.id} has no tenant_id")
@@ -110,7 +117,7 @@ def scrape_schedule_flow(schedule: Any, *, callback_base_url: str) -> dict[str, 
             f"Voyant scrape schedule {schedule.id} -> job {task.job_id} "
             "(created disabled; enable requires a human approval grant)"
         ),
-        "disabled": True,
+        "disabled": disabled,
         "labels": {
             "voyant-resource": "ScrapeSchedule",
             "voyant-resource-id": str(schedule.id),
@@ -137,7 +144,7 @@ def scrape_schedule_flow(schedule: Any, *, callback_base_url: str) -> dict[str, 
                 "type": "io.kestra.plugin.core.trigger.Schedule",
                 "cron": schedule.cron_expr,
                 "timezone": schedule.timezone,
-                "disabled": True,
+                "disabled": disabled,
             }
         ],
     }

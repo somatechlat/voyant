@@ -315,3 +315,11 @@ class KestraClient:
             context="list executions",
             page_size=size,
         )
+
+    def get_execution(self, execution_id: str) -> dict[str, Any]:
+        """One execution with its full ``taskRunList`` (attempts, outputs)."""
+        response = self._request(
+            "GET",
+            f"{self._tenant_path()}/executions/{execution_id}",
+        )
+        return self._json(response, context="get execution")

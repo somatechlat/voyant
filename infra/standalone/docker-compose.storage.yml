@@ -205,7 +205,10 @@ services:
 
   voyant_minio:
     <<: *common
-    image: minio/minio:RELEASE.2025-07-23T15-54-02Z@sha256:d249d1fb6966de4d8ad26c04754b545205ff15a62e4fd19ebd0f26fa5baacbc0
+    # MinIO removed its free images from Docker Hub and Quay in Sept 2026 and
+    # archived the community repo. pgsty/silo is the maintained community fork
+    # of MinIO: same S3 API, same on-disk format, pinned release tag + digest.
+    image: pgsty/silo:RELEASE.2026-12-16T00-00-00Z@sha256:e4c99e238f95c277084ff4ea3d1767cda5cd53739d1405d86f5bb6cfa5022d8f
     container_name: voyant_minio
     entrypoint: ["/bin/sh", "-c"]
     # S3 API and console are served over TLS from the certs dir (MinIO
@@ -216,7 +219,7 @@ services:
       - |
         export MINIO_ROOT_USER=$$(cat /run/secrets/minio_root_user)
         export MINIO_ROOT_PASSWORD=$$(cat /run/secrets/minio_root_password)
-        exec minio server /data --console-address ":9001" --certs-dir /run/secrets/minio_certs
+        exec silo server /data --console-address ":9001" --certs-dir /run/secrets/minio_certs
     secrets:
       - minio_root_user
       - minio_root_password
@@ -247,7 +250,7 @@ services:
 
 
   voyant_minio_init:
-    image: minio/mc:RELEASE.2025-07-21T05-28-08Z@sha256:fb8f773eac8ef9d6da0486d5dec2f42f219358bcb8de579d1623d518c9ebd4cc
+    image: pgsty/mc:RELEASE.2026-12-16T00-00-00Z@sha256:6dbd022bd3c11bad8242646240b8fcd28f6facc1121b3616f6d0a49771f05080
     container_name: voyant_minio_init
     depends_on:
       voyant_minio:

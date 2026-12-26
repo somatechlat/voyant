@@ -12,13 +12,13 @@ from typing import Any
 
 from temporalio import workflow
 
-from apps.core.lib.retry_config import EXTERNAL_SERVICE_RETRY
-
 # This context manager is necessary to allow importing non-workflow/activity
 # modules within the workflow definition. It passes control to the Python
 # import system directly, bypassing Temporal's default import handling.
+# ``apps.core.lib`` imports the settings/config modules (http.client), which
+# the Temporal sandbox restricts; the import must sit inside the block.
 with workflow.unsafe.imports_passed_through():
-    pass
+    from apps.core.lib.retry_config import EXTERNAL_SERVICE_RETRY
 
 
 @workflow.defn

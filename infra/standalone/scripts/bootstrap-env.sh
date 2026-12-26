@@ -132,6 +132,19 @@ write_secret "datahub_secret" "$DATAHUB_SECRET"
 write_secret "vault_token" "$VAULT_TOKEN"
 write_secret "mqtt_password" "$MQTT_PASSWORD"
 write_secret "kestra_password" "$KESTRA_PASSWORD"
+# Integration provider credentials (VOYANT SECRET_KEYS, fail-closed in Vault).
+# Local placeholder values: these external integrations are OFF locally; a real
+# provider call fails loudly until the operator writes a real key here and
+# re-seeds Vault. Never a claim of a working credential.
+write_secret "motherduck_token" "unconfigured-local-$(rand_hex)"
+write_secret "unstructured_api_key" "unconfigured-local-$(rand_hex)"
+write_secret "oauth_google_client_secret" "unconfigured-local-$(rand_hex)"
+write_secret "oauth_github_client_secret" "unconfigured-local-$(rand_hex)"
+write_secret "oauth_microsoft_client_secret" "unconfigured-local-$(rand_hex)"
+write_secret "oauth_okta_client_secret" "unconfigured-local-$(rand_hex)"
+write_secret "oauth_generic_client_secret" "unconfigured-local-$(rand_hex)"
+write_secret "groq_api_key" "unconfigured-local-$(rand_hex)"
+write_secret "openai_api_key" "unconfigured-local-$(rand_hex)"
 
 # Device bearer tokens for the MQTT -> HTTP ingest bridge ({external_id: token}).
 # Starts empty (fail closed); provision device tokens here before sensors publish.
