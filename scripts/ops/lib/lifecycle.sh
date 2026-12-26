@@ -5,9 +5,15 @@
 # shellcheck shell=bash
 
 cmd_up() {
-  log "Starting cluster..."
-  compose up -d
-  log "Cluster started. Run './voyant.sh status' to verify."
+  log "Starting cluster (first run may pull/build images — can take several minutes)..."
+  if ! compose up -d; then
+    die "compose up failed — fix the error above, then retry"
+  fi
+  log "Waiting for all services to become ready (timeout ${VOYANT_UP_TIMEOUT:-600}s)..."
+  if ! wait_stack_ready "${VOYANT_UP_TIMEOUT:-600}"; then
+    die "Cluster did not become ready — see details above"
+  fi
+  log "Cluster up and ready. Run './voyant.sh status' to view."
 }
 
 cmd_down() {

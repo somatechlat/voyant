@@ -1,35 +1,33 @@
 #!/usr/bin/env bash
 # =============================================================================
-# VOYANT Ops — Bootstrap (zero to running, idempotent)
+# VOYANT Ops — Bootstrap (zero to running, idempotent, timing-aware)
 # =============================================================================
 # shellcheck shell=bash
+#
+# Timing and restart contract:
+#   * `compose up -d` is run WITHOUT a timeout: on a fresh machine it pulls or
+#     builds images and can take many minutes. Errors are shown, never hidden.
+#   * every health wait uses a generous timeout that covers the compose
+#     healthcheck start_period (30-90s) plus first-boot JVM warm-up.
+#   * failed health waits print the service logs and STOP the bootstrap with a
+#     non-zero exit code (no silent "complete").
+#   * streaming jobs have no healthcheck: they must stay running without a
+#     restart for 15s (`wait_running_stable`) or the bootstrap fails.
+#   * re-running bootstrap on a running stack skips running services, reseeds
+#     Vault idempotently and applies only pending migrations.
 
 cmd_bootstrap() {
   log "=== VOYANT BOOTSTRAP ==="
   log "This is fully idempotent — safe to re-run at any time."
 
-  # Step 1: Generate secrets (skip if already exist)
   _bootstrap_secrets
-
-  # Step 2: Verify Docker daemon
   _bootstrap_docker
-
-  # Step 3: Start infrastructure services
   _bootstrap_infra
-
-  # Step 4: Initialize databases
   _bootstrap_databases
-
-  # Step 5: Seed Vault
   _bootstrap_vault
-
-  # Step 6: Start application services
   _bootstrap_app
-
-  # Step 7: Run Django migrations
   _bootstrap_migrate
-
-  # Step 8: Health verification
+  _bootstrap_remaining
   _bootstrap_verify
 
   log "=== BOOTSTRAP COMPLETE ==="
@@ -41,7 +39,7 @@ cmd_bootstrap() {
 }
 
 _bootstrap_secrets() {
-  log "Step 1/8: Secrets"
+  log "Step 1/9: Secrets"
   if [[ -d "$SECRETS_DIR" ]] && [[ -f "$SECRETS_DIR/secret_key" ]] && [[ -s "$SECRETS_DIR/secret_key" ]]; then
     log "  Secrets already exist — skipping generation"
   else
@@ -77,7 +75,7 @@ _bootstrap_secrets() {
     if [[ ! -s "$SECRETS_DIR/$s" ]]; then
       printf '%s' "unconfigured-local-$(openssl rand -hex 24)" > "$SECRETS_DIR/$s"
       chmod 600 "$SECRETS_DIR/$s"
-      ((generated++)) || true
+      generated=$((generated + 1))
     fi
   done
   if (( generated > 0 )); then
@@ -86,7 +84,7 @@ _bootstrap_secrets() {
 }
 
 _bootstrap_docker() {
-  log "Step 2/8: Docker"
+  log "Step 2/9: Docker"
   docker info >/dev/null 2>&1 || die "Docker daemon is not running"
   log "  Docker daemon OK"
 
@@ -99,94 +97,122 @@ _bootstrap_docker() {
 }
 
 _bootstrap_infra() {
-  log "Step 3/8: Infrastructure services"
+  log "Step 3/9: Infrastructure services (first run may pull/build images — can take several minutes)"
 
-  # Start infrastructure first (postgres, redis, kafka, vault, temporal, etc.)
   local infra_services=(
     voyant_postgres voyant_redis voyant_kafka voyant_vault
     voyant_temporal voyant_minio voyant_etcd voyant_milvus
     voyant_trino voyant_keycloak voyant_elasticsearch voyant_kestra
   )
 
+  local svc state
   for svc in "${infra_services[@]}"; do
-    local running
-    running=$(docker inspect --format '{{.State.Running}}' "$svc" 2>/dev/null || echo "false")
-    if [[ "$running" == "true" ]]; then
+    state=$(docker inspect --format '{{.State.Status}}' "$svc" 2>/dev/null || echo "missing")
+    if [[ "$state" == "running" ]]; then
       log "  $svc: already running"
-    else
-      log "  $svc: starting..."
-      compose up -d "$svc" 2>/dev/null || true
+      continue
+    fi
+    log "  $svc: starting (pull/build may take minutes)..."
+    if ! compose up -d "$svc"; then
+      die "  $svc: compose up failed — fix the error above, then re-run bootstrap"
     fi
   done
 
-  # Wait for critical infrastructure
-  log "  Waiting for Postgres..."
-  wait_healthy voyant_postgres 60 || die "Postgres failed to start"
-  log "  Waiting for Redis..."
-  wait_healthy voyant_redis 30 || die "Redis failed to start"
-  log "  Waiting for MinIO..."
-  wait_healthy voyant_minio 30 || die "MinIO failed to start"
+  # Health timeouts: compose healthcheck start_period (30-90s) + JVM warm-up.
+  log "  Waiting for infrastructure health (generous timeouts for first boot)..."
+  local timed=(
+    "voyant_postgres 240" "voyant_redis 180" "voyant_minio 240"
+    "voyant_kafka 300" "voyant_vault 180" "voyant_temporal 240"
+    "voyant_etcd 120" "voyant_milvus 240" "voyant_trino 240"
+    "voyant_keycloak 240" "voyant_elasticsearch 360" "voyant_kestra 420"
+  )
+  local pair name timeout
+  for pair in "${timed[@]}"; do
+    name="${pair% *}"
+    timeout="${pair##* }"
+    log "  Waiting for $name (timeout ${timeout}s)..."
+    wait_healthy "$name" "$timeout" || die "$name failed to become healthy"
+  done
   log "  Infrastructure ready"
 }
 
 _bootstrap_databases() {
-  log "Step 4/8: Database initialization"
+  log "Step 4/9: Database initialization"
 
-  # Create voyant database if it doesn't exist (idempotent)
-  docker exec voyant_postgres psql -U voyant -tc \
-    "SELECT 1 FROM pg_database WHERE datname = 'voyant'" | grep -q 1 || \
-    docker exec voyant_postgres psql -U voyant -c "CREATE DATABASE voyant;" 2>/dev/null || true
-
-  # Create the Kestra metadata database if it doesn't exist (idempotent)
-  docker exec voyant_postgres psql -U voyant -tc \
-    "SELECT 1 FROM pg_database WHERE datname = 'kestra'" | grep -q 1 || \
-    docker exec voyant_postgres psql -U voyant -c \
-    "CREATE DATABASE kestra OWNER voyant;" 2>/dev/null || true
-
-  # Create voyant user if it doesn't exist (idempotent)
-  local pg_pass
-  pg_pass=$(cat "$SECRETS_DIR/postgres_password" 2>/dev/null || echo "")
-  if [[ -n "$pg_pass" ]]; then
-    docker exec voyant_postgres psql -U voyant -tc \
-      "SELECT 1 FROM pg_roles WHERE rolname = 'voyant'" | grep -q 1 || \
-      docker exec voyant_postgres psql -U voyant -c \
-      "CREATE USER voyant WITH PASSWORD '$pg_pass'; GRANT ALL PRIVILEGES ON DATABASE voyant TO voyant;" 2>/dev/null || true
+  # The stack Postgres superuser is the compose POSTGRES_USER (here `voyant`);
+  # connect through the maintenance database `postgres` for catalog checks.
+  local pg="docker exec voyant_postgres psql -U voyant -d postgres -tAc"
+  if ! $pg "SELECT 1 FROM pg_database WHERE datname = 'voyant'" | grep -q 1; then
+    docker exec voyant_postgres psql -U voyant -d postgres -c "CREATE DATABASE voyant;" \
+      || die "Could not create database voyant"
+  fi
+  if ! $pg "SELECT 1 FROM pg_database WHERE datname = 'kestra'" | grep -q 1; then
+    docker exec voyant_postgres psql -U voyant -d postgres \
+      -c "CREATE DATABASE kestra OWNER voyant;" \
+      || die "Could not create database kestra"
+  fi
+  if ! $pg "SELECT 1 FROM pg_roles WHERE rolname = 'voyant'" | grep -q 1; then
+    local pg_pass
+    pg_pass=$(cat "$SECRETS_DIR/postgres_password")
+    docker exec voyant_postgres psql -U voyant -d postgres \
+      -c "CREATE USER voyant WITH PASSWORD '$pg_pass'; GRANT ALL PRIVILEGES ON DATABASE voyant TO voyant;" \
+      || die "Could not create role voyant"
   fi
 
-  # Initialize MinIO bucket (idempotent)
-  docker exec voyant_minio mc alias set local http://localhost:9000 \
-    "$(cat "$SECRETS_DIR/minio_root_user")" \
-    "$(cat "$SECRETS_DIR/minio_root_password")" 2>/dev/null || true
-  docker exec voyant_minio mc mb --ignore-existing local/voyant-artifacts 2>/dev/null || true
+  # Object-store buckets (S3 over TLS; mc trusts the CA via $HOME/.mc/certs/CAs).
+  if ! docker exec voyant_minio sh -c '
+      mkdir -p "$HOME/.mc/certs/CAs"
+      cp /run/secrets/internal_ca "$HOME/.mc/certs/CAs/ca.pem"
+      mc alias set local https://localhost:9000 \
+        "$(cat /run/secrets/minio_root_user)" \
+        "$(cat /run/secrets/minio_root_password)" >/dev/null || exit 1
+      for bucket in artifacts warehouse staging; do
+        mc mb --ignore-existing "local/$bucket" >/dev/null || exit 1
+      done
+    '; then
+    die "Object-store bucket initialization failed"
+  fi
 
   # Kafka topics the streaming jobs subscribe to (idempotent; single broker
-  # local profile -> replication factor 1). Without these the windowed job
-  # exits with UNKNOWN_TOPIC_OR_PART on a fresh stack.
+  # local profile -> replication factor 1). Retried until Kafka accepts them.
+  local topic attempt created
   for topic in voyant.sensor.readings voyant.sensor.cdc voyant.sensor.aggregates; do
-    docker exec voyant_kafka /opt/kafka/bin/kafka-topics.sh \
-      --bootstrap-server voyant-kafka:29092 \
-      --command-config /run/secrets/kafka_admin_client_properties \
-      --create --if-not-exists --topic "$topic" \
-      --partitions 3 --replication-factor 1 >/dev/null 2>&1 || true
+    created=0
+    for attempt in $(seq 1 12); do
+      if docker exec voyant_kafka /opt/kafka/bin/kafka-topics.sh \
+          --bootstrap-server voyant-kafka:29092 \
+          --command-config /run/secrets/kafka_admin_client_properties \
+          --create --if-not-exists --topic "$topic" \
+          --partitions 3 --replication-factor 1 >/dev/null 2>&1; then
+        created=1
+        break
+      fi
+      sleep 5
+    done
+    if (( created != 1 )); then
+      die "Kafka topic $topic could not be created after 12 attempts"
+    fi
   done
 
   log "  Databases initialized"
 }
 
 _bootstrap_vault() {
-  log "Step 5/8: Vault seeding"
+  log "Step 5/9: Vault seeding"
 
-  # Wait for Vault to be responsive
-  local deadline=$((SECONDS + 30))
+  local deadline=$((SECONDS + 120)) ready=0
   while (( SECONDS < deadline )); do
-    if curl -sf "$VAULT_ADDR/v1/sys/health" >/dev/null 2>&1; then break; fi
+    if curl -sf "$VAULT_ADDR/v1/sys/health" >/dev/null 2>&1; then ready=1; break; fi
     sleep 2
   done
+  if (( ready != 1 )); then
+    die "Vault is not reachable at $VAULT_ADDR"
+  fi
 
-  # Enable KV v2 (idempotent)
+  # Enable KV v2 (idempotent: 400 when the mount already exists).
   curl -sf -X POST "$VAULT_ADDR/v1/sys/mounts/secret" \
     -H "X-Vault-Token: $(cat "$VAULT_TOKEN_FILE")" \
-    -d '{"type":"kv","options":{"version":"2"}}' 2>/dev/null || true
+    -d '{"type":"kv","options":{"version":"2"}}' >/dev/null 2>&1 || true
 
   # Seed each secret from files
   local token
@@ -199,84 +225,159 @@ _bootstrap_vault() {
     oauth_okta_client_secret oauth_generic_client_secret
     groq_api_key openai_api_key
   )
-  local seeded=0
+  local seeded=0 s val
   for s in "${secrets[@]}"; do
     if [[ -s "$SECRETS_DIR/$s" ]]; then
-      local val
       val=$(cat "$SECRETS_DIR/$s")
-      curl -sf -X POST "$VAULT_ADDR/v1/secret/data/$s" \
-        -H "X-Vault-Token: $token" \
-        -d "{\"data\":{\"value\":\"$val\"}}" >/dev/null 2>&1 && ((seeded++)) || true
+      if curl -sf -X POST "$VAULT_ADDR/v1/secret/data/$s" \
+          -H "X-Vault-Token: $token" \
+          -d "{\"data\":{\"value\":\"$val\"}}" >/dev/null 2>&1; then
+        seeded=$((seeded + 1))
+      fi
     fi
   done
-  log "  Seeded $seeded secrets into Vault"
+  log "  Seeded $seeded of ${#secrets[@]} secrets into Vault"
+  if (( seeded != ${#secrets[@]} )); then
+    die "Vault seeding incomplete: $seeded of ${#secrets[@]} keys written"
+  fi
 }
 
 _bootstrap_app() {
-  log "Step 6/8: Application services"
-  compose up -d voyant_api voyant_worker 2>/dev/null
-
-  log "  Waiting for API..."
-  wait_healthy voyant_api 90 || die "API failed to start"
-  log "  Waiting for Worker..."
-  wait_healthy voyant_worker 60 || warn "Worker not healthy yet (may still be starting)"
+  log "Step 6/9: Application services"
+  if ! compose up -d voyant_api voyant_worker; then
+    die "API/worker start failed — fix the error above, then re-run bootstrap"
+  fi
+  log "  Waiting for API (timeout 300s)..."
+  wait_healthy voyant_api 300 || die "API failed to become healthy"
+  log "  Waiting for Worker (timeout 180s)..."
+  wait_healthy voyant_worker 180 || die "Worker failed to become healthy"
   log "  Application services started"
 }
 
 _bootstrap_migrate() {
-  log "Step 7/8: Django migrations"
-  docker exec voyant_api python manage.py migrate --noinput 2>/dev/null || warn "Migrations had warnings (non-fatal)"
+  log "Step 7/9: Django migrations"
+  if ! docker exec voyant_api python manage.py migrate --noinput; then
+    die "Migrations failed — fix the error above, then re-run bootstrap"
+  fi
   log "  Migrations complete"
 }
 
+_bootstrap_remaining() {
+  log "Step 8/9: Remaining services (auth · edge · datahub · streaming jobs)"
+  local remaining=(
+    voyant_spicedb voyant_dashboard voyant_searxng voyant_flaresolverr
+    voyant_browserless voyant_flink_jobmanager voyant_flink_taskmanager
+    voyant_mqtt voyant_mqtt_bridge voyant_datahub_gms voyant_datahub_frontend
+    voyant_cdc_capture voyant_windowed_aggregation
+  )
+  local svc state
+  for svc in "${remaining[@]}"; do
+    state=$(docker inspect --format '{{.State.Status}}' "$svc" 2>/dev/null || echo "missing")
+    if [[ "$state" == "running" ]]; then
+      log "  $svc: already running"
+      continue
+    fi
+    log "  $svc: starting (pull/build may take minutes)..."
+    if ! compose up -d "$svc"; then
+      die "  $svc: compose up failed — fix the error above, then re-run bootstrap"
+    fi
+  done
+
+  local timed=(
+    "voyant_spicedb 180" "voyant_dashboard 180" "voyant_searxng 240"
+    "voyant_flaresolverr 180" "voyant_browserless 240"
+    "voyant_flink_jobmanager 240" "voyant_flink_taskmanager 240"
+    "voyant_mqtt 180" "voyant_mqtt_bridge 240"
+    "voyant_datahub_gms 480" "voyant_datahub_frontend 360"
+  )
+  local pair name timeout
+  for pair in "${timed[@]}"; do
+    name="${pair% *}"
+    timeout="${pair##* }"
+    log "  Waiting for $name (timeout ${timeout}s)..."
+    wait_healthy "$name" "$timeout" || die "$name failed to become healthy"
+  done
+
+  # Streaming jobs have no healthcheck: they must stay up (no crash loop).
+  log "  Waiting for streaming jobs to stay running..."
+  wait_running_stable voyant_cdc_capture 90 15 || die "voyant_cdc_capture is crash-looping"
+  wait_running_stable voyant_windowed_aggregation 90 15 \
+    || die "voyant_windowed_aggregation is crash-looping"
+  log "  Remaining services ready"
+}
+
 _bootstrap_verify() {
-  log "Step 8/8: Health verification"
+  log "Step 9/9: Health verification"
 
   local checks=0
   local total=0
 
   # API health
-  ((total++))
-  if curl -sfk https://localhost:45000/health >/dev/null 2>&1 || curl -sf http://localhost:45000/healthz >/dev/null 2>&1; then
-    ((checks++)); log "  API: OK"
+  total=$((total + 1))
+  if curl -sf http://localhost:45000/healthz >/dev/null 2>&1 || curl -sfk https://localhost:45000/health >/dev/null 2>&1; then
+    checks=$((checks + 1)); log "  API: OK"
   else
     warn "  API: FAILED"
   fi
 
   # Postgres
-  ((total++))
+  total=$((total + 1))
   if docker exec voyant_postgres pg_isready -U voyant >/dev/null 2>&1; then
-    ((checks++)); log "  Postgres: OK"
+    checks=$((checks + 1)); log "  Postgres: OK"
   else
     warn "  Postgres: FAILED"
   fi
 
-  # Redis
-  ((total++))
+  # Redis (TLS-only server)
+  total=$((total + 1))
   if docker exec voyant_redis redis-cli --tls --cacert /run/secrets/internal_ca -a "$(cat "$SECRETS_DIR/redis_password")" ping 2>/dev/null | grep -q PONG; then
-    ((checks++)); log "  Redis: OK"
+    checks=$((checks + 1)); log "  Redis: OK"
   else
     warn "  Redis: FAILED"
   fi
 
   # Vault
-  ((total++))
+  total=$((total + 1))
   if curl -sf "$VAULT_ADDR/v1/sys/health" >/dev/null 2>&1; then
-    ((checks++)); log "  Vault: OK"
+    checks=$((checks + 1)); log "  Vault: OK"
   else
     warn "  Vault: FAILED"
   fi
 
   # Temporal
-  ((total++))
+  total=$((total + 1))
   if check_port localhost 45233 3; then
-    ((checks++)); log "  Temporal: OK"
+    checks=$((checks + 1)); log "  Temporal: OK"
   else
     warn "  Temporal: FAILED"
   fi
 
+  # Whole stack: every compose service ready (healthy, or one-shot exited 0).
+  total=$((total + 1))
+  if wait_stack_ready "${VOYANT_STACK_TIMEOUT:-300}"; then
+    checks=$((checks + 1)); log "  Stack readiness: OK (all compose services ready)"
+  else
+    warn "  Stack readiness: FAILED"
+  fi
+
+  # Restart policy: every running service must restart automatically.
+  local bad_policy=() svc state policy
+  while IFS= read -r svc; do
+    state=$(docker inspect --format '{{.State.Status}}' "$svc" 2>/dev/null || echo "missing")
+    policy=$(docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' "$svc" 2>/dev/null || echo "none")
+    if [[ "$state" == "running" && "$policy" != "always" && "$policy" != "unless-stopped" ]]; then
+      bad_policy+=("$svc")
+    fi
+  done < <(compose config --services | sort)
+  total=$((total + 1))
+  if (( ${#bad_policy[@]} == 0 )); then
+    checks=$((checks + 1)); log "  Restart policy: OK (all running services restart automatically)"
+  else
+    warn "  Restart policy: FAILED for ${bad_policy[*]}"
+  fi
+
   log "  Health: $checks/$total checks passed"
   if (( checks < total )); then
-    warn "Some services are unhealthy — run './voyant.sh doctor' for details"
+    die "Bootstrap health verification failed — see details above"
   fi
 }
