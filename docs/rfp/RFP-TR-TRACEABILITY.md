@@ -294,7 +294,7 @@ the string itself is contract text (AS-019 makes the scheduler label mechanicall
 
 | # | Gap class | Canonical marker / wording | Chapters | Closure path |
 |---|---|---|---|---|
-| 1 | Scheduler storage-only (O-23) | `spec-only · gap: scheduler not implemented (storage-only)` + clause `target: Kestra via PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable = approval item` | 02 · 05 · 06 · 06b · 06c · 06d · 19 · 27 · 29 · 32 (clause: 06 · 06b · 06c · 06d · 19 · 27 · 32) | PLAN-M5-02 runner fires stored cron |
+| 1 | Scheduler storage-only (O-23) | `spec-only · gap: scheduler not implemented (storage-only)` + clause `engine: Kestra v2.1.2 · flows created disabled: true · trigger-enable = approval item` | 02 · 05 · 06 · 06b · 06c · 06d · 19 · 27 · 29 · 32 (clause: 06 · 06b · 06c · 06d · 19 · 27 · 32) | PLAN-M5-02 runner fires stored cron |
 | 2 | T-05 self-approval guard | **REQUIRED** (never "enforced"); "enforced API-side" is not current fact | 14 (+ all gated queues) | Implementation item, blocks M1 (AS-022) |
 | 3 | Stealth unwired | Real stealth exists only in external fetch paths; STEALTH POSTURE card renders honest per-element status | 06 | Wires or stays labeled (PLAN-M4-01) |
 | 4 | CAPTCHA absent by design | `CAPTCHA solving NOT IMPLEMENTED` — "deliberately removed per v4.0" | 06 | **Permanent by design decision** |

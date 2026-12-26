@@ -270,12 +270,12 @@ Tenant rule: every route is tenant-scoped (`X-Tenant-ID` bound to JWT; mismatch 
 definitions (`templates/definitions_*.py`) are **never seeded** — the DB gallery is empty on a fresh
 install (design target = curated gallery + EC bundle); (b) `ScrapeWorkflow` executes only navigate
 URL(s) + selectors — click/scroll/pagination steps are stored but **not executed**; (c) `ScrapeSchedule`
-cron fields + `/v2/schedules` CRUD are `live` and the in-repo scheduler (`SchedulerRunner.tick`, W1)
+cron fields + `/v2/schedules` CRUD are `live` and the Kestra engine (Kestra v2.1.2, W2)
 fires them after a human enable decision (AC-19-015); unattended approval gates (J4) stay
-designed-forward until the Kestra adapter lands — **O-23 update (2026-12-17):** the canonical
+designed-forward (Kestra adapter shipped 2026-12-26) — **O-23 update (2026-12-17):** the canonical
 scheduler label (identical to `19`): `implemented · in-repo runner (SchedulerRunner.tick ·
 exactly-once via ScheduleFiring unique slot)` (FLIP; pre-fix record kept at `06 §1.1`) + standard
-clause `target: Kestra via PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable = approval item`;
+clause `engine: Kestra v2.1.2 · flows created disabled: true · trigger-enable = approval item`;
 (d) stealth is real **only** in Octopus
 ARM-2/3 (playwright-stealth · curl-cffi · camoufox) — `ProxyManager` + `BrowserFingerprint` are
 implemented but **unwired** in fetch paths, and **CAPTCHA solving does not exist** (deliberately

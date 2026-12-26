@@ -1,10 +1,11 @@
 """C1 evidence — the identity seam through REAL activity bookkeeping.
 
 Companion to ``test_scheduler_runner.py`` (Behavior 6 lives here so each file
-stays within the 650-line law): ``execute_scheduled_job`` and the full
-``SchedulerRunner.tick`` firing path are driven through the REAL
-``StorageActivities`` against REAL DB rows — no ``fake_dispatch``, no canned
-results. Every assertion reads bookkeeping written by the real activities.
+stays within the 650-line law): ``execute_scheduled_job`` is driven through
+the REAL ``StorageActivities`` against REAL DB rows — no ``fake_dispatch``,
+no canned results. Every assertion reads bookkeeping written by the real
+activities. The firing trigger itself is Kestra's callback route (covered in
+``test_scheduler_runner.py`` and ``test_kestra_callback_api_live.py``).
 
 The identity law under test (the C1 crack): the dispatch carries the
 ``ScrapeJob`` PK as ``job_id`` (the key every bookkeeping row writes against)
@@ -17,15 +18,11 @@ FK IntegrityError loops (unlimited Temporal retry → wedged workflow), silent
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from functools import partial
 
 import pytest
 from django.conf import settings as _django_settings
 from django.db import connections as _django_connections
 
-from apps.approvals.models import ApprovalRequest
-from apps.approvals.services import ApprovalService
-from apps.governance.models_receipts import Receipt
 from apps.scraper.models import (
     ScheduleFiring,
     ScrapeArtifact,
@@ -33,8 +30,7 @@ from apps.scraper.models import (
     ScrapeRun,
     ScrapeSchedule,
 )
-from apps.scraper.scheduler import SchedulerRunner, execute_scheduled_job, request_enable
-from apps.scraper.scheduler.service import apply_enable
+from apps.scraper.scheduler import execute_scheduled_job
 
 # ---------------------------------------------------------------------------
 # Test-database isolation for this module — same dedicated database as
@@ -90,21 +86,6 @@ def schedule(job):
     return schedule
 
 
-def _approve_enable(schedule, *, approver: str, requester: str = "agent:scheduler-bot"):
-    """The real enable flow through the ONE approvals queue: open the
-    human-only item → a human decides → the grant is applied."""
-    request = request_enable(TENANT, str(schedule.id), requester)
-    assert request.status == ApprovalRequest.Status.PENDING
-    grant = ApprovalService.approve(
-        tenant_id=TENANT,
-        request_id=str(request.id),
-        approver_id=approver,
-        actor_lane=Receipt.Lane.USER,
-    )
-    apply_enable(TENANT, str(schedule.id))
-    return grant
-
-
 def real_activity_dispatch(**kwargs):
     """The REAL activity bookkeeping — no fakes, no canned results.
 
@@ -148,12 +129,6 @@ def real_activity_dispatch(**kwargs):
     return {"run_id": kwargs["run_id"], "job_id": kwargs["job_id"]}
 
 
-#: The production executor seam with the REAL activities behind the dispatch
-#: (production's dispatch is the Temporal start; here the activities run
-#: in-process so the bookkeeping is observable without a workflow server).
-REAL_EXECUTOR = partial(execute_scheduled_job, dispatch=real_activity_dispatch)
-
-
 # ---------------------------------------------------------------------------
 # Identity + terminal-run bookkeeping
 # ---------------------------------------------------------------------------
@@ -164,8 +139,6 @@ def test_execute_scheduled_job_real_bookkeeping_identity_and_terminal_run(schedu
     (``real_activity_dispatch``): the artifact row lands on the ``ScrapeJob``
     FK (a run id there is an IntegrityError loop), the job row is updated, and
     the ``ScrapeRun`` reaches a terminal state."""
-    _approve_enable(schedule, approver="user:human-decider")
-    schedule.refresh_from_db()
     firing = ScheduleFiring(schedule=schedule, tenant_id=TENANT, due_at=SLOT)
     outcome = execute_scheduled_job(TENANT, schedule, firing, dispatch=real_activity_dispatch)
 
@@ -190,34 +163,6 @@ def test_execute_scheduled_job_real_bookkeeping_identity_and_terminal_run(schedu
     assert run.status == ScrapeRun.Status.SUCCEEDED
     assert run.completed_at is not None
     assert run.task_id == schedule.task_id
-
-
-def test_runner_tick_real_bookkeeping_exactly_once_slot(schedule):
-    """C1 + exactly-once slot — the whole firing path (tick → claim →
-    ``execute_scheduled_job`` → REAL activities → REAL bookkeeping) with no
-    injected dispatch fakes. A second tick at the same slot executes nothing:
-    one slot, one run, one artifact set, one receipt."""
-    _approve_enable(schedule, approver="user:human-decider")
-    schedule.refresh_from_db()
-    runner = SchedulerRunner(executor=REAL_EXECUTOR)
-
-    outcomes = runner.tick(now=AFTER)
-    assert [o.status for o in outcomes] == ["executed"]
-    (outcome,) = outcomes
-
-    firing = ScheduleFiring.objects.get(schedule=schedule, due_at=SLOT)
-    assert firing.status == ScheduleFiring.Status.EXECUTED
-    assert firing.run_id == outcome.run_id
-    run = ScrapeRun.objects.get(id=outcome.run_id)
-    assert run.status == ScrapeRun.Status.SUCCEEDED
-    assert ScrapeArtifact.objects.filter(job=schedule.task).count() == 1
-
-    # Exactly-once slot: nothing new executes at the same clock.
-    assert runner.tick(now=AFTER) == []
-    assert ScheduleFiring.objects.filter(schedule=schedule).count() == 1
-    assert ScrapeRun.objects.count() == 1
-    assert ScrapeArtifact.objects.filter(job=schedule.task).count() == 1
-    assert Receipt.objects.filter(tenant_id=TENANT, action="schedule.fired").count() == 1
 
 
 # ---------------------------------------------------------------------------

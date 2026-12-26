@@ -32,8 +32,8 @@ import {
 
 const SPEC_ONLY = 'spec-only · gap';
 const HUMAN_ONLY = 'solo humano';
-const FLIP_LINE = 'implementado · runner en repo (SchedulerRunner.tick · exactamente-una vez vía ScheduleFiring)';
-const FLIP_CLAUSE = 'target: Kestra via PKG-W1 adapter (not shipped)';
+const FLIP_LINE = 'implementado · motor Kestra (ScheduleFiring exactamente-una vez)';
+const FLIP_CLAUSE = 'engine: Kestra v2.1.2';
 const REJECT_SELF = 'REJECT-SELF: quien solicita nunca aprueba su propia solicitud (AC-AG-003)';
 
 /** D-02: zero model-brand strings anywhere in the workspace. */

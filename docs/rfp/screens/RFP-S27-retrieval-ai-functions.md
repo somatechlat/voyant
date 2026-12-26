@@ -28,7 +28,7 @@ exists in the repo") is dead: this chapter never repeats it.
 
 **Schedule honesty (O-23).** Screen 19 is the sole scheduler authority. Embedding-pipeline schedules
 render 19's canonical gap label `spec-only · gap: scheduler not implemented (storage-only)` + the
-standard clause `target: Kestra via PKG-W1 adapter (not shipped) · flows created disabled: true ·
+standard clause `engine: Kestra v2.1.2 · flows created disabled: true ·
 trigger-enable = approval item` (lead ruling 2026-12-16). This screen never renders an affordance
 implying a firing cron and never writes schedule state of its own.
 
@@ -86,7 +86,7 @@ RFP-04 honesty audit):
 | Marker (verbatim) | Where it renders | Truth basis |
 |---|---|---|
 | `spec-only · gap` (managed vector-index / RAG / AI-functions plane) | regions D/E/F/I — managed index service, RAG composition, catalog + invocation + usage receipts | annex §9: live `/search` is the semantic index, not a managed plane; register class **MISSING** |
-| `spec-only · gap: scheduler not implemented (storage-only)` + standard clause `target: Kestra via PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable = approval item` | region G schedule chip + schedule detail | O-23 (19 sole authority) · lead ruling 2026-12-16 |
+| `spec-only · gap: scheduler not implemented (storage-only)` + standard clause `engine: Kestra v2.1.2 · flows created disabled: true · trigger-enable = approval item` | region G schedule chip + schedule detail | O-23 (19 sole authority) · lead ruling 2026-12-16 |
 | `[inferred]` on function names/signatures (`ai_answer(query, max_tokens)`) | region F catalog rows + region I signature | annex §10 — placeholders pinned at implementation |
 | illustrative counts (`1,204 invocaciones`) — never presented as measured | region I usage receipts | annex §10 (`spec-only · gap` illustrative) |
 | `[unverified]` on `voyant.retrieval.*` tool spellings | agent tool-cards | annex §8 — pinned from `GET /mcp-gateway/tools/list` (80-tool verified catalog) |

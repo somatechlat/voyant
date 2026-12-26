@@ -8,9 +8,9 @@
 //     `spec-only · gap` (21 · O-31);
 //   · Schedules render live `GET /scraper/v2/schedules` CRUD + the firing
 //     ledger (`GET /schedules/{id}/firings`, newest slot first);
-//   · scheduler honesty FLIP renders VERBATIM: `implementado · runner en repo
-//     (SchedulerRunner.tick · exactamente-una vez vía ScheduleFiring)` +
-//     `target: Kestra via PKG-W1 adapter (not shipped)` + `flows created
+//   · scheduler honesty FLIP renders VERBATIM: `implementado · motor Kestra
+//     (ScheduleFiring exactamente-una vez)` + `engine: Kestra v2.1.2` + `flows created
+//     disabled: true · trigger-enable = approval item`;
 //     disabled: true · trigger-enable = approval item`;
 //   · `next run` = the REAL `next_fire_utc` or `—` — never fabricated (SR-08);
 //   · `enable_approval` renders its enum honestly (missing field ⇒
@@ -31,8 +31,8 @@ import {
 
 const SPEC_ONLY = 'spec-only · gap';
 const NOT_CONFIGURED = 'no configurado';
-const FLIP_LINE = 'implementado · runner en repo (SchedulerRunner.tick · exactamente-una vez vía ScheduleFiring)';
-const FLIP_CLAUSE = 'target: Kestra via PKG-W1 adapter (not shipped)';
+const FLIP_LINE = 'implementado · motor Kestra (ScheduleFiring exactamente-una vez)';
+const FLIP_CLAUSE = 'engine: Kestra v2.1.2';
 const FLIP_ENABLE_CLAUSE = 'flows created disabled: true · trigger-enable = approval item';
 
 test.describe('PLAN-M4-01 · 06e runs', () => {

@@ -256,7 +256,7 @@ One line: honest emptiness reports the truth; a fallback hides a failure.
   encryption/audit/ACL).
 - **Exactly-once firing:** the `ScheduleFiring` unique-slot law becomes the lock primitive inside
   the plugin — the contract survives as law code, not as a second engine.
-- **Until W2 ships** every surface keeps `target: Kestra via PKG-W1 adapter (not shipped)`; the
+- **Since W2 ships (2026-12-26) every surface carries `engine: Kestra v2.1.2`; the
   product never pretends.
 
 ### 7.5 Enforcement

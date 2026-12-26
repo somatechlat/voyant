@@ -97,7 +97,7 @@ the API-side guard is a **REQUIRED implementation item (T-05), never claimed "do
    /scraper/templates/{id}/run` (Temporal); the teaser's skill badges say `simulated` where true.
 7. **Scheduler gap (O-23 — canonical string, identical to 19's), wherever a bundle/schedule affordance appears:**
    `spec-only · gap: scheduler not implemented (storage-only)` + standard clause
-   `target: Kestra via PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable = approval item`.
+   `engine: Kestra v2.1.2 · flows created disabled: true · trigger-enable = approval item`.
 8. **`POST /scraper/v2/agent-skills` returns 401 (outbound-path defect)** — 06b §10 REQUIRED wiring
    fix at implementation (gap of 06b's §1.2 #52F-06B-06-5).
 9. **REJECT-SELF double enforcement is REQUIRED at implementation** (T-05) — never stated as done.

@@ -90,26 +90,27 @@ export const DATAOPS_ENDPOINTS = {
 export const GAP_MARKER = 'spec-only · gap';
 
 /**
- * Canonical scheduler label (O-23 one string, screen 19 owner; FLIP — lead
- * ruling 2026-12-17). W1's in-repo runner fires `ScrapeSchedule` for real;
- * pre-fix record (kept): `spec-only · gap: scheduler not implemented
- * (storage-only)` — pre-W1 law, superseded. Rendered verbatim on
- * ScrapeSchedule-backed schedule surfaces (02 summaries · 06 · 19).
+ * Canonical scheduler label (O-23 one string, screen 19 owner; Kestra flip
+ * 2026-12-26). Kestra v2.1.2 is the ONE trigger engine; a schedule flow calls
+ * the service-auth callback and the firing ledger claims each slot exactly
+ * once. Pre-fix records (kept): `spec-only · gap: scheduler not implemented
+ * (storage-only)` and the W1 in-repo runner wording — both superseded.
+ * Rendered verbatim on ScrapeSchedule-backed schedule surfaces (02 · 06 · 19).
  * `ScrapeSchedule` still has exactly one writer (screen 19) and nothing fires
  * without a human enable decision (AC-19-015).
  */
 export const SCHEDULER_GAP =
-    'implemented · in-repo runner (SchedulerRunner.tick · exactly-once via ScheduleFiring unique slot)';
+    'implemented · Kestra engine (ScheduleFiring exactly-once unique slot)';
 
 /**
  * Pipeline/embedding schedules (05 `Pipeline.schedule`, 27) are NOT wired to
- * the runner (`ScrapeSchedule`-only): they keep an honest gap — T-03, no
- * affordance may imply a cron fires.
+ * the execution engine (`ScrapeSchedule`-only): they keep an honest gap —
+ * T-03, no affordance may imply a cron fires.
  */
 export const PIPELINE_SCHEDULER_GAP =
-    'spec-only · gap: pipeline schedules not wired to the in-repo runner (ScrapeSchedule-only)';
+    'spec-only · gap: pipeline schedules not wired to the execution engine (ScrapeSchedule-only)';
 export const SCHEDULER_CLAUSE =
-    'target: Kestra via PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable = approval item';
+    'engine: Kestra v2.1.2 · flows created disabled: true · trigger-enable = approval item';
 /**
  * Fail-closed next-fire default: `—` until a human enable decision is applied
  * (AC-19-015). Granted schedules render the wire `next_fire_utc` — never a

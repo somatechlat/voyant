@@ -10,11 +10,10 @@
  *
  * Honesty vocabulary is PERMANENT and rendered verbatim (RFP-00 law 7):
  *   `spec-only · gap` · `no configurado` · fail-closed reasons ·
- *   the scheduler FLIP line `implementado · runner en repo (SchedulerRunner.tick ·
- *   exactamente-una vez vía ScheduleFiring)` + its clause
- *   `target: Kestra via PKG-W1 adapter (not shipped)` (PLAN-M4-01 lead ruling —
- *   this replaces the old `spec-only · gap: scheduler not implemented
- *   (storage-only)` line, which must NOT be softened or re-worded).
+ *   the scheduler FLIP line `implementado · motor Kestra (ScheduleFiring
+ *   exactamente-una vez)` + its clause `engine: Kestra v2.1.2` (Kestra flip
+ *   2026-12-26 — replaces the earlier W1 in-repo runner line, which must NOT
+ *   be softened or re-worded).
  *
  * Untranslated on purpose (technical identifiers): the `Cron` token, `URL`,
  * `JSON`/`CSV`, cron examples (`0 3 * * *`), provenance lane ids
@@ -77,8 +76,8 @@ export const viewScraperText: Record<string, string> = {
     'scraper.hub.agent.autonomous': 'spec-only · [unverified]',
 
     // ── Scheduler honesty (FLIP — PLAN-M4-01) ──────────────────────────────
-    'scraper.scheduler.implemented': 'implementado · runner en repo (SchedulerRunner.tick · exactamente-una vez vía ScheduleFiring)',
-    'scraper.scheduler.kestraClause': 'target: Kestra via PKG-W1 adapter (not shipped)',
+    'scraper.scheduler.implemented': 'implementado · motor Kestra (ScheduleFiring exactamente-una vez)',
+    'scraper.scheduler.kestraClause': 'engine: Kestra v2.1.2',
     'scraper.scheduler.disabledOnCreate': 'flows created disabled: true · trigger-enable = approval item',
     'scraper.scheduler.nextRun': 'Próxima ejecución',
     'scraper.scheduler.noNextRun': '—',

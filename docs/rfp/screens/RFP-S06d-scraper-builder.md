@@ -87,7 +87,7 @@ the API-side guard is a **REQUIRED implementation item (T-05), never claimed "do
 
 1. **Scheduler gap (O-23 — canonical string, identical to 19's, on every schedule affordance):**
    `spec-only · gap: scheduler not implemented (storage-only)` + standard clause
-   `target: Kestra via PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable = approval item`.
+   `engine: Kestra v2.1.2 · flows created disabled: true · trigger-enable = approval item`.
    Publishing to the schedule queue does NOT fire anything (T-03).
 2. **Ghost recorder is stored-not-executed:** observe-mode rows are `stored (not executed today)`
    — `ScrapeWorkflow` executes navigate URL + selectors only; click/scroll/pagination rows carry

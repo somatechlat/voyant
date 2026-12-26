@@ -98,7 +98,7 @@ receipt that disagrees with the message is a defect.
 | `spec-only · gap` (whole `/v1/notebooks` backend plane: cell engine, version store, sandbox runtime, jobs) | every module region + inspector | annex §9 — designed, not built; register classes `partial`/`MISSING` |
 | `spec-only · gap` on Python/Scala/R execution scope (SQL → `live` engine) | region E run-control scope pills | VOY-32-002 — never an execution claim the engine cannot honor |
 | `spec-only · gap` on `Exportar HTML` / `Exportar IPython` until an export engine exists | region J export rows | VOY-32-007 — honesty before O-31 routing |
-| `spec-only · gap: scheduler not implemented (storage-only)` + standard clause `target: Kestra via PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable = approval item` on the `Programar job` path | region J | O-23 (19 sole scheduler authority) — 32 hands off, never implies a firing cron |
+| `spec-only · gap: scheduler not implemented (storage-only)` + standard clause `engine: Kestra v2.1.2 · flows created disabled: true · trigger-enable = approval item` on the `Programar job` path | region J | O-23 (19 sole scheduler authority) — 32 hands off, never implies a firing cron |
 | `spec-only · gap` on compute attach | compute picker + `SIN COMPUTE` | VOY-32-008 — never showing attached compute that does not exist |
 | `resultado desconocido ≠ 0` on error outputs | region E outputs | VOY-32-003 — never a fabricated success (N-02 analogue, 09 §8 cited) |
 | `SIN PUSH` / `SIN COMPUTE` / `agent-drafted comment — awaiting human review` | regions D/H/I | VOY-32-001/004/014 — honest-status law |

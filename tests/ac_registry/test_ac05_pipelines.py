@@ -64,13 +64,10 @@ def test_ac_05_907_run_policies_render_once_at_graph_level_as_scheduler_gap() ->
     # The canonical scrape scheduler label is declared exactly once in dataops-api
     # (W1 flip wording; the pre-fix record lives in the constant's comment).
     assert DATAOPS.count("export const SCHEDULER_GAP =") == 1
-    assert (
-        "implemented · in-repo runner (SchedulerRunner.tick · exactly-once via ScheduleFiring unique slot)"
-        in DATAOPS
-    )
+    assert "implemented · Kestra engine (ScheduleFiring exactly-once unique slot)" in DATAOPS
     # Pipeline/embedding schedules keep their own honest gap — declared exactly once.
     assert DATAOPS.count("export const PIPELINE_SCHEDULER_GAP =") == 1
-    assert "pipeline schedules not wired to the in-repo runner (ScrapeSchedule-only)" in DATAOPS
+    assert "pipeline schedules not wired to the execution engine (ScrapeSchedule-only)" in DATAOPS
     assert "SCHEDULER_CLAUSE" in DATAOPS and "trigger-enable = approval item" in DATAOPS
     # The 05 screen renders the schedule gap at graph level (the pipeline schedule column),
     # once per row — not per step, and only the pipeline gap (never the implemented-runner claim).

@@ -103,7 +103,7 @@ the API-side guard is a **REQUIRED implementation item (T-05), never claimed "do
 
 1. **Scheduler gap (O-23 — canonical string, identical to 19's, on every schedule surface):**
    `spec-only · gap: scheduler not implemented (storage-only)` + standard clause
-   `target: Kestra via PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable = approval item`.
+   `engine: Kestra v2.1.2 · flows created disabled: true · trigger-enable = approval item`.
    Next-fire renders `—`; no affordance may imply a cron fires (T-03).
 2. **Stealth unwired:** `ProxyManager` + `BrowserFingerprint` are implemented but **unwired** in
    fetch paths (real stealth exists only in Octopus ARM-2/3) — the STEALTH POSTURE card renders

@@ -148,7 +148,7 @@ is not rendered.
 | `Amend` | secondary | Opens diff editor; amended draft re-enters CHECKS with full trace (new revision, no silent overwrite) |
 | `Reject` | danger-outline | Terminal decision with reason; draft retained as evidence (learning loop, `10 §6` semantics) |
 | `Bind credentials` | secondary (human-only) | Secret binding per `09 §6`; masked fields, values never echoed (AC parity `06 AC-06-007`) |
-| `Register schedule` | secondary, labeled | `/v1/scraper/v2/schedules` CRUD (`live` storage) — button carries the shared O-23 scheduler label: `implemented · in-repo runner (SchedulerRunner.tick · exactly-once via ScheduleFiring unique slot)` (FLIP 2026-12-17; pre-fix record kept at `06 §1.1`) + standard clause (screen `19` = sole scheduler authority) |
+| `Register schedule` | secondary, labeled | `/v1/scraper/v2/schedules` CRUD (`live` storage) — button carries the shared O-23 scheduler label: `implemented · Kestra engine (ScheduleFiring exactly-once unique slot)` (FLIP 2026-12-17; pre-fix record kept at `06 §1.1`) + standard clause (screen `19` = sole scheduler authority) |
 | `Cancel run` | danger-outline | `POST /v1/scrape/cancel` (`live`; parity `06 AC-06-004`) |
 
 ## 5. Forms & fields
@@ -165,7 +165,7 @@ expiry — writes through the human's own session; agents never receive the valu
 **Schedule form** (`spec-only · gap` execution): cron_expr + timezone + enabled (`ScrapeSchedule`
 fields), export destination from `/v1/scraper/v2/exports` — screen `19` is the **sole scheduler
 authority** (O-23); the form carries the shared gap string (`spec-only · gap: scheduler not
-implemented (storage-only)` + standard clause `target: Kestra via PKG-W1 adapter (not shipped) ·
+implemented (storage-only)` + standard clause `engine: Kestra v2.1.2 ·
 flows created disabled: true · trigger-enable = approval item`) and no affordance may imply a
 cron fires. Export destinations route through
 `21`'s export contract + the `06` Runs evidence surface (O-31); `/v1/scraper/v2/exports` is
@@ -429,5 +429,5 @@ Telemetry (to `/alerting` + audit): `scraper.webagent.task_submitted`, `scraper.
 | AC-06C-006 | The evidence panel shows draft diff, matched templates, provenance lane, checks verdicts, decision actor, and links to the run's step audit and receipts ledger (15). |
 | AC-06C-007 | Judge/plan failure, validation failure, two-human edit conflict, and approval timeout each render a distinct recoverable state: timeout returns the item to draft with an `expired` receipt and never auto-approves. |
 | AC-06C-008 | An approved run executes only via `POST /v1/scraper/templates/{id}/run` or `POST /v1/scrape/start` (Temporal); the resulting job row links a live step audit (`/v1/scraper/jobs/{job_id}/audit/live`) with per-step errors inline — never a bare "failed" (parity `06 AC-06-001`). |
-| AC-06C-009 | Schedule registration renders the shared O-23 scheduler label (`implemented · in-repo runner (SchedulerRunner.tick · exactly-once via ScheduleFiring unique slot)` (FLIP 2026-12-17, PKG-W1) + standard clause, screen `19` sole scheduler authority) and a registered-but-dormant schedule never claims a firing before a human enable decision (AC-19-015) — next-fire renders `—` until then and the wire `next_fire_utc` after (SR-08). Pre-fix record (kept): the button rendered `spec-only · gap: scheduler not implemented (storage-only)` and a registered-but-dormant schedule "never claims or implies a firing cron" — **superseded 2026-12-17 (PKG-W1):** the in-repo runner fires `ScrapeSchedule` at a human-applied enable decision. |
+| AC-06C-009 | Schedule registration renders the shared O-23 scheduler label (`implemented · Kestra engine (ScheduleFiring exactly-once unique slot)` (FLIP 2026-12-17, PKG-W1) + standard clause, screen `19` sole scheduler authority) and a registered-but-dormant schedule never claims a firing before a human enable decision (AC-19-015) — next-fire renders `—` until then and the wire `next_fire_utc` after (SR-08). Pre-fix record (kept): the button rendered `spec-only · gap: scheduler not implemented (storage-only)` and a registered-but-dormant schedule "never claims or implies a firing cron" — **superseded 2026-12-17 (PKG-W1):** the in-repo runner fires `ScrapeSchedule` at a human-applied enable decision. |
 | AC-06C-010 | Policy-store outage renders the degraded fail-closed banner and disables Approve & run; JWT↔`X-Tenant-ID` mismatch renders the hard 403 denial card — no optimistic drafts (parity `06 AC-06-005/006`). |

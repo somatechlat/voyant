@@ -13,11 +13,10 @@
  * takeover over its own retry. A failed fetch is never a silent empty list,
  * never a substituted value (F-06A-04 / VOY-UIUX-F-06A-04).
  *
- * Scheduler honesty (PLAN-M4-01 flip): `next_fire_utc` renders the REAL
+ * Scheduler honesty (Kestra flip 2026-12-26): `next_fire_utc` renders the REAL
  * computed slot or `—` (never a guessed time), and every schedule surface
- * carries `implementado · runner en repo (SchedulerRunner.tick ·
- * exactamente-una vez vía ScheduleFiring)` +
- * `target: Kestra via PKG-W1 adapter (not shipped)`.
+ * carries `implementado · motor Kestra (ScheduleFiring exactamente-una vez)` +
+ * `engine: Kestra v2.1.2`.
  */
 
 import { api } from '../lib/api';

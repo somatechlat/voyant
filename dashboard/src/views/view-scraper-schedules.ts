@@ -1,11 +1,10 @@
 // PLAN-M4-01 — Schedules tab (06 + 06e merged): live `/scraper/v2/schedules`
 // CRUD + the firing ledger (`GET /schedules/{id}/firings`, newest slot first).
 //
-// Scheduler honesty (FLIP — lead ruling): the runner IS implemented
-// (`implementado · runner en repo (SchedulerRunner.tick · exactamente-una vez
-// vía ScheduleFiring)`) and the Kestra adapter target is still open
-// (`target: Kestra via PKG-W1 adapter (not shipped)`). `next run` renders the
-// REAL `next_fire_utc` or `—`, never a fabricated time (SR-08).
+// Scheduler honesty (Kestra flip 2026-12-26): Kestra v2.1.2 is the ONE
+// trigger engine (`implementado · motor Kestra (ScheduleFiring exactamente-una
+// vez)` + `engine: Kestra v2.1.2`). `next run` renders the REAL
+// `next_fire_utc` or `—`, never a fabricated time (SR-08).
 //
 // Trigger-enable contract (VOY-19-013 · AC-19-015): schedules are created
 // `disabled: true`; the enable control opens the ONE approval item (14) —

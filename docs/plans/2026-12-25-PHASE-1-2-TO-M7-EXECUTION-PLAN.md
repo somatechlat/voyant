@@ -85,7 +85,7 @@ Slices (each slice has real tests against the running Kestra service):
    cost attribution (ours — row 25).
 5. **Atomic flip.** Remove `SchedulerRunner.tick` dispatch in the same commit that turns on the
    Kestra trigger flip. Tests for the scheduler are rewritten against live Kestra. The gap
-   string `target: Kestra via PKG-W1 adapter (not shipped)` is removed only here.
+   string `engine: Kestra v2.1.2` is removed only here.
 6. **Flow YAML versioning + screen 19 data.** Publish stays human-only; execution history,
    next-evaluation date, DAG, attempts and SLA breach route to our inbox (rows 14–16).
 

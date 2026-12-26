@@ -32,8 +32,8 @@ const SPEC_ONLY = 'spec-only · gap';
 const NOT_CONFIGURED = 'no configurado';
 const HUMAN_ONLY = 'solo humano';
 const CAPTCHA_ABSENT = 'ausente por diseño';
-const FLIP_LINE = 'implementado · runner en repo (SchedulerRunner.tick · exactamente-una vez vía ScheduleFiring)';
-const FLIP_CLAUSE = 'target: Kestra via PKG-W1 adapter (not shipped)';
+const FLIP_LINE = 'implementado · motor Kestra (ScheduleFiring exactamente-una vez)';
+const FLIP_CLAUSE = 'engine: Kestra v2.1.2';
 
 /** D-02: zero model-brand strings on the rendered console. */
 const MODEL_BRANDS = ['gpt', 'claude', 'gemini', 'llama', 'mistral', 'deepseek', 'anthropic', 'openai', 'qwen', 'kimi'];

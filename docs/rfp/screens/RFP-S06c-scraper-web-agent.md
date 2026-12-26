@@ -85,7 +85,7 @@ the API-side guard is a **REQUIRED implementation item (T-05), never claimed "do
 
 1. **Scheduler gap (O-23 — canonical string, identical to 19's, on every plan-schedule surface):**
    `spec-only · gap: scheduler not implemented (storage-only)` + standard clause
-   `target: Kestra via PKG-W1 adapter (not shipped) · flows created disabled: true · trigger-enable = approval item`.
+   `engine: Kestra v2.1.2 · flows created disabled: true · trigger-enable = approval item`.
    No affordance may imply a cron fires (T-03).
 2. **Wizard data-collection form steps are `spec-only · gap`** (06c §7.1) — the required UI is
    specified in the annex; its implementation is a required work item.

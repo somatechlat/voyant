@@ -40,7 +40,6 @@ __all__ = [
     "SCHEDULE_RESOURCE_TYPE",
     "SYSTEM_ACTOR",
     "ScheduleEnableRefused",
-    "apply_approved_enables",
     "apply_enable",
     "find_enable_grant",
     "is_enable_granted",
@@ -351,38 +350,6 @@ def is_enable_granted(schedule) -> bool:
         # A grant id that is not even a UUID is unverifiable → fail-closed.
         return False
     return grant is not None and _human_decided(grant)
-
-
-def apply_approved_enables() -> int:
-    """Runner-side loop closer: apply every granted-but-unapplied enable.
-
-    Called at the top of every runner tick. Returns the number of schedules
-    enabled. A grant that is not human-decided is skipped fail-closed (no
-    state change, no firing); the explicit ``apply_enable`` verb surfaces it
-    with an explanatory denial receipt.
-    """
-    from apps.scraper.models import ScrapeSchedule
-
-    enabled = 0
-    requests = ApprovalRequest.objects.filter(
-        request_type=ApprovalRequest.RequestType.ACTION_EXECUTION,
-        resource_type=SCHEDULE_RESOURCE_TYPE,
-        status=ApprovalRequest.Status.APPROVED,
-    ).order_by("approved_at", "created_at")
-    for request in requests:
-        tenant_id = request.tenant_id
-        schedule = ScrapeSchedule.objects.filter(
-            id=request.resource_id, tenant_id=tenant_id
-        ).first()
-        if schedule is None or schedule.enabled:
-            continue
-        if str(request.id) == schedule.enable_approval_id:
-            continue
-        if not _human_decided(request):
-            continue
-        apply_enable(tenant_id, str(schedule.id))
-        enabled += 1
-    return enabled
 
 
 def _only_non_human_grant(tenant_id: str, schedule_id: str) -> bool:
