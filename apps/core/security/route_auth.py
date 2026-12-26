@@ -31,8 +31,12 @@ header alternative is ruled out (spec conformance wins).
 from __future__ import annotations
 
 import enum
+import hmac
 import re
 from dataclasses import dataclass
+
+#: Request attribute carrying the verified machine principal (service auth).
+SERVICE_IDENTITY_REQUEST_ATTR = "_voyant_service_identity"
 
 #: Request attribute carrying the verified device identity (a ``Sensor``).
 #: Set ONLY by ``apps.sensors.api_ingest.require_device_identity`` after the
@@ -51,6 +55,10 @@ class RouteAuthMode(enum.Enum):
     #: Per-device token through the real device-hash check
     #: (``apps.sensors.auth.authenticate_device``).
     DEVICE = "device"
+
+    #: Machine service token (constant-time compare against the configured
+    #: callback token) for internal engine callbacks.
+    SERVICE = "service"
 
 
 @dataclass(frozen=True)
@@ -83,6 +91,68 @@ DEVICE_AUTH_ROUTES: tuple[DeviceAuthRoute, ...] = (
 )
 
 
+@dataclass(frozen=True)
+class ServiceAuthRoute:
+    """One declared service-auth route (machine callback principal)."""
+
+    method: str
+    pattern: re.Pattern[str]
+    principal: str
+    source: str
+
+
+#: THE auditable declaration table: every route authenticated by a machine
+#: service token (never a JWT, never a device token).
+SERVICE_AUTH_ROUTES: tuple[ServiceAuthRoute, ...] = (
+    ServiceAuthRoute(
+        method="POST",
+        pattern=re.compile(r"^/v1/internal/kestra/scrape-start$"),
+        principal="kestra",
+        source=(
+            "apps/scraper/api_kestra_callback.py:kestra_scrape_start — Kestra "
+            "schedule flows call this route with the callback bearer token only"
+        ),
+    ),
+)
+
+
+def match_service_route(method: str, path: str) -> ServiceAuthRoute | None:
+    """Return the declared service-route for ``(method, path)``, if any."""
+    method = (method or "").upper()
+    for route in SERVICE_AUTH_ROUTES:
+        if route.method == method and route.pattern.match(path or ""):
+            return route
+    return None
+
+
+def authenticate_service_request(request, route: ServiceAuthRoute) -> None:
+    """Verify the service bearer token and bind the stated tenant.
+
+    Fail closed: an unset configured token refuses (503), a missing or wrong
+    bearer token refuses (401), and a missing ``X-Tenant-ID`` refuses (400).
+    The token never grants access to any other route.
+    """
+    from ninja.errors import HttpError
+
+    from apps.core.config import get_settings
+
+    header = request.headers.get("Authorization", "")
+    token = header.split(" ", 1)[1].strip() if header.startswith("Bearer ") else ""
+    expected = get_settings().kestra_callback_token or ""
+    if not expected:
+        raise HttpError(503, "Service callback token is not configured; refusing request")
+    if not token or not hmac.compare_digest(token, expected):
+        raise HttpError(401, "Invalid service callback token")
+    tenant = (request.headers.get("X-Tenant-ID") or "").strip()
+    if not tenant:
+        raise HttpError(400, "X-Tenant-ID is required on a service callback")
+    setattr(
+        request,
+        SERVICE_IDENTITY_REQUEST_ATTR,
+        {"principal": route.principal, "tenant_id": tenant},
+    )
+
+
 def match_device_route(method: str, path: str) -> re.Match[str] | None:
     """Return the declared device-route match for ``(method, path)``, if any.
 
@@ -101,4 +171,6 @@ def match_device_route(method: str, path: str) -> re.Match[str] | None:
 
 def route_auth_mode(method: str, path: str) -> RouteAuthMode:
     """The declared auth for ``(method, path)``; JWT unless declared device."""
+    if match_service_route(method, path) is not None:
+        return RouteAuthMode.SERVICE
     return RouteAuthMode.DEVICE if match_device_route(method, path) else RouteAuthMode.JWT

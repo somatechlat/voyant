@@ -51,6 +51,7 @@ _bootstrap_secrets() {
   local required=(
     secret_key database_url redis_url minio_access_key minio_secret_key
     keycloak_client_secret vault_token spicedb_grpc_preshared_key kestra_password
+    kestra_callback_token
   )
   local missing=()
   for s in "${required[@]}"; do
@@ -219,7 +220,7 @@ _bootstrap_vault() {
   token=$(cat "$VAULT_TOKEN_FILE")
   local secrets=(
     secret_key minio_access_key minio_secret_key keycloak_client_secret
-    spicedb_grpc_preshared_key kestra_password
+    spicedb_grpc_preshared_key kestra_password kestra_callback_token
     motherduck_token unstructured_api_key oauth_google_client_secret
     oauth_github_client_secret oauth_microsoft_client_secret
     oauth_okta_client_secret oauth_generic_client_secret

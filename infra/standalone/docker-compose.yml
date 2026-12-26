@@ -86,6 +86,8 @@ secrets:
     file: ./secrets/tls/ca/ca.crt
   kestra_password:
     file: ./secrets/kestra_password
+  kestra_callback_token:
+    file: ./secrets/kestra_callback_token
   kestra_pg_ca:
     file: ./secrets/tls/ca/ca.crt
   internal_truststore:

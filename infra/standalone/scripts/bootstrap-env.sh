@@ -112,6 +112,7 @@ DATAHUB_SECRET="$(rand_b64_urlsafe)"
 MQTT_PASSWORD="$(rand_b64_urlsafe)"
 # Kestra basic-auth password: >=8 chars with uppercase, lowercase and a digit.
 KESTRA_PASSWORD="Kestra-$(rand_hex)-9A"
+KESTRA_CALLBACK_TOKEN="$(rand_hex)-$(rand_hex)"
 
 # Vault root token (matches VAULT_DEV_ROOT_TOKEN_ID in docker-compose.yml)
 # Dev-mode only — production uses auto-unseal + AppRole/Kubernetes auth.
@@ -132,6 +133,7 @@ write_secret "datahub_secret" "$DATAHUB_SECRET"
 write_secret "vault_token" "$VAULT_TOKEN"
 write_secret "mqtt_password" "$MQTT_PASSWORD"
 write_secret "kestra_password" "$KESTRA_PASSWORD"
+write_secret "kestra_callback_token" "$KESTRA_CALLBACK_TOKEN"
 # Integration provider credentials (VOYANT SECRET_KEYS, fail-closed in Vault).
 # Local placeholder values: these external integrations are OFF locally; a real
 # provider call fails loudly until the operator writes a real key here and

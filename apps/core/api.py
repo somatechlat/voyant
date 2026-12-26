@@ -29,6 +29,7 @@ from apps.ontology.branching_api import branching_router, scenario_router
 from apps.ontology.odl.api_portable import portable_export_router
 from apps.pipelines.api import pipelines_router
 from apps.scraper.api import scrape_router, scraper_v2_router
+from apps.scraper.api_kestra_callback import kestra_callback_router
 from apps.scraper.template_api import template_router
 from apps.search.api import router as search_router
 from apps.sensors.api_read import sensors_router
@@ -73,6 +74,7 @@ api.add_router("/analyze", analyze_router, tags=["analyze"])
 api.add_router("/discovery", discovery_router, tags=["discovery"])
 api.add_router("/search", search_router, tags=["search"])
 api.add_router("/scrape", scrape_router, tags=["scrape"])
+api.add_router("/internal/kestra", kestra_callback_router, tags=["kestra-callback"])
 api.add_router("/scraper", template_router, tags=["scraper-templates"])
 api.add_router("/scraper/v2", scraper_v2_router, tags=["scraper-v2"])
 api.add_router("/capsules", capsules_router, tags=["capsules"])

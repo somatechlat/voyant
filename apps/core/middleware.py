@@ -230,7 +230,16 @@ class RBACMiddleware:
         # and governance see the authenticated device's own claim; failures
         # fail closed with the named 401/404. None is returned because a
         # device is not an IdP principal — nothing is fabricated.
-        from apps.core.security.route_auth import match_device_route
+        from apps.core.security.route_auth import (
+            authenticate_service_request,
+            match_device_route,
+            match_service_route,
+        )
+
+        service_route = match_service_route(request.method, request.path)
+        if service_route is not None:
+            authenticate_service_request(request, service_route)
+            return None
 
         device_route = match_device_route(request.method, request.path)
         if device_route is not None:

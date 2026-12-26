@@ -127,6 +127,8 @@ class Settings(ServiceIntegrationsMixin, OperationsSettingsMixin, BaseSettings):
         "openai_api_key",
         # Kestra basic-auth password (adopted execution engine, PKG-Kestra-adapter)
         "kestra_password",
+        # Kestra -> API callback token (service-auth route, machine principal)
+        "kestra_callback_token",
     }
 
     # --------------------------------------------------------------------------

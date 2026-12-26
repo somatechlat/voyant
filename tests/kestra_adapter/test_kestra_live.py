@@ -106,7 +106,7 @@ class FlowCompileTests(unittest.TestCase):
 
         task = flow["tasks"][0]
         self.assertEqual(task["type"], "io.kestra.plugin.core.http.Request")
-        self.assertEqual(task["uri"], f"{CALLBACK}/v1/scrape/start")
+        self.assertEqual(task["uri"], f"{CALLBACK}/v1/internal/kestra/scrape-start")
         self.assertEqual(task["method"], "POST")
         self.assertEqual(task["headers"]["X-Tenant-ID"], "t-abc123")
         auth = task["headers"]["Authorization"]
@@ -115,9 +115,8 @@ class FlowCompileTests(unittest.TestCase):
         self.assertEqual(
             yaml.safe_load(task["body"]),
             {
-                "options": {"engine": "httpx", "timeout": 30},
-                "selectors": {"title": "h1"},
-                "urls": ["https://example.com/page"],
+                "schedule_id": "11111111-1111-1111-1111-111111111111",
+                "slot": "{{ trigger.variables.date }}",
             },
         )
 

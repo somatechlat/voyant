@@ -121,7 +121,14 @@ def resolve_request_tenant(request: Any, user: Any | None = None) -> str | None:
     one). A stated ``X-Tenant-ID`` is honoured only when it matches the
     authenticated device's claim — the same mismatch refusal as the JWT plane.
     """
-    from apps.core.security.route_auth import DEVICE_IDENTITY_REQUEST_ATTR
+    from apps.core.security.route_auth import (
+        DEVICE_IDENTITY_REQUEST_ATTR,
+        SERVICE_IDENTITY_REQUEST_ATTR,
+    )
+
+    service = getattr(request, SERVICE_IDENTITY_REQUEST_ATTR, None) if request is not None else None
+    if service is not None:
+        return service["tenant_id"]
 
     device = getattr(request, DEVICE_IDENTITY_REQUEST_ATTR, None) if request is not None else None
     if device is not None:

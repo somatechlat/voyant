@@ -84,6 +84,7 @@ services:
       KESTRA_URL: "http://voyant_kestra:8080"
       KESTRA_USER: "kestra@voyant.local"
       KESTRA_PASSWORD_FILE: /run/secrets/kestra_password
+      VOYANT_KESTRA_CALLBACK_TOKEN_FILE: /run/secrets/kestra_callback_token
       TEMPORAL_HOST: ${TEMPORAL_HOST}
       TEMPORAL_TASK_QUEUE: ${TEMPORAL_TASK_QUEUE}
       VOYANT_ENABLE_QUALITY: ${VOYANT_ENABLE_QUALITY}
@@ -99,6 +100,7 @@ services:
       - vault_token
       - spicedb_grpc_preshared_key
       - kestra_password
+      - kestra_callback_token
       - internal_ca
       - app_kafka_client_cert
       - app_kafka_client_key

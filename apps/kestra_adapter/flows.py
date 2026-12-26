@@ -8,10 +8,11 @@ A stored ``ScrapeSchedule`` maps 1:1 to one Kestra flow (Kestra study §5 row 1)
   encoded, so two different tenant ids never share a namespace;
 * ``disabled: true`` at flow level AND on the Schedule trigger — nothing fires
   until a human-approved enable grant flips the trigger (VOY-19-013);
-* the single task calls the Voyant API ``POST /v1/scrape/start`` with the
-  schedule's stored job URLs, selectors and options. The bearer token is a
-  Vault-injected Kestra secret NAME read with ``secret()``; the value is never
-  written into flow YAML (Kestra study row 8).
+* the single task calls the Voyant API service route
+  ``POST /v1/internal/kestra/scrape-start`` with the schedule id and the
+  schedule-trigger slot (the API reads URLs, selectors and options from the
+  stored job). The bearer token is a Vault-injected Kestra secret NAME read
+  with ``secret()``; the value is never written into flow YAML (row 8).
 """
 
 from __future__ import annotations
@@ -103,10 +104,11 @@ def scrape_schedule_flow(
     if not callback:
         raise FlowCompileError("KESTRA_CALLBACK_URL is not set")
 
+    # Pebble expression: Kestra renders the schedule trigger's slot at run time;
+    # the API treats it as the idempotency key (schedule, slot).
     body = {
-        "urls": urls,
-        "selectors": task.selectors,
-        "options": dict(task.options or {}),
+        "schedule_id": str(schedule.id),
+        "slot": "{{ trigger.variables.date }}",
     }
     flow_id = scrape_flow_id(schedule)
 
@@ -128,7 +130,7 @@ def scrape_schedule_flow(
             {
                 "id": "start_scrape",
                 "type": "io.kestra.plugin.core.http.Request",
-                "uri": f"{callback}/v1/scrape/start",
+                "uri": f"{callback}/v1/internal/kestra/scrape-start",
                 "method": "POST",
                 "headers": {
                     "Content-Type": "application/json",

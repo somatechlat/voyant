@@ -95,6 +95,14 @@ class ServiceIntegrationsMixin:
             "(the stack alias for the API container)."
         ),
     )
+    kestra_callback_token: str = Field(
+        default="",
+        alias="VOYANT_KESTRA_CALLBACK_TOKEN",
+        description=(
+            "Shared secret Kestra task flows present as Bearer token when they call "
+            "back into the Voyant API service route. SECRET (Vault in deployed mode)."
+        ),
+    )
     worker_metrics_port: int = Field(
         default=9090,
         alias="VOYANT_WORKER_METRICS_PORT",

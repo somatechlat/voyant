@@ -68,6 +68,7 @@ services:
       - |
         export KESTRA_DB_PASSWORD="$(cat /run/secrets/postgres_password)"
         export KESTRA_AUTH_PASSWORD="$(cat /run/secrets/kestra_password)"
+        export SECRET_VOYANT_KESTRA_CALLBACK_TOKEN="$(cat /run/secrets/kestra_callback_token)"
         exec /app/kestra server standalone
     environment:
       JAVA_OPTS: -XX:MaxRAMPercentage=70
@@ -102,6 +103,7 @@ services:
     secrets:
       - postgres_password
       - kestra_password
+      - kestra_callback_token
       - internal_ca
     volumes:
       - voyant_kestra_storage:/app/storage
