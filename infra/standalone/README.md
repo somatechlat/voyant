@@ -53,7 +53,7 @@ This command:
 
 ## Memory Budget
 
-Measured 2026-12-25 (local production-like profile): **21.06 GiB sum of
+Measured 2026-12-25 (local production-like profile): **21.19 GiB sum of
 `deploy.resources.limits.memory` across 30 limited services** (33 services incl.
 3 one-shot init jobs) · sum of CPU limits 16.00 (upper bounds) · reservations
 3.67 GiB · measured idle container usage ~8.5–9.5 GiB. Docker Desktop VM for

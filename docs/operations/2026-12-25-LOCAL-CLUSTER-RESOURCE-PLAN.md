@@ -49,7 +49,7 @@ Also: host memory was nearly full because the Docker VM held 32 GiB of the
    Kafka `-Xmx512m` in 768M; Trino bounded by its 2G container limit.
 3. **Sum of limits fits the Docker VM with reserve.** Total memory limits must
    stay ≤ Docker VM RAM − 15%. The VM is set to **24 GiB**, so the target is
-   ≤ 21.1 GiB (actual sum is 21.06 GiB). One-shot init/upgrade jobs add about
+   ≤ 21.4 GiB (actual sum is 21.19 GiB). One-shot init/upgrade jobs add about
    1.25 GiB for seconds at startup; still inside the VM.
 4. **Leave the host room to breathe.** On a 64 GiB host, a 24 GiB VM leaves
    ~40 GiB for macOS + browsers + editors. CPUs: 12 vCPUs (leave 4 logical CPUs
@@ -86,7 +86,7 @@ Also: host memory was nearly full because the Docker VM held 32 GiB of the
 | voyant_mqtt | 9M | 256M | **128M** | idle broker, trimmed |
 | voyant_mqtt_bridge | 19M | 256M | **128M** | idle bridge, trimmed |
 | voyant_redis | 39M | 256M | 256M | keep |
-| voyant_vault | 134M | 256M | 256M | keep |
+| voyant_vault | 276M | 256M | **384M** | measured 210–276 MiB (82% of 256M); raised under rule 1 |
 | voyant_etcd | 84M | 256M | 256M | keep |
 | voyant_flaresolverr | 94M | 256M | 256M | keep |
 | voyant_cdc_capture | — (restart loop, pre-existing) | 256M | 256M | keep |
@@ -98,7 +98,7 @@ Also: host memory was nearly full because the Docker VM held 32 GiB of the
 | voyant_datahub_upgrade | one-shot | 1G | 1G | keep |
 | one-shot init jobs (minio · datahub postgres · kestra storage) | one-shot | no limit | no limit | short-lived; covered by VM reserve |
 
-Totals after the change: **sum of memory limits 21.06 GiB** (was 15.94 GiB) ·
+Totals after the change: **sum of memory limits 21.19 GiB** (was 15.94 GiB) ·
 sum of CPU limits 16.00 (upper bounds, not reservations) · reservations 3.67 GiB.
 
 ## 4. Docker Desktop VM settings (manual step)
@@ -111,7 +111,7 @@ Docker Desktop settings are not editable from a repo script. Set them by hand:
    - **Swap: 2 GB**.
 2. Apply & restart. Verify: `docker info --format 'CPUs={{.NCPU}} MemTotal={{.MemTotal}}'`
    should show `CPUs=12` and about `25,769,803,776` bytes (24 GiB).
-3. The current limits (21.06 GiB) already fit both the old 32 GiB VM and the
+3. The current limits (21.19 GiB) already fit both the old 32 GiB VM and the
    new 24 GiB VM, so the compose change is safe with or without step 1.
 
 Why 24 GiB: the host has 64 GiB. With the VM at 32 GiB the host showed ~60 GiB
