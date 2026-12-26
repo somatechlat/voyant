@@ -31,6 +31,7 @@ from .flows import (
     scrape_flow_id,
     scrape_schedule_flow,
 )
+from .sync import sync_scrape_schedule
 
 logger = logging.getLogger("voyant.kestra_adapter.enable")
 
@@ -126,13 +127,11 @@ def enable_trigger_from_grant(
     namespace = namespace_for_tenant(tenant_id)
     flow_id = scrape_flow_id(schedule)
 
-    existing = client.find_flow(namespace, flow_id)
-    if existing is None:
-        message = (
-            f"trigger enable refused: Kestra flow {namespace}.{flow_id} does not "
-            "exist — sync the schedule first (no implicit flow creation)"
-        )
-        raise TriggerEnableError("flow_missing", message)
+    # A schedule that holds a grant but has no synced flow yet (row created
+    # outside the API, or a previous sync failed) gets the disabled flow first;
+    # the grant was verified above, so this is the single approved path.
+    if client.find_flow(namespace, flow_id) is None:
+        sync_scrape_schedule(schedule, client, callback_base_url=base)
 
     written = client.update_flow(namespace, flow_id, flow_yaml(flow))
     client.set_trigger_disabled(namespace, flow_id, SCHEDULE_TRIGGER_ID, disabled=False)

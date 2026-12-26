@@ -19,6 +19,7 @@ linkage, fail-closed). Response schemas never serialize secrets/credentials.
 
 from django.shortcuts import get_object_or_404
 from ninja import Schema
+from ninja.errors import HttpError
 
 from apps.core.security.auth import require_permission
 from apps.governance.models_receipts import Receipt
@@ -151,6 +152,24 @@ def _validate_schedule_config(cron_expr: str, timezone_name: str) -> None:
         raise HttpError(400, f"invalid schedule config: {exc}") from exc
 
 
+def _kestra_client():
+    """The ONE Kestra client for schedule sync (lazy import: no import cycle)."""
+    from apps.kestra_adapter import KestraClient
+
+    return KestraClient()
+
+
+def _sync_flow_disabled(schedule) -> dict:
+    """Create/update the schedule's Kestra flow disabled; engine errors surface.
+
+    Raises the adapter's KestraError unchanged so the caller can decide the
+    HTTP status and rollback — never swallowed, never silent.
+    """
+    from apps.kestra_adapter import sync_scrape_schedule
+
+    return sync_scrape_schedule(schedule, _kestra_client())
+
+
 @scraper_v2_router.post(
     "/schedules",
     response={201: ScheduleResponseSchema},
@@ -171,6 +190,18 @@ def create_schedule(request, payload: ScheduleCreateSchema):
         timezone=payload.timezone,
         enabled=False,
     )
+    # Kestra is the ONE execution engine (VOY-ARCH-LAW-00): the flow is
+    # created disabled. A failed sync removes the row and surfaces 503 — the
+    # caller never receives a stored schedule that has no engine artifact.
+    try:
+        synced = _sync_flow_disabled(schedule)
+    except Exception as exc:
+        from apps.kestra_adapter import KestraError
+
+        if not isinstance(exc, KestraError):
+            raise
+        schedule.delete()
+        raise HttpError(503, f"Kestra flow sync failed: {exc}") from exc
     ReceiptLedger.write(
         tenant_id,
         kind=Receipt.Kind.MUTATION,
@@ -185,6 +216,12 @@ def create_schedule(request, payload: ScheduleCreateSchema):
             "enabled": False,
             "cron_expr": schedule.cron_expr,
             "timezone": schedule.timezone,
+        },
+        details={
+            "kestra_namespace": synced["namespace"],
+            "kestra_flow_id": synced["flow_id"],
+            "kestra_revision": synced["revision"],
+            "kestra_trigger_disabled": synced["trigger_disabled"],
         },
         undo={"undoable": False},
     )
@@ -261,6 +298,24 @@ def update_schedule(request, schedule_id: str, payload: ScheduleUpdateSchema):
     for field, value in changes.items():
         setattr(schedule, field, value)
     schedule.save()
+    if enable is False and schedule.enabled:
+        schedule.enabled = False
+        schedule.save(update_fields=["enabled", "updated_at"])
+
+    # Every update re-syncs the engine artifact disabled (the compiled flow
+    # mirrors cron/timezone; a sync NEVER enables a trigger). On failure the
+    # row is restored to its pre-call values and the API answers 503.
+    try:
+        synced = _sync_flow_disabled(schedule)
+    except Exception as exc:
+        from apps.kestra_adapter import KestraError
+
+        if not isinstance(exc, KestraError):
+            raise
+        for field, value in before.items():
+            setattr(schedule, field, value)
+        schedule.save()
+        raise HttpError(503, f"Kestra flow sync failed: {exc}") from exc
 
     # This call's enable verdict (VOY-ARCH-LAW-00): surfaced to the caller,
     # never swallowed. None of these is invented — the code/message come from
@@ -271,16 +326,14 @@ def update_schedule(request, schedule_id: str, payload: ScheduleUpdateSchema):
     enable_refused_reason: str | None = None
     enable_denial_receipt_id: str | None = None
 
-    if enable is False and schedule.enabled:
-        schedule.enabled = False
-        schedule.save(update_fields=["enabled", "updated_at"])
-    elif enable is True:
+    if enable is True:
         # Trigger-enable is a human approval item (VOY-19-013): this opens
         # the ONE `action_execution` item in `/approvals` + inbox. The
         # schedule stays `disabled` until a human decision lands and is
         # applied — without a grant the enable is refused fail-closed with
         # a denial receipt (never a silent flip), and the refusal is part
-        # of this response (the caller must SEE it).
+        # of this response (the caller must SEE it). Applying the grant is
+        # what flips the Kestra trigger (single approved path).
         request_enable(
             tenant_id,
             str(schedule.id),
@@ -304,6 +357,17 @@ def update_schedule(request, schedule_id: str, payload: ScheduleUpdateSchema):
             enable_refused_reason = str(refusal)
             enable_denial_receipt_id = refusal.denial_receipt_id
         schedule.refresh_from_db()
+    elif enable is None and schedule.enabled:
+        # The re-sync above disabled the flow; a still-granted running
+        # schedule is re-enabled through the same grant path.
+        from apps.kestra_adapter import KestraError, TriggerEnableError, enable_trigger_from_grant
+        from apps.scraper.scheduler.service import is_enable_granted
+
+        if is_enable_granted(schedule):
+            try:
+                enable_trigger_from_grant(schedule, _kestra_client())
+            except (KestraError, TriggerEnableError) as exc:
+                raise HttpError(503, f"Kestra trigger enable failed: {exc}") from exc
 
     ReceiptLedger.write(
         tenant_id,
@@ -325,6 +389,10 @@ def update_schedule(request, schedule_id: str, payload: ScheduleUpdateSchema):
             "enable_requested": bool(enable is True),
             "enable_refused": enable_refused,
             "enable_refused_code": enable_refused_code,
+            "kestra_namespace": synced["namespace"],
+            "kestra_flow_id": synced["flow_id"],
+            "kestra_revision": synced["revision"],
+            "kestra_trigger_disabled": synced["trigger_disabled"],
         },
         undo={"undoable": False},
     )
@@ -354,6 +422,20 @@ def delete_schedule(request, schedule_id: str):
         "timezone": schedule.timezone,
         "enabled": schedule.enabled,
     }
+    from apps.kestra_adapter import (
+        KestraError,
+        namespace_for_tenant,
+        scrape_flow_id,
+    )
+
+    try:
+        client = _kestra_client()
+        namespace = namespace_for_tenant(str(schedule.tenant_id))
+        flow_id = scrape_flow_id(schedule)
+        if client.find_flow(namespace, flow_id) is not None:
+            client.delete_flow(namespace, flow_id)
+    except KestraError as exc:
+        raise HttpError(503, f"Kestra flow delete failed: {exc}") from exc
     schedule.delete()
     # The receipt outlives the subject (forward-only ledger): the trigger
     # history of a deleted schedule stays readable (AC-19-013 family).

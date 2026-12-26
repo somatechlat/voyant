@@ -118,13 +118,14 @@ class KestraEnableLiveTests(unittest.TestCase):
         self.assertEqual(receipt.kind, Receipt.Kind.DENIAL)
         self.assertIs(trigger_enabled(self.client, synced["namespace"], synced["flow_id"]), False)
 
-    def test_enable_with_grant_but_missing_flow_is_refused(self) -> None:
+    def test_enable_with_grant_creates_unsynced_flow_then_enables(self) -> None:
         schedule = self._schedule()
         self._grant_enable(schedule)
 
-        with self.assertRaises(TriggerEnableError) as ctx:
-            enable_trigger_from_grant(schedule, self.client, callback_base_url=CALLBACK)
-        self.assertEqual(ctx.exception.code, "flow_missing")
+        result = enable_trigger_from_grant(schedule, self.client, callback_base_url=CALLBACK)
+        self._flows.append((result["namespace"], result["flow_id"]))
+        self.assertIs(result["trigger_enabled"], True)
+        self.assertIs(trigger_enabled(self.client, result["namespace"], result["flow_id"]), True)
 
     # ── grant flips the trigger for real ─────────────────────────────────
 

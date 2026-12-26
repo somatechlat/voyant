@@ -250,6 +250,51 @@ def apply_enable(
     schedule.enabled = True
     schedule.enable_approval_id = str(grant.id)
     schedule.save(update_fields=["enabled", "enable_approval_id", "updated_at"])
+
+    # Kestra is the ONE execution engine (VOY-ARCH-LAW-00): applying the grant
+    # flips the trigger through the approved path. If the engine refuses or is
+    # unreachable, the enable is rolled back fail-closed with a failure receipt
+    # and a refused schedule (never "enabled in DB, disabled in the engine").
+    try:
+        from apps.kestra_adapter import KestraClient, enable_trigger_from_grant
+
+        engine_result = enable_trigger_from_grant(schedule, KestraClient(), request_id=request_id)
+    except Exception as exc:
+        from apps.kestra_adapter import KestraError, TriggerEnableError
+
+        if not isinstance(exc, (KestraError, TriggerEnableError)):
+            raise
+        schedule.enabled = before["enabled"]
+        schedule.enable_approval_id = before["enable_approval_id"]
+        schedule.save(update_fields=["enabled", "enable_approval_id", "updated_at"])
+        failure = ReceiptLedger.write(
+            tenant_id,
+            kind=Receipt.Kind.MUTATION,
+            action="schedule.trigger_enable_failed",
+            actor=actor,
+            actor_lane=actor_lane,
+            resource_type=SCHEDULE_RESOURCE_TYPE,
+            resource_id=str(schedule.id),
+            outcome=Receipt.Outcome.FAILURE,
+            request_id=request_id,
+            details={
+                "code": getattr(exc, "code", "engine_error"),
+                "message": str(exc),
+                "approval_request_id": str(grant.id),
+            },
+        )
+        logger.warning(
+            "Schedule enable rolled back (engine failed): schedule=%s error=%s receipt=%s",
+            schedule.id,
+            exc,
+            failure.id,
+        )
+        raise ScheduleEnableRefused(
+            "engine_unavailable",
+            f"trigger-enable refused: the execution engine did not accept the flip ({exc})",
+            denial_receipt_id=str(failure.id),
+        ) from exc
+
     ReceiptLedger.write(
         tenant_id,
         kind=Receipt.Kind.MUTATION,
@@ -266,6 +311,10 @@ def apply_enable(
             "verb": SCHEDULE_ENABLE_VERB,
             "approval_request_id": str(grant.id),
             "approver_id": grant.approver_id,
+            "kestra_namespace": engine_result["namespace"],
+            "kestra_flow_id": engine_result["flow_id"],
+            "kestra_revision": engine_result["revision"],
+            "kestra_trigger_receipt_id": engine_result["receipt_id"],
         },
         undo={"undoable": False},
     )

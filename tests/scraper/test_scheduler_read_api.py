@@ -328,11 +328,27 @@ def test_next_fire_null_when_enable_not_granted_fail_closed(job):
     assert result["json"]["enable_approval"] == "none"
 
 
-def test_next_fire_null_when_no_future_slot_exists():
-    """Feb 30 never comes: no computable slot ⇒ null, never a guessed date."""
-    schedule = _granted_schedule("0 0 30 2 *", "UTC")
+def test_impossible_cron_is_refused_by_the_engine_fail_closed():
+    """Feb 30 never comes: Kestra rejects the flow (no valid execution date),
+    the enable is rolled back and the refusal is a real denial receipt."""
+    from apps.scraper.scheduler.service import ScheduleEnableRefused
 
-    assert read_state.next_fire_utc(schedule, now=_utc(2026, 12, 16, 9)) is None
+    job = ScrapeJob.objects.create(tenant_id=TENANT, urls=["https://example.test/"])
+    schedule = ScrapeSchedule.objects.create(
+        task=job,
+        tenant_id=TENANT,
+        cron_expr="0 0 30 2 *",
+        timezone="UTC",
+        enabled=False,
+    )
+    _enable_grant(schedule)
+
+    with pytest.raises(ScheduleEnableRefused) as exc:
+        apply_enable(TENANT, str(schedule.id))
+
+    assert exc.value.code == "engine_unavailable"
+    schedule.refresh_from_db()
+    assert schedule.enabled is False
 
 
 # ---------------------------------------------------------------------------
