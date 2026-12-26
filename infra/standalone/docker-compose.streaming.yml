@@ -235,7 +235,20 @@ services:
         PYTORCH_INDEX_URL_CUDA: ${PYTORCH_INDEX_URL_CUDA}
     container_name: voyant_windowed_aggregation
     profiles: ["streaming-jobs"]
-    command: [ "python", "-m", "apps.streaming.windowed_job" ]
+    # The CLI requires its flags; compose feeds them from the env values above
+    # (previously no args were passed and the container crash-looped).
+    command:
+      - /bin/sh
+      - -c
+      - |
+        exec python -m apps.streaming.windowed_job \
+          --source-topic "$${VOYANT_WINDOWED_SOURCE_TOPIC}" \
+          --sink-topic "$${VOYANT_WINDOWED_SINK_TOPIC}" \
+          --window-size-seconds "$${VOYANT_WINDOWED_WINDOW_SIZE_SECONDS}" \
+          --aggregation "$${VOYANT_WINDOWED_AGGREGATION}" \
+          --group-by "$${VOYANT_WINDOWED_GROUP_BY}" \
+          --allowed-lateness "$${VOYANT_WINDOWED_ALLOWED_LATENESS}" \
+          --start-policy "$${VOYANT_WINDOWED_START_POLICY}"
     env_file:
       - ./.env
     environment:
@@ -295,7 +308,19 @@ services:
         PYTORCH_INDEX_URL_CUDA: ${PYTORCH_INDEX_URL_CUDA}
     container_name: voyant_cdc_capture
     profiles: ["streaming-jobs"]
-    command: [ "python", "-m", "apps.streaming.cdc_capture" ]
+    # The CLI requires its flags; compose feeds them from the env values above
+    # (previously no args were passed and the container crash-looped).
+    command:
+      - /bin/sh
+      - -c
+      - |
+        exec python -m apps.streaming.cdc_capture \
+          --tables "$${VOYANT_CDC_TABLES}" \
+          --schema "$${VOYANT_CDC_SCHEMA}" \
+          --sink-topic "$${VOYANT_CDC_SINK_TOPIC}" \
+          --cursor-column "$${VOYANT_CDC_CURSOR_COLUMN}" \
+          --poll-interval-seconds "$${VOYANT_CDC_POLL_INTERVAL_SECONDS}" \
+          --state-dir "$${VOYANT_CDC_STATE_DIR}"
     env_file:
       - ./.env
     environment:

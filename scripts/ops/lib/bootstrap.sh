@@ -159,6 +159,17 @@ _bootstrap_databases() {
     "$(cat "$SECRETS_DIR/minio_root_password")" 2>/dev/null || true
   docker exec voyant_minio mc mb --ignore-existing local/voyant-artifacts 2>/dev/null || true
 
+  # Kafka topics the streaming jobs subscribe to (idempotent; single broker
+  # local profile -> replication factor 1). Without these the windowed job
+  # exits with UNKNOWN_TOPIC_OR_PART on a fresh stack.
+  for topic in voyant.sensor.readings voyant.sensor.cdc voyant.sensor.aggregates; do
+    docker exec voyant_kafka /opt/kafka/bin/kafka-topics.sh \
+      --bootstrap-server voyant-kafka:29092 \
+      --command-config /run/secrets/kafka_admin_client_properties \
+      --create --if-not-exists --topic "$topic" \
+      --partitions 3 --replication-factor 1 >/dev/null 2>&1 || true
+  done
+
   log "  Databases initialized"
 }
 

@@ -211,7 +211,7 @@ class PipelineExecution(TenantModel, UUIDModel):
         indexes = [
             models.Index(
                 fields=["tenant_id", "pipeline_id", "-created_at"],
-                name="idx_pipeline_exec_tenant_pipeline",
+                name="idx_pipe_exec_tenant_pipeline",
             ),
         ]
 
