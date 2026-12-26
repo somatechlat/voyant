@@ -111,7 +111,7 @@ implementation plan's sequencing for PKG-X work and records the discrepancy for 
 | Script | What it proves | Notes |
 |---|---|---|
 | `scripts/verification/check_doc_truth.py` | numeric doc claims vs code ground truth (single measurement source `verify_doc_counts.measure_all`) | lint scope verified: README.md · `docs/README.md` §9 · `docs/operations/DEPLOYMENT.md` · v4.1 functional spec §4.2 · V5 master plan §1.3 — **does not yet lint `docs/rfp/**`** (drives N1 below) |
-| `scripts/verification/verify_doc_counts.py` | pinned snapshot counts still true | run 2026-12-25 green: 516 REST endpoints · 80 MCP tools · 4,369 test functions · 33 app packages · 29 INSTALLED apps · 170 OpenAPI paths · 18 Temporal workflows · 63 activities (2 snapshot metrics reported) |
+| `scripts/verification/verify_doc_counts.py` | pinned snapshot counts still true | run 2026-12-25 green: 526 REST endpoints · 80 MCP tools · 4,369 test functions · 33 app packages · 29 INSTALLED apps · 170 OpenAPI paths · 18 Temporal workflows · 63 activities (2 snapshot metrics reported) |
 | `scripts/verification/verify_benchmark.py` | benchmark workflow on Temporal | live stack required |
 | `scripts/verification/verify_circuit_breakers.py` | circuit breakers against real downstream failures | real integration, no mocks |
 | `scripts/verification/verify_vault.py` | Vault secret path behavior | live stack required |

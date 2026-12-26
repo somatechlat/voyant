@@ -342,6 +342,18 @@ from apps.governance.api_column_mask_defs import (  # noqa: E402, F401
 )
 from apps.governance.api_gdpr import gdpr_delete, gdpr_status  # noqa: E402, F401
 from apps.governance.api_lineage_graph import get_lineage_graph  # noqa: E402, F401
+from apps.governance.api_markings import (  # noqa: E402, F401
+    attach_marking_endpoint,
+    check_gate,
+    create_declassification_rule,
+    declassify_endpoint,
+    delete_marking_endpoint,
+    filter_gate,
+    get_lattice,
+    join_endpoint,
+    list_marking_attachments,
+    list_rules,
+)
 from apps.governance.api_masks import (  # noqa: E402, F401
     create_column_mask,
     list_column_masks,

@@ -379,5 +379,14 @@ from apps.governance.cell_security import CellSecurityPolicy  # noqa: E402, F401
 # Receipts ledger · stored policy decisions · DSR (PKG-G M1 Trust engine)
 # ---------------------------------------------------------------------------
 from apps.governance.models_dsr import DSRRequest  # noqa: E402, F401
+
+# ---------------------------------------------------------------------------
+# Marking lattice models (ADR-006 · Phase 1.3)
+# ---------------------------------------------------------------------------
+from apps.governance.models_markings import (  # noqa: E402, F401
+    DeclassificationAudit,
+    DeclassificationRule,
+    MarkingAttachment,
+)
 from apps.governance.models_policy_decisions import PolicyDecision  # noqa: E402, F401
 from apps.governance.models_receipts import Receipt  # noqa: E402, F401

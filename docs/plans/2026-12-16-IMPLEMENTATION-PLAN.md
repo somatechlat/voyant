@@ -29,7 +29,7 @@ harness. **Out of scope:** the decided CUTs recorded in `research/leading-system
 | [R4] | `docs/design/mockups/index.html` (38 screens) | Approved-target UI |
 | [R5] | `docs/design/11-STACK-STANDARD.md` | Lit 3 + TypeScript + Vite (code truth) |
 | [R6] | `docs/design/research/leading-systems-benchmark.md` | Palantir §8 · Databricks §2.1/§2.1a · Octoparse §1 |
-| [R7] | `apps/core/api.py` + test harness | Live spine: 516 endpoints · 4,395 tests (measured) |
+| [R7] | `apps/core/api.py` + test harness | Live spine: 526 endpoints · 4,404 tests (measured) |
 | [R8] | ISO/IEC/IEEE 29148 · WCAG 2.2 AA · LOPDP/GDPR | Requirements quality · a11y · DSR clocks |
 
 ## 3. Definitions
@@ -141,7 +141,7 @@ Everything not connected sideways (D · A · W · O · X · V1…V6) is **parall
 
 ## 8. Verification & validation (V&V)
 
-- **PLAN-VV-01** Every AC in [R3] shall exist as an automated test (extend the 4,395-test harness).
+- **PLAN-VV-01** Every AC in [R3] shall exist as an automated test (extend the 4,404-test harness).
 - **PLAN-VV-02** Each screen shall pass: dual-lane parity · REJECT-SELF denial · fail-closed
   degradation · undo=inverse-receipt · tenant-binding 403 · string sweep (D-02) · WCAG 2.2 AA.
 - **PLAN-VV-03** UI↔spec button parity shall be checked mechanically against each spec §4.
@@ -231,12 +231,12 @@ Changelog: 2026-12-16 · v1 · plan created (basis: 38 mockups + 39 specs + [R3]
 integration commit pending; matrix: 572 captured · 193 registered · 63 pass · 1 red fixed
 pending regen · 99 `spec-only · gap` · 33 `not-implemented · milestone`).
 2026-12-17 · v3 · restart integration: one-time ruff format + lint normalization `7296f21`
-(both CI gates green for the first time) · counts re-pin `47d5019` (516 REST endpoints ·
+(both CI gates green for the first time) · counts re-pin `47d5019` (526 REST endpoints ·
 4,150 test functions · `check_doc_truth` 40/40) · v5 full suite **3,646 passed / 26 skipped /
 232 xfailed / 0 failed** · scheduler-string FLIP + two-string honesty split `bb53283`
 (`SCHEDULER_GAP` implemented wording · `PIPELINE_SCHEDULER_GAP` for 05/27 — the W1 runner
 fires `ScrapeSchedule` only) · matrix `--write`×2 + `--gate` queued next.
-2026-12-25 · v5 · detailed remaining-phase execution plan created (`2026-12-25-PHASE-1-2-TO-M7-EXECUTION-PLAN.md`: Phase 1.2 → M7, per-phase benchmark basis, work items, exit criteria) · PKG-Kestra-adapter slice 1 shipped: Kestra v2.1.2 service in the stack + fail-loud REST client + disabled-by-default flow compiler + sync + receipt-free engine state read; 21 live tests green; counts re-pinned (33 app packages · 180,831 py LOC · 4,395 test functions) · flip/enable/receipt slices next.
+2026-12-25 · v5 · detailed remaining-phase execution plan created (`2026-12-25-PHASE-1-2-TO-M7-EXECUTION-PLAN.md`: Phase 1.2 → M7, per-phase benchmark basis, work items, exit criteria) · PKG-Kestra-adapter slice 1 shipped: Kestra v2.1.2 service in the stack + fail-loud REST client + disabled-by-default flow compiler + sync + receipt-free engine state read; 21 live tests green; counts re-pinned (33 app packages · 182,153 py LOC · 4,404 test functions) · flip/enable/receipt slices next.
 2026-12-17 · v4 · **VOY-ARCH-LAW-00 (PLAN-GOV-09/10) — the no-fallback law** adopted project-wide
 (no fakes · no bypasses · no fallbacks — fail closed and loud; single production path per concern;
 honest emptiness + bounded receipted retries excepted) · W2 **PKG-Kestra-adapter** shaped as
