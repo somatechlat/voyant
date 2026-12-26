@@ -226,7 +226,9 @@ def test_firings_and_schedule_responses_never_serialize_secrets(schedule):
         "timezone",
         "enabled",
         "next_fire_utc",
+        "next_evaluation_utc",
         "enable_approval",
+        "sla_minutes",
         "created_at",
         "updated_at",
     }

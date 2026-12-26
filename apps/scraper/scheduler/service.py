@@ -257,7 +257,9 @@ def apply_enable(
     try:
         from apps.kestra_adapter import KestraClient, enable_trigger_from_grant
 
-        engine_result = enable_trigger_from_grant(schedule, KestraClient(), request_id=request_id)
+        engine_result = enable_trigger_from_grant(
+            schedule, KestraClient(), request_id=request_id, actor=actor
+        )
     except Exception as exc:
         from apps.kestra_adapter import KestraError, TriggerEnableError
 

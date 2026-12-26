@@ -86,6 +86,7 @@ def enable_trigger_from_grant(
     *,
     callback_base_url: str | None = None,
     request_id: str = "",
+    actor: str = "",
 ) -> dict[str, Any]:
     """Enable the Kestra trigger of ``schedule`` under its approval grant.
 
@@ -141,6 +142,22 @@ def enable_trigger_from_grant(
             f"Kestra trigger {SCHEDULE_TRIGGER_ID} on {namespace}.{flow_id} is still "
             "disabled after the approved enable write",
         )
+
+    # Publish is human-only: the grant path records the published flow version
+    # (enabled variant) in the append-only version history.
+    from .versions import record_flow_version
+
+    record_flow_version(
+        schedule,
+        yaml_source=flow_yaml(flow),
+        namespace=namespace,
+        flow_id=flow_id,
+        kestra_revision=written.get("revision"),
+        enabled=True,
+        published=True,
+        actor=actor,
+        approval_request_id=str(getattr(schedule, "enable_approval_id", "")),
+    )
 
     receipt = ReceiptLedger.write(
         tenant_id,

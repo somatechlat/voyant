@@ -6,6 +6,7 @@ sibling ``api_*`` modules (``api_core``, ``api_workflows``, ``api_schedules``,
 before the structural split is re-exported below.
 """
 
+from . import api_schedule_engine  # noqa: F401 — registers slice-6 engine routes
 from .api_core import (
     ScrapeArtifactSchema,
     ScrapeDeepArchiveSchema,

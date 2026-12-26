@@ -56,6 +56,7 @@ def sync_scrape_schedule(
     client: KestraClient,
     *,
     callback_base_url: str | None = None,
+    actor: str = "",
 ) -> dict[str, Any]:
     """Create or update the Kestra flow for ``schedule``; always disabled.
 
@@ -85,10 +86,23 @@ def sync_scrape_schedule(
             "disabled after sync — refusing to report a safe state"
         )
 
+    from .versions import record_flow_version
+
+    version = record_flow_version(
+        schedule,
+        yaml_source=yaml_source,
+        namespace=namespace,
+        flow_id=flow_id,
+        kestra_revision=written.get("revision"),
+        enabled=False,
+        published=False,
+        actor=actor,
+    )
     return {
         "action": action,
         "namespace": namespace,
         "flow_id": flow_id,
         "revision": written.get("revision"),
         "trigger_disabled": disabled,
+        "flow_version_seq": version.seq if version is not None else None,
     }

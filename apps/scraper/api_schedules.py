@@ -51,6 +51,7 @@ class ScheduleUpdateSchema(Schema):
     cron_expr: str | None = None
     timezone: str | None = None
     enabled: bool | None = None
+    sla_minutes: int | None = None
 
 
 class ScheduleResponseSchema(Schema):
@@ -70,7 +71,9 @@ class ScheduleResponseSchema(Schema):
     timezone: str
     enabled: bool
     next_fire_utc: str | None
+    next_evaluation_utc: str | None
     enable_approval: str
+    sla_minutes: int
     created_at: str
     updated_at: str
 
@@ -124,14 +127,19 @@ class FiringResponseSchema(Schema):
 
 def _serialize_schedule(schedule) -> dict:
     """The response object of ``ScheduleResponseSchema`` for one schedule."""
+    next_slot = next_fire_utc(schedule)
     return {
         "id": str(schedule.id),
         "task_id": str(schedule.task_id),  # type: ignore[attr-defined]
         "cron_expr": schedule.cron_expr,
         "timezone": schedule.timezone,
         "enabled": schedule.enabled,
-        "next_fire_utc": next_fire_utc(schedule),
+        "next_fire_utc": next_slot,
+        # The next evaluation instant is the same cron slot the engine will
+        # evaluate; null while the enable is not in effect (never guessed).
+        "next_evaluation_utc": next_slot,
         "enable_approval": enable_approval_state(schedule),
+        "sla_minutes": schedule.sla_minutes,
         "created_at": schedule.created_at.isoformat(),
         "updated_at": schedule.updated_at.isoformat(),
     }
@@ -159,7 +167,7 @@ def _kestra_client():
     return KestraClient()
 
 
-def _sync_flow_disabled(schedule) -> dict:
+def _sync_flow_disabled(schedule, *, actor: str = "") -> dict:
     """Create/update the schedule's Kestra flow disabled; engine errors surface.
 
     Raises the adapter's KestraError unchanged so the caller can decide the
@@ -167,7 +175,7 @@ def _sync_flow_disabled(schedule) -> dict:
     """
     from apps.kestra_adapter import sync_scrape_schedule
 
-    return sync_scrape_schedule(schedule, _kestra_client())
+    return sync_scrape_schedule(schedule, _kestra_client(), actor=actor)
 
 
 @scraper_v2_router.post(
@@ -194,7 +202,7 @@ def create_schedule(request, payload: ScheduleCreateSchema):
     # created disabled. A failed sync removes the row and surfaces 503 — the
     # caller never receives a stored schedule that has no engine artifact.
     try:
-        synced = _sync_flow_disabled(schedule)
+        synced = _sync_flow_disabled(schedule, actor=_actor(request))
     except Exception as exc:
         from apps.kestra_adapter import KestraError
 
@@ -290,10 +298,15 @@ def update_schedule(request, schedule_id: str, payload: ScheduleUpdateSchema):
             changes.get("cron_expr", schedule.cron_expr),
             changes.get("timezone", schedule.timezone),
         )
+    if "sla_minutes" in changes:
+        sla = changes["sla_minutes"]
+        if not isinstance(sla, int) or sla < 1 or sla > 10080:
+            raise HttpError(400, "sla_minutes must be an integer between 1 and 10080")
     before = {
         "cron_expr": schedule.cron_expr,
         "timezone": schedule.timezone,
         "enabled": schedule.enabled,
+        "sla_minutes": schedule.sla_minutes,
     }
     for field, value in changes.items():
         setattr(schedule, field, value)
@@ -306,7 +319,7 @@ def update_schedule(request, schedule_id: str, payload: ScheduleUpdateSchema):
     # mirrors cron/timezone; a sync NEVER enables a trigger). On failure the
     # row is restored to its pre-call values and the API answers 503.
     try:
-        synced = _sync_flow_disabled(schedule)
+        synced = _sync_flow_disabled(schedule, actor=_actor(request))
     except Exception as exc:
         from apps.kestra_adapter import KestraError
 
@@ -365,7 +378,7 @@ def update_schedule(request, schedule_id: str, payload: ScheduleUpdateSchema):
 
         if is_enable_granted(schedule):
             try:
-                enable_trigger_from_grant(schedule, _kestra_client())
+                enable_trigger_from_grant(schedule, _kestra_client(), actor=_actor(request))
             except (KestraError, TriggerEnableError) as exc:
                 raise HttpError(503, f"Kestra trigger enable failed: {exc}") from exc
 
@@ -383,6 +396,7 @@ def update_schedule(request, schedule_id: str, payload: ScheduleUpdateSchema):
             "cron_expr": schedule.cron_expr,
             "timezone": schedule.timezone,
             "enabled": schedule.enabled,
+            "sla_minutes": schedule.sla_minutes,
         },
         request_id=request.headers.get("X-Request-ID", ""),
         details={

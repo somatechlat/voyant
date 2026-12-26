@@ -64,6 +64,13 @@ class ScrapeSchedule(UUIDModel, TenantModel):
             "re-enabling after a pause opens a NEW approval item."
         ),
     )
+    sla_minutes = models.PositiveIntegerField(
+        default=90,
+        help_text=(
+            "SLA threshold in minutes (screen 19 default 90): a firing/run that "
+            "runs longer routes one breach alert to the shared inbox + a receipt"
+        ),
+    )
 
     class Meta:  # type: ignore[reportIncompatibleVariableOverride]
         db_table = "voyant_scrape_schedule"
@@ -140,3 +147,46 @@ class ScheduleFiring(UUIDModel, TenantModel):
 
     def __str__(self):
         return f"ScheduleFiring({self.schedule_id} due={self.due_at} status={self.status})"
+
+
+class ScheduleFlowVersion(UUIDModel, TenantModel):
+    """Versioned Kestra flow YAML of one schedule (Phase 1.2 slice 6).
+
+    Every engine sync records the compiled flow YAML when its content or its
+    enabled/published flags change, with a monotonically increasing ``seq`` per
+    schedule. ``published`` is True only for the version materialized by the
+    human-approved enable grant (publish stays human-only); a disabled sync is
+    a draft revision. Rows are append-only evidence.
+    """
+
+    schedule = models.ForeignKey(
+        ScrapeSchedule,
+        on_delete=models.CASCADE,
+        related_name="flow_versions",
+    )
+    namespace = models.CharField(max_length=255)
+    flow_id = models.CharField(max_length=128)
+    seq = models.PositiveIntegerField(help_text="Per-schedule version number (1, 2, 3…)")
+    kestra_revision = models.IntegerField(null=True, blank=True)
+    yaml = models.TextField(help_text="Compiled Kestra flow YAML (no secrets)")
+    sha256 = models.CharField(max_length=64)
+    enabled = models.BooleanField(default=False)
+    published = models.BooleanField(default=False)
+    actor = models.CharField(max_length=128, blank=True, default="")
+    approval_request_id = models.CharField(max_length=64, blank=True, default="")
+
+    class Meta:  # type: ignore[reportIncompatibleVariableOverride]
+        db_table = "voyant_schedule_flow_version"
+        ordering = ["-seq"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["schedule", "seq"],
+                name="uniq_flow_version_seq",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["tenant_id", "schedule", "-seq"]),
+        ]
+
+    def __str__(self):
+        return f"ScheduleFlowVersion({self.schedule_id} seq={self.seq} published={self.published})"

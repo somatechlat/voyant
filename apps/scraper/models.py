@@ -554,4 +554,8 @@ class AgentSkill(UUIDModel, TenantModel):
 # every ``from apps.scraper.models import ...`` caller; tables and migration
 # state are unchanged.
 # ---------------------------------------------------------------------------
-from apps.scraper.models_scheduling import ScheduleFiring, ScrapeSchedule  # noqa: E402, F401
+from apps.scraper.models_scheduling import (  # noqa: E402, F401
+    ScheduleFiring,
+    ScheduleFlowVersion,
+    ScrapeSchedule,
+)

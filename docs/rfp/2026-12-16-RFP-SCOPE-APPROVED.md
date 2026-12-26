@@ -24,7 +24,7 @@ LLM-agnostic (VOY-UIUX-D-02) · **no code until the full RFP is approved**.
 | Exceeds register | `research/2026-12-16-exceeds-register.md` | 30 exceeds rows · 6 honesty corrections · 10+21 must-match rows |
 | Overlap adjudication | `research/2026-12-16-overlap-adjudication.md` | 46 single-owner rows · 16 HITL gate rulings · 7 code-truth fixes |
 | Screen specs + mockups | `design/screens/` + `design/mockups/` | 39 specs · 38 YACHAQ mockups + index |
-| Live spine (measured 2026-12-25) | `apps/` + verification scripts | 178,720 LOC Python (`verify_doc_counts.py` 2026-12-25) · 510 REST endpoints · 80 MCP tools · 4,369 test functions |
+| Live spine (measured 2026-12-25) | `apps/` + verification scripts | 178,720 LOC Python (`verify_doc_counts.py` 2026-12-25) · 516 REST endpoints · 80 MCP tools · 4,369 test functions |
 
 ## 1. The approved feature set — 10 pillars
 
@@ -149,7 +149,7 @@ LLM-agnostic (VOY-UIUX-D-02) · **no code until the full RFP is approved**.
 | Check | Result |
 |---|---|
 | Doc-truth gate (40 claims vs code) | **40/40 OK** (`check_doc_truth.py`) |
-| Pinned counts gate | **OK** (`verify_doc_counts.py`) — 4,369 tests · 510 endpoints · 80 tools · 178,720 LOC (measured 2026-12-25) |
+| Pinned counts gate | **OK** (`verify_doc_counts.py`) — 4,369 tests · 516 endpoints · 80 tools · 178,720 LOC (measured 2026-12-25) |
 | Code truth: `/ml` `/features` `/search` routers live | **verified** `apps/core/api.py:70,80,91` — adjudication T-01/T-02 correct |
 | Code truth: approvals `request_type` enum | **verified** `apps/approvals/models.py:40` — adjudication correct |
 | Code truth: self-approval guard | **confirmed MISSING** in `apps/approvals/services.py` — the documented required fix (T-05) is real and stays visible |
