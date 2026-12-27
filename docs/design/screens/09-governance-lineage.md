@@ -524,6 +524,13 @@ Telemetry: `prov_badges_per_answer`, `prov_chain_resolve_ms`, `prov_challenge_ra
 - **AC-09-021** The derivation chain shown equals the `/lineage` traversal for the figure's node.
 
 
+### 5.14 Markings propagation (ADR-006 · Phase 1.3)
+- **AC-09-024** A derived artifact's marking is the most-restrictive join of every declared input (max level, union of compartments) and an undeclared input gives the scope-max marking with a receipt; every derivation lineage edge records `run.facets.markings` with its inputs and result, and a 3-hop derivation chain ends with the join of its roots.
+- **AC-09-025** One shared marking decision answers identically at the SQL, REST, GraphQL, MCP, search, LLM-context and export gates; GraphQL, MCP, search and LLM-context drop or deny every object, property or record whose stored marking the caller clearance does not dominate, write a denial receipt, and no read path bypasses the gate.
+- **AC-09-026** Declassification requires an active rule matching the source marking, a role held at call time and (when required) a non-empty reason; every granted or denied attempt writes an immutable `DeclassificationAudit` row plus a receipt, and property or object-instance overrides only narrow with widening refused and receipted.
+- **AC-09-027** The marking API under `/v1/governance/markings` serves the lattice, attachment list/attach/detach, declassification rules, declassify, gate-check, filter and join; unknown levels or compartments are refused with 400 and an unapproved declassification with 403.
+
+
 ## 6. Cross-screen register — verified vs spec-only (this file)
 
 | Capability | Binding | Status |

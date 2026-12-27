@@ -76,7 +76,7 @@ class GraphQLView(View):
         # Inject tenant_id into context for tenant-scoped queries
         from ninja.errors import HttpError
 
-        from apps.core.middleware import get_tenant_id
+        from apps.core.middleware import get_current_user, get_tenant_id
 
         context = type("GraphQLContext", (), {"META": request.META})()
         try:
@@ -86,6 +86,12 @@ class GraphQLView(View):
             # REFUSED with the named reason (the depth-limit 400 shape above).
             # The failure is surfaced, never swallowed into a shared tenant.
             return JsonResponse({"errors": [{"message": str(exc)}]}, status=exc.status_code)
+        # Marking gate caller context (ADR-006): the resolvers filter every
+        # returned record through the shared gate with these roles/actor.
+        principal = get_current_user()
+        context.actor = str(getattr(principal, "user_id", "") or "")
+        context.roles = list(getattr(principal, "roles", []) or [])
+        context.realm = str(getattr(principal, "realm", "") or "")
 
         result = schema.execute(
             query,

@@ -91,6 +91,7 @@ from apps.mcp.gateway_identity import (
     audit_unresolved_identity,
     resolve_caller,
 )
+from apps.mcp.marking_gate import MARKING_DENIED, gate_mcp_result
 
 __all__ = [
     "IDENTITY_AUDIT_ACTION",
@@ -381,6 +382,34 @@ def invoke_tool(
             error_type=type(exc).__name__,
             error_message=str(exc),
         )
+
+    # ADR-006: the shared marking gate filters every tool result before it
+    # reaches the caller (fail-closed; a denied single result never leaks the
+    # payload and emits no lineage edge).
+    gated_result = gate_mcp_result(caller, handler_result)
+    if gated_result is MARKING_DENIED:
+        reasons = ("marking gate denied: caller clearance does not dominate the resource marking",)
+        audit = _record_attempt(
+            caller,
+            tool_name=tool_name,
+            action=INVOKE_AUDIT_ACTION,
+            status="denied",
+            outcome="denied",
+            required_permission=request.permission,
+            reasons=reasons,
+            policy_refs=decision.policy_refs,
+            decision=decision,
+        )
+        return InvokeResult(
+            tool=tool_name,
+            status="denied",
+            outcome="denied",
+            required_permission=request.permission,
+            reasons=reasons,
+            policy_refs=decision.policy_refs,
+            audit_id=str(audit.pk),
+        )
+    handler_result = gated_result
 
     try:
         _emit_invocation_lineage(caller, tool_name, "success", call_id)

@@ -76,6 +76,8 @@ class PropertyTypeGQL(DjangoObjectType):
 class ObjectInstanceType(DjangoObjectType):
     """GraphQL type for ontology Object instance."""
 
+    properties = graphene.JSONString()
+
     class Meta:
         model = OntObject
         fields = (
@@ -86,6 +88,25 @@ class ObjectInstanceType(DjangoObjectType):
             "created_at",
             "updated_at",
         )
+
+    def resolve_properties(self, info: Any) -> Any:
+        """Property-level marking gate (ADR-006): denied keys are removed."""
+        from apps.governance.marking_read_gate import filter_object_properties
+
+        context = info.context
+        tenant_id = str(getattr(context, "tenant_id", "") or "")
+        if not tenant_id:
+            return {}
+        type_name = self.object_type.name if self.object_type_id else ""
+        rows = filter_object_properties(
+            tenant_id,
+            gate="graphql",
+            object_type_name=type_name,
+            objects=[{"properties": self.properties or {}}],
+            roles=list(getattr(context, "roles", []) or []),
+            actor=str(getattr(context, "actor", "") or ""),
+        )
+        return rows[0]["properties"] if rows else {}
 
 
 class LinkTypeType(DjangoObjectType):

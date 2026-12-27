@@ -229,7 +229,6 @@ def filter_gate(request, payload: dict[str, Any] = Body(...)):
             roles=payload.get("roles") or [],
             actor=_actor(request),
             correlation_id=str(payload.get("correlation_id", "")),
-            realm=_realm(request),
         )
     except (MarkingError, ValueError) as exc:
         raise HttpError(400, str(exc)) from exc

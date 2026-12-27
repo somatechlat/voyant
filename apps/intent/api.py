@@ -24,6 +24,14 @@ logger = logging.getLogger(__name__)
 intent_router = Router(tags=["intent"], auth=require_permission("read:*"))
 
 
+def _gate_principal(request) -> tuple[list[str], str]:
+    """Caller roles + actor for the LLM-context marking gate (ADR-006)."""
+    auth = getattr(request, "auth", None)
+    roles = list(getattr(auth, "roles", None) or [])
+    actor = str(getattr(auth, "user_id", "") or "")
+    return roles, actor
+
+
 # ── Rate Limiter ───────────────────────────────────────────────────────────
 
 
@@ -241,9 +249,10 @@ def query_intent(request, payload: dict[str, Any]):
     _check_rate_limits(request, tenant_id)
 
     engine = get_intent_engine()
+    roles, actor = _gate_principal(request)
 
     try:
-        plan = engine.generate_plan(intent_text, tenant_id)
+        plan = engine.generate_plan(intent_text, tenant_id, roles=roles, actor=actor)
     except PlanValidationError as exc:
         raise HttpError(400, f"Plan validation failed: {exc}")
     except PlanLimitExceeded as exc:
@@ -278,9 +287,10 @@ def execute_intent(request, payload: dict[str, Any]):
     _check_rate_limits(request, tenant_id)
 
     engine = get_intent_engine()
+    roles, actor = _gate_principal(request)
 
     try:
-        plan = engine.generate_plan(intent_text, tenant_id)
+        plan = engine.generate_plan(intent_text, tenant_id, roles=roles, actor=actor)
     except PlanValidationError as exc:
         raise HttpError(400, f"Plan validation failed: {exc}")
     except PlanLimitExceeded as exc:

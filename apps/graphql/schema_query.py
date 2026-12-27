@@ -11,6 +11,7 @@ from typing import Any
 import graphene
 
 from apps.discovery.models import Source
+from apps.governance.marking_read_gate import filter_records, record_allowed
 from apps.governance.models import DataContract, SecurityPolicy
 from apps.graphql.schema_types import (
     DataContractType,
@@ -34,6 +35,52 @@ from apps.ontology.models import (
     ObjectType as OntObjectType,
 )
 from apps.pipelines.models import Pipeline
+
+# ---------------------------------------------------------------------------
+# Marking gate helpers (ADR-006 · shared gate)
+# ---------------------------------------------------------------------------
+
+
+def _gate_context(info: Any) -> tuple[str, list[str], str]:
+    context = info.context
+    tenant_id = str(getattr(context, "tenant_id", "") or "")
+    roles = list(getattr(context, "roles", []) or [])
+    actor = str(getattr(context, "actor", "") or "")
+    return tenant_id, roles, actor
+
+
+def _allowed(info: Any, resource_type: str, resource_id: Any) -> bool:
+    tenant_id, roles, actor = _gate_context(info)
+    if not tenant_id:
+        return False
+    return record_allowed(
+        tenant_id,
+        gate="graphql",
+        record={"id": str(resource_id)},
+        roles=roles,
+        actor=actor,
+        resource_type=resource_type,
+    )
+
+
+def _filtered(qs: Any, info: Any, resource_type: str) -> list[Any]:
+    tenant_id, roles, actor = _gate_context(info)
+    if not tenant_id:
+        return []
+    rows = list(qs)
+    allowed = {
+        str(record["id"])
+        for record in filter_records(
+            tenant_id,
+            gate="graphql",
+            records=[{"id": str(row.pk)} for row in rows],
+            roles=roles,
+            actor=actor,
+            resource_type=resource_type,
+        )
+    }
+    return [row for row in rows if str(row.pk) in allowed]
+
 
 # ---------------------------------------------------------------------------
 # Queries
@@ -125,13 +172,14 @@ class Query(graphene.ObjectType):
         tenant_id = getattr(info.context, "tenant_id", None)
         if tenant_id:
             qs = qs.filter(tenant_id=tenant_id)
-        return qs
+        return _filtered(qs, info, "object_type")
 
     def resolve_ontology_type(self, info: Any, id: str) -> Any:
         try:
-            return OntObjectType.objects.get(id=id, deleted_at__isnull=True)
+            obj = OntObjectType.objects.get(id=id, deleted_at__isnull=True)
         except OntObjectType.DoesNotExist:
             return None
+        return obj if _allowed(info, "object_type", obj.pk) else None
 
     def resolve_ontology_objects(
         self, info: Any, type_id: str | None = None, limit: int = 50
@@ -142,27 +190,28 @@ class Query(graphene.ObjectType):
         tenant_id = getattr(info.context, "tenant_id", None)
         if tenant_id:
             qs = qs.filter(tenant_id=tenant_id)
-        return qs[:limit]
+        return _filtered(qs[:limit], info, "object_instance")
 
     def resolve_ontology_links(self, info: Any) -> Any:
         qs = LinkType.objects.filter(deleted_at__isnull=True)
         tenant_id = getattr(info.context, "tenant_id", None)
         if tenant_id:
             qs = qs.filter(tenant_id=tenant_id)
-        return qs
+        return _filtered(qs, info, "object_type")
 
     def resolve_sources(self, info: Any) -> Any:
         qs = Source.objects.all()
         tenant_id = getattr(info.context, "tenant_id", None)
         if tenant_id:
             qs = qs.filter(tenant_id=tenant_id)
-        return qs
+        return _filtered(qs, info, "dataset")
 
     def resolve_source(self, info: Any, id: str) -> Any:
         try:
-            return Source.objects.get(id=id)
+            obj = Source.objects.get(id=id)
         except Source.DoesNotExist:
             return None
+        return obj if _allowed(info, "dataset", obj.pk) else None
 
     def resolve_pipelines(self, info: Any, status: str | None = None) -> Any:
         qs = Pipeline.objects.filter(deleted_at__isnull=True)
@@ -171,39 +220,42 @@ class Query(graphene.ObjectType):
         tenant_id = getattr(info.context, "tenant_id", None)
         if tenant_id:
             qs = qs.filter(tenant_id=tenant_id)
-        return qs
+        return _filtered(qs, info, "dataset")
 
     def resolve_pipeline(self, info: Any, id: str) -> Any:
         try:
-            return Pipeline.objects.get(id=id, deleted_at__isnull=True)
+            obj = Pipeline.objects.get(id=id, deleted_at__isnull=True)
         except Pipeline.DoesNotExist:
             return None
+        return obj if _allowed(info, "dataset", obj.pk) else None
 
     def resolve_experiments(self, info: Any) -> Any:
         qs = Experiment.objects.all()
         tenant_id = getattr(info.context, "tenant_id", None)
         if tenant_id:
             qs = qs.filter(tenant_id=tenant_id)
-        return qs
+        return _filtered(qs, info, "object_type")
 
     def resolve_experiment(self, info: Any, id: str) -> Any:
         try:
-            return Experiment.objects.get(id=id)
+            obj = Experiment.objects.get(id=id)
         except Experiment.DoesNotExist:
             return None
+        return obj if _allowed(info, "object_type", obj.pk) else None
 
     def resolve_registered_models(self, info: Any) -> Any:
         qs = RegisteredModel.objects.all()
         tenant_id = getattr(info.context, "tenant_id", None)
         if tenant_id:
             qs = qs.filter(tenant_id=tenant_id)
-        return qs
+        return _filtered(qs, info, "object_type")
 
     def resolve_registered_model(self, info: Any, id: str) -> Any:
         try:
-            return RegisteredModel.objects.get(id=id)
+            obj = RegisteredModel.objects.get(id=id)
         except RegisteredModel.DoesNotExist:
             return None
+        return obj if _allowed(info, "object_type", obj.pk) else None
 
     def resolve_data_contracts(self, info: Any, status: str | None = None) -> Any:
         qs = DataContract.objects.all()
@@ -212,11 +264,11 @@ class Query(graphene.ObjectType):
         tenant_id = getattr(info.context, "tenant_id", None)
         if tenant_id:
             qs = qs.filter(tenant_id=tenant_id)
-        return qs
+        return _filtered(qs, info, "dataset")
 
     def resolve_security_policies(self, info: Any) -> Any:
         qs = SecurityPolicy.objects.filter(status="active")
         tenant_id = getattr(info.context, "tenant_id", None)
         if tenant_id:
             qs = qs.filter(tenant_id=tenant_id)
-        return qs
+        return _filtered(qs, info, "table")

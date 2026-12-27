@@ -14,10 +14,41 @@ from pydantic import Field
 from admin.common.messages import get_message
 from apps.core.middleware import get_tenant_id
 from apps.core.security.auth import require_permission
+from apps.governance.marking_read_gate import record_allowed
 from apps.search.lib.embeddings import get_embedding_extractor, get_sparse_embedder
 from apps.search.lib.milvus_store import get_vector_store
 
 logger = logging.getLogger(__name__)
+
+
+def _gate_roles(request: HttpRequest) -> list[str]:
+    auth = getattr(request, "auth", None)
+    return list(getattr(auth, "roles", None) or [])
+
+
+def _gate_actor(request: HttpRequest) -> str:
+    auth = getattr(request, "auth", None)
+    return str(getattr(auth, "user_id", "") or "")
+
+
+def _search_record_allowed(tenant_id: str, request: HttpRequest, item: Any) -> bool:
+    """Shared marking gate (ADR-006): metadata marking or stored attachment."""
+    metadata = item.metadata or {}
+    record: dict[str, Any] = {
+        "id": item.id,
+        "resource_type": str(metadata.get("resource_type") or "dataset"),
+        "resource_id": str(metadata.get("resource_id") or item.id),
+    }
+    if isinstance(metadata.get("marking"), dict) and metadata.get("marking"):
+        record["marking"] = metadata["marking"]
+    return record_allowed(
+        tenant_id,
+        gate="search",
+        record=record,
+        roles=_gate_roles(request),
+        actor=_gate_actor(request),
+    )
+
 
 router = Router(tags=["Search"], auth=require_permission("read:*"))
 
@@ -143,7 +174,8 @@ def search(request: HttpRequest, payload: SearchQuery) -> list[SemanticSearchRes
             query_sparse_vector=query_sparse,
         )
 
-        # Convert to response schema
+        # Convert to response schema — only results the caller's clearance
+        # allows (shared marking gate, fail-closed; denials write a receipt).
         return [
             SemanticSearchResult(
                 id=item.id,
@@ -151,6 +183,7 @@ def search(request: HttpRequest, payload: SearchQuery) -> list[SemanticSearchRes
                 metadata=item.metadata,
             )
             for item, score in results
+            if _search_record_allowed(tenant_id, request, item)
         ]
 
     except HttpError:
@@ -336,6 +369,8 @@ def get_item(request: HttpRequest, item_id: str) -> SemanticSearchResult:
         item_tenant = item.metadata.get("tenant_id")
         if item_tenant != tenant_id:
             raise HttpError(403, get_message("ERR_ITEM_DENIED"))
+        if not _search_record_allowed(tenant_id, request, item):
+            raise HttpError(403, "Search result denied: marking clearance missing")
 
         return SemanticSearchResult(
             id=item.id,

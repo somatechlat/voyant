@@ -213,7 +213,9 @@ class IntentEngine:
 
         return IntentType.QUERY
 
-    def resolve_schema(self, tenant_id: str) -> dict[str, Any]:
+    def resolve_schema(
+        self, tenant_id: str, roles: list[str] | None = None, actor: str = ""
+    ) -> dict[str, Any]:
         """Load tenant's ontology for LLM context.
 
         Fail-closed (RULES §14): a database error while loading the tenant
@@ -221,31 +223,68 @@ class IntentEngine:
         silently-empty schema, which would make the LLM plan blind to the real
         ontology while claiming success. A tenant that genuinely has no
         ontology types is a legitimate empty result, not an error.
+
+        Marking gate (ADR-006): every object type and property placed in the
+        model context passes the shared ``llm`` gate first. A type or property
+        whose stored marking the caller clearance does not dominate never
+        reaches the model, and the denial writes a shared denial receipt.
         """
+        from apps.governance.markings_service import effective_marking, gate_decision
         from apps.ontology.models import LinkType, ObjectType, Property
+
+        role_list = list(roles or [])
+
+        def _llm_allowed(resource_type: str, resource_id: str) -> bool:
+            return gate_decision(
+                tenant_id,
+                gate="llm",
+                marking=effective_marking(tenant_id, resource_type, resource_id),
+                roles=role_list,
+                actor=actor,
+                resource_type=resource_type,
+                resource_id=resource_id,
+            )
 
         types = ObjectType.objects.filter(tenant_id=tenant_id, deleted_at__isnull=True)
         schema: dict[str, Any] = {"object_types": [], "link_types": []}
+        allowed_type_names: set[str] = set()
 
         for ot in types[:50]:
+            if not (
+                _llm_allowed("object_type", str(ot.id)) and _llm_allowed("object_type", ot.name)
+            ):
+                continue
             props = Property.objects.filter(object_type=ot)
+            allowed_props = []
+            for p in props:
+                if not (
+                    _llm_allowed("property", f"{ot.name}.{p.name}")
+                    and _llm_allowed("property", f"{ot.id}.{p.name}")
+                ):
+                    continue
+                allowed_props.append(
+                    {
+                        "name": p.name,
+                        "type": p.property_type,
+                        "required": p.required,
+                    }
+                )
+            allowed_type_names.add(ot.name)
             schema["object_types"].append(
                 {
                     "name": ot.name,
                     "description": ot.description,
-                    "properties": [
-                        {
-                            "name": p.name,
-                            "type": p.property_type,
-                            "required": p.required,
-                        }
-                        for p in props
-                    ],
+                    "properties": allowed_props,
                 }
             )
 
         links = LinkType.objects.filter(tenant_id=tenant_id, deleted_at__isnull=True)
         for lt in links[:100]:
+            if (
+                lt.source_object_type.name not in allowed_type_names
+                or lt.target_object_type.name not in allowed_type_names
+            ):
+                continue
             schema["link_types"].append(
                 {
                     "name": lt.name,
@@ -262,6 +301,8 @@ class IntentEngine:
         intent: str,
         tenant_id: str,
         intent_type: IntentType | None = None,
+        roles: list[str] | None = None,
+        actor: str = "",
     ) -> IntentPlan:
         """Generate an execution plan from natural language intent.
 
@@ -286,7 +327,7 @@ class IntentEngine:
         if intent_type is None:
             intent_type = self.classify_intent(intent)
 
-        schema = self.resolve_schema(tenant_id)
+        schema = self.resolve_schema(tenant_id, roles=roles, actor=actor)
 
         if cfg.provider == "none" or not cfg.engine_enabled:
             plan = self._unavailable_plan(
