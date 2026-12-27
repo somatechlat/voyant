@@ -4,6 +4,7 @@ import { api, ApiError, reportUnavailable } from '../lib/api';
 import { t as vt, tWith as vtWith } from './view-models-strings';
 import '../components/saas-sidebar';
 import '../components/voyant-chart';
+import '../components/voyant-eval-drawer';
 
 /* ── Types ─────────────────────────────────────────────────────────────────── */
 
@@ -41,6 +42,21 @@ interface ModelDetail {
     name: string;
     description: string;
     versions: ModelVersion[];
+}
+
+interface EvalSuiteRow {
+    id: string;
+    name: string;
+    test_case_count: number;
+}
+
+interface EvalRunRow {
+    id: string;
+    suite_id: string;
+    status: string;
+    target_label: string;
+    triggered_by: string;
+    started_at: string;
 }
 
 interface EndpointMetrics {
@@ -85,11 +101,20 @@ export class ViewModels extends LitElement {
     // Deploy modal
     @state() showDeployModal = false;
 
+    // CRUCIBLE evals (Phase 1.4): suites + runs + the details drawer
+    @state() evalSuites: EvalSuiteRow[] = [];
+    @state() evalRuns: EvalRunRow[] = [];
+    @state() selectedEvalSuiteId = '';
+    @state() evalRunId = '';
+    @state() showEvalDrawer = false;
+    @state() evalError: string | null = null;
+
     createRenderRoot() { return this; }
 
     async connectedCallback() {
         super.connectedCallback();
         await this.loadData();
+        void this.loadEvals();
     }
 
     /* ── Data Loading ─────────────────────────────────────────────────────── */
@@ -109,6 +134,37 @@ export class ViewModels extends LitElement {
         } finally {
             this.loading = false;
         }
+    }
+
+    async loadEvals(suiteId?: string) {
+        this.evalError = null;
+        try {
+            this.evalSuites = await api.get<EvalSuiteRow[]>('/evals/suites');
+            const chosen = suiteId || this.selectedEvalSuiteId || this.evalSuites[0]?.id || '';
+            if (chosen) await this.selectEvalSuite(chosen);
+            else this.evalRuns = [];
+        } catch (err) {
+            this.evalSuites = [];
+            this.evalRuns = [];
+            this.evalError = err instanceof Error ? err.message : vt('evals.error.load');
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /evals/suites', err);
+        }
+    }
+
+    async selectEvalSuite(suiteId: string) {
+        this.selectedEvalSuiteId = suiteId;
+        try {
+            this.evalRuns = await api.get<EvalRunRow[]>(`/evals/runs?suite_id=${encodeURIComponent(suiteId)}`);
+        } catch (err) {
+            this.evalRuns = [];
+            this.evalError = err instanceof Error ? err.message : vt('evals.error.load');
+            if (!(err instanceof ApiError && err.status === 403)) reportUnavailable('GET /evals/runs', err);
+        }
+    }
+
+    openEvalRun(runId: string) {
+        this.evalRunId = runId;
+        this.showEvalDrawer = true;
     }
 
     async loadModelDetail(modelId: string) {
@@ -227,11 +283,63 @@ export class ViewModels extends LitElement {
 
             <!-- Endpoints Table -->
             ${this.renderEndpointsTable()}
+
+            <!-- CRUCIBLE evals (screen 08): suites, runs, details drawer -->
+            ${this.renderEvalsSection()}
             `}
 
             <!-- Detail Panel -->
             ${this.selectedModel || this.detailLoading ? this.renderDetailPanel() : ''}
+            <voyant-eval-drawer
+                .open=${this.showEvalDrawer}
+                .runId=${this.evalRunId}
+                @close=${() => { this.showEvalDrawer = false; }}></voyant-eval-drawer>
         </main>`;
+    }
+
+    /* ── CRUCIBLE evals ──────────────────────────────────────────────────── */
+
+    private renderEvalsSection() {
+        return html`
+        <div class="bg-card rounded-xl border border-line overflow-hidden mb-6" aria-live="polite">
+            <div class="px-5 py-3 border-b border-line flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-semibold text-ink">${vt('evals.section.title')}</h2>
+                    <p class="text-xs text-ink-2 mt-0.5">${vt('evals.section.subtitle')}</p>
+                </div>
+            </div>
+            ${this.evalError ? html`<div class="px-5 py-3 text-sm text-danger" role="alert">${this.evalError}</div>` : ''}
+            <div class="px-5 py-3 flex flex-wrap gap-2 border-b border-line">
+                ${this.evalSuites.map(s => html`
+                <button class="px-3 py-1.5 text-xs rounded-lg border transition-colors ${this.selectedEvalSuiteId === s.id ? 'bg-brand text-on-brand border-brand' : 'bg-surface text-ink-2 border-line hover:bg-card-hover'}"
+                    data-testid="eval-suite-tab" data-suite-id=${s.id}
+                    @click=${() => this.selectEvalSuite(s.id)}>${s.name}</button>`)}
+            </div>
+            ${this.evalSuites.length === 0 ? html`
+            <div class="px-5 py-8 text-center text-sm text-ink-2">${vt('evals.suites.empty')}</div>` : html`
+            <table class="w-full text-sm" role="table" aria-label=${vt('evals.section.title')}>
+                <thead><tr class="border-b border-line text-left text-xs text-ink-2 uppercase">
+                    <th class="px-5 py-3">${vt('evals.col.target')}</th>
+                    <th class="px-5 py-3">${vt('evals.col.status')}</th>
+                    <th class="px-5 py-3">${vt('evals.col.started')}</th>
+                    <th class="px-5 py-3">${vt('evals.col.actions')}</th>
+                </tr></thead>
+                <tbody>
+                ${this.evalRuns.length === 0 ? html`
+                <tr><td colspan="4" class="px-5 py-8 text-center text-ink-2">${vt('evals.runs.empty')}</td></tr>` : ''}
+                ${this.evalRuns.map(r => html`
+                <tr class="border-b border-line hover:bg-card-hover">
+                    <td class="px-5 py-3 font-mono text-xs">${r.target_label}</td>
+                    <td class="px-5 py-3">${this.statusBadge(r.status)}</td>
+                    <td class="px-5 py-3 text-xs text-ink-2">${new Date(r.started_at).toLocaleString()}</td>
+                    <td class="px-5 py-3">
+                        <button class="text-xs text-info hover:underline" data-testid="eval-run-details"
+                            aria-label="${vt('evals.details')}" @click=${() => this.openEvalRun(r.id)}>${vt('evals.details')}</button>
+                    </td>
+                </tr>`)}
+                </tbody>
+            </table>`}
+        </div>`;
     }
 
     /* ── Predict Section ──────────────────────────────────────────────────── */

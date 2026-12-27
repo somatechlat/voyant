@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import json
 import logging
-import time
 from typing import Any
 
 import httpx
@@ -18,6 +17,12 @@ import httpx
 from apps.core.config import get_settings
 from apps.core.lib.ai_config import resolve_ai_config
 from apps.intent.engine_exceptions import PlanLimitExceeded, PlanValidationError
+from apps.intent.engine_executor import (
+    execute_plan as execute_intent_plan,
+)
+from apps.intent.engine_executor import (
+    execute_step as execute_intent_step,
+)
 from apps.intent.engine_plan import (
     _PROMPT_INJECTION_PATTERNS,
     _SQL_INJECTION_PATTERNS,
@@ -602,73 +607,11 @@ Generate a JSON execution plan for this intent."""
 
     def execute_plan(self, plan: IntentPlan, tenant_id: str) -> dict[str, Any]:
         """Execute a validated plan with wall-clock timeout enforcement."""
-        results = []
-        start_time = time.monotonic()
-        for i, step in enumerate(plan.steps):
-            # Check wall-clock timeout before each step
-            elapsed = time.monotonic() - start_time
-            if elapsed > self.max_execution_time_seconds:
-                logger.warning(
-                    "Plan execution exceeded time limit (%.1fs > %.1fs) at step %d",
-                    elapsed,
-                    self.max_execution_time_seconds,
-                    i,
-                )
-                results.append(
-                    {
-                        "step": i,
-                        "tool": step.get("tool", ""),
-                        "error": (
-                            f"Execution timed out after {elapsed:.1f}s "
-                            f"(limit: {self.max_execution_time_seconds}s). "
-                            f"{len(plan.steps) - i} steps skipped."
-                        ),
-                    }
-                )
-                break
-
-            tool = step.get("tool", "")
-            params = step.get("params", {})
-
-            try:
-                result = self._execute_step(tool, params, tenant_id)
-                results.append({"step": i, "tool": tool, "result": result})
-            except Exception as exc:
-                logger.error("Step %d (%s) failed: %s", i, tool, exc)
-                results.append({"step": i, "tool": tool, "error": str(exc)})
-
-        return {"steps": results, "plan": plan.to_dict()}
+        return execute_intent_plan(self, plan, tenant_id)
 
     def _execute_step(self, tool: str, params: dict, tenant_id: str) -> dict:
         """Execute a single plan step by routing to the correct service."""
-        handler = _TOOL_HANDLERS.get(tool)
-        if handler:
-            return handler(params, tenant_id)
-
-        prefix_handlers = {
-            "voyant.ontology.": _handle_ontology,
-            "voyant.discovery.": _handle_discovery,
-            "voyant.quotas.": _handle_quotas,
-            "voyant.kpi_templates.": _handle_kpi_templates,
-            "voyant.presets.": _handle_presets,
-            "voyant.vector.": _handle_vector,
-            "voyant.sources.": _handle_sources,
-            "voyant.jobs.": _handle_jobs,
-            "voyant.artifacts.": _handle_artifacts,
-            "voyant.tables.": _handle_tables,
-            "voyant.governance.": _handle_governance,
-            "voyant.scraper.": _handle_scrape,
-            "scrape.": _handle_scrape,
-        }
-        for prefix, handler in prefix_handlers.items():
-            if tool.startswith(prefix):
-                return handler(tool, params, tenant_id)
-
-        logger.warning("No handler for tool %s — reporting unsupported", tool)
-        return {
-            "status": "unsupported",
-            "error": f"No executor for tool: {tool}",
-        }
+        return execute_intent_step(tool, params, tenant_id)
 
 
 # Singleton

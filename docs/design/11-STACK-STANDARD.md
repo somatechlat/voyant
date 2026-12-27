@@ -76,7 +76,7 @@ Gate `check_design_tokens.py` fails CI on any raw hex outside the token file.
 
 ## 7. API contract layer
 
-- Typed client in `dashboard/src/lib/api.ts` (526 REST endpoints pinned in `doc_counts.json`).
+- Typed client in `dashboard/src/lib/api.ts` (528 REST endpoints pinned in `doc_counts.json`).
 - Fail-closed parsing of **agent-facing** payloads (intent, mcp-gateway, approvals, receipts).
 - WS/SSE client for `/ws/*` streams (screen 10/01 live feeds).
 - The UI renders exactly the API verdict (N-02).

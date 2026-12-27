@@ -137,6 +137,12 @@ class SuiteRunner:
         }
         run.finished_at = tz.now()
         run.save(update_fields=["status", "summary", "finished_at", "updated_at"])
+        # Eval run -> lineage event (Phase 1.4): the finished run writes its
+        # lineage node + markings facet (suite, target, evaluator set, score
+        # summary; marking inherited from the suite per ADR-006).
+        from apps.evals.lineage import emit_eval_run_lineage
+
+        emit_eval_run_lineage(run)
         logger.info(
             "eval run %s completed: suite=%s cases=%d evaluators=%d",
             run.id,

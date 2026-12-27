@@ -35,7 +35,9 @@ from apps.evals.errors import (
     UnknownTargetError,
 )
 from apps.evals.models import EvalMetric, EvalRun, EvalSuite, EvalTestCase, Evaluator
+from apps.evals.ranking import rank_suite_runs
 from apps.evals.registry import get_evaluator, list_evaluators
+from apps.evals.regression_gate import evaluate_regression
 from apps.evals.runner import SuiteRunner
 from apps.evals.targets import get_target, list_targets
 
@@ -103,15 +105,20 @@ def _serialize_run(run: EvalRun) -> dict[str, Any]:
 
 
 def _serialize_metric(metric: EvalMetric) -> dict[str, Any]:
+    case = metric.test_case if metric.test_case_id else None
     return {
         "id": str(metric.id),
         "run_id": str(metric.run_id),
         "test_case_id": str(metric.test_case_id) if metric.test_case_id else None,
+        "case_name": case.name if case else None,
+        "case_input": case.input if case else None,
+        "case_expected": case.expected if case else None,
         "evaluator_key": metric.evaluator_key,
         "evaluator_label": metric.evaluator_label,
         "scope": metric.scope,
         "score": metric.score,
         "passed": metric.passed,
+        "output": metric.output,
         "details": metric.details,
     }
 
@@ -380,7 +387,11 @@ def get_run(request, run_id: str):
 
 
 def _case_metrics(run: EvalRun) -> list[EvalMetric]:
-    return list(run.metrics.filter(scope=EvalMetric.Scope.CASE).order_by("created_at"))
+    return list(
+        run.metrics.filter(scope=EvalMetric.Scope.CASE)
+        .select_related("test_case")
+        .order_by("created_at")
+    )
 
 
 @evals_router.get("/runs/{run_id}/metrics")
@@ -396,4 +407,61 @@ def list_metrics(request, run_id: str, scope: str | None = None):
         if scope not in (EvalMetric.Scope.CASE, EvalMetric.Scope.AGGREGATE):
             raise HttpError(400, f"scope must be 'case' or 'aggregate', got {scope!r}")
         qs = qs.filter(scope=scope)
-    return [_serialize_metric(m) for m in qs.order_by("created_at")]
+    return [_serialize_metric(m) for m in qs.select_related("test_case").order_by("created_at")]
+
+
+@evals_router.get("/runs/{run_id}/regression")
+def get_regression(
+    request,
+    run_id: str,
+    baseline_run_id: str | None = None,
+    threshold: float | None = None,
+    max_drop: float | None = None,
+):
+    """Regression gate of a run: fails with a named reason below threshold/drop.
+
+    Quality is the run's mean per-case score. ``threshold`` and ``max_drop``
+    fall back to the suite's ``metadata.regression`` mapping when omitted; a
+    ``baseline_run_id`` compares the run to a baseline run's mean score.
+    """
+    tenant_id = get_tenant_id(request)
+    pk = _parse_uuid(run_id, "run")
+    run = EvalRun.objects.filter(tenant_id=tenant_id, id=pk).select_related("suite").first()
+    if run is None:
+        raise HttpError(404, "Eval run not found")
+    baseline = None
+    if baseline_run_id:
+        b_pk = _parse_uuid(baseline_run_id, "baseline run")
+        baseline = EvalRun.objects.filter(tenant_id=tenant_id, id=b_pk).first()
+        if baseline is None:
+            raise HttpError(404, "Baseline eval run not found")
+    try:
+        verdict = evaluate_regression(
+            run, baseline_run=baseline, threshold=threshold, max_drop=max_drop
+        )
+    except EvalRunError as exc:
+        raise HttpError(400, str(exc)) from exc
+    return {
+        "run_id": str(run.id),
+        "suite_id": str(run.suite_id),
+        "baseline_run_id": str(baseline.id) if baseline else None,
+        **verdict.as_dict(),
+    }
+
+
+@evals_router.get("/suites/{suite_id}/ranking")
+def ranking(request, suite_id: str, metric: str = "pass_rate", order: str = "desc"):
+    """Grid-search ranking of a suite's completed runs with per-case breakdowns."""
+    tenant_id = get_tenant_id(request)
+    suite = _get_suite(tenant_id, suite_id)
+    try:
+        entries = rank_suite_runs(tenant_id, suite.id, metric=metric, order=order)
+    except ValueError as exc:
+        raise HttpError(400, str(exc)) from exc
+    return {
+        "suite_id": str(suite.id),
+        "suite_name": suite.name,
+        "metric": metric,
+        "order": order,
+        "entries": entries,
+    }

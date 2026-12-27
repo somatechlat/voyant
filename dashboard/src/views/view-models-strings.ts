@@ -85,6 +85,18 @@ export const viewModelsText: Record<string, string> = {
     'models.col.metrics': 'Métricas',
     'models.detail.noVersions': 'No hay versiones disponibles.',
     'models.detail.close': 'Cerrar',
+
+    // CRUCIBLE evals (Phase 1.4)
+    'evals.section.title': 'Evaluaciones CRUCIBLE',
+    'evals.section.subtitle': 'Suites, ejecuciones y detalles por caso',
+    'evals.suites.empty': 'No hay suites de evaluación registradas.',
+    'evals.runs.empty': 'No hay ejecuciones para esta suite.',
+    'evals.col.target': 'Objetivo',
+    'evals.col.status': 'Estado',
+    'evals.col.started': 'Iniciada',
+    'evals.col.actions': 'Acciones',
+    'evals.details': 'Ver detalles',
+    'evals.error.load': 'No se pudieron cargar las evaluaciones',
 };
 
 // Adopt into the locale engine at module load (single strings mechanism).

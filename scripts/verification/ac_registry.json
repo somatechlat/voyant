@@ -3745,11 +3745,13 @@
             "tests/evals/test_gate.py::TestEvalGateBlocks::test_missing_case_metric_is_not_evaluated",
             "tests/evals/test_llm_client.py::TestJudgeModelResolution::test_refuses_when_neither_source_resolves_a_model",
             "tests/evals/test_llm_client.py::TestJudgeModelResolution::test_blank_override_never_falls_back_to_a_brand",
-            "tests/evals/test_llm_client.py::TestJudgeModelFlowsThroughTheRun::test_run_refuses_honestly_when_no_model_resolves"
+            "tests/evals/test_llm_client.py::TestJudgeModelFlowsThroughTheRun::test_run_refuses_honestly_when_no_model_resolves",
+            "tests/ac_registry/test_ac08_eval_completion.py::test_ac_08_002_metrics_api_exposes_real_case_result_json_for_the_drawer",
+            "dashboard/e2e/evals-details-drawer.spec.ts::08 CRUCIBLE eval run details drawer › drawer renders the real per-case result JSON and judge verdict"
           ],
           "status": "pass",
           "last_measured": "2026-12-27",
-          "notes": "The judge verdict JSON shape contract (bool/number/string limits — the bound `TestJudgeVerdictParsing` nodes), the not-evaluated/missing-metric fail-closed gate, and the no-model → honest refusal (never a brand fallback) are asserted by the bound nodes. The details-drawer JSON render is unasserted (scoped)."
+          "notes": "The judge verdict JSON shape contract (bool/number/string limits — the bound `TestJudgeVerdictParsing` nodes), the not-evaluated/missing-metric fail-closed gate, and the no-model → honest refusal (never a brand fallback) are asserted by the bound nodes. The details drawer renders the real per-case result JSON (input, expected, actual, score, verdict, judge reasoning + verdict JSON), asserted by the bound API serializer node and Playwright e2e node; an unreachable judge renders `not-evaluated`, never `pass`."
         },
         {
           "id": "AC-08-003",
@@ -3847,6 +3849,48 @@
           "status": "pass",
           "last_measured": "2026-12-27",
           "notes": "Policy-store outage = the O-44 shell law (AC-00-003 — ONE fail-closed banner, every write affordance disabled, reads marked unverified; screens supply copy only), asserted here as the shared share (cross-screen share — the AC-06E-007 pattern). The per-screen button names / no-optimistic-rows are instantiations of that contract, not separately asserted (scoped). The gated-action disables and the no-optimistic-run/pass-status clause are instantiations of the shared contract (scoped)."
+        },
+        {
+          "id": "AC-08-010",
+          "features": null,
+          "obligation": "A finished eval run writes a lineage node linking suite, target agent/workflow version, evaluator set and score summary; the suite marking is the declared input of the run's marking facet and a non-least result marking is stored on the run.",
+          "implementation": "live",
+          "gap_reason": null,
+          "tests": [
+            "tests/ac_registry/test_ac08_eval_completion.py::test_ac_08_010_finished_eval_run_writes_lineage_node_and_marking_facet"
+          ],
+          "status": "pass",
+          "last_measured": "2026-12-27",
+          "notes": "Phase 1.4 eval completion: finished eval run writes its lineage node + run.facets.markings (suite marking input, joined result stored on the run).",
+          "obligation_context": "14.1 Eval completion (Phase 1.4)"
+        },
+        {
+          "id": "AC-08-011",
+          "features": null,
+          "obligation": "The regression gate fails with a named reason when a run's mean per-case score is below the threshold, when a completed run carries no per-case score, or when a baseline comparison drops past the allowed tolerance; a run above threshold within tolerance passes.",
+          "implementation": "live",
+          "gap_reason": null,
+          "tests": [
+            "tests/ac_registry/test_ac08_eval_completion.py::test_ac_08_011_regression_gate_fails_with_named_reason"
+          ],
+          "status": "pass",
+          "last_measured": "2026-12-27",
+          "notes": "Phase 1.4 eval completion: regression gate named reasons (quality_below_threshold, quality_drop_exceeds_tolerance, run_not_completed, baseline_invalid) + threshold/max_drop from suite metadata or query args.",
+          "obligation_context": "14.1 Eval completion (Phase 1.4)"
+        },
+        {
+          "id": "AC-08-012",
+          "features": null,
+          "obligation": "Grid-search ranking ranks a suite's completed runs by pass rate or mean score and returns each configuration's per-case breakdown; a run with no per-case metrics is listed unranked with no invented value, and the API refuses unknown metrics or orders with 400.",
+          "implementation": "live",
+          "gap_reason": null,
+          "tests": [
+            "tests/ac_registry/test_ac08_eval_completion.py::test_ac_08_012_grid_ranking_ranks_configurations_with_per_case_breakdown"
+          ],
+          "status": "pass",
+          "last_measured": "2026-12-27",
+          "notes": "Phase 1.4 eval completion: GET /evals/suites/{id}/ranking ranks configurations (run.config) by pass_rate/mean_score with per-case breakdown; unscored runs unranked, invalid metric/order 400.",
+          "obligation_context": "14.1 Eval completion (Phase 1.4)"
         }
       ]
     },

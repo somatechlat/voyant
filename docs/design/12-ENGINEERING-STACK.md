@@ -62,7 +62,7 @@ ADR-004). Vue 3 / Tauri 2 is not used anywhere in the code and is not the standa
 
 | Layer | Tool | Obligation |
 |---|---|---|
-| Backend unit/integration | pytest (4,404 test functions today; live count = CI) | every AC = ≥1 automated test |
+| Backend unit/integration | pytest (4,418 test functions today; live count = CI) | every AC = ≥1 automated test |
 | Frontend unit | Playwright component coverage (no Vitest in repo) | every component state in the screen spec = test |
 | E2E | Playwright (`dashboard/e2e`) | every HITL gate exercised end-to-end |
 | Doc truth | `scripts/verification/check_doc_truth.py` + `verify_doc_counts.py` | every numeric doc claim measured against code |
@@ -129,7 +129,7 @@ the SDK (never raw fetch — every call goes through the typed SDK client).
 ## 3. Features-in-code registry — what MUST work per milestone
 
 "Work" = VOY-ENG-LAW-03: registered route/tool + real behavior + passing test + measured doc claim.
-Live spine (measured 2026-12-25): 182,153 LOC Python · 526 REST endpoints · 80 MCP tools · 4,404 test functions
+Live spine (measured 2026-12-25): 182,153 LOC Python · 528 REST endpoints · 80 MCP tools · 4,418 test functions
 (pinned by verification scripts).
 
 | Milestone | Features that MUST work in code (exit = tests green + doc-truth green) |

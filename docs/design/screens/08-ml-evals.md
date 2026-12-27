@@ -361,3 +361,8 @@ Telemetry: `evals.suite.run_started|finished|failed`, `evals.case.scored` (evalu
 | AC-08-906 | The scorer dialog lists the built-in judge/evaluator set (7 built-ins incl. `llm_judge`) and applies human-authored scorer parameters; a custom scorer renders only after `register_evaluator` registration — no invented scorer keys. |
 | AC-08-907 | Scorecards render explicit `PASS`/`FAIL` per suite and per case plus a computed pass rate; a suite with unevaluated cases shows `not-evaluated` and the pass rate never counts it as pass (fail-closed). |
 | AC-08-908 | Compare renders the pass-rate delta (Δ per suite, Δ per evaluator) between run A and run B with regressions first, alongside the per-case diff and suite-mutation banner. |
+
+### 14.1 Eval completion (Phase 1.4)
+- **AC-08-010** A finished eval run writes a lineage node linking suite, target agent/workflow version, evaluator set and score summary; the suite marking is the declared input of the run's marking facet and a non-least result marking is stored on the run.
+- **AC-08-011** The regression gate fails with a named reason when a run's mean per-case score is below the threshold, when a completed run carries no per-case score, or when a baseline comparison drops past the allowed tolerance; a run above threshold within tolerance passes.
+- **AC-08-012** Grid-search ranking ranks a suite's completed runs by pass rate or mean score and returns each configuration's per-case breakdown; a run with no per-case metrics is listed unranked with no invented value, and the API refuses unknown metrics or orders with 400.
