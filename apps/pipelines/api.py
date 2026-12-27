@@ -373,6 +373,12 @@ def export_pipeline(request, pipeline_id: str):
     if not pipeline:
         raise HttpError(404, f"Pipeline {pipeline_id} not found")
 
+    from apps.governance.export_http import authorize_request_download
+
+    authorize_request_download(
+        request, tenant_id, resource_type="pipeline", resource_id=str(pipeline.id)
+    )
+
     db_steps = list(PipelineStep.objects.filter(pipeline=pipeline).order_by("order"))
     steps = []
     edges = []

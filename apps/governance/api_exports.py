@@ -10,6 +10,7 @@ from ninja.errors import HttpError
 from apps.core.api_utils import auth_guard
 from apps.core.middleware import get_tenant_id
 from apps.governance.api_base import governance_router
+from apps.governance.export_http import principal_from_request
 from apps.governance.export_service import (
     ExportDenied,
     ExportNotFound,
@@ -32,8 +33,7 @@ __all__ = [
 
 
 def _principal(request) -> tuple[list[str], str]:
-    auth = getattr(request, "auth", None)
-    return list(getattr(auth, "roles", None) or []), str(getattr(auth, "user_id", "") or "")
+    return principal_from_request(request)
 
 
 def _handle(exc: Exception) -> HttpError:

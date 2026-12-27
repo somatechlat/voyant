@@ -417,4 +417,9 @@ def export_capsule_endpoint(request, capsule_id: str):
     except Capsule.DoesNotExist:
         raise HttpError(404, "Capsule not found")
 
+    from apps.governance.export_http import authorize_request_download
+
+    authorize_request_download(
+        request, tenant_id, resource_type="capsule", resource_id=str(capsule.id)
+    )
     return export_capsule(capsule.id)

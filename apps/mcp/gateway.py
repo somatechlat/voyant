@@ -71,6 +71,7 @@ from apps.governance.enforcement import (
     EnforcementGate,
     PolicyStoreError,
 )
+from apps.mcp.caller_context import use_caller
 from apps.mcp.discovery import (
     ToolRegistry,
     filter_permitted,
@@ -368,10 +369,11 @@ def invoke_tool(
             error_message=f"argument validation failed: {exc}",
         )
     try:
-        if tool.is_async:
-            handler_result = async_to_sync(tool.fn)(**call_kwargs)
-        else:
-            handler_result = tool.fn(**call_kwargs)
+        with use_caller(caller):
+            if tool.is_async:
+                handler_result = async_to_sync(tool.fn)(**call_kwargs)
+            else:
+                handler_result = tool.fn(**call_kwargs)
     except Exception as exc:
         return _failed_invocation(
             caller,

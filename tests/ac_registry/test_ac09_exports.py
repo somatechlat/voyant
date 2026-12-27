@@ -365,3 +365,54 @@ def test_ac_09_030_derived_artifacts_inherit_marking_and_download_gate():
         action="export.downloaded",
         resource_id="job-9:report:json",
     ).exists()
+
+
+# AC-09-030 — "file download paths pass the same export gate": the capsule
+# export endpoint is routed through the export gate too.
+
+
+def test_capsule_export_routes_through_the_export_gate():
+    from apps.capsules.models import Capsule
+
+    tenant = _tenant()
+    principal = _TOKENS.principal(tenant=tenant, roles=("voyant-engineer",))
+    capsule = Capsule.objects.create(
+        name="gate-export-capsule",
+        version="1.0.0",
+        tenant_id=tenant,
+        realm=principal.realm,
+        status=Capsule.STATUS_DRAFT,
+        execution_graph=[],
+        parameters_schema={},
+    )
+    attach_marking(
+        tenant,
+        resource_type="capsule",
+        resource_id=str(capsule.id),
+        level="SECRET",
+        actor="u-setup",
+    )
+    low = ("voyant-engineer", "voyant-admin", "confidential-reader")
+    high = ("voyant-engineer", "voyant-admin", "secret-reader")
+
+    denied = _post(tenant, f"/v1/capsules/export/{capsule.id}", roles=low)
+    assert denied.status_code == 403
+    assert "missing_clearance" in denied.content.decode()
+    assert "export_checksum" not in denied.content.decode()
+    assert Receipt.objects.filter(
+        tenant_id=tenant,
+        action="marking.access_denied",
+        details__gate="export",
+        resource_type="capsule",
+        resource_id=str(capsule.id),
+    ).exists()
+
+    allowed = _post(tenant, f"/v1/capsules/export/{capsule.id}", roles=high)
+    assert allowed.status_code == 200, allowed.content
+    assert allowed.json()["capsule"]["name"] == "gate-export-capsule"
+    assert Receipt.objects.filter(
+        tenant_id=tenant,
+        action="export.downloaded",
+        resource_type="capsule",
+        resource_id=str(capsule.id),
+    ).exists()

@@ -271,6 +271,21 @@ def tool_templates_export(template_id: str, format: str = "json", tenant_id=None
     if not t:
         return {"error": "Template not found"}
 
+    from apps.governance.export_service import ExportDenied, authorize_download
+    from apps.mcp.caller_context import current_caller
+
+    caller = current_caller()
+    try:
+        authorize_download(
+            tid,
+            resource_type="scrape_template",
+            resource_id=str(t.id),
+            actor=str(getattr(caller, "subject", "") or "unknown"),
+            roles=list(getattr(caller, "roles", ()) or ()),
+        )
+    except ExportDenied as exc:
+        return {"error": f"export denied: {exc}", "code": exc.code}
+
     template = {
         "id": str(t.id),
         "name": t.name,

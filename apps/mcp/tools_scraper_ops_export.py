@@ -16,6 +16,35 @@ from apps.mcp.tools_core import _tenant
 logger = logging.getLogger("apps.mcp.tools_scraper_ops")
 
 
+def _authorize_export(tenant_id: str, *, resource_type: str, resource_id: str):
+    """Run the Phase 1.6 export gate for a scraper export tool.
+
+    Returns an error dict when the caller is denied; ``None`` when allowed.
+    """
+    from apps.governance.export_service import ExportDenied, authorize_download
+    from apps.mcp.caller_context import current_caller
+
+    caller = current_caller()
+    roles = list(getattr(caller, "roles", ()) or ())
+    actor = str(getattr(caller, "subject", "") or "unknown")
+    try:
+        authorize_download(
+            tenant_id,
+            resource_type=resource_type,
+            resource_id=resource_id,
+            actor=actor,
+            roles=roles,
+        )
+    except ExportDenied as exc:
+        return {
+            "error": f"export denied: {exc}",
+            "code": exc.code,
+            "resource_type": resource_type,
+            "resource_id": resource_id,
+        }
+    return None
+
+
 # ---------------------------------------------------------------------------
 # 10. voyant.scraper.export
 # ---------------------------------------------------------------------------
@@ -48,6 +77,10 @@ def tool_scraper_export(
         job = ScrapeJob.objects.filter(job_id=job_id, tenant_id=tid).first()
         if not job:
             return {"error": "Job not found", "job_id": job_id}
+
+        denied = _authorize_export(tid, resource_type="scrape_job", resource_id=job_id)
+        if denied is not None:
+            return denied
 
         artifacts = ScrapeArtifact.objects.filter(job=job).order_by("-created_at")
         if not artifacts.exists():
@@ -190,6 +223,10 @@ def tool_scraper_stream(
         job = ScrapeJob.objects.filter(job_id=job_id, tenant_id=tid).first()
         if not job:
             return {"error": "Job not found", "job_id": job_id}
+
+        denied = _authorize_export(tid, resource_type="scrape_job", resource_id=job_id)
+        if denied is not None:
+            return denied
 
         artifacts = ScrapeArtifact.objects.filter(job=job).order_by("-created_at")[
             offset : offset + limit

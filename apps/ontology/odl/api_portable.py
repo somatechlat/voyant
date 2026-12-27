@@ -138,7 +138,13 @@ def _attachment(payload: bytes, content_type: str, filename: str) -> HttpRespons
 def _stored_package(request, ontology_id: str, version: str) -> OntologyPackage:
     """The caller tenant's stored schema as an ODL package (404 when none)."""
     header = _checked_identity(ontology_id, version)
-    package = export_package(_tenant_id(request), header=header)
+    tenant_id = _tenant_id(request)
+    from apps.governance.export_http import authorize_request_download
+
+    authorize_request_download(
+        request, tenant_id, resource_type="ontology", resource_id=ontology_id
+    )
+    package = export_package(tenant_id, header=header)
     if not any(
         (
             package.value_types,
@@ -227,5 +233,17 @@ def export_uploaded_document(
     except UnicodeDecodeError as exc:
         raise HttpError(400, f"request body is not valid UTF-8: {exc}") from exc
     package = parse_odl(text, filename="<uploaded>")
+    auth = getattr(request, "auth", None)
+    tenant_id = str(getattr(auth, "tenant_id", "") or "")
+    if not tenant_id:
+        raise HttpError(403, "tenant claim required to export a document")
+    from apps.governance.export_http import authorize_request_download
+
+    authorize_request_download(
+        request,
+        tenant_id,
+        resource_type="ontology_document",
+        resource_id=package.header.id,
+    )
     export_fn, response_type, suffix = renderer
     return _attachment(export_fn(package), response_type, f"{package.header.id}.{suffix}")

@@ -152,7 +152,7 @@ were hard-deleted — superseded twice over, zero live references. Full history 
 | REST endpoints | 541 (Django Ninja route decorators across `apps/`) |
 | MCP tools | 80 |
 | Temporal | 18 workflows / 63 activities (`@workflow.defn` / `@activity.defn` in `apps/`) |
-| Test functions | 4,431 defined (`tests/` + `apps/`); collected by pytest (`tests/`, live count: CI) — run status: CI report (full suite runs against the Docker stack) |
+| Test functions | 4,432 defined (`tests/` + `apps/`); collected by pytest (`tests/`, live count: CI) — run status: CI report (full suite runs against the Docker stack) |
 | Playwright E2E | tests/e2e — result in CI report |
 | Docker services | 33 (committed standalone compose, measured 2026-12-25; reproduce: `docker compose -f infra/standalone/docker-compose.yml config --services \| wc -l` — includes the adopted Kestra engine `voyant_kestra` + its one-shot storage-init) |
 | Functional capability status | 74 capabilities: 11 Implemented / 40 Partial / 23 Missing (v4.1 FR spec) |
