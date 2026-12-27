@@ -37,6 +37,7 @@ from apps.governance.masking import MaskSpec
 __all__ = [
     "MaskingSummary",
     "apply_result_masking",
+    "select_active_column_mask_sources",
     "select_active_column_masks",
 ]
 
@@ -69,6 +70,28 @@ def _mask_applies(mask: Any, user_roles: Sequence[str], tables: Sequence[str]) -
     return not applies or any(r in applies for r in user_roles)
 
 
+def select_active_column_mask_sources(
+    column_mask_policies: Sequence[Any],
+    column_masks: Sequence[Any],
+    tables: Sequence[str],
+    user_roles: Sequence[str],
+) -> dict[str, tuple[str, MaskSpec]]:
+    """Resolve ``column -> (policy name, mask spec)`` (first match per family)."""
+    sources: dict[str, tuple[str, MaskSpec]] = {}
+    for family in (column_mask_policies, column_masks):
+        for mask in family:
+            if not _mask_applies(mask, user_roles, tables):
+                continue
+            sources.setdefault(
+                mask.column_name,
+                (
+                    str(getattr(mask, "name", "")),
+                    MaskSpec.from_policy(mask.mask_type, mask.mask_config),
+                ),
+            )
+    return sources
+
+
 def select_active_column_masks(
     column_mask_policies: Sequence[Any],
     column_masks: Sequence[Any],
@@ -76,15 +99,12 @@ def select_active_column_masks(
     user_roles: Sequence[str],
 ) -> dict[str, MaskSpec]:
     """Resolve the effective mask spec per column name (first match per family)."""
-    specs: dict[str, MaskSpec] = {}
-    for family in (column_mask_policies, column_masks):
-        for mask in family:
-            if not _mask_applies(mask, user_roles, tables):
-                continue
-            specs.setdefault(
-                mask.column_name, MaskSpec.from_policy(mask.mask_type, mask.mask_config)
-            )
-    return specs
+    return {
+        column: spec
+        for column, (_name, spec) in select_active_column_mask_sources(
+            column_mask_policies, column_masks, tables, user_roles
+        ).items()
+    }
 
 
 def _cell_effect_for(

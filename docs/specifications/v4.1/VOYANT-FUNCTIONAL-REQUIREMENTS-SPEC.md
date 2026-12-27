@@ -85,14 +85,14 @@ Every count below is reproducible by `python3 scripts/verification/verify_doc_co
 | Asset | Count | Evidence |
 |---|---|---|
 | Django apps | 29 (`apps.*` in INSTALLED_APPS; 33 packages under `apps/`) | `voyant_project/settings.py`; `apps/` directory listing |
-| REST route declarations (Django Ninja) | 536 | `@*router.<verb>(` grep across `apps/` (`verify_doc_counts.py`) |
+| REST route declarations (Django Ninja) | 541 | `@*router.<verb>(` grep across `apps/` (`verify_doc_counts.py`) |
 | MCP tools | 80 | `apps/mcp/tools_*.py` (`@mcp_app.tool`) |
 | Ontology models | 14 model classes (ObjectType, ObjectTypeGroup, Property, Object, LinkType, Link, Interface, StructType, SharedProperty, ValueType, ActionType, Function, PIIDetection, QualityScore) plus 2 `TextChoices` enums | `apps/ontology/models.py` |
 | Temporal workflows | 18 | `@workflow.defn` in `apps/` (all 18 registered in `apps/worker/worker_main.py`) |
 | Temporal activities | 63 | `@activity.defn` in `apps/` (all 63 registered in default worker mode) |
 | Dashboard views (Lit) | 26 (`view-*.ts`, each one `@customElement`) | `dashboard/src/views/` |
 | SDKs | 3 (`sdk/python`, `sdk/typescript`, `sdk/go`) | `sdk/` |
-| Test functions (`def test_`, incl. async) | 4,425 in `tests/` + `apps/`; collected by pytest (`testpaths = ["tests"]`, live count: CI) | `verify_doc_counts.py`; `python3 -m pytest --collect-only -q` |
+| Test functions (`def test_`, incl. async) | 4,431 in `tests/` + `apps/`; collected by pytest (`testpaths = ["tests"]`, live count: CI) | `verify_doc_counts.py`; `python3 -m pytest --collect-only -q` |
 | Helm charts | 2 (`infra/standalone/helm/voyant-udb`, `udb-api`) | `infra/standalone/helm/` |
 | Deployment stacks | Docker Compose (integrated + standalone), k8s manifests, Tiltfile | `infra/` |
 
@@ -577,11 +577,11 @@ Capability numbers in parentheses map to the 74-capability inventory (§7).
 
 #### VOY-F-086 — Access-Control Propagation Including Exports (cap 55)
 **Description.** Permissions and policies travel with data: exports, extracts, embeddings, and model-visible payloads carry and enforce the source policies.
-**Status: Missing · Priority: P0**
-- `FR-VOY-F-086.01` (Missing) Exports SHALL apply source policies at export time and stamp exported files with policy metadata; re-import or downstream use SHALL re-apply them.
-- `FR-VOY-F-086.02` (Missing) Derived copies (caches, embeddings, artifacts) SHALL inherit enforcement, never bypass it.
+**Status: Implemented · Priority: P0**
+- `FR-VOY-F-086.01` (Implemented) Exports SHALL apply source policies at export time and stamp exported files with policy metadata; re-import or downstream use SHALL re-apply them.
+- `FR-VOY-F-086.02` (Implemented) Derived copies (caches, embeddings, artifacts) SHALL inherit enforcement, never bypass it.
 **Acceptance criteria.** (a) Exporting a masked column yields masked values in the file; (b) an artifact generated from restricted data cannot be read by users lacking the source permission.
-**Evidence.** No export-policy propagation found (governance middleware covers the HTTP request path only). **Plan:** v4.2 backlog — not scheduled.
+**Evidence.** `apps/governance/export_service.py` (single export path: `create_export`, `reimport_export`, `register_derived_artifact`, `read_derived_artifact`, `authorize_download`), `apps/governance/export_policies.py` (row filters, column masks, column markings), `apps/governance/export_codec.py` (policy stamp in JSON/JSONL/CSV + body hash), `apps/governance/models_exports.py` (`ExportArtifact`, migration 0008), `apps/governance/api_exports.py` (`/v1/governance/exports` and `/v1/governance/derived-artifacts`), `apps/workflows/api.py` (artifact download through `authorize_download`), `tests/ac_registry/test_ac09_exports.py`, `tests/governance/test_export_access_control.py`. **Plan:** Phase 1.6 — shipped.
 
 #### VOY-F-087 — Computed Lineage: Datasets → Objects → Actions → Apps → Agents (cap 56)
 **Description.** Lineage computed by construction from platform events across the full chain, queryable end-to-end.
@@ -754,7 +754,7 @@ Capability numbers in parentheses map to the 74-capability inventory (§7).
 | IX — Ops / deployment | 7 | 0 | 3 | 4 |
 | **Total** | **74** | **11** | **40** | **23** |
 
-Per-child requirement roll-up (all `FR-VOY-F-*.*`): **Implemented 84 · Partial 26 · Missing 55** (children inherit the strictest sub-behaviour of their parent entry).
+Per-child requirement roll-up (all `FR-VOY-F-*.*`): **Implemented 86 · Partial 26 · Missing 53** (children inherit the strictest sub-behaviour of their parent entry).
 
 ### 6.2 P0 functions that are MISSING (top-10 P0 gaps)
 
@@ -835,7 +835,7 @@ Columns: Function → capability inventory # → status → Evidence (Implemente
 | VOY-F-083 Row/column/cell policies | 52 | Partial | `core/lib/trino.py` (execute_with_governance), `sql/api.py`, `cell_security.py` |
 | VOY-F-084 RBAC everywhere | 53 | Implemented | `core/security/auth.py`, `governance/abac.py`, `governance/middleware.py` |
 | VOY-F-085 Sessions, encryption, audit | 54 | Partial | `governance/middleware.py` (audit); encryption/tamper-proof: v4.2 |
-| VOY-F-086 Access propagation/exports | 55 | Missing | v4.2 backlog |
+| VOY-F-086 Access propagation/exports | 55 | Implemented | Phase 1.6 shipped: `apps/governance/export_service.py`, `/v1/governance/exports` |
 | VOY-F-087 Computed lineage | 56 | Partial | `governance/lib/lineage.py`, `models.py` (LineageNode); by-construction: v4.2 |
 | VOY-F-088 Workflow/dependency lineage | 57 | Missing | v4.2 backlog |
 | VOY-F-089 Health, expectations, quarantine | 58 | Partial | `contract_validator.py`, `quality_scorer.py`; quarantine: v4.2 |

@@ -340,6 +340,13 @@ from apps.governance.api_column_mask_defs import (  # noqa: E402, F401
     list_column_mask_defs,
     update_column_mask_def,
 )
+from apps.governance.api_exports import (  # noqa: E402, F401
+    create_export_endpoint,
+    get_derived_artifact,
+    get_export_artifact,
+    register_derived_artifact_endpoint,
+    reimport_export_endpoint,
+)
 from apps.governance.api_gdpr import gdpr_delete, gdpr_status  # noqa: E402, F401
 from apps.governance.api_lineage_graph import get_lineage_graph  # noqa: E402, F401
 from apps.governance.api_markings import (  # noqa: E402, F401

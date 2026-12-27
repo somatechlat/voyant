@@ -531,6 +531,12 @@ Telemetry: `prov_badges_per_answer`, `prov_chain_resolve_ms`, `prov_challenge_ra
 - **AC-09-027** The marking API under `/v1/governance/markings` serves the lattice, attachment list/attach/detach, declassification rules, declassify, gate-check, filter and join; unknown levels or compartments are refused with 400 and an unapproved declassification with 403.
 
 
+### 5.15 Export access control (VOY-F-086 · Phase 1.6)
+- **AC-09-028** One export service path applies active row filters, column masks and markings at export time, stamps the export with policy metadata (tenant, actor, policies applied, markings, timestamp, hash) and writes an export receipt; exporting a masked column yields masked values in the file.
+- **AC-09-029** Re-importing or downstream registration reads the stamp and re-applies the current source policies; a caller without source clearance is denied with a denial receipt, a tampered export hash is refused, and a cross-tenant import is refused.
+- **AC-09-030** Derived artifacts (caches, embeddings, report files) inherit the join of their source markings and a read without source clearance is denied with a denial receipt; file download paths pass the same export gate.
+
+
 ## 6. Cross-screen register — verified vs spec-only (this file)
 
 | Capability | Binding | Status |

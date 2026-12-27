@@ -2311,6 +2311,48 @@
           "last_measured": "2026-12-27",
           "notes": "Phase 1.3 markings propagation (ADR-006) live read-path gate + lineage facet + declassification audit + API.",
           "obligation_context": "5.14 Markings propagation (ADR-006 · Phase 1.3)"
+        },
+        {
+          "id": "AC-09-028",
+          "features": null,
+          "obligation": "One export service path applies active row filters, column masks and markings at export time, stamps the export with policy metadata (tenant, actor, policies applied, markings, timestamp, hash) and writes an export receipt; exporting a masked column yields masked values in the file.",
+          "implementation": "live",
+          "gap_reason": null,
+          "tests": [
+            "tests/ac_registry/test_ac09_exports.py::test_ac_09_028_export_applies_filters_masks_markings_and_stamps_file"
+          ],
+          "status": "pass",
+          "last_measured": "2026-12-27",
+          "notes": "Phase 1.6 export access control (VOY-F-086): single export service applies row filters, column masks and markings, stamps policy metadata, re-applies on re-import, inherits markings on derived artifacts, gates download paths; exports and denials write receipts.",
+          "obligation_context": "5.15 Export access control (VOY-F-086 · Phase 1.6)"
+        },
+        {
+          "id": "AC-09-029",
+          "features": null,
+          "obligation": "Re-importing or downstream registration reads the stamp and re-applies the current source policies; a caller without source clearance is denied with a denial receipt, a tampered export hash is refused, and a cross-tenant import is refused.",
+          "implementation": "live",
+          "gap_reason": null,
+          "tests": [
+            "tests/ac_registry/test_ac09_exports.py::test_ac_09_029_reimport_reads_stamp_reapplies_policies_and_refuses_bad_imports"
+          ],
+          "status": "pass",
+          "last_measured": "2026-12-27",
+          "notes": "Phase 1.6 export access control (VOY-F-086): single export service applies row filters, column masks and markings, stamps policy metadata, re-applies on re-import, inherits markings on derived artifacts, gates download paths; exports and denials write receipts.",
+          "obligation_context": "5.15 Export access control (VOY-F-086 · Phase 1.6)"
+        },
+        {
+          "id": "AC-09-030",
+          "features": null,
+          "obligation": "Derived artifacts (caches, embeddings, report files) inherit the join of their source markings and a read without source clearance is denied with a denial receipt; file download paths pass the same export gate.",
+          "implementation": "live",
+          "gap_reason": null,
+          "tests": [
+            "tests/ac_registry/test_ac09_exports.py::test_ac_09_030_derived_artifacts_inherit_marking_and_download_gate"
+          ],
+          "status": "pass",
+          "last_measured": "2026-12-27",
+          "notes": "Phase 1.6 export access control (VOY-F-086): single export service applies row filters, column masks and markings, stamps policy metadata, re-applies on re-import, inherits markings on derived artifacts, gates download paths; exports and denials write receipts.",
+          "obligation_context": "5.15 Export access control (VOY-F-086 · Phase 1.6)"
         }
       ]
     },

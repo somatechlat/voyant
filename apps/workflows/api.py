@@ -419,6 +419,8 @@ def list_artifacts(request, job_id: str):
 
 @artifacts_router.get("/{job_id}/{artifact_type}/download")
 def download_artifact(request, job_id: str, artifact_type: str, format: str = "json"):
+    from apps.governance.export_service import ExportDenied, authorize_download
+
     tenant_id = get_tenant_id(request)
     row = Artifact.objects.filter(
         tenant_id=tenant_id,
@@ -428,6 +430,20 @@ def download_artifact(request, job_id: str, artifact_type: str, format: str = "j
     ).first()
     if not row:
         raise HttpError(404, get_message("ERR_ARTIFACT_NOT_FOUND"))
+
+    auth = getattr(request, "auth", None)
+    roles = list(getattr(auth, "roles", None) or [])
+    actor = str(getattr(auth, "user_id", "") or "")
+    try:
+        authorize_download(
+            tenant_id,
+            resource_type="workflow_artifact",
+            resource_id=f"{job_id}:{artifact_type}:{format}",
+            actor=actor,
+            roles=roles,
+        )
+    except ExportDenied as exc:
+        raise HttpError(403, str(exc)) from exc
 
     client = get_minio_client()
     if not client:
