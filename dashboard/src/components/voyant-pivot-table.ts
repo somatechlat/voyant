@@ -19,7 +19,7 @@ interface PivotRow {
 
 /**
  * Pivot table component for the Voyant dashboard.
- * Implements FR-5.4.1.4 (Pivot tables) from VOYANT_MIMO_MERGE_SPEC.
+ * Implements FR-5.4.1.4 (Pivot tables) from VOYANT_MERGE_SPEC.
  *
  * @example
  *   <voyant-pivot-table

@@ -435,15 +435,13 @@ class ScenarioService:
         """
         Merge a scenario's changes into the main ontology.
 
-        Only approved scenarios can be merged. Changes are applied
-        atomically with conflict detection.
+        Only approved scenarios can be merged — approval is the human-decided
+        grants path (``apps/ontology/scenario_merge.py``); a draft never
+        self-approves. Changes are applied atomically with conflict detection.
         """
         scenario = self.get_scenario(scenario_id)
 
-        if scenario.status == ScenarioStatus.DRAFT:
-            scenario.status = ScenarioStatus.APPROVED  # Auto-approve for convenience
-
-        if scenario.status not in (ScenarioStatus.APPROVED, ScenarioStatus.REVIEW):
+        if scenario.status != ScenarioStatus.APPROVED:
             return MergeResult(
                 success=False,
                 scenario_id=scenario_id,

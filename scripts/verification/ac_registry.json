@@ -3499,11 +3499,26 @@
             "dashboard/e2e/approvals-affordance.spec.ts::Aprobaciones — REJECT-SELF (AC-14-003) · cola real del admin › (c) el estado oculto explica por qué — visible-honesto, nunca ausente",
             "dashboard/e2e/approvals-affordance.spec.ts::Aprobaciones — REJECT-SELF (AC-14-003) · cola real del admin › (b) un aprobador distinto sí ve los controles de decisión (veredicto can_decide: true)",
             "dashboard/e2e/approvals-affordance.spec.ts::Aprobaciones — REJECT-SELF (AC-14-003) · cola real del admin › G-04 — sin display de co-aprobación en la superficie de decisión",
-            "dashboard/e2e/approvals-affordance.spec.ts::Aprobaciones — REJECT-SELF (AC-14-003) · cola real del admin › el solicitante tampoco ve la barra con estado honesto tras recargar"
+            "dashboard/e2e/approvals-affordance.spec.ts::Aprobaciones — REJECT-SELF (AC-14-003) · cola real del admin › el solicitante tampoco ve la barra con estado honesto tras recargar",
+            "tests/approvals/test_self_approval_sweep.py::test_only_the_approvals_service_writes_an_approval_decision",
+            "tests/approvals/test_self_approval_sweep.py::test_every_approval_capable_surface_uses_the_shared_approvals_gate",
+            "tests/approvals/test_self_approval_sweep.py::test_every_decision_ui_control_consumes_the_server_verdict",
+            "tests/approvals/test_self_approval_sweep.py::test_verbs_without_an_approval_item_are_recorded_honestly",
+            "tests/approvals/test_self_approval_sweep.py::test_requester_self_approve_and_self_reject_are_refused_with_denial_receipt",
+            "tests/approvals/test_self_approval_sweep.py::test_refused_self_approval_never_enables_a_schedule_or_activates_an_agent",
+            "tests/approvals/test_self_approval_sweep.py::test_refused_self_approval_never_merges_a_scenario",
+            "tests/approvals/test_self_approval_sweep.py::test_requester_self_approve_api_is_403_with_denial_receipt",
+            "tests/ontology/test_scenario_merge.py::test_draft_scenario_never_self_approves_or_merges",
+            "tests/ontology/test_scenario_merge.py::test_pending_merge_item_refuses_with_denial_receipt",
+            "tests/ontology/test_scenario_merge.py::test_requester_self_approve_is_refused_with_denial_receipt",
+            "tests/ontology/test_scenario_merge.py::test_human_approve_then_apply_merges_and_receipts",
+            "tests/ontology/test_scenario_merge.py::test_rejected_item_never_merges",
+            "tests/ontology/test_scenario_merge.py::test_auto_approve_rule_never_merges",
+            "tests/ontology/test_scenario_merge.py::test_merge_endpoint_returns_pending_then_applies_after_human_approval"
           ],
           "status": "pass",
           "last_measured": "2026-12-27",
-          "notes": "REJECT-SELF on the activation item: the requester own approve is refused with a denial receipt and `PUT …/status=active` cannot bypass the human decision (behavioral `tests/ml_platform/test_activation.py`); the UI half (hidden controls, honest hidden state, approver-shape) is proven under AC-14-003 by the bound REJECT-SELF e2e nodes."
+          "notes": "Phase 1.7 T-05 self-approval sweep (2026-12-27): the requester's own approve and reject are refused service-side by the ONE decision gate with a denial receipt (`self_approval_denied`) on every verb that holds an approval item - approvals queue (API 403), schedule enable, agent activation, model deploy, scenario merge - proven per verb by `tests/approvals/test_self_approval_sweep.py` and `tests/ontology/test_scenario_merge.py` (its auto-approve convenience is removed). Only `apps/approvals/services.py` writes an approval decision status. Every decision UI control (approvals decision bar, approvals view, shell inbox pane) consumes the frozen server verdict `can_decide`/`decide_block_reason`; the shell inbox pane no longer derives it from `requester_id`. Verbs with no approval item yet (publish, train, versioning manifest release, share) are recorded honestly in the sweep and stay owed at M6/M7. Prior activation-item evidence retained."
         },
         {
           "id": "AC-07-004",
@@ -4402,11 +4417,16 @@
             "tests/evals/test_llm_client.py::TestJudgeModelResolution::test_refuses_when_neither_source_resolves_a_model",
             "tests/evals/test_llm_client.py::TestJudgeModelResolution::test_blank_override_never_falls_back_to_a_brand",
             "tests/evals/test_llm_client.py::TestJudgeModelFlowsThroughTheRun::test_run_refuses_honestly_when_no_model_resolves",
-            "tests/llm_providers/test_registry_api_shape.py::TestFreshRegistryIsEmpty::test_empty_surface_carries_zero_brand_strings"
+            "tests/llm_providers/test_registry_api_shape.py::TestFreshRegistryIsEmpty::test_empty_surface_carries_zero_brand_strings",
+            "tests/ac_registry/test_ac19_model_brands.py::test_ac_19_012_model_brand_gate_is_green_on_the_tree",
+            "tests/ac_registry/test_ac19_model_brands.py::test_ac_19_012_model_brand_gate_fails_on_a_seeded_hit",
+            "tests/ac_registry/test_ac19_model_brands.py::test_ac_19_012_model_brand_gate_ignores_neutral_fixture_ids",
+            "tests/ac_registry/test_ac19_model_brands.py::test_ac_19_012_product_api_responses_carry_zero_brand_strings"
           ],
           "status": "pass",
           "last_measured": "2026-12-27",
-          "notes": "VOY-UIUX-D-02 zero model-brand law: the create form shows `LLM (configurable, System Settings)` verbatim and the agent detail shows the governed config id per the ID display law (bound D-02 e2e nodes); no model default is ever seeded (bound `TestNoSeededDefaults` + registry-shape + llm-client refusal nodes)."
+          "notes": "Phase 1.7 D-02 sweep gate (2026-12-27): `scripts/verification/check_model_brands.py` (named gate) sweeps `dashboard/src` and the product API modules for model-brand strings - green on the tree and red on a seeded hit (`tests/ac_registry/test_ac19_model_brands.py`); runtime product API responses on the real stack carry zero brand strings. The create form shows `LLM (configurable, System Settings)` verbatim and the agent detail shows the governed config id per the ID display law (bound D-02 e2e nodes); no model default is ever seeded (bound `TestNoSeededDefaults` + registry-shape + llm-client refusal nodes).",
+          "named_gate": "scripts/verification/check_model_brands.py"
         },
         {
           "id": "AC-19-015",

@@ -13,8 +13,14 @@ from typing import Any
 from ninja import Router, Schema
 
 from apps.core.middleware import get_tenant_id
-from apps.core.security.auth import require_permission
+from apps.core.security.auth import get_current_user, require_permission
 from apps.ontology.branching import BranchingService
+from apps.ontology.scenario_merge import (
+    ScenarioMergeRefused,
+    apply_scenario_merge,
+    find_merge_grant,
+    request_scenario_merge,
+)
 from apps.ontology.scenarios import ScenarioService
 
 logger = logging.getLogger(__name__)
@@ -277,16 +283,50 @@ def compare_scenario(request, scenario_id: str):
 
 @scenario_router.post("/scenarios/{scenario_id}/merge", auth=require_permission("write:ontology"))
 def merge_scenario(request, scenario_id: str):
-    """Merge an approved scenario into the main ontology."""
+    """Request and apply a human-approved scenario merge (T-05 REJECT-SELF).
+
+    A merge is an approval verb: this call opens ONE ``action_execution`` item
+    in the approvals queue and returns ``pending-approval`` while it is
+    undecided. Once a different human approved the item, the same verb applies
+    the merge (``ontology.scenario.merged``). The requester's own decision is
+    refused service-side by the ONE decision gate; a draft scenario never
+    self-approves.
+    """
+    from ninja.errors import HttpError
+
     tenant_id = get_tenant_id(request)
+    user = get_current_user(request)
     svc = ScenarioService(tenant_id=tenant_id)
     try:
-        result = svc.merge_to_main(scenario_id)
-        return result.to_dict()
+        scenario = svc.get_scenario(scenario_id)
     except ValueError as exc:
-        from ninja.errors import HttpError
-
-        raise HttpError(400, str(exc))
+        raise HttpError(404, str(exc)) from exc
+    realm = (getattr(user, "realm", "") or "").strip()
+    actor = user.user_id
+    request_id = request.headers.get("X-Request-ID", "")
+    try:
+        if realm:
+            item = request_scenario_merge(scenario, actor=actor, realm=realm, request_id=request_id)
+            grant = find_merge_grant(tenant_id, str(scenario.id))
+            if grant is not None:
+                result = apply_scenario_merge(scenario, actor=actor, request_id=request_id)
+                return {
+                    "status": "merged",
+                    "approval_request_id": str(grant.id),
+                    **result.to_dict(),
+                }
+            return {
+                "status": "pending-approval",
+                "scenario_id": str(scenario.id),
+                "approval_request_id": str(item.id),
+            }
+        # Blank realm claim: request_scenario_merge refuses fail-closed.
+        request_scenario_merge(scenario, actor=actor, realm="", request_id=request_id)
+    except ScenarioMergeRefused as exc:
+        raise HttpError(
+            403, f"{exc.code} · {exc} · denial receipt {exc.denial_receipt_id}"
+        ) from exc
+    raise HttpError(403, "merge refused: the caller has no realm claim")
 
 
 @scenario_router.delete("/scenarios/{scenario_id}", auth=require_permission("write:ontology"))

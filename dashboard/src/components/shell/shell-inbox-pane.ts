@@ -2,7 +2,6 @@ import { LitElement, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { api } from '../../lib/api';
 import { t } from './shell-strings';
-import { getSessionIdentity } from './shell-session';
 import { navigateTo } from './shell-routes';
 import { emitRailAction, emitShellDeniedFromError } from './shell-telemetry';
 
@@ -24,7 +23,22 @@ interface ApprovalItem {
     status: string;
     reason?: string;
     created_at: string;
+    /** Server-computed decision verdict (`_serialize_request`, SR-08). */
+    can_decide?: boolean;
+    decide_block_reason?: string | null;
 }
+
+/** Server `decide_block_reason` values (frozen contract) → honest copy keys. */
+const INBOX_BLOCK_REASON_KEYS: Record<string, string> = {
+    self_request: 'shell.inbox.blocked.self_request',
+    no_write_approvals: 'shell.inbox.blocked.no_write_approvals',
+    not_pending: 'shell.inbox.blocked.not_pending',
+    identity_unverified: 'shell.inbox.blocked.identity_unverified',
+};
+
+/** The inbox verdict is consumed from the server — never derived here (SR-08). */
+type InboxGate = 'decide' | 'verdict-missing' | 'blocked-unspecified' | 'self_request'
+    | 'no_write_approvals' | 'not_pending' | 'identity_unverified';
 
 interface NotificationItem {
     id: string;
@@ -42,10 +56,12 @@ interface NotificationItem {
  * receipted by the approvals service. O-11: items carry the SAME item id as
  * screen 14 (inbox of record) — this pane is a second viewport on one queue,
  * never a second decision state machine. Decision verbs here call the live
- * `PUT /v1/approvals/{id}/approve|reject` endpoints; `Aprobar` is hidden for the
- * requesting principal (REJECT-SELF UI half) and the service-side
- * requester≠approver guard (T-05) is a REQUIRED implementation item — never
- * claimed as enforced.
+ * `PUT /v1/approvals/{id}/approve|reject` endpoints. Decision controls render
+ * ONLY on the server verdict (`can_decide` + `decide_block_reason`, the frozen
+ * contract emitted by `_serialize_request`) — fail-closed when the field is
+ * absent, never re-derived from `requester_id` (SR-08). The service-side
+ * REJECT-SELF refusal (T-05 · `apps/approvals/decision_gate.py`) backs it with
+ * a denial receipt.
  */
 @customElement('shell-inbox-pane')
 export class ShellInboxPane extends LitElement {
@@ -126,9 +142,26 @@ export class ShellInboxPane extends LitElement {
             ${label ? nothing : html`<span class="voyant-chip gap">${t('shell.inbox.tipoPendiente')}</span>`}`;
     }
 
+    /** Consume the server verdict; anything unusable fails closed (SR-08). */
+    private _gate(item: ApprovalItem): InboxGate {
+        // `spec-only · gap`: expected field `can_decide` absent — never re-derive.
+        if (typeof item.can_decide !== 'boolean') return 'verdict-missing';
+        if (item.can_decide) return 'decide';
+        const reason = item.decide_block_reason;
+        if (typeof reason === 'string' && Object.prototype.hasOwnProperty.call(INBOX_BLOCK_REASON_KEYS, reason)) {
+            return reason as InboxGate;
+        }
+        return 'blocked-unspecified';
+    }
+
+    private _blockedKey(gate: Exclude<InboxGate, 'decide'>): string {
+        if (gate === 'verdict-missing') return 'shell.inbox.blocked.verdict-missing';
+        if (gate === 'blocked-unspecified') return 'shell.inbox.blocked.blocked-unspecified';
+        return INBOX_BLOCK_REASON_KEYS[gate];
+    }
+
     private _renderApproval(item: ApprovalItem) {
-        const me = getSessionIdentity().userId;
-        const isRequester = me !== null && me === item.requester_id;
+        const gate = this._gate(item);
         return html`
         <div class="voyant-inbox-item unread">
             <div class="body">
@@ -136,7 +169,7 @@ export class ShellInboxPane extends LitElement {
                 <div class="s">${this._typeChip(item)} · ${item.requester_id} · ${item.created_at}</div>
             </div>
             <div class="acts">
-                ${isRequester ? nothing : html`
+                ${gate === 'decide' ? html`
                     <button class="voyant-btn primary xs" @click=${() => this._approve(item)}>${t('shell.inbox.approve')}</button>
                     ${this._rejectingId === item.id
                         ? html`<input type="text" .value=${this._rejectReason}
@@ -144,7 +177,8 @@ export class ShellInboxPane extends LitElement {
                                 @input=${(e: Event) => { this._rejectReason = (e.target as HTMLInputElement).value; }}>
                             <button class="voyant-btn danger xs" @click=${() => this._reject(item)}>${t('shell.inbox.confirmReject')}</button>
                             <button class="voyant-btn ghost xs" @click=${() => { this._rejectingId = null; this._rejectReason = ''; }}>${t('shell.inbox.cancel')}</button>`
-                        : html`<button class="voyant-btn ghost xs" @click=${() => { this._rejectingId = item.id; this._rejectReason = ''; }}>${t('shell.inbox.reject')}</button>`}`}
+                        : html`<button class="voyant-btn ghost xs" @click=${() => { this._rejectingId = item.id; this._rejectReason = ''; }}>${t('shell.inbox.reject')}</button>`}
+                ` : html`<span class="voyant-chip gap" role="status">${t(this._blockedKey(gate))}</span>`}
                 <button class="voyant-btn ghost xs" @click=${() => navigateTo('/admin/approvals')}>${t('shell.inbox.openApprovals')}</button>
             </div>
         </div>`;

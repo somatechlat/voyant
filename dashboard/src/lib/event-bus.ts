@@ -1,6 +1,6 @@
 /**
  * Simple event bus for cross-filtering between dashboard components.
- * Implements FR-5.4.2.3 (Cross-filtering) from VOYANT_MIMO_MERGE_SPEC.
+ * Implements FR-5.4.2.3 (Cross-filtering) from VOYANT_MERGE_SPEC.
  *
  * Events:
  *   filter:apply  — a component has applied a filter (detail: { field, value, source })
