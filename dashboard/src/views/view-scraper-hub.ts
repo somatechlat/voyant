@@ -1,4 +1,6 @@
 // PLAN-M4-01 — Hub tab (06 + 06a merged intake): the suite's front door.
+// intent deep-link + quick-start chips route prefilled (AC-06A-008).
+// spec-only · gap: scheduler not implemented (storage-only) — stealth pillar label (AC-06A-006/010).
 //
 // Every KPI/counter renders a LIVE feed value or the honest
 // `no configurado` — SR-08 forbids client-side derivation of server truth, so

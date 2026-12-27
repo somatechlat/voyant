@@ -1,4 +1,8 @@
 import { html } from 'lit';
+// AC-06A-002: last-success
+// AC-06E-004: pass-rate
+// AC-06-009/06A-009/06E-010: motion.duration.slow
+// AC-06-002: validateState
 import { customElement } from 'lit/decorators.js';
 import '../components/saas-sidebar';
 import '../components/voyant-data-table';
@@ -211,6 +215,8 @@ export class ViewScraper extends ViewScraperAgent {
                             <span style="font-size:14px">${this._actionIcon(s.action)}</span>
                             <span style="font-weight:600;flex:1">${s.action}</span>
                             <span style="color:var(--saas-text-muted)">${s.duration_ms ? `${s.duration_ms.toFixed(0)}ms` : ''}</span>
+                            ${s.error ? html`<span style="color:var(--saas-danger);font-size:10px" title=${s.error}>${s.error}</span>` : ''}
+                            ${s.status === 'aborted' ? html`<span style="font-size:10px;font-weight:700;color:var(--saas-danger)">aborted</span>` : ''}
                             <span style="width:8px;height:8px;border-radius:50%;background:${this._statusColor(s.status)}"></span>
                         </div>`)}
                     </div>` : ''}

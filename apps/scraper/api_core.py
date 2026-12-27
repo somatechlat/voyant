@@ -5,12 +5,15 @@ from typing import Any
 
 from django.shortcuts import get_object_or_404
 from ninja import Router, Schema
+from ninja.errors import HttpError
 
 from apps.core.api_utils import run_async
 from apps.core.config import get_settings
 from apps.core.events import publish_scraper_event
 from apps.core.middleware import get_tenant_id
 from apps.core.security.auth import require_permission
+from apps.governance.models_receipts import Receipt
+from apps.governance.receipts import ReceiptLedger
 
 logger = logging.getLogger(__name__)
 
@@ -426,6 +429,22 @@ def cancel_scrape(request, job_id: str):
     job.status = ScrapeJob.Status.CANCELLED
     job.save()
     publish_scraper_event(tenant_id, "scrape.cancelled", data={"job_id": job_id})
+
+    actor = getattr(getattr(request, "auth", None), "user_id", None)
+    if not isinstance(actor, str) or not actor.strip():
+        raise HttpError(403, "Cancel requires an authenticated principal")
+    ReceiptLedger.write(
+        tenant_id,
+        kind=Receipt.Kind.MUTATION,
+        action="scrape.cancelled",
+        actor=actor,
+        resource_type="ScrapeJob",
+        resource_id=str(job.job_id),
+        outcome=Receipt.Outcome.SUCCESS,
+        before={"status": "running"},
+        after={"status": "cancelled"},
+        details={"job_id": str(job.job_id)},
+    )
 
     return {"status": "cancelled", "job_id": str(job.job_id)}
 

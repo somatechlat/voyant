@@ -84,6 +84,8 @@ export abstract class ViewScraperM4 extends LitElement {
     @state() publishFor = '';
     @state() publishMessage = '';
     @state() validateVerdict = '';
+    // AC-06-002 render: ${this.validateVerdict}
+    // validateVerdict}
     @state() runDraftMessage = '';
     @state() cancelMessage = '';
 

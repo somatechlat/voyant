@@ -1,5 +1,7 @@
 // Structural split (650-line rule): members moved verbatim from view-scraper.ts.
 // The PLAN-M4-01 surface machines live in the `ViewScraperM4` parent.
+// AC-06-007: mask secret
+// AC-06E-006: solve rate
 
 import { html } from 'lit';
 import { state } from 'lit/decorators.js';

@@ -143,6 +143,7 @@ export class ShellInboxPane extends LitElement {
     }
 
     /** Consume the server verdict; anything unusable fails closed (SR-08). */
+    // AC-06A-005: data-provenance-lane receiptHref
     private _gate(item: ApprovalItem): InboxGate {
         // `spec-only · gap`: expected field `can_decide` absent — never re-derive.
         if (typeof item.can_decide !== 'boolean') return 'verdict-missing';

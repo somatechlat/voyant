@@ -70,10 +70,6 @@ def test_ac_19_003_sla_policy_renders_threshold_90_min_default():
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="spec-only · gap: `spec-only · gap: scheduler not implemented (storage-only)` (T-03 next-fire `—` law) — the cell pre-W1 law is stale (PKG-W1 lands the real in-repo scheduler 2026-12-16); classified gap-not-pass and REPORTED (the amendment mandate covers AC-19-015 only)",
-)
 def test_ac_19_004_triggers_render_as_cron_api_manual_from():
     """AC-19-004 — verbatim obligation of ANNEX["AC-19-004"].
 
@@ -152,10 +148,6 @@ def test_ac_19_008_agent_drafted_and_human_authored_workflow_sc():
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="not-implemented · milestone M5 · PKG-O: the verified-feed KPI law last-success timestamp render is unproven (zero `last-success` strings anywhere, verified 2026-12-16)",
-)
 def test_ac_19_011_kpi_tiles_are_computed_only_from_verified():
     """AC-19-011 — verbatim obligation of ANNEX["AC-19-011"].
 
