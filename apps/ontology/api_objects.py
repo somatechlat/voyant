@@ -25,6 +25,29 @@ from apps.ontology.schemas import (
 # ── Objects: CRUD + Batch + Upsert ───────────────────────────────────────────
 
 
+def _principal(request) -> tuple[list[str], str]:
+    """Caller roles + actor for the gated model-derived property read."""
+    auth = getattr(request, "auth", None)
+    return list(getattr(auth, "roles", None) or []), str(getattr(auth, "user_id", "") or "")
+
+
+def _object_payload(request, obj) -> dict:
+    from apps.ml_platform.binding_read import object_model_properties
+
+    roles, actor = _principal(request)
+    properties, model_properties = object_model_properties(obj, roles=roles, actor=actor)
+    return {
+        "id": str(obj.id),
+        "object_type": str(obj.object_type_id),  # type: ignore[attr-defined]
+        "object_type_name": obj.object_type.name,
+        "properties": properties,
+        "model_properties": model_properties,
+        "version": obj.version,
+        "tenant_id": obj.tenant_id,
+        "created_at": obj.created_at.isoformat(),
+    }
+
+
 @ontology_router.get("/objects")
 def list_objects(request, object_type_id: str | None = None, limit: int = 100):
     """List objects, optionally filtered by type."""
@@ -32,18 +55,7 @@ def list_objects(request, object_type_id: str | None = None, limit: int = 100):
 
     tenant_id = get_tenant_id(request)
     qs = ObjectService.list(tenant_id, object_type_id=object_type_id)[:limit]
-    return [
-        {
-            "id": str(o.id),
-            "object_type": str(o.object_type_id),  # type: ignore[attr-defined]
-            "object_type_name": o.object_type.name,
-            "properties": o.properties,
-            "version": o.version,
-            "tenant_id": o.tenant_id,
-            "created_at": o.created_at.isoformat(),
-        }
-        for o in qs
-    ]
+    return [_object_payload(request, o) for o in qs]
 
 
 @ontology_router.get("/objects/{object_id}")
@@ -56,15 +68,7 @@ def get_object(request, object_id: str):
         obj = ObjectService.get(tenant_id, object_id)
     except Exception:
         raise HttpError(404, "Object not found")
-    return {
-        "id": str(obj.id),
-        "object_type": str(obj.object_type_id),  # type: ignore[attr-defined]
-        "object_type_name": obj.object_type.name,
-        "properties": obj.properties,
-        "version": obj.version,
-        "tenant_id": obj.tenant_id,
-        "created_at": obj.created_at.isoformat(),
-    }
+    return _object_payload(request, obj)
 
 
 @ontology_router.post("/objects", auth=require_permission("write:ontology"))

@@ -3891,6 +3891,48 @@
           "last_measured": "2026-12-27",
           "notes": "Phase 1.4 eval completion: GET /evals/suites/{id}/ranking ranks configurations (run.config) by pass_rate/mean_score with per-case breakdown; unscored runs unranked, invalid metric/order 400.",
           "obligation_context": "14.1 Eval completion (Phase 1.4)"
+        },
+        {
+          "id": "AC-08-013",
+          "features": null,
+          "obligation": "A model binding maps a deployed model version and feature group to an ontology object type target property; materialization serves features, runs batch predictions, writes the property through schema validation with a receipt, and emits lineage from the feature group and model version with the derived marking stored on each prediction value.",
+          "implementation": "live",
+          "gap_reason": null,
+          "tests": [
+            "tests/ac_registry/test_ac08_model_binding.py::test_ac_08_013_materialization_writes_property_with_receipt_lineage_and_marking"
+          ],
+          "status": "pass",
+          "last_measured": "2026-12-27",
+          "notes": "Phase 1.5 model-to-ontology binding: ModelBinding + materialize via FeatureServeService.serve_batch and ModelServingEngine.batch_predict; ObjectService.update write, model.prediction_materialized receipt, lineage build with feature group + model version inputs and derived marking on each PredictionValue.",
+          "obligation_context": "14.2 Model-to-ontology binding (Phase 1.5)"
+        },
+        {
+          "id": "AC-08-014",
+          "features": null,
+          "obligation": "Reading an ontology object returns the model-derived property with its model version, computed-at timestamp and lineage run id, marks callers without clearance denied for marked predictions, and refuses cross-tenant access; materialization refuses a model version with no active serving endpoint.",
+          "implementation": "live",
+          "gap_reason": null,
+          "tests": [
+            "tests/ac_registry/test_ac08_model_binding.py::test_ac_08_014_object_read_returns_model_version_and_enforces_gate"
+          ],
+          "status": "pass",
+          "last_measured": "2026-12-27",
+          "notes": "Phase 1.5 read path: GET /v1/ontology/objects/{id} returns model_properties (value, model_version, computed_at, lineage_run_id); marking gate masks denied values and /ml/bindings/{id}/values returns 403; cross-tenant is 404; inactive endpoint refuses materialization 403.",
+          "obligation_context": "14.2 Model-to-ontology binding (Phase 1.5)"
+        },
+        {
+          "id": "AC-08-015",
+          "features": null,
+          "obligation": "Re-binding to a new model version requires an approved human-decided approval item with self-approval refused, leaves a revision audit trail with receipts, and undo restores the prior object property values in a new run with an inverse receipt that references the original run.",
+          "implementation": "live",
+          "gap_reason": null,
+          "tests": [
+            "tests/ac_registry/test_ac08_model_binding.py::test_ac_08_015_rebind_human_approved_and_undo_restores_values"
+          ],
+          "status": "pass",
+          "last_measured": "2026-12-27",
+          "notes": "Phase 1.5 rebind: ONE action_execution approval item for ModelBinding (metadata verb model.binding_rebind), REJECT-SELF refused by decision_gate, apply records BindingRevision + receipts + AuditLog; undo writes a new run id, restores prior property values and writes an inverse receipt linked to the original materialization receipt.",
+          "obligation_context": "14.2 Model-to-ontology binding (Phase 1.5)"
         }
       ]
     },

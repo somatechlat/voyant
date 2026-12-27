@@ -349,3 +349,159 @@ class ServingMetric(UUIDModel):
         return (
             f"ServingMetric({self.deployment_id} @ {self.timestamp} rps={self.throughput_rps:.1f})"
         )
+
+
+# ── Model-to-ontology binding (Phase 1.5 · VOY-F-069) ──────────────────────
+
+
+class ModelBinding(TenantModel, UUIDModel):
+    """Governed binding of a deployed model version to an ontology object property.
+
+    A binding names the model version, the ontology object type and target
+    property, the feature group that feeds the model, and the mapping from
+    model input fields to feature names. Materialization writes predictions
+    into ``Object.properties[target_property]`` with receipts, lineage and
+    markings (VOY-F-069.01/.02). At most one active binding exists per
+    ``(tenant, object_type, target_property)``.
+    """
+
+    STATUS_PENDING = "pending"
+    STATUS_ACTIVE = "active"
+    STATUS_ARCHIVED = "archived"
+    STATUS_CHOICES = [
+        (STATUS_PENDING, "Pending"),
+        (STATUS_ACTIVE, "Active"),
+        (STATUS_ARCHIVED, "Archived"),
+    ]
+
+    model_version = models.ForeignKey(
+        ModelVersion,
+        on_delete=models.PROTECT,
+        related_name="bindings",
+    )
+    object_type = models.ForeignKey(
+        "ontology.ObjectType",
+        on_delete=models.PROTECT,
+        related_name="model_bindings",
+    )
+    target_property = models.CharField(max_length=128)
+    feature_group = models.ForeignKey(
+        "features.FeatureGroup",
+        on_delete=models.PROTECT,
+        related_name="model_bindings",
+    )
+    entity_key_property = models.CharField(max_length=128)
+    input_mapping = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text='Model input field -> feature name: {"tenure": "tenure_months"}',
+    )
+    status = models.CharField(
+        max_length=16, choices=STATUS_CHOICES, default=STATUS_ACTIVE, db_index=True
+    )
+    approval_request_id = models.CharField(max_length=64, blank=True, default="")
+    created_by = models.CharField(max_length=256, blank=True, default="")
+    activated_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta(TenantModel.Meta, UUIDModel.Meta):
+        db_table = "ml_model_binding"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["tenant_id", "object_type", "target_property"],
+                condition=models.Q(status="active"),
+                name="uq_ml_binding_active_per_target",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return (
+            f"ModelBinding({self.object_type_id}.{self.target_property} <- {self.model_version_id})"
+        )
+
+
+class BindingRevision(TenantModel, UUIDModel):
+    """One requested re-binding of a ModelBinding to a new model version.
+
+    Human-approved only: the revision carries its approval item id and is
+    applied only after an approved, human-decided request (REJECT-SELF
+    enforced by the shared decision gate). Each applied revision is the audit
+    trail of the change (VOY-F-069 acceptance b).
+    """
+
+    STATUS_PENDING = "pending"
+    STATUS_APPLIED = "applied"
+    STATUS_REJECTED = "rejected"
+    STATUS_EXPIRED = "expired"
+    STATUS_CHOICES = [
+        (STATUS_PENDING, "Pending"),
+        (STATUS_APPLIED, "Applied"),
+        (STATUS_REJECTED, "Rejected"),
+        (STATUS_EXPIRED, "Expired"),
+    ]
+
+    binding = models.ForeignKey(ModelBinding, on_delete=models.CASCADE, related_name="revisions")
+    from_model_version = models.ForeignKey(
+        ModelVersion, on_delete=models.PROTECT, related_name="rebind_from"
+    )
+    to_model_version = models.ForeignKey(
+        ModelVersion, on_delete=models.PROTECT, related_name="rebind_to"
+    )
+    approval_request_id = models.CharField(max_length=64, db_index=True)
+    requester_id = models.CharField(max_length=256, blank=True, default="")
+    approver_id = models.CharField(max_length=256, blank=True, default="")
+    reason = models.TextField(blank=True, default="")
+    status = models.CharField(
+        max_length=16, choices=STATUS_CHOICES, default=STATUS_PENDING, db_index=True
+    )
+    applied_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta(TenantModel.Meta, UUIDModel.Meta):
+        db_table = "ml_binding_revision"
+        ordering = ["created_at"]
+
+    def __str__(self) -> str:
+        return f"BindingRevision({self.binding_id} {self.from_model_version_id}->{self.to_model_version_id} [{self.status}])"
+
+
+class PredictionValue(TenantModel, UUIDModel):
+    """One materialized prediction written onto an ontology object property.
+
+    Carries the model version, computed-at timestamp, lineage run id, the
+    marking derived from the inputs (Phase 1.3) and the prior property value
+    so an undo can restore the object to its pre-materialization state.
+    """
+
+    binding = models.ForeignKey(
+        ModelBinding, on_delete=models.PROTECT, related_name="prediction_values"
+    )
+    object = models.ForeignKey(
+        "ontology.Object", on_delete=models.CASCADE, related_name="prediction_values"
+    )
+    property_name = models.CharField(max_length=128)
+    value = models.JSONField(null=True)
+    model_version = models.ForeignKey(
+        ModelVersion, on_delete=models.PROTECT, related_name="prediction_values"
+    )
+    computed_at = models.DateTimeField(db_index=True)
+    lineage_run_id = models.CharField(max_length=64, db_index=True)
+    previous_value = models.JSONField(null=True, blank=True)
+    had_previous_value = models.BooleanField(default=False)
+    marking_level = models.CharField(max_length=64, default="UNCLASSIFIED")
+    marking_compartments = models.JSONField(default=list, blank=True)
+    undone_by_run_id = models.CharField(max_length=64, blank=True, default="")
+
+    class Meta(TenantModel.Meta, UUIDModel.Meta):
+        db_table = "ml_prediction_value"
+        indexes = [
+            models.Index(
+                fields=["tenant_id", "object", "property_name", "-computed_at"],
+                name="idx_predvalue_obj_prop_time",
+            ),
+            models.Index(
+                fields=["tenant_id", "binding", "lineage_run_id"],
+                name="idx_predvalue_binding_run",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"PredictionValue({self.object_id}.{self.property_name} <- {self.model_version_id})"

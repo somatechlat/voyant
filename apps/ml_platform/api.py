@@ -30,6 +30,16 @@ from apps.ml_platform.api_agents import (  # noqa: F401
     run_evaluation,
     update_agent,
 )
+from apps.ml_platform.api_bindings import (  # noqa: F401
+    apply_rebind_endpoint,
+    create_binding_endpoint,
+    get_binding,
+    list_binding_values,
+    list_bindings,
+    materialize_binding_endpoint,
+    rebind_binding_endpoint,
+    undo_binding_endpoint,
+)
 from apps.ml_platform.api_experiments import (  # noqa: F401
     create_experiment,
     create_run,

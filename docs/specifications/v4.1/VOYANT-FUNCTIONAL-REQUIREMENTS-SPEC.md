@@ -85,14 +85,14 @@ Every count below is reproducible by `python3 scripts/verification/verify_doc_co
 | Asset | Count | Evidence |
 |---|---|---|
 | Django apps | 29 (`apps.*` in INSTALLED_APPS; 33 packages under `apps/`) | `voyant_project/settings.py`; `apps/` directory listing |
-| REST route declarations (Django Ninja) | 528 | `@*router.<verb>(` grep across `apps/` (`verify_doc_counts.py`) |
+| REST route declarations (Django Ninja) | 536 | `@*router.<verb>(` grep across `apps/` (`verify_doc_counts.py`) |
 | MCP tools | 80 | `apps/mcp/tools_*.py` (`@mcp_app.tool`) |
 | Ontology models | 14 model classes (ObjectType, ObjectTypeGroup, Property, Object, LinkType, Link, Interface, StructType, SharedProperty, ValueType, ActionType, Function, PIIDetection, QualityScore) plus 2 `TextChoices` enums | `apps/ontology/models.py` |
 | Temporal workflows | 18 | `@workflow.defn` in `apps/` (all 18 registered in `apps/worker/worker_main.py`) |
 | Temporal activities | 63 | `@activity.defn` in `apps/` (all 63 registered in default worker mode) |
 | Dashboard views (Lit) | 26 (`view-*.ts`, each one `@customElement`) | `dashboard/src/views/` |
 | SDKs | 3 (`sdk/python`, `sdk/typescript`, `sdk/go`) | `sdk/` |
-| Test functions (`def test_`, incl. async) | 4,418 in `tests/` + `apps/`; collected by pytest (`testpaths = ["tests"]`, live count: CI) | `verify_doc_counts.py`; `python3 -m pytest --collect-only -q` |
+| Test functions (`def test_`, incl. async) | 4,425 in `tests/` + `apps/`; collected by pytest (`testpaths = ["tests"]`, live count: CI) | `verify_doc_counts.py`; `python3 -m pytest --collect-only -q` |
 | Helm charts | 2 (`infra/standalone/helm/voyant-udb`, `udb-api`) | `infra/standalone/helm/` |
 | Deployment stacks | Docker Compose (integrated + standalone), k8s manifests, Tiltfile | `infra/` |
 
@@ -492,11 +492,11 @@ Capability numbers in parentheses map to the 74-capability inventory (§7).
 
 #### VOY-F-069 — Model Binding to Ontology Objects (cap 45)
 **Description.** Predictions written onto ontology objects as governed business properties (e.g. `Customer.churn_risk`), with lineage and freshness.
-**Status: Missing · Priority: P0**
-- `FR-VOY-F-069.01` (Missing) The system SHALL bind deployed models to object types/properties and materialize predictions as object properties.
-- `FR-VOY-F-069.02` (Missing) Bound predictions SHALL carry model version, computed-at timestamp, and lineage from source features.
+**Status: Implemented · Priority: P0**
+- `FR-VOY-F-069.01` (Implemented) The system SHALL bind deployed models to object types/properties and materialize predictions as object properties.
+- `FR-VOY-F-069.02` (Implemented) Bound predictions SHALL carry model version, computed-at timestamp, and lineage from source features.
 **Acceptance criteria.** (a) Reading an object returns the model-derived property with its model version; (b) re-binding to a new model version is auditable and reversible.
-**Evidence.** Feature store serving exists (`apps/features/services.py`: `serve_online`, `serve_batch`, `serve_point_in_time`) but nothing binds predictions to ontology objects. **Plan:** v4.2 backlog — not scheduled.
+**Evidence.** `apps/ml_platform/models.py` (`ModelBinding`, `BindingRevision`, `PredictionValue`), `apps/ml_platform/binding_service.py` (materialize / undo / human-approved rebind), `apps/ml_platform/binding_read.py` (gated read path), `apps/ml_platform/api_bindings.py` (`/v1/ml/bindings`), `apps/ontology/api_objects.py` (`model_properties` + masking), `tests/ml_platform/test_model_bindings.py`, `tests/ac_registry/test_ac08_model_binding.py`. **Plan:** Phase 1.5 — shipped.
 
 #### VOY-F-070 — Document Intelligence and Sensitive-Data (PII) Scanning incl. Vision (cap 46)
 **Description.** Extraction/understanding of documents and scanning of all data (including images) for PII, with propagation of findings.
@@ -825,7 +825,7 @@ Columns: Function → capability inventory # → status → Evidence (Implemente
 | VOY-F-066 Evaluation framework | 42 | Missing | v4.2 backlog |
 | VOY-F-067 Eval feedback loops | 43 | Missing | v4.2 backlog |
 | VOY-F-068 ML lifecycle | 44 | Implemented | `ml_platform/` (models, mlflow_api, serving, drift), `worker/activities/ml_activities.py` |
-| VOY-F-069 Model–ontology binding | 45 | Missing | v4.2 backlog (feature store serving exists: `features/services.py`) |
+| VOY-F-069 Model–ontology binding | 45 | Implemented | Phase 1.5 shipped: `apps/ml_platform/binding_service.py`, `/v1/ml/bindings` |
 | VOY-F-070 Doc intelligence & PII | 46 | Partial | `ontology/pii_detector.py`; vision/docs: v4.2 |
 | VOY-F-071 MCP inbound/outbound | 47 | Partial | `apps/mcp/server.py`; outbound client: v4.2 |
 | VOY-F-072 Edge inference | 48 | Missing | v4.2 backlog |
