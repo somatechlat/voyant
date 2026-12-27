@@ -157,7 +157,7 @@ export class ShellInboxPane extends LitElement {
     private _blockedKey(gate: Exclude<InboxGate, 'decide'>): string {
         if (gate === 'verdict-missing') return 'shell.inbox.blocked.verdict-missing';
         if (gate === 'blocked-unspecified') return 'shell.inbox.blocked.blocked-unspecified';
-        return INBOX_BLOCK_REASON_KEYS[gate];
+        return INBOX_BLOCK_REASON_KEYS[gate]!;
     }
 
     private _renderApproval(item: ApprovalItem) {
