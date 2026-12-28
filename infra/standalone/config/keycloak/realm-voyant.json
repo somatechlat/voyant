@@ -76,7 +76,23 @@
             "standardFlowEnabled": false,
             "directAccessGrantsEnabled": true,
             "serviceAccountsEnabled": true,
-            "authorizationServicesEnabled": false
+            "authorizationServicesEnabled": false,
+            "protocolMappers": [
+                {
+                    "name": "tenant_id",
+                    "protocol": "openid-connect",
+                    "protocolMapper": "oidc-hardcoded-claim-mapper",
+                    "consentRequired": false,
+                    "config": {
+                        "claim.name": "tenant_id",
+                        "claim.value": "voyant",
+                        "jsonType.label": "String",
+                        "id.token.claim": "true",
+                        "access.token.claim": "true",
+                        "userinfo.token.claim": "true"
+                    }
+                }
+            ]
         },
         {
             "clientId": "voyant-mcp",
