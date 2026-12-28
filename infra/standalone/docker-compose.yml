@@ -50,6 +50,8 @@ secrets:
     file: ./secrets/redis_url
   postgres_password:
     file: ./secrets/postgres_password
+  replication_password:
+    file: ./secrets/replication_password
   redis_password:
     file: ./secrets/redis_password
   minio_access_key:
@@ -164,7 +166,7 @@ secrets:
 # =============================================================================
 volumes:
   voyant_postgres_data:
-    name: voyant_postgres_data
+  voyant_postgres_replica_data:
   voyant_redis_data:
     name: voyant_redis_data
   voyant_kafka_data:

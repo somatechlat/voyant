@@ -43,6 +43,7 @@ services:
         chown postgres:postgres /var/run/postgresql/server.key /var/run/postgresql/server.crt
         chmod 600 /var/run/postgresql/server.key
         chmod 644 /var/run/postgresql/server.crt
+        export REPLICATION_PASSWORD=$$(cat /run/secrets/replication_password)
         exec docker-entrypoint.sh postgres \
           -c ssl=on \
           -c ssl_cert_file=/var/run/postgresql/server.crt \
@@ -60,11 +61,13 @@ services:
       - postgres_password
       - postgres_server_cert
       - postgres_server_key
+      - replication_password
     ports:
       - "45432:5432"
     volumes:
       - voyant_postgres_data:/var/lib/postgresql/data
       - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./scripts/init-replication-role.sh:/docker-entrypoint-initdb.d/init-replication-role.sh:ro
       - ./config/postgres/pg_hba.conf:/etc/postgres/pg_hba.conf:ro
     healthcheck:
       <<: *healthcheck
@@ -83,12 +86,74 @@ services:
 
 
   # ===========================================================================
+  # STREAMING REPLICA: Postgres hot standby (read scaling + HA)
+  # ===========================================================================
+  voyant_postgres_replica:
+    <<: *common
+    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    container_name: voyant_postgres_replica
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        REPL_PW=$$(cat /run/secrets/replication_password)
+        export PGPASSWORD=$$REPL_PW
+        mkdir -p /var/lib/postgresql/data
+        chown postgres:postgres /var/lib/postgresql/data
+        if [ ! -f /var/lib/postgresql/data/PG_VERSION ]; then
+          echo "Cloning primary via pg_basebackup..."
+          export PGSSLMODE=verify-full
+          export PGSSLROOTCERT=/run/secrets/internal_ca
+          gosu postgres pg_basebackup -h voyant_postgres -p 5432 -U replicator -D /var/lib/postgresql/data -Fp -Xs -P -R
+          chown -R postgres:postgres /var/lib/postgresql/data
+        fi
+        touch /var/lib/postgresql/data/standby.signal
+        chown postgres:postgres /var/lib/postgresql/data/standby.signal
+        exec docker-entrypoint.sh postgres \
+          -c hot_standby=on \
+          -c primary_conninfo='host=voyant_postgres port=5432 user=replicator dbname=replication sslmode=verify-full sslrootcert=/run/secrets/internal_ca' \
+          -c hba_file=/etc/postgres/pg_hba.conf
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+      - replication_password
+      - internal_ca
+    volumes:
+      - voyant_postgres_replica_data:/var/lib/postgresql/data
+      - ./config/postgres/pg_hba.conf:/etc/postgres/pg_hba.conf:ro
+    depends_on:
+      voyant_postgres:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: [ "CMD-SHELL", "pg_isready -U voyant" ]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 1G
+        reservations:
+          memory: 128M
+    networks:
+      voyant_cluster:
+        aliases:
+          - voyant-postgres-replica
+
+  # ===========================================================================
   # CONNECTION POOL: PgBouncer (enterprise pooling in front of Postgres)
   # ===========================================================================
   voyant_pgbouncer:
     <<: *common
-    image: edoburu/pgbouncer:v1.22.0-p1
+    image: edoburu/pgbouncer:v1.26.2-p0
     container_name: voyant_pgbouncer
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        export DB_PASSWORD=$$(cat /run/secrets/postgres_password)
+        exec /entrypoint.sh /usr/bin/pgbouncer /etc/pgbouncer/pgbouncer.ini
     depends_on:
       voyant_postgres:
         condition: service_healthy
@@ -96,7 +161,7 @@ services:
       DB_HOST: voyant_postgres
       DB_PORT: "5432"
       DB_USER: ${POSTGRES_USER}
-      DB_PASSWORD_FILE: /run/secrets/postgres_password
+      DB_NAME: voyant
       AUTH_TYPE: scram-sha-256
       SERVER_TLS_SSLMODE: verify-full
       SERVER_TLS_CA_FILE: /run/secrets/internal_ca
@@ -312,7 +377,8 @@ services:
       mc mb minio/artifacts --ignore-existing;
       mc mb minio/warehouse --ignore-existing;
       mc mb minio/staging --ignore-existing;
-      mc mb minio/milvus --ignore-existing
+      mc mb minio/milvus --ignore-existing;
+      mc ilm rule add --expire-days 30 minio/staging >/dev/null 2>&1 || true
       "
     environment:
       MINIO_INTERNAL_URL: ${MINIO_INTERNAL_URL:-https://minio:9000}

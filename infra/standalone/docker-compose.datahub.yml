@@ -56,7 +56,9 @@ services:
         reservations:
           memory: 256M
     networks:
-      - voyant_cluster
+      voyant_cluster:
+        aliases:
+          - trino
 
   # ===========================================================================
   # TRINO WORKER (parallel query execution)
