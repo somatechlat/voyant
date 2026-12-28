@@ -47,7 +47,11 @@ services:
           -c ssl=on \
           -c ssl_cert_file=/var/run/postgresql/server.crt \
           -c ssl_key_file=/var/run/postgresql/server.key \
-          -c hba_file=/etc/postgres/pg_hba.conf
+          -c hba_file=/etc/postgres/pg_hba.conf \
+          -c wal_level=replica \
+          -c max_replication_slots=4 \
+          -c max_wal_senders=4 \
+          -c hot_standby=on
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_DB: ${POSTGRES_DB}
@@ -77,6 +81,43 @@ services:
         aliases:
           - voyant-postgres
 
+
+  # ===========================================================================
+  # CONNECTION POOL: PgBouncer (enterprise pooling in front of Postgres)
+  # ===========================================================================
+  voyant_pgbouncer:
+    <<: *common
+    image: edoburu/pgbouncer:v1.22.0-p1
+    container_name: voyant_pgbouncer
+    depends_on:
+      voyant_postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: voyant_postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD_FILE: /run/secrets/postgres_password
+      AUTH_TYPE: scram-sha-256
+      SERVER_TLS_SSLMODE: verify-full
+      SERVER_TLS_CA_FILE: /run/secrets/internal_ca
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: "200"
+      DEFAULT_POOL_SIZE: "25"
+      ADMIN_USERS: ${POSTGRES_USER}
+    secrets:
+      - postgres_password
+      - internal_ca
+    ports:
+      - "45433:5432"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+        reservations:
+          memory: 32M
+    networks:
+      - voyant_cluster
 
   voyant_redis:
     <<: *common
@@ -219,7 +260,7 @@ services:
       - |
         export MINIO_ROOT_USER=$$(cat /run/secrets/minio_root_user)
         export MINIO_ROOT_PASSWORD=$$(cat /run/secrets/minio_root_password)
-        exec silo server /data --console-address ":9001" --certs-dir /run/secrets/minio_certs
+        exec silo server /data{1...4} --console-address ":9001" --certs-dir /run/secrets/minio_certs
     secrets:
       - minio_root_user
       - minio_root_password
@@ -232,7 +273,10 @@ services:
       - "45900:9000"
       - "45901:9001"
     volumes:
-      - voyant_minio_data:/data
+      - voyant_minio_data_1:/data1
+      - voyant_minio_data_2:/data2
+      - voyant_minio_data_3:/data3
+      - voyant_minio_data_4:/data4
     healthcheck:
       <<: *healthcheck
       test: [ "CMD", "curl", "--cacert", "/run/secrets/internal_ca", "-f", "https://localhost:9000/minio/health/live" ]

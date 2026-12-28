@@ -59,6 +59,41 @@ services:
       - voyant_cluster
 
   # ===========================================================================
+  # TRINO WORKER (parallel query execution)
+  # ===========================================================================
+  voyant_trino_worker:
+    <<: *common
+    image: trinodb/trino:434@sha256:5d0df331a684e4ba73ad9afc68074e8c6c34c096230ed1bb111035a4364c936b
+    container_name: voyant_trino_worker
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        TRUSTSTORE_PASS=$$(cat /run/secrets/internal_truststore_password)
+        export JAVA_TOOL_OPTIONS="-Djavax.net.ssl.trustStore=/run/secrets/internal_truststore -Djavax.net.ssl.trustStoreType=PKCS12 -Djavax.net.ssl.trustStorePassword=$$TRUSTSTORE_PASS"
+        exec /usr/lib/trino/bin/run-trino
+    volumes:
+      - ./config/trino-worker:/etc/trino:ro
+    secrets:
+      - source: trino_postgresql_catalog
+        target: /etc/trino/catalog/postgresql.properties
+      - source: trino_iceberg_catalog
+        target: /etc/trino/catalog/iceberg.properties
+      - internal_ca
+      - internal_truststore
+      - internal_truststore_password
+    depends_on:
+      - voyant_trino
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1536M
+        reservations:
+          memory: 256M
+    networks:
+      - voyant_cluster
+
+  # ===========================================================================
   # GOVERNANCE (DataHub)
   # ===========================================================================
     healthcheck:

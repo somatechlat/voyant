@@ -169,8 +169,14 @@ volumes:
     name: voyant_redis_data
   voyant_kafka_data:
     name: voyant_kafka_data
-  voyant_minio_data:
-    name: voyant_minio_data
+  voyant_minio_data_1:
+    name: voyant_minio_data_1
+  voyant_minio_data_2:
+    name: voyant_minio_data_2
+  voyant_minio_data_3:
+    name: voyant_minio_data_3
+  voyant_minio_data_4:
+    name: voyant_minio_data_4
   voyant_elasticsearch_data:
     name: voyant_elasticsearch_data
   voyant_artifacts:
