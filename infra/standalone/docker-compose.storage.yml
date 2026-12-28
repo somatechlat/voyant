@@ -44,6 +44,12 @@ services:
         chmod 600 /var/run/postgresql/server.key
         chmod 644 /var/run/postgresql/server.crt
         export REPLICATION_PASSWORD=$$(cat /run/secrets/replication_password)
+        # Ensure the replicator role exists even on pre-existing data volumes:
+        # docker-entrypoint init scripts only run on empty volumes.
+        ( until gosu postgres pg_isready -U "$$POSTGRES_USER" >/dev/null 2>&1; do sleep 1; done
+          PW=$$(printf '%s' "$$REPLICATION_PASSWORD" | sed "s/'/''/g")
+          gosu postgres psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" \
+            -c "DO \$$\$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'replicator') THEN CREATE ROLE replicator WITH REPLICATION LOGIN PASSWORD '$${PW}'; ELSE ALTER ROLE replicator WITH REPLICATION LOGIN PASSWORD '$${PW}'; END IF; END \$$\$;" ) &
         exec docker-entrypoint.sh postgres \
           -c ssl=on \
           -c ssl_cert_file=/var/run/postgresql/server.crt \
@@ -98,6 +104,11 @@ services:
         set -e
         REPL_PW=$$(cat /run/secrets/replication_password)
         export PGPASSWORD=$$REPL_PW
+        cp /run/secrets/postgres_server_key /var/run/postgresql/server.key
+        cp /run/secrets/postgres_server_cert /var/run/postgresql/server.crt
+        chown postgres:postgres /var/run/postgresql/server.key /var/run/postgresql/server.crt
+        chmod 600 /var/run/postgresql/server.key
+        chmod 644 /var/run/postgresql/server.crt
         mkdir -p /var/lib/postgresql/data
         chown postgres:postgres /var/lib/postgresql/data
         if [ ! -f /var/lib/postgresql/data/PG_VERSION ]; then
@@ -110,6 +121,9 @@ services:
         touch /var/lib/postgresql/data/standby.signal
         chown postgres:postgres /var/lib/postgresql/data/standby.signal
         exec docker-entrypoint.sh postgres \
+          -c ssl=on \
+          -c ssl_cert_file=/var/run/postgresql/server.crt \
+          -c ssl_key_file=/var/run/postgresql/server.key \
           -c hot_standby=on \
           -c primary_conninfo='host=voyant_postgres port=5432 user=replicator dbname=replication sslmode=verify-full sslrootcert=/run/secrets/internal_ca' \
           -c hba_file=/etc/postgres/pg_hba.conf
@@ -121,6 +135,8 @@ services:
       - postgres_password
       - replication_password
       - internal_ca
+      - postgres_server_cert
+      - postgres_server_key
     volumes:
       - voyant_postgres_replica_data:/var/lib/postgresql/data
       - ./config/postgres/pg_hba.conf:/etc/postgres/pg_hba.conf:ro

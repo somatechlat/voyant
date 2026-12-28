@@ -245,7 +245,7 @@ gen_p12 app-kafka app-kafka.keystore client.key client.crt voyant-app-kafka
 
 # --- Postgres (server TLS; clients verify with sslmode=verify-full) ---
 gen_leaf postgres server.key server.crt voyant_postgres \
-  "voyant_postgres,voyant-postgres,localhost" "serverAuth"
+  "voyant_postgres,voyant-postgres,voyant_postgres_replica,voyant-postgres-replica,localhost" "serverAuth"
 
 # --- Redis (TLS-only listener) ---
 gen_leaf redis server.key server.crt voyant_redis \
