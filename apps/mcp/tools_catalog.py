@@ -189,16 +189,20 @@ def tool_artifacts_list(job_id: str, tenant_id=None):
 
 
 @mcp_app.tool(name="voyant.tables.list")
-def tool_tables_list(schema=None):
+def tool_tables_list(schema=None, catalog=None):
     client = get_trino_client()
-    tables = client.get_tables(schema)
-    return {"tables": tables, "schema": schema or client.schema}
+    tables = client.get_tables(schema, catalog)
+    return {
+        "tables": tables,
+        "schema": schema or client.schema,
+        "catalog": catalog or client.catalog,
+    }
 
 
 @mcp_app.tool(name="voyant.tables.columns")
-def tool_tables_columns(table: str, schema=None):
-    columns = get_trino_client().get_columns(table, schema)
-    return {"table": table, "columns": columns}
+def tool_tables_columns(table: str, schema=None, catalog=None):
+    columns = get_trino_client().get_columns(table, schema, catalog)
+    return {"table": table, "columns": columns, "catalog": catalog or get_trino_client().catalog}
 
 
 @mcp_app.tool(name="voyant.governance.schema")

@@ -84,7 +84,7 @@ class TestSettingsDefaults:
 
     def test_trino_catalog_default(self):
         s = Settings()
-        assert s.trino_catalog == "iceberg"
+        assert s.trino_catalog == "postgresql"
 
     def test_milvus_host_default(self):
         # Check the class-level field default (env vars may override in Docker)

@@ -170,7 +170,7 @@ Method `get_value()` — type-casts the stored value based on `value_type`.
 | **Kafka** | `kafka_bootstrap_servers` | Event streaming |
 | **Temporal** | `temporal_host`, `temporal_namespace`, `temporal_task_queue`, `temporal_activity_max_workers` | Task queue default `"voyant-tasks"` |
 | **MinIO** | `minio_endpoint`, `minio_access_key`, `minio_secret_key`, `minio_bucket_name`, `minio_secure` | Default bucket `"voyant-artifacts"` |
-| **Trino** | `trino_host`, `trino_port`, `trino_user`, `trino_catalog`, `trino_schema` | Default catalog `"iceberg"`, port `45090` |
+| **Trino** | `trino_host`, `trino_port`, `trino_user`, `trino_catalog`, `trino_schema` | Default catalog `"postgresql"`, port `45090` |
 | **Milvus** | `milvus_host`, `milvus_port`, `milvus_uri`, `milvus_db_name`, `milvus_token`, `milvus_auto_create` | Default DB `"voyant"`, port `19530` |
 | **SpiceDB** | `spicedb_endpoint`, `spicedb_tls`, `spicedb_grpc_preshared_key` | gRPC auth engine |
 | **DuckDB/MotherDuck** | `db_backend`, `db_path`, `motherduck_token`, `db_max_connections`, `db_query_timeout` | Backends: `duckdb_local`, `duckdb_memory`, `motherduck` |

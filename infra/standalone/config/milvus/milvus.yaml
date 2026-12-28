@@ -23,7 +23,7 @@ minio:
   useSSL: true
   ssl:
     tlsCACert: /run/secrets/internal_ca
-  bucketName: a-bucket
+  bucketName: milvus
   useIAM: false
   cloudProvider: aws
   useVirtualHost: false

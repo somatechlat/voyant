@@ -151,8 +151,8 @@ class ServiceIntegrationsMixin:
     trino_host: str = Field(default="", description="Hostname for the Trino SQL query engine.")
     trino_port: int = Field(default=45090, description="Port for Trino.")
     trino_user: str = Field(default="", description="Username for Trino.")
-    trino_catalog: str = Field(default="iceberg", description="Default Trino catalog to query.")
-    trino_schema: str = Field(default="", description="Default Trino schema to query.")
+    trino_catalog: str = Field(default="postgresql", description="Default Trino catalog to query.")
+    trino_schema: str = Field(default="public", description="Default Trino schema to query.")
 
     # --------------------------------------------------------------------------
     # Milvus — Vector Database

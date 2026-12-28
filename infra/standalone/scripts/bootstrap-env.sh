@@ -182,6 +182,17 @@ write_secret "elasticsearch_password" "$(rand_b64_urlsafe)"
 chmod 600 "$SECRETS_DIR/trino-postgresql.properties"
 echo "Refresh:   trino-postgresql.properties"
 
+# Iceberg lakehouse catalog: metadata in the dedicated 'lakehouse' Postgres DB,
+# data files in the MinIO 'warehouse' bucket. Materialize credentials here.
+{
+  cat "$STANDALONE_DIR/config/trino/catalog/iceberg.properties"
+  printf 'iceberg.jdbc-catalog.connection-password=%s\n' "$POSTGRES_PASSWORD"
+  printf 's3.aws-access-key=%s\n' "$MINIO_ACCESS_KEY"
+  printf 's3.aws-secret-key=%s\n' "$MINIO_SECRET_KEY"
+} > "$SECRETS_DIR/trino-iceberg.properties"
+chmod 600 "$SECRETS_DIR/trino-iceberg.properties"
+echo "Refresh:   trino-iceberg.properties"
+
 echo ""
 echo "Secrets generated in $SECRETS_DIR"
 echo "NO secrets written to .env files."

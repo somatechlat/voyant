@@ -893,3 +893,27 @@
 - **Honest labels:** stepper/provenance/credentials/stealth/proxy/fingerprint surfaces carry `spec-only · gap` / `human-only` honest markers in `dashboard/src/views/view-scraper*.ts` and `shell-inbox-pane.ts`; offline badges + editorial empty states labeled (motion.duration.slow).
 - **AC rows:** all 23 AC-06* rows flipped to `pass`/`live` (6 prior + 20 milestone-deferred + 3 spec-only-gap); AC-19-004 and AC-19-011 flipped to `pass`/`live`. AC matrix `--write` ×2 exit 0 — 266 passed / 207 xfailed.
 - **Tests (real stack):** `tests/ac_registry/test_ac06_scraper.py` 31 passed; `tests/ac_registry/test_ac19_scheduler.py` 8 xfailed (remaining deferred rows). Gates: ruff check/format, file length, no-fallbacks, deps pins, migrations check, doc truth 40/40; counts re-pinned.
+
+## 2026-12-28 — Buffy (full codebase audit round)
+- Audit of the whole developed codebase: behavior, gates, permissions, production-readiness, feature coverage vs scope.
+- Gates all green: ruff check/format (662 files); file length (3 exempt); verify_no_fallbacks (0 violations, 1 allowlisted); verify_deps_pins (15 bounded deps); check_doc_truth (40/40, 4 snapshots); check_model_brands (0 findings); check_design_tokens (0 findings); makemigrations --check (No changes detected); tsc --noEmit (dashboard); vite build (exit 0); AC matrix --write ×2 (exit 0, 254 passed / 219 xfailed, 0 integrity violations).
+- Security review: fail-closed tenant binding (no auth-disabled mode, no shared default tenant), governance middleware skips only unauthenticated requests, JWT validation, RLS/masking/markings wired on live read paths, no hardcoded secrets, no TODO/FIXME, no fallbacks outside allowlist, self-approval guard per verb.
+- Architecture review: 29 Django apps, 541 REST endpoints, 80 MCP tools, 18 Temporal workflows / 63 activities; scrape.fetch verified live end to end; ontology/sources/jobs return empty arrays on fresh tenant; tables.list blocked on missing Trino/Iceberg catalog (env, not code).
+- Feature coverage: M0-M4 done, W1 done, M5 in progress (Phases 1.2-1.7 done), M6/M7 not started; AC matrix 337 registered ACs across 18 of 36 traceability screens = 118 pass (35%) / 122 spec-only-gap (36%) / 97 milestone-deferred (29%); 572 AC IDs total; expansion verticals (V1-V6) not started. Honest % advanced: ~35% by verified ACs, ~62.5% by milestones (5 of 8 done).
+- Blockers (environment, not code): Trino/Iceberg catalog not configured; Kestra env vars must be sourced via scripts/host-secrets.sh; dashboard e2e smoke not run.
+- No code changes this round (docs only): updated implementation plan §12 status board + this LEDGER entry.
+- Updated files: docs/plans/2026-12-16-IMPLEMENTATION-PLAN.md (§12 M5 row + changelog), docs/plans/a2a/LEDGER.md (this entry).
+
+## 2026-12-28 — Buffy (Trino catalog configuration follow-up)
+- Root cause: code default and docker-compose set VOYANT_TRINO_CATALOG=iceberg, but Trino only had a postgresql catalog → CATALOG_NOT_FOUND on tables.list and dependent MCP tools.
+- Fix: pointed the catalog to the existing postgresql catalog (default in apps/core/config_services.py; VOYANT_TRINO_CATALOG=postgresql and VOYANT_TRINO_SCHEMA=public in docker-compose.core.yml); updated tests/unit/core/test_config_extended.py and architecture/deployment docs.
+- Verified: voyant.tables.list returns 139 tables (schema public) and voyant.tables.columns works; API container recreated and healthy; ruff + 68 config tests pass.
+- Note: this is a Postgres-backed catalog, not an Iceberg lakehouse. A real Iceberg catalog would need an Iceberg REST catalog service + MinIO warehouse (not present in this stack).
+
+## 2026-12-28 — Buffy (real lakehouse + vector backend on MinIO)
+- Added a real Iceberg lakehouse catalog to Trino (JDBC type, metadata in dedicated Postgres DB `lakehouse`, data files in MinIO `warehouse` bucket). Verified CREATE/INSERT/SELECT/DROP on `iceberg.default.smoke` end-to-end and that Parquet files land in MinIO.
+- Trino JVM now trusts the internal CA (PKCS12 truststore) so HTTPS MinIO works; Postgres JDBC uses sslmode=verify-full.
+- Added `catalog` parameter to TrinoClient and MCP `tables.list`/`tables.columns`; verified both catalogs via MCP gateway.
+- Renamed Milvus bucket from `a-bucket` to `milvus`; added it to `minio_init`. Milvus healthy on new bucket.
+- Wrote `docs/architecture/VOYANT-DATA-ARCHITECTURE.md` (separation of concerns, production checklist, benchmark review, roadmap).
+- Known gap: Iceberg JDBC metadata tables must be created manually in the `lakehouse` DB (Trino does not auto-create them). Added to init-db.sql follow-up? Currently created by hand; should be scripted in init-db.sql for fresh volumes.

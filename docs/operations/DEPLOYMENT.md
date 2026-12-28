@@ -161,7 +161,7 @@ environment:
   VOYANT_TRINO_HOST: voyant_trino
   VOYANT_TRINO_PORT: 8080
   VOYANT_TRINO_USER: voyant
-  VOYANT_TRINO_CATALOG: iceberg
+  VOYANT_TRINO_CATALOG: postgresql
 ```
 
 ---

@@ -106,15 +106,19 @@ class TrinoClient:
             )
         return name
 
-    def get_tables(self, schema: str | None = None) -> list[str]:
+    def get_tables(self, schema: str | None = None, catalog: str | None = None) -> list[str]:
+        target_catalog = self._validate_identifier(catalog or self.catalog)
         target_schema = self._validate_identifier(schema or self.schema)
-        result = self.execute(f"SHOW TABLES FROM {target_schema}")
+        result = self.execute(f"SHOW TABLES FROM {target_catalog}.{target_schema}")
         return [row[0] for row in result.rows]
 
-    def get_columns(self, table: str, schema: str | None = None) -> list[dict[str, Any]]:
+    def get_columns(
+        self, table: str, schema: str | None = None, catalog: str | None = None
+    ) -> list[dict[str, Any]]:
+        target_catalog = self._validate_identifier(catalog or self.catalog)
         target_schema = self._validate_identifier(schema or self.schema)
         safe_table = self._validate_identifier(table)
-        result = self.execute(f"DESCRIBE {target_schema}.{safe_table}")
+        result = self.execute(f"DESCRIBE {target_catalog}.{target_schema}.{safe_table}")
         columns = []
         for row in result.rows:
             if not row:

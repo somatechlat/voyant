@@ -156,6 +156,8 @@ secrets:
     file: ./secrets/elasticsearch_password
   trino_postgresql_catalog:
     file: ./secrets/trino-postgresql.properties
+  trino_iceberg_catalog:
+    file: ./secrets/trino-iceberg.properties
 
 # =============================================================================
 # PERSISTENT VOLUMES (Production-Resilient)

@@ -267,7 +267,8 @@ services:
       mc alias set minio $${MINIO_INTERNAL_URL} $$(cat /run/secrets/minio_root_user) $$(cat /run/secrets/minio_root_password);
       mc mb minio/artifacts --ignore-existing;
       mc mb minio/warehouse --ignore-existing;
-      mc mb minio/staging --ignore-existing
+      mc mb minio/staging --ignore-existing;
+      mc mb minio/milvus --ignore-existing
       "
     environment:
       MINIO_INTERNAL_URL: ${MINIO_INTERNAL_URL:-https://minio:9000}

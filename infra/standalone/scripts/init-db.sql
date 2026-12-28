@@ -10,12 +10,14 @@ CREATE DATABASE keycloak;
 CREATE DATABASE datahub;
 CREATE DATABASE temporal;
 CREATE DATABASE kestra;
+CREATE DATABASE lakehouse;
 
 -- Grant permissions to voyant user (already exists as POSTGRES_USER)
 GRANT ALL PRIVILEGES ON DATABASE keycloak TO voyant;
 GRANT ALL PRIVILEGES ON DATABASE datahub TO voyant;
 GRANT ALL PRIVILEGES ON DATABASE kestra TO voyant;
 GRANT ALL PRIVILEGES ON DATABASE voyant TO voyant;
+GRANT ALL PRIVILEGES ON DATABASE lakehouse TO voyant;
 
 -- Connect to voyant database and create schema
 \c voyant
@@ -130,3 +132,23 @@ ON CONFLICT (name) DO NOTHING;
 
 -- Log completion
 DO $$ BEGIN RAISE NOTICE 'Voyant database initialization complete'; END $$;
+
+-- Iceberg JDBC catalog metadata tables (lakehouse database)
+\c lakehouse
+
+CREATE TABLE IF NOT EXISTS iceberg_tables (
+    catalog_name VARCHAR(255) NOT NULL,
+    table_namespace VARCHAR(255) NOT NULL,
+    table_name VARCHAR(255) NOT NULL,
+    metadata_location VARCHAR(1000),
+    previous_metadata_location VARCHAR(1000),
+    PRIMARY KEY (catalog_name, table_namespace, table_name)
+);
+
+CREATE TABLE IF NOT EXISTS iceberg_namespace_properties (
+    catalog_name VARCHAR(255) NOT NULL,
+    namespace VARCHAR(255) NOT NULL,
+    property_key VARCHAR(255),
+    property_value VARCHAR(1000),
+    PRIMARY KEY (catalog_name, namespace, property_key)
+);

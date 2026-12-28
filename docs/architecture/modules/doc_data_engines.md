@@ -32,7 +32,8 @@ The data engines module provides the three core data-access clients used through
 
 **Purpose**: Validated, read-only Trino SQL client. All queries are validated before execution.
 
-**Configuration** (from `Settings`): `trino_host`, `trino_port`, `trino_user`, `trino_catalog` (default `"iceberg"`), `trino_schema`, `max_query_rows` (default 10,000).
+**Configuration** (from `Settings`): `trino_host`, `trino_port`, `trino_user`, `trino_catalog` (default `"postgresql"`), `trino_schema` (default `"public"`), `max_query_rows` (default 10,000).
+Two catalogs are served: `postgresql` (operational/transactional tables in the `voyant` DB) and `iceberg` (lakehouse tables on MinIO, metadata in the `lakehouse` DB).
 
 **Constructor**: `TrinoClient()` — lazy connection via `trino.dbapi.connect()`.
 
@@ -41,8 +42,8 @@ The data engines module provides the three core data-access clients used through
 | Method | Signature | Description |
 |---|---|---|
 | `execute` | `(sql, limit=None, parameters=None) -> QueryResult` | Execute validated SQL with auto-limit wrapping |
-| `get_tables` | `(schema=None) -> list[str]` | `SHOW TABLES FROM {schema}` |
-| `get_columns` | `(table, schema=None) -> list[dict]` | `DESCRIBE {schema}.{table}` → `[{"name": ..., "type": ...}]` |
+| `get_tables` | `(schema=None, catalog=None) -> list[str]` | `SHOW TABLES FROM {catalog}.{schema}` |
+| `get_columns` | `(table, schema=None, catalog=None) -> list[dict]` | `DESCRIBE {catalog}.{schema}.{table}` → `[{"name": ..., "type": ...}]` |
 | `close` | `() -> None` | Close connection |
 
 #### SQL Validation (`_validate_sql`)
