@@ -8,6 +8,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from ninja import Body
 from ninja.errors import HttpError
 
 from apps.core.middleware import get_tenant_id
@@ -25,7 +26,7 @@ logger = logging.getLogger("apps.ml_platform.api")
 
 
 @ml_router.post("/predict/{endpoint_name}", auth=require_permission("write:ml"))
-def predict(request, endpoint_name: str, payload: dict[str, Any]):
+def predict(request, endpoint_name: str, payload: dict[str, Any] = Body(...)):
     """
     Real-time prediction endpoint.
 
@@ -61,7 +62,7 @@ def predict(request, endpoint_name: str, payload: dict[str, Any]):
 
 
 @ml_router.post("/predict-batch/{endpoint_name}", auth=require_permission("write:ml"))
-def predict_batch(request, endpoint_name: str, payload: dict[str, Any]):
+def predict_batch(request, endpoint_name: str, payload: dict[str, Any] = Body(...)):
     """
     Batch prediction.
 
@@ -135,7 +136,7 @@ def get_deployment_metrics(request, deployment_id: str):
 
 
 @ml_router.post("/deployments/{deployment_id}/rollback", auth=require_permission("write:ml"))
-def rollback_deployment(request, deployment_id: str, payload: dict[str, Any] | None = None):
+def rollback_deployment(request, deployment_id: str, payload: dict[str, Any] | None = Body(None)):
     """
     Rollback a deployment to the previous model version.
 

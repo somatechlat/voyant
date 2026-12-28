@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ninja import Body
 from ninja.errors import HttpError
 
 from apps.core.middleware import get_tenant_id
@@ -43,7 +44,7 @@ def list_endpoints(request):
 
 
 @ml_router.post("/endpoints", auth=require_permission("write:ml"))
-def create_endpoint(request, payload: dict[str, Any]):
+def create_endpoint(request, payload: dict[str, Any] = Body(...)):
     """Create a model serving endpoint."""
     tenant_id = get_tenant_id(request)
     endpoint = ModelEndpoint.objects.create(
@@ -122,7 +123,7 @@ def list_model_versions(request, model_id: str):
 
 
 @ml_router.post("/models/{model_id}/deploy", auth=require_permission("write:ml"))
-def deploy_model(request, model_id: str, payload: dict[str, Any]):
+def deploy_model(request, model_id: str, payload: dict[str, Any] = Body(...)):
     """Deploy a model version to a serving endpoint."""
     tenant_id = get_tenant_id(request)
     model = RegisteredModel.objects.filter(id=model_id, tenant_id=tenant_id).first()

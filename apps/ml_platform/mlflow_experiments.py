@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ninja import Body
 from ninja.errors import HttpError
 
 from apps.core.middleware import get_tenant_id
@@ -28,7 +29,7 @@ from apps.ml_platform.models import (
     "/experiments/create",
     auth=require_permission("write:ml"),
 )
-def mlflow_create_experiment(request, payload: dict[str, Any]):
+def mlflow_create_experiment(request, payload: dict[str, Any] = Body(...)):
     """Create an experiment (MLflow-compatible)."""
     tenant_id = get_tenant_id(request)
     name = payload.get("name")
@@ -123,7 +124,7 @@ def mlflow_search_experiments(
     "/experiments/update",
     auth=require_permission("write:ml"),
 )
-def mlflow_update_experiment(request, payload: dict[str, Any]):
+def mlflow_update_experiment(request, payload: dict[str, Any] = Body(...)):
     """Update an experiment (MLflow-compatible)."""
     tenant_id = get_tenant_id(request)
     exp_id = payload.get("experiment_id")
@@ -155,7 +156,7 @@ def mlflow_update_experiment(request, payload: dict[str, Any]):
     "/experiments/delete",
     auth=require_permission("write:ml"),
 )
-def mlflow_delete_experiment(request, payload: dict[str, Any]):
+def mlflow_delete_experiment(request, payload: dict[str, Any] = Body(...)):
     """Delete (soft-delete) an experiment (MLflow-compatible)."""
     tenant_id = get_tenant_id(request)
     exp_id = payload.get("experiment_id")

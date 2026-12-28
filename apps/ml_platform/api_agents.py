@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from ninja import Body
 from ninja.errors import HttpError
 
 from apps.core.middleware import get_current_user as get_context_user
@@ -45,7 +46,7 @@ def list_agents(request):
 
 
 @ml_router.post("/agents", auth=require_permission("write:ml"))
-def create_agent(request, payload: dict[str, Any]):
+def create_agent(request, payload: dict[str, Any] = Body(...)):
     """Create a new agent definition."""
     from apps.ml_platform.models import AgentDefinition
 
@@ -100,7 +101,7 @@ def get_agent(request, agent_id: str):
 
 
 @ml_router.put("/agents/{agent_id}", auth=require_permission("write:ml"))
-def update_agent(request, agent_id: str, payload: dict[str, Any]):
+def update_agent(request, agent_id: str, payload: dict[str, Any] = Body(...)):
     """Update an agent definition.
 
     ``status`` is not an ordinary field: a transition to ``active`` is the
@@ -228,7 +229,7 @@ def delete_agent(request, agent_id: str):
 
 
 @ml_router.post("/agents/{agent_id}/evaluations", auth=require_permission("write:ml"))
-def create_evaluation(request, agent_id: str, payload: dict[str, Any]):
+def create_evaluation(request, agent_id: str, payload: dict[str, Any] = Body(...)):
     """Create a new evaluation for an agent."""
     from apps.ml_platform.models import AgentDefinition, AgentEvaluation
 

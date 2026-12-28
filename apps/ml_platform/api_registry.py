@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ninja import Body
 from ninja.errors import HttpError
 
 from apps.core.middleware import get_tenant_id
@@ -39,7 +40,7 @@ def list_models(request):
 
 
 @ml_router.post("/models", auth=require_permission("write:ml"))
-def register_model(request, payload: dict[str, Any]):
+def register_model(request, payload: dict[str, Any] = Body(...)):
     """Register a new model."""
     tenant_id = get_tenant_id(request)
     model = RegisteredModel.objects.create(
@@ -79,7 +80,7 @@ def get_model(request, model_id: str):
 
 
 @ml_router.post("/models/{model_id}/versions", auth=require_permission("write:ml"))
-def create_model_version(request, model_id: str, payload: dict[str, Any]):
+def create_model_version(request, model_id: str, payload: dict[str, Any] = Body(...)):
     """Create a new version for a registered model."""
     tenant_id = get_tenant_id(request)
     model = RegisteredModel.objects.filter(id=model_id, tenant_id=tenant_id).first()
@@ -102,7 +103,7 @@ def create_model_version(request, model_id: str, payload: dict[str, Any]):
 
 
 @ml_router.put("/model-versions/{version_id}/stage", auth=require_permission("write:ml"))
-def transition_stage(request, version_id: str, payload: dict[str, Any]):
+def transition_stage(request, version_id: str, payload: dict[str, Any] = Body(...)):
     """Transition model version stage."""
     tenant_id = get_tenant_id(request)
     mv = ModelVersion.objects.filter(id=version_id, tenant_id=tenant_id).first()

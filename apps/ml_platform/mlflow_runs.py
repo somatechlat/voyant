@@ -8,6 +8,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
+from ninja import Body
 from ninja.errors import HttpError
 
 from apps.core.middleware import get_tenant_id
@@ -31,7 +32,7 @@ from apps.ml_platform.models import (
     "/runs/create",
     auth=require_permission("write:ml"),
 )
-def mlflow_create_run(request, payload: dict[str, Any]):
+def mlflow_create_run(request, payload: dict[str, Any] = Body(...)):
     """Create a run (MLflow-compatible)."""
     tenant_id = get_tenant_id(request)
     exp_id = payload.get("experiment_id")
@@ -73,7 +74,7 @@ def mlflow_get_run(request, run_id: str = None, run_uuid: str = None):  # type: 
     "/runs/update",
     auth=require_permission("write:ml"),
 )
-def mlflow_update_run(request, payload: dict[str, Any]):
+def mlflow_update_run(request, payload: dict[str, Any] = Body(...)):
     """Update a run (MLflow-compatible)."""
     tenant_id = get_tenant_id(request)
     rid = payload.get("run_id") or payload.get("run_uuid")
@@ -109,7 +110,7 @@ def mlflow_update_run(request, payload: dict[str, Any]):
 
 
 @mlflow_router.post("/runs/search")
-def mlflow_search_runs(request, payload: dict[str, Any]):
+def mlflow_search_runs(request, payload: dict[str, Any] = Body(...)):
     """Search runs (MLflow-compatible)."""
     tenant_id = get_tenant_id(request)
     experiment_ids = payload.get("experiment_ids", [])
@@ -165,7 +166,7 @@ def mlflow_search_runs(request, payload: dict[str, Any]):
     "/runs/delete",
     auth=require_permission("write:ml"),
 )
-def mlflow_delete_run(request, payload: dict[str, Any]):
+def mlflow_delete_run(request, payload: dict[str, Any] = Body(...)):
     """Delete a run (MLflow-compatible)."""
     tenant_id = get_tenant_id(request)
     rid = payload.get("run_id") or payload.get("run_uuid")
@@ -182,7 +183,7 @@ def mlflow_delete_run(request, payload: dict[str, Any]):
     "/runs/log-metric",
     auth=require_permission("write:ml"),
 )
-def mlflow_log_metric(request, payload: dict[str, Any]):
+def mlflow_log_metric(request, payload: dict[str, Any] = Body(...)):
     """Log a single metric for a run (MLflow-compatible)."""
     tenant_id = get_tenant_id(request)
     rid = payload.get("run_id") or payload.get("run_uuid")
@@ -211,7 +212,7 @@ def mlflow_log_metric(request, payload: dict[str, Any]):
     "/runs/log-parameter",
     auth=require_permission("write:ml"),
 )
-def mlflow_log_parameter(request, payload: dict[str, Any]):
+def mlflow_log_parameter(request, payload: dict[str, Any] = Body(...)):
     """Log a single parameter for a run (MLflow-compatible)."""
     tenant_id = get_tenant_id(request)
     rid = payload.get("run_id") or payload.get("run_uuid")
@@ -238,7 +239,7 @@ def mlflow_log_parameter(request, payload: dict[str, Any]):
     "/runs/log-batch",
     auth=require_permission("write:ml"),
 )
-def mlflow_log_batch(request, payload: dict[str, Any]):
+def mlflow_log_batch(request, payload: dict[str, Any] = Body(...)):
     """Log metrics, params, and tags in a single batch (MLflow-compatible)."""
     tenant_id = get_tenant_id(request)
     rid = payload.get("run_id") or payload.get("run_uuid")

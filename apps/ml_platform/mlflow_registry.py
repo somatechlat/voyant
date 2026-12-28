@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ninja import Body
 from ninja.errors import HttpError
 
 from apps.core.middleware import get_tenant_id
@@ -31,7 +32,7 @@ from apps.ml_platform.models import (
     "/registered-models/create",
     auth=require_permission("write:ml"),
 )
-def mlflow_create_registered_model(request, payload: dict[str, Any]):
+def mlflow_create_registered_model(request, payload: dict[str, Any] = Body(...)):
     """Create a registered model (MLflow-compatible)."""
     tenant_id = get_tenant_id(request)
     name = payload.get("name")
@@ -114,7 +115,7 @@ def mlflow_search_registered_models(
     "/model-versions/create",
     auth=require_permission("write:ml"),
 )
-def mlflow_create_model_version(request, payload: dict[str, Any]):
+def mlflow_create_model_version(request, payload: dict[str, Any] = Body(...)):
     """Create a model version (MLflow-compatible)."""
     tenant_id = get_tenant_id(request)
     name = payload.get("name")
@@ -178,7 +179,7 @@ def mlflow_get_model_version(
     "/model-versions/update",
     auth=require_permission("write:ml"),
 )
-def mlflow_update_model_version(request, payload: dict[str, Any]):
+def mlflow_update_model_version(request, payload: dict[str, Any] = Body(...)):
     """Update a model version (MLflow-compatible)."""
     tenant_id = get_tenant_id(request)
     name = payload.get("name")

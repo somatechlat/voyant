@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ninja import Body
 from ninja.errors import HttpError
 
 from apps.core.middleware import get_tenant_id
@@ -39,7 +40,7 @@ def list_experiments(request):
 
 
 @ml_router.post("/experiments", auth=require_permission("write:ml"))
-def create_experiment(request, payload: dict[str, Any]):
+def create_experiment(request, payload: dict[str, Any] = Body(...)):
     """Create a new experiment."""
     tenant_id = get_tenant_id(request)
     exp = Experiment.objects.create(
@@ -84,7 +85,7 @@ def get_experiment(request, experiment_id: str):
 
 
 @ml_router.post("/experiments/{experiment_id}/runs", auth=require_permission("write:ml"))
-def create_run(request, experiment_id: str, payload: dict[str, Any]):
+def create_run(request, experiment_id: str, payload: dict[str, Any] = Body(...)):
     """Log a new run for an experiment."""
     tenant_id = get_tenant_id(request)
     exp = Experiment.objects.filter(id=experiment_id, tenant_id=tenant_id).first()
@@ -103,7 +104,7 @@ def create_run(request, experiment_id: str, payload: dict[str, Any]):
 
 
 @ml_router.put("/runs/{run_id}/metrics", auth=require_permission("write:ml"))
-def update_run_metrics(request, run_id: str, payload: dict[str, Any]):
+def update_run_metrics(request, run_id: str, payload: dict[str, Any] = Body(...)):
     """Update metrics for a run."""
     tenant_id = get_tenant_id(request)
     run = Run.objects.filter(id=run_id, tenant_id=tenant_id).first()
