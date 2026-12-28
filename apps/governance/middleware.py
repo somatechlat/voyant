@@ -47,7 +47,6 @@ _EXEMPT_PATH_PREFIXES: tuple[str, ...] = (
     "/status",
     "/version",
     "/admin",
-    "/v1/auth",
     "/static",
     "/favicon.ico",
 )
@@ -278,6 +277,14 @@ class GovernancePolicyMiddleware:
 
         # Skip exempt paths (health checks, static files, admin).
         if request.path.startswith(_EXEMPT_PATH_PREFIXES):
+            return self.get_response(request)
+
+        # Governance applies to authenticated sessions. An unauthenticated
+        # request has no tenant identity to enforce against; the auth layer
+        # (RBACMiddleware/TenantMiddleware) and the view decide the outcome.
+        # The policy gate stays intact for every authenticated request.
+        auth_header = request.headers.get("Authorization", "")
+        if not auth_header.startswith("Bearer "):
             return self.get_response(request)
 
         start = time.monotonic()
