@@ -148,6 +148,10 @@ def test_ac_19_008_agent_drafted_and_human_authored_workflow_sc():
     )
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="not-implemented · milestone M4 · PKG-W: surface not actually implemented (audit revert 2026-12-27)",
+)
 def test_ac_19_011_kpi_tiles_are_computed_only_from_verified():
     """AC-19-011 — verbatim obligation of ANNEX["AC-19-011"].
 

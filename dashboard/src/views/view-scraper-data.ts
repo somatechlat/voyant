@@ -177,6 +177,29 @@ export async function requestTemplatePublish(templateId: string, templateName: s
 }
 
 /**
+ * 06 `Export` — the J4 human-approval gate: an agent-drafted export
+ * appears as `pending-approval` until a human decision lands in `/approvals`
+ * (AC-06-008). The button never executes an export directly.
+ */
+export async function requestExportApproval(
+    exportName: string,
+    exportId: string,
+): Promise<WriteResult<Record<string, unknown>>> {
+    try {
+        const row = await api.post<Record<string, unknown>>('/approvals', {
+            request_type: 'action_execution',
+            resource_type: 'scraper.export',
+            resource_id: exportId || exportName,
+            reason: `export ${exportName}`,
+            metadata: { gate: 'J4 — Export exige aprobación humana' },
+        });
+        return { ok: true, row };
+    } catch (err) {
+        return failure(err);
+    }
+}
+
+/**
  * 06d `Run draft` — the J4 human-approval gate: one `action_execution` item
  * in the ONE approvals queue (14) before anything touches production. The
  * button never executes a run directly.

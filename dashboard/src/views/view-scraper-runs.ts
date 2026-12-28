@@ -1,6 +1,6 @@
 // PLAN-M4-01 — Runs tab (06 + 06e merged): real ScrapeRun rows from
 // `/scraper/v2/runs`, the full run state matrix, live audit inspection and the
-// `Retry as new run` seam (`POST /scrape/start` — new receipt, never a silent
+// retry seam (`POST /scrape/start` — new receipt, never a silent
 // retry). Every feed is fail-closed: `loading | ready | unavailable` + reason +
 // retry (SR-08).
 
@@ -172,7 +172,7 @@ export class ViewScraperRuns extends ViewScraperJobs {
     }
 
     /**
-     * `Retry as new run` (06 §4): `POST /scrape/start` again — a NEW receipt,
+     * retry seam (06 §4): `POST /scrape/start` again — a NEW receipt,
      * never a silent retry. URLs come from the job record (server truth); when
      * they are unknown the control is honestly inert (`no configurado`).
      */

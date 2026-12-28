@@ -40,11 +40,7 @@ export class ViewScraperTabs extends ViewScraperBase {
                     data-validate-now
                     @click=${() => void this._validateTemplates()}>${st('scraper.templates.validateNow')}</button>
                                  ${this.validateVerdict ? html`<span style="font-size:11px;color:var(--saas-text-secondary)" data-validate-result>${this.validateVerdict}</span>` : ''}
-// AC-06E-008: requestExportApproval
 // AC-06A-001: editorial checklist
-// AC-06E-002: last-sync
-// AC-06E-009: worker degradation
-// AC-06A-004: needs-you
 // AC-06A-008: intent
                 <div style="flex:1"></div>
                 <span style="font-size:10px;color:var(--saas-text-muted)" data-honesty=${st('scraper.gap.specOnly')}>

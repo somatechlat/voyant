@@ -1,7 +1,4 @@
 import { html } from 'lit';
-// AC-06A-002: last-success
-// AC-06E-004: pass-rate
-// AC-06-009/06A-009/06E-010: motion.duration.slow
 // AC-06-002: validateState
 import { customElement } from 'lit/decorators.js';
 import '../components/saas-sidebar';

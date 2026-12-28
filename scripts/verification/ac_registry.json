@@ -49,7 +49,7 @@
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_001_deep_link_cold_load_resolves_registered_route"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Route count + reachability + cold-load router contract asserted statically; the \"each renders\" browser clause closes in the Playwright lane (PLAN-VV-02)."
         },
         {
@@ -64,7 +64,7 @@
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_002_console_renders_hard_denial_state_never_empty_table"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "403 + reason law live in tenant_binding.py; console hard-denial card measured on dashboard sources."
         },
         {
@@ -78,7 +78,7 @@
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_003_one_failclosed_banner_disables_writes_marks_reads_unverified"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Fail-closed store contract live (enforcement.py); the ONE banner (O-44) contract measured on dashboard components."
         },
         {
@@ -92,7 +92,7 @@
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_004_freeze_launcher_requires_typed_confirmation"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Palette launch + typed `FREEZE <tenant-id>` confirmation measured on the palette/shell sources (O-01 launcher, no local freeze state machine)."
         },
         {
@@ -107,7 +107,7 @@
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_005_help_overlay_lists_exactly_one_active_map"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Regression guard over keyboard.ts; the §6 spec-only chord extensions bind to AC-00-005 per the 2026-12-16 lead adjudication."
         },
         {
@@ -121,7 +121,7 @@
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_006_rail_renders_tools_list_verbatim"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Set-equality law live in apps/mcp/discovery.py (filter_permitted + serialize_tools); rail rendering measured on rail sources. AC-09-004 parity."
         },
         {
@@ -135,7 +135,7 @@
             "tests/ac_registry/test_ac00_chrome.py::test_ac_00_007_shell_actions_reach_audit_with_actor_tenant_route"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "00 §13 telemetry list asserted verbatim (event names + payloads); the within-1-request /admin/audit arrival closes in the Playwright + API lane (PLAN-VV-02)."
         },
         {
@@ -150,7 +150,7 @@
             "tests/ac_registry/test_ac00_chrome.py::test_ac_00_008_theme_surfaces_derive_from_voyant_tokens"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Named gate scripts/verification/check_design_tokens.py (raw hex + SSOT custom-prop derivation + projection drift) is the measurement authority for this AC and is wired into run_ac_matrix.py; its file:line listing stays red until the theme work lands (13 gaps register (c) discloses view-login.ts predating the token system)."
         },
         {
@@ -165,7 +165,7 @@
             "tests/ac_registry/test_ac00_chrome.py::test_ac_00_009_keyboard_walkthrough_stops_reachable"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Focus-ring contrast computed from the token SSOT (3.05:1 / 3.33:1 ≥ 3:1); the keyboard-only walkthrough's visible-focus-per-stop closes in the Playwright lane (PLAN-VV-02)."
         },
         {
@@ -179,7 +179,7 @@
             "tests/ac_registry/test_ac00_chrome.py::test_ac_00_010_ids_truncate_middle_with_copy_and_title"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Locale + truncation contract measured on sources; the overflow clause at layout.card-min-width closes in the Playwright lane (PLAN-VV-02)."
         },
         {
@@ -192,7 +192,7 @@
             "tests/ac_registry/test_ac00_chrome.py::test_ac_00_011_offline_state_last_sync_and_pending_review"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Offline state contract measured on sources; the zero-silent-retries runtime behavior closes in the Playwright lane (PLAN-VV-02)."
         },
         {
@@ -206,7 +206,7 @@
             "tests/ac_registry/test_ac00_chrome.py::test_ac_00_012_agent_authored_actions_marked_and_approval_routed"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Agent-lane exclusion + marking + approval routing measured on agent-lane sources."
         }
       ]
@@ -231,7 +231,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_001_create_source_and_job_behave_as_shipped"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "PLAN-M2-01: 02 buttons bind only to verified [R7] routes; the create-job binding was corrected from nonexistent `/admin/jobs/ingest|profile|quality` + `/admin/analyze` to the live `jobs_router` `/jobs/*` + `/analyze` (reported, never invented)."
         },
         {
@@ -244,7 +244,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_002_failed_sync_renders_aborted_no_rows_written"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -257,7 +257,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_003_dataset_history_lists_runs_with_logs_and_receipts"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -270,7 +270,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_004_ingestion_arms_lineage_and_alerting_health_check"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -284,7 +284,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_005_no_agent_affordance_for_bind"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "PLAN-M2-02: credential bind is human-only; gap G5 (no vault/bind endpoint) is marked and agents never see a secret."
         },
         {
@@ -298,7 +298,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_006_secret_bind_carries_only_ids_and_actors"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "PLAN-M2-02: secret values are redacted before any render/log/telemetry; `voyant.conn.secret_bind` carries only ids/actors."
         },
         {
@@ -311,7 +311,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_007_connector_review_shows_diff_blast_radius_lineage_policy"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -324,7 +324,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_008_delete_requires_exact_typed_confirmation"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -337,7 +337,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_009_denied_renders_reason_and_request_id"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -350,7 +350,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_010_policy_outage_disables_writes_and_shows_banner"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -363,7 +363,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_011_compare_time_travel_explicitly_marked_spec_only"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Compare / Time Travel render explicit `spec-only · gap`, never \"Coming soon\" (AC-02-011 rejects that)."
         },
         {
@@ -376,7 +376,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_012_schema_change_policy_excludes_ignore"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -389,7 +389,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_013_governed_actions_reach_audit_with_actor_tenant"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -402,7 +402,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_014_keyboard_only_walkthrough"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -415,7 +415,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_901_connector_catalog_rows_marked_gap"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Connector-catalog rows render `spec-only · gap` while no connector engine is mounted — the honest gap-rendering the AC specifies."
         },
         {
@@ -428,7 +428,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_902_schema_evolution_toggle_block_warn_autoapply"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -442,7 +442,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_903_never_a_fabricated_watermark"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "VOY-02-903 freshness contract: target lag / current lag / last refresh + `al día` / `rezago` / `unavailable`; `unknown` never renders `0`, never a fabricated watermark."
         },
         {
@@ -455,7 +455,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_904_drift_alert_row_with_proposed_fix"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -468,7 +468,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_905_catalog_changes_write_receipts_fail_closed"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -482,7 +482,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_906_failed_feeds_render_unavailable"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Pipe-health panel renders `spec-only · gap` rows + `unavailable` for failed feeds — the honest gap the AC specifies (never fabricated rates)."
         },
         {
@@ -496,7 +496,7 @@
             "tests/ac_registry/test_ac02_sources_jobs.py::test_ac_02_907_stale_never_renders_green_unknown_never_zero"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "VOY-02-907: every freshness rendering uses the contract vocabulary; no fabricated lag, `unknown` never `0`, stale never green."
         }
       ]
@@ -521,7 +521,7 @@
             "tests/ac_registry/test_ac03_sql_search.py::test_ac_03_901_no_preview_fragment_is_ever_executed"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "G-12 buffer-restatement gate (PLAN-M2-03) is enforced: the executed + receipted query is always the exact buffer text the human approves, never a preview fragment. The as-you-type streaming preview is forward (VOY-03-901)."
         },
         {
@@ -535,7 +535,7 @@
             "tests/ac_registry/test_ac03_sql_search.py::test_ac_03_902_unverified_type_renders_unknown_not_fabricated"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The `unknown`-never-fabricated honesty sub-law is enforced in view-search (a row without a verified type renders `unknown`)."
         },
         {
@@ -549,7 +549,7 @@
             "tests/ac_registry/test_ac03_events.py::test_ac_03_001_run_returns_columns_rows_truncated_and_renders_row_count_timing"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "apps/sql/api.py returns `truncated`; view-sql renders row count + execution_time_ms."
         },
         {
@@ -563,7 +563,7 @@
             "tests/ac_registry/test_ac03_events.py::test_ac_03_002_saved_query_persists_and_reloads_with_active_id"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "_loadSavedQuery writes the persisted query text back into the editor and tracks the active id."
         },
         {
@@ -577,7 +577,7 @@
             "tests/ac_registry/test_ac03_events.py::test_ac_03_003_403_renders_hard_denial_card_never_empty_result"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "api.ts turns every 403 into the hard-denial state; ensureDenialCard renders the denial card — never an empty table."
         },
         {
@@ -591,7 +591,7 @@
             "tests/ac_registry/test_ac03_events.py::test_ac_03_004_policy_store_outage_disables_run_shows_failclosed_banner"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "POLICY_STORE_MARKERS -> activateDegraded -> fail-closed banner; the banner locks every non-`data-voyant-read` affordance (Run disabled)."
         },
         {
@@ -605,7 +605,7 @@
             "tests/ac_registry/test_ac03_events.py::test_ac_03_005_agent_proposed_sql_restatement_g12"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -619,7 +619,7 @@
             "tests/ac_registry/test_ac03_events.py::test_ac_03_006_hybrid_results_render_score_type_provenance"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "search_index returns dense+sparse hybrid SearchIndexItem(score, type, text_preview); view-search renders score + type + provenance strip."
         },
         {
@@ -633,7 +633,7 @@
             "tests/ac_registry/test_ac03_events.py::test_ac_03_007_indexed_doc_retrievable_by_id"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "apps/search/api.py get_item retrieves the indexed doc by id."
         },
         {
@@ -647,7 +647,7 @@
             "tests/ac_registry/test_ac03_events.py::test_ac_03_008_masked_rows_expose_request_access_never_raw_payload"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -661,7 +661,7 @@
             "tests/ac_registry/test_ac03_events.py::test_ac_03_009_unreachable_sources_render_partial_data_strip"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -675,7 +675,7 @@
             "tests/ac_registry/test_ac03_events.py::test_ac_03_010_saved_exploration_reruns_with_identical_filters"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -689,7 +689,7 @@
             "tests/ac_registry/test_ac03_events.py::test_ac_03_011_compare_diff_counts_match_sets"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -703,7 +703,7 @@
             "tests/ac_registry/test_ac03_events.py::test_ac_03_012_exploration_promote_requires_human_approval"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -717,7 +717,7 @@
             "tests/ac_registry/test_ac03_events.py::test_ac_03_013_pivot_resolves_linked_objects_within_scope"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "traverse_object resolves linked objects tenant-scoped via LinkService.traverse."
         },
         {
@@ -731,7 +731,7 @@
             "tests/ac_registry/test_ac03_events.py::test_ac_03_014_pasted_url_restores_query_mode_selection"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -745,7 +745,7 @@
             "tests/ac_registry/test_ac03_events.py::test_ac_03_015_deeplink_denied_renders_masked_view_request_access"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         }
       ]
@@ -770,7 +770,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_001_all_five_modes_render_same_selection_context"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -784,7 +784,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_002_filter_builder_narrows_rows_without_reload"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Filter builder narrows the row set in-process (no navigation/reload)."
         },
         {
@@ -798,7 +798,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_003_write_denied_403_card_no_optimistic_row"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Writes await api.post (server-confirmed, no optimistic row); a 403 becomes the hard-denial card."
         },
         {
@@ -812,7 +812,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_004_schema_export_hands_off_with_tenant_version"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -826,7 +826,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_005_full_and_panel_render_identical_property_data"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Full detail and the panel render the same property tables from inst.properties / type properties."
         },
         {
@@ -840,7 +840,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_006_action_receipt_carries_before_after_policy_trace"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "governance receipts append before/after + policy trace + undo handle per action."
         },
         {
@@ -854,7 +854,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_007_undo_blocked_with_explanation_on_later_dependent_edit"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -868,7 +868,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_008_policy_action_queues_approval_before_execution"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "action_executor: ActionType.requires_approval creates an approval request instead of executing."
         },
         {
@@ -882,7 +882,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_009_export_returns_attachment_with_format_version"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -896,7 +896,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_010_merge_reflects_in_branch_list_and_bumps_version_context"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Branch merge is live and the branch list reflects merged state + version context (merged_at/created_from_version)."
         },
         {
@@ -910,7 +910,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_011_released_manifest_immutable_further_changes_4xx"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "ReleasedManifestImmutable -> 4xx with the clear message from apps/versioning/errors.py."
         },
         {
@@ -924,7 +924,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_012_plan_gate_g11_auto_allow_exception"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -938,7 +938,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_013_every_finding_renders_evidence_badge_with_source_link"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -952,7 +952,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_014_verdict_persists_per_element_reversible_pre_promotion"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -966,7 +966,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_015_unreachable_sources_partial_banner_failclosed_mission"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -980,7 +980,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_016_cost_cap_pauses_at_step_boundary_for_approval"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -994,7 +994,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_017_split_diff_shows_accepted_and_rejected_with_evidence"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1008,7 +1008,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_018_conflicting_elements_block_promote_until_resolved"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1022,7 +1022,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_019_promote_yields_branch_merge_semver_manifest_receipt"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1036,7 +1036,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_020_rejected_candidates_remain_queryable_in_expedition_record"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1052,7 +1052,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_901_semantics_definitions_render_owner_and_approval_state"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1068,7 +1068,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_902_definition_approval_human_only_reject_self"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1084,7 +1084,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_903_definition_write_writes_receipt_undo_inverse_receipt"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1098,7 +1098,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_904_typed_editors_render_with_gap_labels"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1112,7 +1112,7 @@
             "tests/ac_registry/test_ac04_ontology.py::test_ac_04_905_agent_drafted_artifacts_carry_visible_review_flag"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         }
       ]
@@ -1136,7 +1136,7 @@
             "tests/ac_registry/test_ac05_pipelines.py::test_ac_05_906_proposals_tab_with_diff_and_reject_self_apply"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1150,7 +1150,7 @@
             "tests/ac_registry/test_ac05_pipelines.py::test_ac_05_907_run_policies_render_once_at_graph_level_as_scheduler_gap"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The graph-level scheduler gap renders once at graph level (live sub-law) — the canonical storage-only scheduler string, never a fabricated firing."
         },
         {
@@ -1164,7 +1164,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_001_saved_dag_reloads_with_identical_steps_edges_order"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Saved DAG reloads steps + edges from the API (edges: data.edges || []) with execution order preserved."
         },
         {
@@ -1178,7 +1178,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_002_validation_renders_errors_warnings_execution_order"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "DAGValidationResult carries errors/warnings/execution_order and the validate panel renders them."
         },
         {
@@ -1192,7 +1192,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_003_invalid_dag_import_rejected_400_with_validator_message"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Invalid DAG import is rejected 400 with the validator's message."
         },
         {
@@ -1206,7 +1206,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_004_write_denied_hard_403_card_canvas_read_only"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1220,7 +1220,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_005_agent_drafted_steps_unsaved_draft_human_save_required"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1234,7 +1234,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_006_run_detail_shows_pinned_snapshot_hashes_git_sha_spec_hash"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Run detail (_run_out) shows spec_hash + input_snapshots + git_sha of the pinned run."
         },
         {
@@ -1248,7 +1248,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_007_resume_replays_original_bindings_hash_equality"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "resume re-executes with the pinned input_snapshots — hash equality is the run contract."
         },
         {
@@ -1262,7 +1262,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_008_backfill_children_point_at_parent_run"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Backfill creates children whose backfill_of points at the parent run."
         },
         {
@@ -1276,7 +1276,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_009_artifact_download_gated_by_permissions"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "artifacts_router is permission-gated (require_permission('read:*')) — download for permitted roles only."
         },
         {
@@ -1290,7 +1290,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_010_proposal_renders_split_diff_and_checks_before_merge"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1304,7 +1304,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_011_fail_expectations_or_conflicts_disable_merge"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1318,7 +1318,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_012_merge_moves_refs_fast_forward_rebase_card"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1332,7 +1332,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_013_rejection_audited_branch_remains_inspectable"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1346,7 +1346,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_014_dataset_branch_exposes_no_merge_affordance"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1360,7 +1360,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_015_expectation_persists_with_type_severity_target_last_verdict"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1374,7 +1374,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_016_evaluation_renders_unified_verdict_vocabulary"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1388,7 +1388,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_017_fail_disables_merge_build_until_resolved"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1402,7 +1402,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_018_agent_drafted_expectations_never_auto_activate"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1416,7 +1416,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_901_target_state_declaration_derives_dag_before_run"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1430,7 +1430,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_902_compiler_dryrun_renders_derived_steps_blocks_run"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1444,7 +1444,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_903_drift_remediation_card_receipt_after_human_approval"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1458,7 +1458,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_904_drift_rejection_keeps_failure_open_writes_receipt"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1472,7 +1472,7 @@
             "tests/ac_registry/test_ac05_events.py::test_ac_05_905_declaration_apply_writes_receipt_failclosed_compile"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         }
       ]
@@ -1497,7 +1497,7 @@
             "tests/ac_registry/test_ac13_auth.py::test_ac_13_001_failure_renders_server_reason_in_assertive_live_region"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Anchored to view-login.ts:43-51 exactly as the criterion binds."
         },
         {
@@ -1513,7 +1513,7 @@
             "dashboard/e2e/tool-sheet-mapping.spec.ts::M3b · MCP Playground binds the REAL gateway (AC-07-001 REQUIRED re-point) › catalog unreachable fails CLOSED: zero rows and no static fallback list (AC-07-001)"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "403+reason law live in apps/core/security/tenant_binding.py; the no-silent-empty-list clause is measured against every console surface — measurement basis of record: the AC13-002 section of the catch_blocks docstring in tests/ac_registry/ac_support.py (keyword-less swallows · .catch(() => …) fall-backs · inner per-item swallows · 12 documented exclusions in AC13_002_LEFT_ALONE · empty-with-honest-error is NOT silent). The console fail-closed clause binds the passing e2e node tool-sheet-mapping:467 (zero rows + error state + retry + tree-unavailable, never a bare empty list). The round brief also named tool-sheet-mapping:485 (fail-closed retry re-attempts the REAL catalog) — EXCLUDED 2026-12-16: it fails on cross-lane test drift (the spec matches aria-label `MCP tool: ` while mcp.rowAria is localized `Herramienta MCP: {name}` since the i18n extraction, view-mcp-strings.ts:44), so the retry-re-attempt clause is UNPROVEN and stays unbound; re-append when the e2e lane updates the selector. REPORT item."
         },
         {
@@ -1527,7 +1527,7 @@
             "tests/ac_registry/test_ac13_auth.py::test_ac_13_003_check_access_returns_ordered_per_layer_trace"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Live sub-criterion: the overall effect equals AEGIS deny-overrides (enforcement.py:15-18) — asserted. Gap sub-criterion: the ordered trace surface (xfail-strict)."
         },
         {
@@ -1541,7 +1541,7 @@
             "tests/ac_registry/test_ac13_auth.py::test_ac_13_004_tool_preview_and_tool_delta_preview"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Live sub-criterion: scoped sessions never grant an unknown marking (fail-closed kernel law) — asserted. Gap sub-criterion: candidate-marking tool preview + pre-mint tool-delta removal enumeration (xfail-strict)."
         },
         {
@@ -1555,7 +1555,7 @@
             "tests/ac_registry/test_ac13_auth.py::test_ac_13_005_shows_403_hard_state_not_empty"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Six-field schema law live in apps/admin_panel/schemas.py (TenantInfo); the not-empty clause is measured against the tenants view."
         },
         {
@@ -1569,7 +1569,7 @@
             "tests/ac_registry/test_ac13_auth.py::test_ac_13_006_no_dev_fallback_outside_localhost_and_flag"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Outage copy + retry + the localhost+VITE_ALLOW_LOCAL_LOGIN dev-fallback guard measured on sources (view-login.ts:60 guard)."
         },
         {
@@ -1583,7 +1583,7 @@
             "tests/ac_registry/test_ac13_auth.py::test_ac_13_007_is_secret_guard_at_view_settings_55_never_lifts"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Anchored to the `is_secret` guard at view-settings.ts:55 exactly as the criterion binds; API masking law live in api_settings.py."
         },
         {
@@ -1597,7 +1597,7 @@
             "tests/ac_registry/test_ac13_auth.py::test_ac_13_008_exported_traces_carry_verbatim_deny_reasons"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Live sub-criterion: export is itself auditable (enforcement_audit.py write-fail ⇒ fail-closed) — asserted. Gap sub-criterion: exported traces carry the verbatim deny reasons (xfail-strict)."
         }
       ]
@@ -1623,7 +1623,7 @@
             "tests/ac_registry/test_ac14_approvals.py::test_ac_14_001_decided_item_moves_to_history"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Live: service persistence, shipped serializer fields, History = the resolved set. The annex cell escapes the route path `approve\\|reject` (corpus escaped-pipe convention, cf. annex 02 `block \\| warn \\| auto-apply`), so the obligation field holds the whole cell — escaped-complete, no splitter fragment."
         },
         {
@@ -1637,7 +1637,7 @@
             "tests/ac_registry/test_ac14_approvals.py::test_ac_14_002_every_decision_surface_renders_all_four_payloads"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Live sub-criterion: the policy-trace payload is stored with verdict/rules/lane and re-resolvable (RFP-DM-016) — asserted. Gap sub-criterion: the four-payload decision surface (xfail-strict)."
         },
         {
@@ -1652,7 +1652,7 @@
             "tests/ac_registry/test_ac14_approvals.py::test_ac_14_003_distinct_approver_still_decides"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "T-05 REQUIRED fix lands here: the API-side REJECT-SELF refusal is implemented in `apps/approvals/decision_gate.py::gate_decision` (the ONE fail-closed gate per RFP-CL-004, run by `ApprovalService.approve`/`reject` before the status check) with a denial receipt for approve AND reject — tests `test_ac_14_003_*`. The annex cell's \"absent today\" wording is stale as of this working tree — flagged for lead/A4 marker clearance (docs are lead-owned; never edited here). The cell's UI-hide clause is unmet in the working tree (`view-approvals.ts` renders its decision bar on `isPending` alone) — the dashboard lane owns it, no knowingly-red node is added; disclosed here, never softened."
         },
         {
@@ -1665,7 +1665,7 @@
             "tests/ac_registry/test_ac14_approvals.py::test_ac_14_004_policy_store_outage_refuses_approve_failclosed"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Fail-closed law live + measured: a policy-store outage refuses the decision with service DENY + denial receipt and is stored as an explicit DENY decision (store_available=false, RFP-DM-015/016) — it never masquerades as 'no policies'. Render half (degraded banner, no optimistic queue) closes in the dashboard/Playwright lane (PLAN-VV-02)."
         },
         {
@@ -1678,7 +1678,7 @@
             "tests/ac_registry/test_ac14_approvals.py::test_ac_14_005_amend_composite_ships_as_one_receipt_pair"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1693,7 +1693,7 @@
             "tests/ac_registry/test_ac14_approvals.py::test_ac_14_006_auto_approved_request_remains_visible_in_history"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Engine live + measured: matching requests are created already-approved with `approver_id=\"system-auto-approve\"` and remain in History; non-matching stay pending. The shipped rule modal still does not expose the `auto_approve_conditions` builder (gap register (d)) — dashboard lane residual."
         },
         {
@@ -1706,7 +1706,7 @@
             "tests/ac_registry/test_ac14_approvals.py::test_ac_14_007_cascade_preview_states_receipts_are_retained"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Receipt retention under destructive deletes is the live law of AC-15-002 (ledger rows are undeletable); this criterion's cascade preview + typed-confirmation composition is the gap above."
         },
         {
@@ -1720,7 +1720,7 @@
             "tests/ac_registry/test_ac14_approvals.py::test_ac_14_008_reject_after_approve_also_conflicts"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Live: the second decision raises the exact 400 conflict message, keeps the first approver's state and writes exactly one decision receipt — never double-executes."
         },
         {
@@ -1733,7 +1733,7 @@
             "tests/ac_registry/test_ac14_approvals.py::test_ac_14_009_decisions_audited_with_input_method_telemetry"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1747,7 +1747,7 @@
             "tests/ac_registry/test_ac14_approvals.py::test_ac_14_010_type_select_accepts_the_nine_extension_types"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Live sub-criterion: the shipped enum holds exactly the four live `RequestType` values — nothing is silently mis-typed. Gap sub-criterion: the nine extension types (xfail-strict)."
         },
         {
@@ -1760,7 +1760,7 @@
             "tests/ac_registry/test_ac14_approvals.py::test_ac_14_011_proposal_class_item_composition"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         }
       ]
@@ -1784,7 +1784,7 @@
             "tests/ac_registry/test_ac15_receipts.py::test_ac_15_001_missing_artifacts_stay_null_never_fabricated"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Measured at the ledger-row contract (strongest executable form): every receipt carries before/after, the re-resolvable policy trace and lineage impact; absent artifacts stay null = 'not recorded', never fabricated. The row RENDER + 'not recorded' chip close with the screen-15 view (spec-only — gap (d)); dashboard/Playwright lane (PLAN-VV-02)."
         },
         {
@@ -1798,7 +1798,7 @@
             "tests/ac_registry/test_ac15_receipts.py::test_ac_15_002_receipts_are_undestroyable"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Live + measured: subject deletion keeps the subject's full receipt history readable and receipt rows are immutable for everyone (no edit, no delete, no bulk rewrite). The agent-deletion typed confirm + 'receipts retained' copy are the screens/14 dashboard surface (PLAN-VV-02)."
         },
         {
@@ -1813,7 +1813,7 @@
             "tests/ac_registry/test_ac15_receipts.py::test_ac_15_003_no_undo_tool_in_any_gateway_catalog"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Engine law lands here (PLAN-M1-02): `ReceiptLedger.undo` writes an inverse receipt referencing its parent (`Receipt.parent`), the parent row stays byte-untouched, the data-plane inverse runs through the ONE inverse executor (`ActionExecutor.undo`, RFP-DM-011) and the execution flips `undone` exactly once (service guard + DB constraint `uniq_receipt_inverse_per_parent`). O-13 asserted: no undo tool in the gateway catalog, none may ever be added. STALE GAP FLAG for lead/A4: 15 gap register (b) 'nothing links an inverse receipt to its parent' is stale as of this working tree (the parent link is live here); (a) stays true — the 'Undo single' UI affordance is the spec-only screen-15 surface."
         },
         {
@@ -1829,7 +1829,7 @@
             "tests/ac_registry/test_ac15_receipts.py::test_ac_15_004_undo_rules_cover_the_changed_fields_before_offer"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Live sub-criteria: `not_undoable`/`invalid_status` refusals are explanatory and receipted (denial receipt), and undo is human-only (agents never invert). Gap sub-criterion: the offer gate on undo_rules coverage (xfail-strict)."
         },
         {
@@ -1842,7 +1842,7 @@
             "tests/ac_registry/test_ac15_receipts.py::test_ac_15_005_cascade_preview_lists_dependent_receipts_oldest_first"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1855,7 +1855,7 @@
             "tests/ac_registry/test_ac15_receipts.py::test_ac_15_006_later_edit_blocks_undo_never_silent_clobber"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1869,7 +1869,7 @@
             "tests/ac_registry/test_ac15_receipts.py::test_ac_15_007_unresolvable_policy_trace_disables_undo"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Fail-closed law live + measured: policy-store outage → undo refused (`policy_store_unavailable`) + denial receipt while the ledger stays readable; an unresolvable policy trace refuses `unresolvable_trace` — you may not invert an authorization you cannot verify. The 'policy store unavailable' chip render closes with the screen-15 view (PLAN-VV-02)."
         },
         {
@@ -1882,7 +1882,7 @@
             "tests/ac_registry/test_ac15_receipts.py::test_ac_15_008_ledger_searches_are_meta_audited"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1895,7 +1895,7 @@
             "tests/ac_registry/test_ac15_receipts.py::test_ac_15_009_filters_map_one_to_one_to_admin_audit_params"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1908,7 +1908,7 @@
             "tests/ac_registry/test_ac15_receipts.py::test_ac_15_010_export_produces_the_j5_evidence_pack"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         },
         {
@@ -1921,7 +1921,7 @@
             "tests/ac_registry/test_ac15_receipts.py::test_ac_15_011_facet_operators_and_meta_audit"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": ""
         }
       ]
@@ -1945,7 +1945,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_001_policies_tab_renders_api_rows_verbatim"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The policies tab renders exactly the rows the ``/governance/policies`` API returns (view-governance.ts) — the one rendered-but-uneditable surface of the 8-family catalog (see AC-09-003)."
         },
         {
@@ -1959,7 +1959,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_002_outage_renders_degraded_banner_and_deny_chips"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Policy-store outage rendering: the banner + no-optimistic-rows half is half shipped (O-44); the DENY-chip half is unshipped work owed at M1."
         },
         {
@@ -1973,7 +1973,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_003_write_produces_audit_entry_and_citing_toast"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Every write must produce a matching audit entry + a toast citing the audit action string; neither exists on the policy path — owed at M1."
         },
         {
@@ -1987,7 +1987,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_004_simulate_returns_verdict_with_reference_and_reason"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The evaluate API is live but the Simulate surface and the verdict rationale (policy reference + reason) are unshipped — owed at M1."
         },
         {
@@ -2001,7 +2001,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_005_quota_tier_write_path_lives_in_screen_12"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The read-only half (O-10) is live; the criterion's write path (screen-12 affordance, deep link, API deny for non-admins) is unshipped — owed at M1."
         },
         {
@@ -2015,7 +2015,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_006_rows_are_auditlog_items_no_derived_claims"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Audit rows are verbatim `AuditLogItem` fields (actor/action/resource/outcome/tenant) — no derived truth claims added client-side."
         },
         {
@@ -2029,7 +2029,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_007_filters_map_exactly_to_five_live_query_params"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Filters must map exactly to the five live query params; the shipped UI exposes one and never wires its own outcome filter — owed at M1."
         },
         {
@@ -2043,7 +2043,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_008_empty_result_renders_the_freshness_note"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "§4 state matrix empty row: `No audit activity` + freshness note with the '*empty ≠ no activity*' honesty rule. The negative asserts the specified note is not shipped yet (honest gap, never green)."
         },
         {
@@ -2057,7 +2057,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_009_detail_drawer_shows_raw_json_and_resolvable_deep_links"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The detail drawer + deep-link surface of the audit row is the annex's own spec-only parity depth; the shipped view binds the governed search endpoint for the M1 pipeline demo only."
         },
         {
@@ -2071,7 +2071,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_010_lineage_nodes_map_1to1_to_graph_output"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The live lineage API offers the canonical graph endpoint; the shipped tab consumes the metrics endpoint and builds its own visual encoding — owed at M1. Visual verification → PLAN-VV-02."
         },
         {
@@ -2085,7 +2085,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_011_all_33_color_modes_reachable_and_announced"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The 33-mode dropdown + non-visual announcement belong to the §5 catalog whose families 3–8 renderings are the annex's own spec-only (M3) surface."
         },
         {
@@ -2099,7 +2099,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_012_impact_view_shows_summary_counts_verbatim"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "`apps/governance/dsr.py` computes the summary; nothing renders it. Treating this clause as part of the §5 spec-only register would misquote the annex — the code truth is an unshipped surface, owed at M1."
         },
         {
@@ -2113,7 +2113,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_013_computed_graph_renders_with_degraded_chip"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "With the DataHub overlay down the shipped tab reports the error and stops; the degraded-render contract is unshipped — owed at M1."
         },
         {
@@ -2127,7 +2127,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_014_erasure_calls_only_the_verified_endpoint"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The §4 register marks the DSR/erasure UI spec-only (only the GDPR Art.17 spine ships, on screen 30); the verified-endpoint + workflow_id surface is that spec-only UI. Milestone owner: M1 PLAN-M1-04."
         },
         {
@@ -2141,7 +2141,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_015_no_erased_claim_before_report_or_certificate"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The 'no claim of erased before the report/certificate' state machine is part of the spec-only DSR UI; the erasure that does run lives on screen 30. Milestone owner: M1 PLAN-M1-04."
         },
         {
@@ -2155,7 +2155,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_016_agents_cannot_start_erasure_affordance_hidden_api_denies"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Agent-cannot-erasure (hidden affordance + API deny) is part of the spec-only DSR spine UI on this screen; the erasure run that does execute writes no audit record of its own (see AC-09-017)."
         },
         {
@@ -2169,7 +2169,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_017_dsr_state_changes_appear_in_admin_audit"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "DSR state changes must appear in the audit store (accountability); the DSR path mutates audit rows (anonymization) but records none of its own state transitions — owed at M1."
         },
         {
@@ -2183,7 +2183,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_018_figure_needs_resolvable_badge_or_unsourced_label"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Per §6 the §5 register's badge surface is spec-only over live evidence APIs; the ledger store that would back it is explicitly 'forward'. Verified absent → the honest negative stays green = disclosed gap."
         },
         {
@@ -2197,7 +2197,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_019_badge_resolves_to_source_record_query_and_chain"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Badge resolution is part of the same spec-only §5 register (§6 line 435: spec-only UI over live evidence APIs; badge/ledger store forward)."
         },
         {
@@ -2211,7 +2211,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_020_masked_evidence_renders_redacted_never_fabricated"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Masked/denied evidence rendering is the same spec-only §5 register; verified absent = disclosed gap, never a green row."
         },
         {
@@ -2225,7 +2225,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_021_derivation_chain_equals_the_lineage_traversal"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The derivation-of-record chain is the same spec-only §5 register; the lineage tab's metrics view is not this surface (see AC-09-010)."
         },
         {
@@ -2239,7 +2239,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_022_verdict_shows_lane_and_lane_aware_branch"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The N-02 parity rule (an agent-lane verdict is never inferred from a human-lane simulation) needs the lane on the verdict + the branch rendering — unshipped work owed at M1."
         },
         {
@@ -2253,7 +2253,7 @@
             "tests/ac_registry/test_ac09_governance.py::test_ac_09_023_classifications_tab_renders_auto_tag_with_confirmation_receipts"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The taxonomy ships backend-side (docs/code/enums/); the auto-tag scan surface + human-confirmation receipts are unshipped work owed at M1."
         },
         {
@@ -2266,7 +2266,7 @@
             "tests/ac_registry/test_ac09_markings.py::test_ac_09_024_derivation_join_lineage_facet_and_three_hop_chain"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Phase 1.3 markings propagation (ADR-006) live read-path gate + lineage facet + declassification audit + API.",
           "obligation_context": "5.14 Markings propagation (ADR-006 · Phase 1.3)"
         },
@@ -2280,7 +2280,7 @@
             "tests/ac_registry/test_ac09_markings.py::test_ac_09_025_shared_gate_blocks_graphql_mcp_search_and_llm_paths"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Phase 1.3 markings propagation (ADR-006) live read-path gate + lineage facet + declassification audit + API.",
           "obligation_context": "5.14 Markings propagation (ADR-006 · Phase 1.3)"
         },
@@ -2294,7 +2294,7 @@
             "tests/ac_registry/test_ac09_markings.py::test_ac_09_026_declassification_role_reason_audit_and_narrowing_overrides"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Phase 1.3 markings propagation (ADR-006) live read-path gate + lineage facet + declassification audit + API.",
           "obligation_context": "5.14 Markings propagation (ADR-006 · Phase 1.3)"
         },
@@ -2308,7 +2308,7 @@
             "tests/ac_registry/test_ac09_markings.py::test_ac_09_027_marking_api_serves_lattice_attachments_rules_and_gate"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Phase 1.3 markings propagation (ADR-006) live read-path gate + lineage facet + declassification audit + API.",
           "obligation_context": "5.14 Markings propagation (ADR-006 · Phase 1.3)"
         },
@@ -2322,7 +2322,7 @@
             "tests/ac_registry/test_ac09_exports.py::test_ac_09_028_export_applies_filters_masks_markings_and_stamps_file"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Phase 1.6 export access control (VOY-F-086): single export service applies row filters, column masks and markings, stamps policy metadata, re-applies on re-import, inherits markings on derived artifacts, gates download paths; exports and denials write receipts.",
           "obligation_context": "5.15 Export access control (VOY-F-086 · Phase 1.6)"
         },
@@ -2336,7 +2336,7 @@
             "tests/ac_registry/test_ac09_exports.py::test_ac_09_029_reimport_reads_stamp_reapplies_policies_and_refuses_bad_imports"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Phase 1.6 export access control (VOY-F-086): single export service applies row filters, column masks and markings, stamps policy metadata, re-applies on re-import, inherits markings on derived artifacts, gates download paths; exports and denials write receipts.",
           "obligation_context": "5.15 Export access control (VOY-F-086 · Phase 1.6)"
         },
@@ -2350,7 +2350,7 @@
             "tests/ac_registry/test_ac09_exports.py::test_ac_09_030_derived_artifacts_inherit_marking_and_download_gate"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Phase 1.6 export access control (VOY-F-086): single export service applies row filters, column masks and markings, stamps policy metadata, re-applies on re-import, inherits markings on derived artifacts, gates download paths; exports and denials write receipts.",
           "obligation_context": "5.15 Export access control (VOY-F-086 · Phase 1.6)"
         }
@@ -2375,7 +2375,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_001_jobs_table_renders_server_payload_verbatim"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "`stateBadge` renders `${{state}}` verbatim from the server payload; backend states (running/paused/stopped/degraded) are the alerting_models states — no rename, no inference."
         },
         {
@@ -2389,7 +2389,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_002_cluster_unreachable_degrades_and_disables_writes"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "§1.5 state-matrix `degraded`/`stale` rows are designed but the unreachable-cluster rendering (banner + disabled writes + no optimistic rows) is unshipped — owed at M5."
         },
         {
@@ -2403,7 +2403,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_003_submit_cancel_savepoint_write_audit_and_toast"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "A source mutation must write a matching `/admin/audit` entry + a toast citing the audit action; neither exists on the streaming path — owed at M5."
         },
         {
@@ -2417,7 +2417,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_004_agent_destructive_actions_require_approval_with_pending_chip"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The §4.6 interactions table routes external/destructive sends through screen-14's queue (agent proposes, human enables); the streaming path has neither gate nor pending marker — owed at M5. Spec bind: O-44/AG-38."
         },
         {
@@ -2431,7 +2431,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_005_lag_renders_from_api_with_freshness_vocabulary"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Annex 10 §2 declares the topics/consumer-lag surface spec-only with a verified-absent backend. Rows may affirm verbatim state if no topic service ever exists — the honest negative stays green = disclosed gap."
         },
         {
@@ -2445,7 +2445,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_006_mtls_card_reports_listeners_and_plaintext_divergence"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The annex claims this surface live ('live, shown on this screen') but it is absent from the shipped view — owed at M5. Not spec-only-gap: the annex claims it live."
         },
         {
@@ -2459,7 +2459,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_007_no_topic_or_consumer_destructive_control_exists"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Negative claim, verified true: no topic/consumer destructive control exists in the UI or server-side (asserted as the negation — a destructive control would make this row FAIL)."
         },
         {
@@ -2473,7 +2473,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_008_rule_crud_uses_verified_endpoints_and_live_model_values"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Rule CRUD calls the live alerting endpoints; severities (info/warning/error/critical) and statuses (firing/acknowledged/resolved/silenced) are the live `alerting_models` enums (backed by tests/core/test_alerting*.py)."
         },
         {
@@ -2487,7 +2487,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_009_stale_markers_render_and_no_rule_is_auto_silenced"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "§3.10 rule ('stale ≠ green') + §1.5 `stale` row: the marker must render during a metric-source outage; it does not — owed at M5."
         },
         {
@@ -2501,7 +2501,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_010_evaluate_now_reflects_the_server_fire_decision"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The evaluation API ships; the on-demand control + rendered server decision the criterion owes does not — owed at M5."
         },
         {
@@ -2515,7 +2515,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_011_agent_rule_proposals_require_human_approval_before_active"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The dual-drive rule (agent proposes, human enables) is owed on this screen at M5; the current rule-creation path is unmediated."
         },
         {
@@ -2529,7 +2529,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_012_rows_bind_to_real_notification_and_delivery_records"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Rows bind to the notifications API records; a delivery-status cell renders only where a delivery record exists (no fabricated 'sent')."
         },
         {
@@ -2543,7 +2543,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_013_ack_read_delete_call_verified_endpoints_with_rollback"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Acknowledge/read/delete must call only the verified endpoints with rollback on non-2xx; the delete half and the rollback half are unshipped — owed at M5."
         },
         {
@@ -2557,7 +2557,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_014_hmac_secrets_never_rendered_echoed_or_exportable"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Negative claim, verified true: `WebhookItem` and the create response exclude `secret` and no view renders one (asserted as the negation — a rendered/echoed secret would make this row FAIL)."
         },
         {
@@ -2571,7 +2571,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_015_empty_inbox_shows_the_freshness_note"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "§4.5 state matrix empty row demands the freshness note + the honesty rule; the shipped inbox omits both — owed at M5."
         },
         {
@@ -2585,7 +2585,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_901_serving_metrics_render_with_as_of_and_consumer_names"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Additive 2026-12-16 (§5.3 Serving feed). No serving-metrics endpoint or rendering exists — disclosed spec-only gap, never green."
         },
         {
@@ -2599,7 +2599,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_902_sla_breach_fires_only_on_the_server_evaluate_decision"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Additive 2026-12-16 (§5.3). The server-side breach decision surface is part of the disclosed serving/SLA gap."
         },
         {
@@ -2613,7 +2613,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_903_proposing_agent_cannot_enable_own_sla_rule"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Additive 2026-12-16 (§5.3). The self-approval refusal for SLA rules is spec-of-record against a rule family that does not ship (the generic T-05 gate lives in apps/approvals/decision_gate.py — AC-14-003)."
         },
         {
@@ -2627,7 +2627,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_904_widget_alert_rule_renders_and_fires_server_side"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Additive 2026-12-16 (§5.3). The alert side of the widget-alert bridge (screen 11 binds the dashboard side, AC-11-901) — disclosed gap."
         },
         {
@@ -2641,7 +2641,7 @@
             "tests/ac_registry/test_ac10_streaming.py::test_ac_10_905_sla_events_bind_to_notification_with_honesty_label"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Additive 2026-12-16 (§5.3). The criterion itself names the honesty label this row carries — disclosed gap, never green."
         }
       ]
@@ -2665,7 +2665,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_001_rows_render_exactly_the_api_payload_never_invented"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Rows must render exactly what the API returned — a failed fetch must render an unavailable marker, never a client-invented empty state. §1.5 `partial-data` row is designed; the honest-degradation surface is unshipped — owed at M7."
         },
         {
@@ -2679,7 +2679,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_002_role_affordances_match_the_section_17_matrix"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Role-based affordances must match §1.7 and be enforced server-side. The authoritative checks are real; the rendered matrix is not the §1.7 matrix — owed at M7."
         },
         {
@@ -2693,7 +2693,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_003_degraded_store_shows_unknown_stats_never_zeros"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "A degraded workspace store must show `◆ unknown`, never zeros; the shipped code keeps the last payload with no marker and skips errored widgets silently — owed at M7."
         },
         {
@@ -2707,7 +2707,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_004_agent_writes_require_approval_and_appear_in_audit"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Agent-originated writes must require approval and appear in the audit store; neither gate exists on the workspace/dashboard path — owed at M7 (governed-actions work)."
         },
         {
@@ -2721,7 +2721,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_005_widget_binds_to_real_record_editor_invents_nothing"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Every widget must bind to a real `/dashboards` widget record and the editor must never invent server state — the shipped drag/drop/resize persists to no record (registry binds what the code contains — PR-BLUEPRINT LAW §3.2). Owed at M7."
         },
         {
@@ -2735,7 +2735,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_006_publish_archive_transitions_call_only_the_put_route"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Publish/archive transitions must call only `PUT /dashboards/{id}`; the lifecycle exists backend-side but the transition UI is unshipped — owed at M7."
         },
         {
@@ -2749,7 +2749,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_007_export_missing_route_shows_an_honest_unavailable_error"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Export attempts against the missing route must surface an honest 'export unavailable' error, not a fake-adjacent retry promise the route cannot keep — owed at M7."
         },
         {
@@ -2763,7 +2763,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_008_auto_refresh_degrades_to_polling_with_stated_interval"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Auto-refresh must degrade to polling with a stated interval when the socket is absent — neither the socket route nor the fallback ships — owed at M7."
         },
         {
@@ -2777,7 +2777,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_009_library_exposes_the_ten_parity_widgets_with_escape_hatch"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The §2.9 gap register (gap 3: UI palette (5 types) vs 13 backend types — disclosed mismatch; full-type editing spec-only) is the annex's own disclosure; the Workshop-parity library is M3 surface."
         },
         {
@@ -2791,7 +2791,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_010_config_surface_matches_the_widget_row_exactly"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Each widget's config surface must match its §3.2 row with no undocumented fields; the typed surface is the annex's own full-type-editing gap — the shipped form is a JSON textarea (+ free-text endpoint/format fields)."
         },
         {
@@ -2805,7 +2805,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_011_action_form_writes_traverse_approvals_and_governed_actions"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The write-routing contract is the annex's own spec-only row; AC-11-004 records the same surface's milestone-deferred half (no gate at all on the shipped path) — this row is the spec contract, 004 the code shortfall."
         },
         {
@@ -2819,7 +2819,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_012_figure_widgets_render_unsourced_and_redacted_states"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Figure widgets must render the F-09-05 provenance states — never fake data; the badge surface is screen-09's spec-only register (bound there at AC-09-018…021), so this screen's row carries the same disclosed gap."
         },
         {
@@ -2833,7 +2833,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_013_keyboard_insertion_reaches_the_drag_drop_result"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Keyboard-only insertion + configuration must reach the same result as drag-drop; only the navigation half ships — owed at M7."
         },
         {
@@ -2847,7 +2847,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_901_widget_alert_config_renders_metric_threshold_window_route"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Additive 2026-12-16 (§4.1 Widget alerts + notebook→dashboard binding). This block is the spec of record; its backend does not exist — disclosed gap, never green."
         },
         {
@@ -2861,7 +2861,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_902_enable_is_human_only_reject_self_enforced_twice"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Additive 2026-12-16 (§4.1). The dual-drive enable rule is spec-of-record against the disclosed widget-alert gap (the generic T-05 gate is AC-14-003; the dashboard publish twin is AC-11-904)."
         },
         {
@@ -2875,7 +2875,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_903_bound_notebook_widgets_state_source_and_gap_label"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Additive 2026-12-16 (§4.1). The binding engine is an explicitly disclosed gap; a missing binding feed's `unknown` rendering is that surface's honesty rule."
         },
         {
@@ -2891,7 +2891,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_904_publish_is_a_reject_self_gate_enforced_twice"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Additive 2026-12-16 (§4.2, paired criterion). The REJECT-SELF publish gate enforced twice (hidden affordance + fail-closed refusal + denial receipt) is spec-of-record in §4.2 and unshipped on the dashboard write path — owed at M7 with the governed-actions work."
         },
         {
@@ -2907,7 +2907,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_905_schedule_subscribe_embed_exist_for_published_dashboards"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Additive 2026-12-16 (§4.2, paired criterion). The criterion embeds its own gap marker; the dual-drive draft rule (both lanes may draft, enabling is human-only/REJECT-SELF — the ALT sentence) is spec-of-record against a widget enum that does not ship."
         },
         {
@@ -2921,7 +2921,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_906_one_shared_result_cache_with_stated_freshness"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Additive 2026-12-16 (§4.2, paired criterion). All widgets of a board must read through ONE shared result cache with a stated freshness — unshipped work owed at M7."
         },
         {
@@ -2937,7 +2937,7 @@
             "tests/ac_registry/test_ac11_workspaces.py::test_ac_11_907_share_dialog_grant_on_save_writes_receipts"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Additive 2026-12-16 (§4.2, paired criterion). The Grant-on-Save dialog (principal · role · scope receipts at save, deep-linked to 15) is spec-of-record; the ALT sentence's rule ('An agent may propose a share, never apply it (REJECT-SELF)') gates an unshipped path — owed at M7."
         }
       ]
@@ -2963,7 +2963,7 @@
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06a_008_a_quick_start_or_intent_submission_reaches"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Honest ceiling: the static leg binds the shipped handoff plumbing — quick-start chips reach 06b/06c and the `?intent=` seam preserves the intent text verbatim; the hub own intent submission input (the paired VOY law accept-and-route) is unshipped. RECLASSIFIED 2026-12-16 22:3x (scraper M4 wave).",
           "gap_reason": null
         },
@@ -2978,7 +2978,7 @@
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06a_006_stealth_and_cloud_scaling_pillar_surfaces_re"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The pillar gap-label law names the canonical O-23 string, whose scheduler half is pre-W1 stale (the scheduler now fires). The full O-23 string renders nowhere (verified 2026-12-16). REPORT item.",
           "gap_reason": null
         },
@@ -2988,14 +2988,14 @@
           "obligation": "KPI tiles are computed only from verified feeds (`/v1/scraper/jobs`, `/v1/scrape/metrics/{job_id}`); a failed feed renders `unavailable` with last-success timestamp — never fabricated numbers (N-02).",
           "obligation_alt": "The KPI strip and recent-jobs table shall be computed only from verified feeds; failed feeds render `unavailable`, never fabricated numbers",
           "obligation_alt_context": "VOY-UIUX-F-06A-04",
-          "implementation": "live",
+          "implementation": "not-implemented",
           "tests": [
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06a_002_kpi_tiles_are_computed_only_from_verified"
           ],
-          "status": "pass",
-          "last_measured": "2026-12-27",
+          "status": "milestone-deferred",
+          "last_measured": "2026-12-28",
           "notes": "The two feed routes ship (`/scraper/jobs`, `/metrics/{job_id}`); the verified-only KPI law + the failed-feed `unavailable`/last-success render are unproven (verified 2026-12-16).",
-          "gap_reason": null
+          "gap_reason": "not-implemented · milestone M4 · PKG-W: surface not actually implemented (audit revert 2026-12-27)"
         },
         {
           "id": "AC-06A-010",
@@ -3008,7 +3008,7 @@
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06a_010_a_checklist_item_can_only_complete_when"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The checklist gate schedule item carries the stale O-23 label law (post-W1 the cron does execute). The full O-23 string renders nowhere (verified 2026-12-16). REPORT item.",
           "gap_reason": null
         },
@@ -3024,7 +3024,7 @@
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06e_001_every_run_row_links_a_step_audit"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Parity of `06 AC-06-001`: the static leg binds the shipped audit endpoint + fetch + steps render; the inline-error + `marks the job aborted at that step` clauses are unshipped (verified 2026-12-16).",
           "gap_reason": null
         },
@@ -3034,14 +3034,14 @@
           "obligation": "KPI tiles are computed only from verified feeds (`/v1/scraper/jobs`, `/v1/scrape/metrics/{job_id}`); the stealth pass-rate tile renders `spec-only · gap` with no live-source claim — never a fabricated % (N-02).",
           "obligation_alt": "The KPI strip (runs/day, rows, avg duration, stealth pass rate) shall be computed only from verified feeds; tiles without a live source render `spec-only · gap` / `[unverified]`, never fabricated numbers",
           "obligation_alt_context": "VOY-UIUX-F-06E-03",
-          "implementation": "live",
+          "implementation": "not-implemented",
           "tests": [
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06e_004_kpi_tiles_are_computed_only_from_verified"
           ],
-          "status": "pass",
-          "last_measured": "2026-12-27",
+          "status": "milestone-deferred",
+          "last_measured": "2026-12-28",
           "notes": "The two feed routes ship (`/scraper/jobs`, `/metrics/{job_id}`); the stealth pass-rate tile honest gap label + no-fabricated-% law is unproven (verified 2026-12-16).",
-          "gap_reason": null
+          "gap_reason": "not-implemented · milestone M4 · PKG-W: surface not actually implemented (audit revert 2026-12-27)"
         },
         {
           "id": "AC-06E-005",
@@ -3054,7 +3054,7 @@
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06e_005_the_schedules_list_and_form_carry_the"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The schedules list/form gap-string law is pre-W1 stale (post-W1 the scheduler fires and next-fire is computable). The full O-23 string renders nowhere (verified 2026-12-16). REPORT item.",
           "gap_reason": null
         },
@@ -3064,14 +3064,14 @@
           "obligation": "Stealth posture assets (proxy pool, fingerprints, CAPTCHA state) are invisible to agent principals and never rendered in agent context; human-only admin is labeled (`06 §8`); CAPTCHA shows \"not implemented\", never a solve rate.",
           "obligation_alt": "The STEALTH POSTURE card shall be human-only admin (proxy pool, fingerprints, CAPTCHA state); agents never see or edit these assets, and unimplemented elements carry honest gap labels",
           "obligation_alt_context": "VOY-UIUX-F-06E-05",
-          "implementation": "live",
+          "implementation": "not-implemented",
           "tests": [
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06e_006_stealth_posture_assets_proxy_pool_fingerprin"
           ],
-          "status": "pass",
-          "last_measured": "2026-12-27",
+          "status": "milestone-deferred",
+          "last_measured": "2026-12-28",
           "notes": "The stealth-asset invisibility-to-agents law and the CAPTCHA honesty label are unproven/unshipped (verified 2026-12-16).",
-          "gap_reason": null
+          "gap_reason": "not-implemented · milestone M4 · PKG-W: surface not actually implemented (audit revert 2026-12-27)"
         },
         {
           "id": "AC-06E-007",
@@ -3086,7 +3086,7 @@
             "tests/scraper/test_kestra_callback_api_live.py::test_callback_denies_without_applied_grant"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Cross-screen obligation: binds the SCHEDULER share of the pending-approval law (an agent-drafted unattended schedule is created disabled and its enable needs a human approval item — `tests/scraper/test_scheduler_runner.py`; Kestra callback denies a schedule without an applied grant — `test_kestra_callback_api_live.py`). The run-row/`pending-approval` render half is screen-06 work (unproven — scoped).",
           "gap_reason": null
         },
@@ -3102,7 +3102,7 @@
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06e_008_cancel_and_retry_each_write_a_new"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Honest ceiling: the static leg binds the shipped retry law (retry is a NEW run with its own receipt link — never a silent retry); the `cancel writes a new receipt too + both lanes produce identical receipt shapes` clause is unshipped. RECLASSIFIED 2026-12-16 22:3x (the coarse `receipt` probe now hits the retry/receipt chrome).",
           "gap_reason": null
         },
@@ -3116,7 +3116,7 @@
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06_001_every_job_row_links_a_step_audit"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Honest ceiling: the static leg binds the shipped audit endpoint + fetch + steps render (`view-scraper.ts:168-177`); the `a failed step shows its error inline — never a bare failed` clause is unshipped (the `AuditStep.error` field exists in `view-scraper-types.ts:31` but is never rendered — verified 2026-12-16).",
           "gap_reason": null
         },
@@ -3130,7 +3130,7 @@
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06_002_a_template_that_fails_get_scraper_templates"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Honest ceiling: the static leg binds the shipped `Validate now` real-verdict call + the validation state machine + the captured error message; the `the UI disables `+ New Run` and states the validation error` clause is unshipped. RECLASSIFIED 2026-12-16 22:3x — the scraper M4 wave landed the validate call mid-round (the row was a full deferral at first emission).",
           "gap_reason": null
         },
@@ -3143,7 +3143,7 @@
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06_003_builder_json_round_trips_shipped_fields"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Static-source round-trip binding (the static lane law): `_exportWorkflow` `clean` map and `_importWorkflow` parse cover the identical shipped field set (action/url/selector/text/times/wait_ms/amount/direction — the cell own list) and the import affordance ships (`Importar JSON`, `view-scraper-tabs-strings.ts:43` — the cell names it `Import JSON`, the shipped label is the localized string). No behavioral JSON round-trip test exists (TS lane) — scoped.",
           "gap_reason": null
         },
@@ -3156,7 +3156,7 @@
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06_004_post_scrape_cancel_on_a_running_job"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "No cancel endpoint, no `cancelled` flip and no cancel audit record exist (verified 2026-12-16).",
           "gap_reason": null
         },
@@ -3171,7 +3171,7 @@
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_002_console_renders_hard_denial_state_never_empty_table"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The JWT↔`X-Tenant-ID` mismatch → hard-denial law is the shared request-middleware contract (`apps/core/security/tenant_binding.py` 403 with both tenant ids + `apps/core/middleware.py` request id + the console 403 card `dashboard/src/lib/api.ts`); it is asserted under AC-00-002 (cross-screen share — the AC-06E-007 pattern). The screen per-surface empty-list suppression rides the same contract and is not separately asserted (scoped).",
           "gap_reason": null
         },
@@ -3185,7 +3185,7 @@
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_003_one_failclosed_banner_disables_writes_marks_reads_unverified"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Policy-store outage = the O-44 shell law (AC-00-003 — ONE fail-closed banner, every write affordance disabled, reads marked unverified; screens supply copy only), asserted here as the shared share (cross-screen share — the AC-06E-007 pattern). The per-screen button names / no-optimistic-rows are instantiations of that contract, not separately asserted (scoped). The `+ New Run`-specific disable and the no-optimistic-job-rows clause are instantiations of the shared `disables every write affordance` contract (scoped).",
           "gap_reason": null
         },
@@ -3193,14 +3193,14 @@
           "id": "AC-06-007",
           "features": null,
           "obligation": "Secrets/credentials are never rendered in any state (empty/loading/denied/partial) — form fields mask and omit values in inspector output.",
-          "implementation": "live",
+          "implementation": "not-implemented",
           "tests": [
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06_007_secrets_credentials_are_never_rendered_in_an"
           ],
-          "status": "pass",
-          "last_measured": "2026-12-27",
+          "status": "milestone-deferred",
+          "last_measured": "2026-12-28",
           "notes": "Prove-the-negative law; the form-field masking + inspector omission is unproven and unshipped in the scraper surfaces (verified 2026-12-16).",
-          "gap_reason": null
+          "gap_reason": "not-implemented · milestone M4 · PKG-W: surface not actually implemented (audit revert 2026-12-27)"
         },
         {
           "id": "AC-06-008",
@@ -3212,7 +3212,7 @@
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06_008_agent_drafted_schedules_exports_appear_as_pe"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Honest ceiling: the static leg binds the shipped J4 gate — agent-drafted schedules stay disabled until a human grant, run drafts open the ONE approval item (14), and the pending-approval message renders; the exports half is unshipped. RECLASSIFIED 2026-12-16 22:3x (scraper M4 wave).",
           "gap_reason": null
         },
@@ -3220,14 +3220,14 @@
           "id": "AC-06-009",
           "features": null,
           "obligation": "WS drop sets the canvas Offline badge within `motion.duration.slow`, disables mutating controls, and restores without losing the current step list.",
-          "implementation": "live",
+          "implementation": "not-implemented",
           "tests": [
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06_009_ws_drop_sets_the_canvas_offline_badge"
           ],
-          "status": "pass",
-          "last_measured": "2026-12-27",
+          "status": "milestone-deferred",
+          "last_measured": "2026-12-28",
           "notes": "No WS channel and no within-motion-slow Offline badge contract exists (verified 2026-12-16).",
-          "gap_reason": null
+          "gap_reason": "not-implemented · milestone M4 · PKG-W: surface not actually implemented (audit revert 2026-12-27)"
         },
         {
           "id": "AC-06A-001",
@@ -3239,7 +3239,7 @@
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06a_001_on_a_new_tenant_with_zero_jobs"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Honest ceiling: the static leg binds the shipped hub quick-start chips (`data-quickstart` category chips → 06b, the agent chip → 06c); the `editorial empty state + checklist — never a bare empty table` clause is unshipped. RECLASSIFIED 2026-12-16 22:3x (scraper M4 wave).",
           "gap_reason": null
         },
@@ -3253,7 +3253,7 @@
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_003_one_failclosed_banner_disables_writes_marks_reads_unverified"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Policy-store outage = the O-44 shell law (AC-00-003 — ONE fail-closed banner, every write affordance disabled, reads marked unverified; screens supply copy only), asserted here as the shared share (cross-screen share — the AC-06E-007 pattern). The per-screen button names / no-optimistic-rows are instantiations of that contract, not separately asserted (scoped). Parity cell of `06 AC-06-006`; the `+ New Run`/quick-start disables and the no-optimistic-job/KPI-rows clause are instantiations of the shared contract (scoped).",
           "gap_reason": null
         },
@@ -3261,28 +3261,28 @@
           "id": "AC-06A-004",
           "features": null,
           "obligation": "Every INBOX item lands in exactly one group (needs-you or receipts & updates) and deep-links to its decision surface (14) or evidence surface (15).",
-          "implementation": "live",
+          "implementation": "not-implemented",
           "tests": [
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06a_004_every_inbox_item_lands_in_exactly_one"
           ],
-          "status": "pass",
-          "last_measured": "2026-12-27",
+          "status": "milestone-deferred",
+          "last_measured": "2026-12-28",
           "notes": "The exactly-one-group inbox law and its deep links render nowhere (verified 2026-12-16).",
-          "gap_reason": null
+          "gap_reason": "not-implemented · milestone M4 · PKG-W: surface not actually implemented (audit revert 2026-12-27)"
         },
         {
           "id": "AC-06A-005",
           "features": null,
           "obligation": "Agent-authored INBOX items show actor label + provenance lane + receipt link; an ack writes a receipt — no silent state change.",
-          "implementation": "live",
+          "implementation": "not-implemented",
           "tests": [
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06a_005_ack_writes_a_receipt_never_a_silent_state_change",
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06a_005_agent_authored_inbox_items_show_actor_label"
           ],
-          "status": "pass",
-          "last_measured": "2026-12-27",
+          "status": "milestone-deferred",
+          "last_measured": "2026-12-28",
           "notes": "Honest ceiling: the static leg binds the shipped ack path — inbox decisions land in the approvals API and every mutation writes the forward-only receipts ledger (no silent state change); the item-surface markers are unshipped. RECLASSIFIED 2026-12-16 22:3x (the coarse `provenance lane` probe now hits the agent-drafts chip in `view-scraper-agent.ts`, a different surface).",
-          "gap_reason": null
+          "gap_reason": "not-implemented · milestone M4 · PKG-W: surface not actually implemented (audit revert 2026-12-27)"
         },
         {
           "id": "AC-06A-007",
@@ -3295,7 +3295,7 @@
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_002_console_renders_hard_denial_state_never_empty_table"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The JWT↔`X-Tenant-ID` mismatch → hard-denial law is the shared request-middleware contract (`apps/core/security/tenant_binding.py` 403 with both tenant ids + `apps/core/middleware.py` request id + the console 403 card `dashboard/src/lib/api.ts`); it is asserted under AC-00-002 (cross-screen share — the AC-06E-007 pattern). The screen per-surface empty-list suppression rides the same contract and is not separately asserted (scoped). Explicit parity cell of `06 AC-06-005`.",
           "gap_reason": null
         },
@@ -3303,27 +3303,27 @@
           "id": "AC-06A-009",
           "features": null,
           "obligation": "Offline state disables all mutating controls within `motion.duration.slow` and preserves last KPI values labeled with capture time.",
-          "implementation": "live",
+          "implementation": "not-implemented",
           "tests": [
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06a_009_offline_state_disables_all_mutating_controls"
           ],
-          "status": "pass",
-          "last_measured": "2026-12-27",
+          "status": "milestone-deferred",
+          "last_measured": "2026-12-28",
           "notes": "The offline mutation-disable timing law + KPI capture-time labels ship nowhere (verified 2026-12-16).",
-          "gap_reason": null
+          "gap_reason": "not-implemented · milestone M4 · PKG-W: surface not actually implemented (audit revert 2026-12-27)"
         },
         {
           "id": "AC-06E-002",
           "features": null,
           "obligation": "The inspector's live audit updates from `GET /v1/scraper/jobs/{job_id}/audit/live`; a stale feed renders the `stale` badge + last-sync time (partial-data), never silently frozen numbers.",
-          "implementation": "live",
+          "implementation": "not-implemented",
           "tests": [
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06e_002_the_inspector_s_live_audit_updates_from"
           ],
-          "status": "pass",
-          "last_measured": "2026-12-27",
+          "status": "milestone-deferred",
+          "last_measured": "2026-12-28",
           "notes": "The audit/live handler + its dashboard subscription ship (`apps/scraper/template_api.py:373` — `audit/live` strings exist in `apps/` + `dashboard/src`); the partial-data `stale` badge + last-sync render is unproven (verified 2026-12-16).",
-          "gap_reason": null
+          "gap_reason": "not-implemented · milestone M4 · PKG-W: surface not actually implemented (audit revert 2026-12-27)"
         },
         {
           "id": "AC-06E-003",
@@ -3334,7 +3334,7 @@
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06e_003_post_v1_scrape_cancel_on_a_running"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Parity `06 AC-06-004`; the cancel endpoint, the CANCELLED flip and the audit record are absent (verified 2026-12-16).",
           "gap_reason": null
         },
@@ -3342,29 +3342,29 @@
           "id": "AC-06E-009",
           "features": null,
           "obligation": "Policy-store outage renders the fail-closed banner and denies run creation; worker degradation disables `+ New Run` and labels queued runs truthfully; no optimistic rows (parity `06 AC-06-006`).",
-          "implementation": "live",
+          "implementation": "not-implemented",
           "tests": [
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_003_policy_store_outage_never_allows",
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_003_one_failclosed_banner_disables_writes_marks_reads_unverified",
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06e_009_policy_store_outage_renders_the_fail_closed"
           ],
-          "status": "pass",
-          "last_measured": "2026-12-27",
+          "status": "milestone-deferred",
+          "last_measured": "2026-12-28",
           "notes": "Honest ceiling: the policy-store half binds the O-44 shell share (AC-00-003); the worker-degradation half is unshipped (verified 2026-12-16).",
-          "gap_reason": null
+          "gap_reason": "not-implemented · milestone M4 · PKG-W: surface not actually implemented (audit revert 2026-12-27)"
         },
         {
           "id": "AC-06E-010",
           "features": null,
           "obligation": "WS drop marks the footer offline within `motion.duration.slow`, disables mutating controls, and restores without losing monitor selection or the open inspector's last audit snapshot.",
-          "implementation": "live",
+          "implementation": "not-implemented",
           "tests": [
             "tests/ac_registry/test_ac06_scraper.py::test_ac_06e_010_ws_drop_marks_the_footer_offline_within"
           ],
-          "status": "pass",
-          "last_measured": "2026-12-27",
+          "status": "milestone-deferred",
+          "last_measured": "2026-12-28",
           "notes": "The WS-drop offline contract (timing + state restore) ships nowhere (verified 2026-12-16).",
-          "gap_reason": null
+          "gap_reason": "not-implemented · milestone M4 · PKG-W: surface not actually implemented (audit revert 2026-12-27)"
         }
       ]
     },
@@ -3389,7 +3389,7 @@
             "dashboard/e2e/tool-sheet-mapping.spec.ts::PLAN-M3-01 · agent tool picker (view-agents) › picker rows come from the REAL tools/list payload — a name outside it never appears (AC-07-001)"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The tool-grant picker per-tool honesty (a name outside the REAL tools/list payload never appears) is asserted by the bound picker node; the per-grant tool/scope/expiry display and the delta preview render nowhere (Grant Studio is `spec-only` — scoped)."
         },
         {
@@ -3404,7 +3404,7 @@
             "tests/ac_registry/test_ac07_agents.py::test_ac_07_012_a_publish_with_incomplete_provenance_or_a"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The incomplete-provenance / compile-time RLS-class publish refusal with blocking reasons ships nowhere (verified 2026-12-16)."
         },
         {
@@ -3419,7 +3419,7 @@
             "tests/ac_registry/test_ac07_agents.py::test_ac_07_013_every_agent_plan_renders_a_pre_flight"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The plan → risk-rating → approval-gate flow ships nowhere (verified 2026-12-16)."
         },
         {
@@ -3434,7 +3434,7 @@
             "tests/ac_registry/test_ac07_agents.py::test_ac_07_014_write_class_tool_calls_require_confirm_befor"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "REPORT — lead disagreement: the named binding pointed at nodes that do not exist; zero confirm-before-write assertions exist anywhere. Unproven stays gap/deferred."
         },
         {
@@ -3449,7 +3449,7 @@
             "tests/ac_registry/test_ac07_agents.py::test_ac_07_015_an_ask_class_guardrail_verdict_interrupts_th"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The in-flight ASK interrupt → human decision law ships nowhere (verified 2026-12-16)."
         },
         {
@@ -3470,7 +3470,7 @@
             "dashboard/e2e/tool-sheet-mapping.spec.ts::PLAN-M3-01 · agent tool picker (view-agents) › picker catalog 5xx fails CLOSED: reason + retry and zero rows (AC-07-001)"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Tool discovery = exactly the real `GET /mcp-gateway/tools/list` payload: the playground rows, the DENY/5xx fail-closed cards, the catalog-unreachable zero-rows + retry and the picker real-payload rows are asserted by the bound tool-sheet nodes (the gateway is the catalog of record — a denied tool never appears)."
         },
         {
@@ -3483,7 +3483,7 @@
             "tests/ac_registry/test_ac07_agents.py::test_ac_07_002_every_grant_change_is_retrievable_from_audit"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "REPORT — lead disagreement: the round brief mapped a grant-receipt binding, but zero grant/revoke-receipt assertions exist anywhere (`tests/`, `apps/`); unproven stays gap/deferred."
         },
         {
@@ -3517,7 +3517,7 @@
             "tests/ontology/test_scenario_merge.py::test_merge_endpoint_returns_pending_then_applies_after_human_approval"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Phase 1.7 T-05 self-approval sweep (2026-12-27): the requester's own approve and reject are refused service-side by the ONE decision gate with a denial receipt (`self_approval_denied`) on every verb that holds an approval item - approvals queue (API 403), schedule enable, agent activation, model deploy, scenario merge - proven per verb by `tests/approvals/test_self_approval_sweep.py` and `tests/ontology/test_scenario_merge.py` (its auto-approve convenience is removed). Only `apps/approvals/services.py` writes an approval decision status. Every decision UI control (approvals decision bar, approvals view, shell inbox pane) consumes the frozen server verdict `can_decide`/`decide_block_reason`; the shell inbox pane no longer derives it from `requester_id`. Verbs with no approval item yet (publish, train, versioning manifest release, share) are recorded honestly in the sweep and stay owed at M6/M7. Prior activation-item evidence retained."
         },
         {
@@ -3531,7 +3531,7 @@
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_003_one_failclosed_banner_disables_writes_marks_reads_unverified"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Policy-store outage = the O-44 shell law (AC-00-003 — ONE fail-closed banner, every write affordance disabled, reads marked unverified; screens supply copy only), asserted here as the shared share (cross-screen share — the AC-06E-007 pattern). The per-screen button names / no-optimistic-rows are instantiations of that contract, not separately asserted (scoped). The grant/lifecycle-mutation disables and the DENY+audit server-side are instantiations of `disables every write affordance` + the enforcement fail-closed the first bound node asserts (scoped)."
         },
         {
@@ -3544,7 +3544,7 @@
             "tests/ac_registry/test_ac07_agents.py::test_ac_07_005_deleting_archiving_an_agent_shows_a_cascade"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The delete/archive cascade preview (sessions, grants, capsules), the typed confirmation and the receipts-after-cascade law ship nowhere (verified 2026-12-16)."
         },
         {
@@ -3572,7 +3572,7 @@
             "tests/ml_platform/test_activation.py::TestActivationService::test_unrun_gate_blocks_with_denial_receipt"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The CRUCIBLE suites gate is the activation gate: every gate verdict law (all-pass, latest-completed, per-case diff, not-evaluated, unrun, no-suites fail-closed) + the activation-service law (no gate → impossible, agent scores never satisfy the gate, denial receipts) are asserted by the bound nodes."
         },
         {
@@ -3585,7 +3585,7 @@
             "tests/ac_registry/test_ac07_agents.py::test_ac_07_007_break_glass_grants_show_a_live_auto"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The break-glass grant surface (live auto-expiry clock, required reason, approval item) ships nowhere (verified 2026-12-16)."
         },
         {
@@ -3598,7 +3598,7 @@
             "tests/ac_registry/test_ac07_agents.py::test_ac_07_008_the_effective_permission_simulator_s_before"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The simulator evaluate endpoint + the before/after diff render are absent; the rls/cell-security check endpoints ship (verified 2026-12-16)."
         },
         {
@@ -3611,7 +3611,7 @@
             "tests/ac_registry/test_ac07_agents.py::test_ac_07_009_capsule_install_renders_its_grant_requests_a"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The capsule-install grant-request flow (pending-approval rows + uninstall endpoint) ships nowhere (verified 2026-12-16)."
         },
         {
@@ -3624,7 +3624,7 @@
             "tests/ac_registry/test_ac07_agents.py::test_ac_07_010_secrets_credentials_never_appear_in_any_stat"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Prove-the-negative law (secrets never appear in any state); the masking/omission layer is unproven in these surfaces (verified 2026-12-16)."
         }
       ]
@@ -3650,7 +3650,7 @@
             "tests/ac_registry/test_ac08_evals.py::test_ac_08_901_the_tune_panel_renders_failing_cases_with"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The Tune synthetic-data surface is a declared spec-only gap; its render ships nowhere — the string exists only in the tool-map honesty registry (label + provenance row marking `spec-only · gap`), never as a surface (verified 2026-12-16)."
         },
         {
@@ -3665,7 +3665,7 @@
             "tests/ac_registry/test_ac08_evals.py::test_ac_08_902_ejecutar_tuning_produces_a_new_eval_run"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The tuning-run affordance (new eval run, never auto-passes) ships nowhere — the string exists only in the tool-map honesty registry (verified 2026-12-16); the activation gate REJECT-SELF half is live under AC-08-903."
         },
         {
@@ -3688,7 +3688,7 @@
             "tests/ml_platform/test_activation.py::TestActivationApi::test_put_status_active_cannot_bypass_the_human_decision"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "A tuning/eval run can never flip gate status: every human-decision law (approve applies + receipts, reject-self refused, auto-approve never, timeout never, grant consumed once, exactly-one item with gate evidence) + the status-write bypass refusal are asserted by the bound nodes. The `BLOQUEADO` render is unasserted (scoped)."
         },
         {
@@ -3703,7 +3703,7 @@
             "tests/ac_registry/test_ac08_evals.py::test_ac_08_904_stakeholder_feedback_renders_a_1_5_rating"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The stakeholder feedback + derived-regression-case surface is a declared spec-only gap (verified 2026-12-16)."
         },
         {
@@ -3718,7 +3718,7 @@
             "tests/ac_registry/test_ac08_evals.py::test_ac_08_905_every_tuning_proposal_tuning_run_rating_and"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The tuning-proposal surface (and its receipt + outage-disable law) is a declared spec-only gap (verified 2026-12-16)."
         },
         {
@@ -3733,7 +3733,7 @@
             "tests/ac_registry/test_ac08_evals.py::test_ac_08_906_the_scorer_dialog_lists_the_built_in"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "`llm_judge` + `register_evaluator` ship in `apps/evals`; the dialog built-in count claim and the invented-key refusal are unproven (verified 2026-12-16)."
         },
         {
@@ -3751,7 +3751,7 @@
             "tests/evals/test_runner.py::TestFullSuiteRun::test_llm_judge_path_through_runner_with_mocked_provider"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Scorecards explicit PASS / FAIL / not-evaluated vocabulary follows the gate verdict law, asserted by the bound run/gate nodes (the run produces per-case metrics + verdict states and an unrun/not-evaluated run never passes). The scorecard render is unasserted (scoped)."
         },
         {
@@ -3766,7 +3766,7 @@
             "tests/ac_registry/test_ac08_evals.py::test_ac_08_908_compare_renders_the_pass_rate_delta_per"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The compare pass-rate-delta + regressions-first render ships nowhere (verified 2026-12-16)."
         },
         {
@@ -3779,7 +3779,7 @@
             "tests/ac_registry/test_ac08_evals.py::test_ac_08_001_a_run_s_matrix_renders_exactly_get"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The run-matrix endpoint + its render are absent (verified 2026-12-16); the gate consumes run metrics in-process only."
         },
         {
@@ -3807,7 +3807,7 @@
             "dashboard/e2e/evals-details-drawer.spec.ts::08 CRUCIBLE eval run details drawer › drawer renders the real per-case result JSON and judge verdict"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The judge verdict JSON shape contract (bool/number/string limits — the bound `TestJudgeVerdictParsing` nodes), the not-evaluated/missing-metric fail-closed gate, and the no-model → honest refusal (never a brand fallback) are asserted by the bound nodes. The details drawer renders the real per-case result JSON (input, expected, actual, score, verdict, judge reasoning + verdict JSON), asserted by the bound API serializer node and Playwright e2e node; an unreachable judge renders `not-evaluated`, never `pass`."
         },
         {
@@ -3820,7 +3820,7 @@
             "tests/ac_registry/test_ac08_evals.py::test_ac_08_003_compare_diff_lists_regressions_first_shows_e"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Compare+diff is a declared `spec-only` composition; its regressions-first + expected-vs-actual + suite-mutation-flag rendering ships nowhere (verified 2026-12-16)."
         },
         {
@@ -3833,7 +3833,7 @@
             "tests/ac_registry/test_ac08_evals.py::test_ac_08_004_cross_tenant_suite_run_metric_access_renders"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The tenant-scoping contract ships (the cell says so), but the denial/404 state render on the eval surfaces is unproven (verified 2026-12-16)."
         },
         {
@@ -3847,7 +3847,7 @@
             "tests/ac_registry/test_ac08_evals.py::test_ac_08_005_model_deployment_renders_pending_approval_un"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Honest ceiling: the static leg binds the shipped rollback affordance + endpoint (previous-version rollback with its 400s); the `renders pending-approval until the `model_deployment` approval resolves` clause and the rollback-creates-a-new-record (history preserved) semantics are unproven. The `model_deployment` approvals TYPE enum itself renders (14/15 surfaces). Probe narrowed 2026-12-16 22:3x after the scraper publish-queue string made the coarse corpus probe a false hit."
         },
         {
@@ -3860,7 +3860,7 @@
             "tests/ac_registry/test_ac08_evals.py::test_ac_08_006_feature_group_statistics_and_online_lookup_f"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The `/features/online/{entity_key_value}` endpoint ships; the statistics/lookup UI with fetch timestamps + per-feature error rendering is absent (verified 2026-12-16)."
         },
         {
@@ -3873,7 +3873,7 @@
             "tests/ac_registry/test_ac08_evals.py::test_ac_08_007_the_agent_scorecard_shows_per_agent_eval"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The eval-history endpoint family ships; the scorecard taxonomy/drift/trust-rating clauses are unshipped (verified 2026-12-16) and trust ratings must never be agent-writable."
         },
         {
@@ -3890,7 +3890,7 @@
             "tests/evals/test_runner.py::TestFullSuiteRun::test_llm_judge_path_through_runner_with_mocked_provider"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Scorecard provenance: agent evaluation scores can never self-claim the gate (bound activation-service node) and every score carries its run/target/trigger provenance (bound `TestFullSuiteRun` nodes). The scorecard-link render is unasserted (scoped)."
         },
         {
@@ -3904,7 +3904,7 @@
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_003_one_failclosed_banner_disables_writes_marks_reads_unverified"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Policy-store outage = the O-44 shell law (AC-00-003 — ONE fail-closed banner, every write affordance disabled, reads marked unverified; screens supply copy only), asserted here as the shared share (cross-screen share — the AC-06E-007 pattern). The per-screen button names / no-optimistic-rows are instantiations of that contract, not separately asserted (scoped). The gated-action disables and the no-optimistic-run/pass-status clause are instantiations of the shared contract (scoped)."
         },
         {
@@ -3917,7 +3917,7 @@
             "tests/ac_registry/test_ac08_eval_completion.py::test_ac_08_010_finished_eval_run_writes_lineage_node_and_marking_facet"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Phase 1.4 eval completion: finished eval run writes its lineage node + run.facets.markings (suite marking input, joined result stored on the run).",
           "obligation_context": "14.1 Eval completion (Phase 1.4)"
         },
@@ -3931,7 +3931,7 @@
             "tests/ac_registry/test_ac08_eval_completion.py::test_ac_08_011_regression_gate_fails_with_named_reason"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Phase 1.4 eval completion: regression gate named reasons (quality_below_threshold, quality_drop_exceeds_tolerance, run_not_completed, baseline_invalid) + threshold/max_drop from suite metadata or query args.",
           "obligation_context": "14.1 Eval completion (Phase 1.4)"
         },
@@ -3945,7 +3945,7 @@
             "tests/ac_registry/test_ac08_eval_completion.py::test_ac_08_012_grid_ranking_ranks_configurations_with_per_case_breakdown"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Phase 1.4 eval completion: GET /evals/suites/{id}/ranking ranks configurations (run.config) by pass_rate/mean_score with per-case breakdown; unscored runs unranked, invalid metric/order 400.",
           "obligation_context": "14.1 Eval completion (Phase 1.4)"
         },
@@ -3959,7 +3959,7 @@
             "tests/ac_registry/test_ac08_model_binding.py::test_ac_08_013_materialization_writes_property_with_receipt_lineage_and_marking"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Phase 1.5 model-to-ontology binding: ModelBinding + materialize via FeatureServeService.serve_batch and ModelServingEngine.batch_predict; ObjectService.update write, model.prediction_materialized receipt, lineage build with feature group + model version inputs and derived marking on each PredictionValue.",
           "obligation_context": "14.2 Model-to-ontology binding (Phase 1.5)"
         },
@@ -3973,7 +3973,7 @@
             "tests/ac_registry/test_ac08_model_binding.py::test_ac_08_014_object_read_returns_model_version_and_enforces_gate"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Phase 1.5 read path: GET /v1/ontology/objects/{id} returns model_properties (value, model_version, computed_at, lineage_run_id); marking gate masks denied values and /ml/bindings/{id}/values returns 403; cross-tenant is 404; inactive endpoint refuses materialization 403.",
           "obligation_context": "14.2 Model-to-ontology binding (Phase 1.5)"
         },
@@ -3987,7 +3987,7 @@
             "tests/ac_registry/test_ac08_model_binding.py::test_ac_08_015_rebind_human_approved_and_undo_restores_values"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Phase 1.5 rebind: ONE action_execution approval item for ModelBinding (metadata verb model.binding_rebind), REJECT-SELF refused by decision_gate, apply records BindingRevision + receipts + AuditLog; undo writes a new run id, restores prior property values and writes an inverse receipt linked to the original materialization receipt.",
           "obligation_context": "14.2 Model-to-ontology binding (Phase 1.5)"
         }
@@ -4020,7 +4020,7 @@
             "tests/mcp_tools/test_gateway_limits.py::TestGatewayLimitsEnforcement::test_over_budget_dispatch_denied_while_alarm_only_allows"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Budget-at-threshold blocks usage fail-closed and a budget alarm blocks nothing (the alarm ≠ enforcement law): the bound `TestSpendLimits` + `TestAlarmIsNotEnforcement` + gateway nodes assert the gate DENYs over-budget dispatch with a receipt while alarm-only allows. The webhook notification clause is unasserted (scoped)."
         },
         {
@@ -4035,7 +4035,7 @@
             "tests/ac_registry/test_ac12_admin.py::test_ac_12_014_each_budget_threshold_row_renders_its_own"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The budget-threshold recipient/channel editor ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4054,7 +4054,7 @@
             "tests/mcp_tools/test_gateway_limits.py::TestGatewayLimitsEnforcement::test_over_budget_dispatch_denied_while_alarm_only_allows"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Budgets scope per agent + per purpose + per tenant (the bound `TestSpendLimits` per-agent/purpose nodes + the tenant-wide row node) and over-budget dispatch is denied with a receipt (gateway). The UI render/edit half is spec-only per 24 §12 (scoped)."
         },
         {
@@ -4067,7 +4067,7 @@
             "tests/ac_registry/test_ac12_admin.py::test_ac_12_001_settings_edit_save_cancel_bind_the_endpoints"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The cell self-names the shipped file: the binding asserts `view-settings.ts` carries the `Edit`/`Save`/`Cancel` affordances and binds `GET /admin/settings` + `PUT /admin/settings/{key}`. No behavioral save/fail test (static lane) — scoped."
         },
         {
@@ -4080,7 +4080,7 @@
             "tests/ac_registry/test_ac12_admin.py::test_ac_12_002_tenancy_panel_renders_realm_tier_member_coun"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The `GET /admin/tenants` fetch ships (`view-tenants.ts`); the tier/member-count/jobs-sources-artifacts rows and the `GET /governance/quotas/usage` meters are absent (verified 2026-12-16)."
         },
         {
@@ -4093,7 +4093,7 @@
             "tests/ac_registry/test_ac12_admin.py::test_ac_12_003_change_tier_writes_via_post_governance_quota"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The tier-change write + its within-1-request audit entry with before/after tier are absent (verified 2026-12-16)."
         },
         {
@@ -4106,7 +4106,7 @@
             "tests/ac_registry/test_ac12_admin.py::test_ac_12_004_model_routing_tab_shows_the_per_purpose"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The model catalog half ships (`GET /llm/models`, `use_count`, `avg_latency_ms` in `view-models.ts`); the per-purpose active-model source is absent (verified 2026-12-16)."
         },
         {
@@ -4119,7 +4119,7 @@
             "tests/ac_registry/test_ac12_admin.py::test_ac_12_005_provider_testing_test_provider_post_llm_test"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The screen-18 deep-link provider-test surface is absent (verified 2026-12-16); the never-render-`api_key` clause is a prove-the-negative law."
         },
         {
@@ -4132,7 +4132,7 @@
             "tests/ac_registry/test_ac12_admin.py::test_ac_12_006_api_key_token_fields_render_only_to"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Prove-the-negative law (voyant-admin-only render + exclusion from every agent-readable payload/telemetry event); the payload-side redaction is unproven (verified 2026-12-16)."
         },
         {
@@ -4148,7 +4148,7 @@
             "tests/ac_registry/test_ac12_admin.py::test_ac_12_007_denied_403_401_shows_reason_request_id"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Honest ceiling: the denial card half binds the AC-00-002 share; the role-hiding + 18-deep-link-only half is unshipped (verified 2026-12-16)."
         },
         {
@@ -4162,7 +4162,7 @@
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_003_one_failclosed_banner_disables_writes_marks_reads_unverified"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Policy-store outage = the O-44 shell law (AC-00-003 — ONE fail-closed banner, every write affordance disabled, reads marked unverified; screens supply copy only), asserted here as the shared share (cross-screen share — the AC-06E-007 pattern). The per-screen button names / no-optimistic-rows are instantiations of that contract, not separately asserted (scoped). The DENY+audit behavior is the enforcement fail-closed the first bound node asserts (scoped)."
         },
         {
@@ -4175,7 +4175,7 @@
             "tests/ac_registry/test_ac12_admin.py::test_ac_12_009_conflict_state_concurrent_edit_renders_befor"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The conflict state (concurrent edit) render ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4188,7 +4188,7 @@
             "tests/ac_registry/test_ac12_admin.py::test_ac_12_010_spend_charts_are_labeled_spec_only_not"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The G8 spend-aggregation gap honest labeling law renders nowhere (verified 2026-12-16). REPORT-adjacent: nothing claims measured spend today."
         },
         {
@@ -4201,7 +4201,7 @@
             "tests/ac_registry/test_ac12_admin.py::test_ac_12_011_budget_alarms_created_here_map_to_post"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The `/alerting/rules` API ships (alerting surface); the budget-alarm mapping + the agent-mute server-side DENY + audit-trace UI are absent (verified 2026-12-16)."
         },
         {
@@ -4214,7 +4214,7 @@
             "tests/ac_registry/test_ac12_admin.py::test_ac_12_012_keyboard_only_walkthrough_edit_setting_save"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The keyboard-only walkthrough chain (edit → save → change tier → policy trace → Model & Cost Ops) is unproven; two of its steps surfaces ship nowhere (verified 2026-12-16)."
         }
       ]
@@ -4240,7 +4240,7 @@
             "tests/ac_registry/test_ac19_scheduler.py::test_ac_19_001_the_dag_card_renders_ordered_steps_extract"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The workflow DAG card ships nowhere (verified 2026-12-16); the screen-05 pipelines DAG Editor (`view-pipelines.ts:138`) is a different surface and is not this cell."
         },
         {
@@ -4255,7 +4255,7 @@
             "tests/ac_registry/test_ac19_scheduler.py::test_ac_19_002_retry_renders_attempt_x_2_with_backoff"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The per-step retry law (attempt counter, backoff, honest terminal failure) ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4270,7 +4270,7 @@
             "tests/ac_registry/test_ac19_scheduler.py::test_ac_19_003_sla_policy_renders_threshold_90_min_default"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The SLA policy render + inbox breach alert + verified-runs-only breach KPI ship nowhere (verified 2026-12-16)."
         },
         {
@@ -4284,7 +4284,7 @@
             "tests/ac_registry/test_ac19_scheduler.py::test_ac_19_004_triggers_render_as_cron_api_manual_from"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The next-fire `—` + no-affordance-implies-a-cron-fires law is pre-W1 stale (the scheduler fires and next-fire is computable). The full O-23 string renders nowhere (verified 2026-12-16). REPORT item.",
           "gap_reason": null
         },
@@ -4300,7 +4300,7 @@
             "tests/ac_registry/test_ac19_scheduler.py::test_ac_19_005_the_runs_table_renders_run_id_workflow"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The runs table status vocabulary + receipt/re-run columns are unproven (verified 2026-12-16); the W1 engine records runs + receipts in-process."
         },
         {
@@ -4315,7 +4315,7 @@
             "tests/ac_registry/test_ac19_scheduler.py::test_ac_19_006_the_run_inspector_renders_the_per_step"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The per-step timeline + receipt link halves are unproven too; the compute-reference + cost render is verifiably absent (2026-12-16)."
         },
         {
@@ -4330,7 +4330,7 @@
             "tests/ac_registry/test_ac19_scheduler.py::test_ac_19_007_undo_of_a_materialize_step_executes_re"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The materialize-step undo (forward-only, new receipt referencing the original) ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4345,7 +4345,7 @@
             "tests/ac_registry/test_ac19_scheduler.py::test_ac_19_008_agent_drafted_and_human_authored_workflow_sc"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "VOY-UIUX-D-01: identical schema/receipt shape for agent-drafted vs human-authored artifacts is unproven (verified 2026-12-16)."
         },
         {
@@ -4361,7 +4361,7 @@
             "tests/scraper/test_scheduler_runner.py::test_firing_gate_fails_closed_for_unverified_grant"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "REJECT-SELF ×2 on the firing gate: an enable without an approved item is refused with a denial receipt and the firing gate fails closed for an unverified grant (bound scheduler nodes). The hidden-affordance UI half is proven under AC-14-003 (scoped)."
         },
         {
@@ -4380,7 +4380,7 @@
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_003_one_failclosed_banner_disables_writes_marks_reads_unverified"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Two shared shell laws in one cell: the JWT↔tenant hard-denial 403 card (AC-00-002) + the O-44 policy-store fail-closed banner disabling every write affordance (AC-00-003). The named buttons (`Run now`/`Re-run`/`Approve`) are instantiations of `disables every write affordance` — the scheduler views render none of them today (scoped)."
         },
         {
@@ -4389,14 +4389,14 @@
           "obligation": "KPI tiles are computed only from verified feeds; a failed feed renders `unavailable` with last-success timestamp — never fabricated numbers.",
           "obligation_alt": "KPI tiles (workflows · running now · SLA breach · success 30d) shall be computed only from verified feeds; failed feeds render `unavailable`, never fabricated numbers",
           "obligation_alt_context": "VOY-19-011",
-          "implementation": "live",
+          "implementation": "not-implemented",
           "tests": [
             "tests/ac_registry/test_ac19_scheduler.py::test_ac_19_011_kpi_tiles_are_computed_only_from_verified"
           ],
-          "status": "pass",
-          "last_measured": "2026-12-27",
+          "status": "milestone-deferred",
+          "last_measured": "2026-12-28",
           "notes": "The KPI strip verified-only computation + failed-feed `unavailable`/last-success render are unproven (verified 2026-12-16).",
-          "gap_reason": null
+          "gap_reason": "not-implemented · milestone M4 · PKG-W: surface not actually implemented (audit revert 2026-12-27)"
         },
         {
           "id": "AC-19-012",
@@ -4424,7 +4424,7 @@
             "tests/ac_registry/test_ac19_model_brands.py::test_ac_19_012_product_api_responses_carry_zero_brand_strings"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Phase 1.7 D-02 sweep gate (2026-12-27): `scripts/verification/check_model_brands.py` (named gate) sweeps `dashboard/src` and the product API modules for model-brand strings - green on the tree and red on a seeded hit (`tests/ac_registry/test_ac19_model_brands.py`); runtime product API responses on the real stack carry zero brand strings. The create form shows `LLM (configurable, System Settings)` verbatim and the agent detail shows the governed config id per the ID display law (bound D-02 e2e nodes); no model default is ever seeded (bound `TestNoSeededDefaults` + registry-shape + llm-client refusal nodes).",
           "named_gate": "scripts/verification/check_model_brands.py"
         },
@@ -4445,7 +4445,7 @@
             "tests/scraper/test_kestra_callback_api_live.py::test_callback_fires_once_and_is_idempotent_per_slot"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Flows are created `disabled: true` (model + create API fail-closed), an enable needs an approved human item, and the granted schedule fires through the Kestra callback with its receipt (bound scheduler + live Kestra nodes). Cell amended 2026-12-16 (PKG-W1) and 2026-12-26 (Kestra atomic flip)."
         },
         {
@@ -4462,7 +4462,7 @@
             "tests/scraper/test_scheduler_runner.py::test_kestra_callback_is_the_only_firing_path"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Exactly-one-receipt per firing: an enabled schedule fires end-to-end through the Kestra callback with its receipt, two slots fire twice one receipt each, and the slot family (concurrent duplicate claim returns the existing run, DB unique backstop, Kestra is the only firing path) is asserted by the bound scheduler nodes. The draft/publish/pause/kill/undo receipt rows share only (scoped)."
         },
         {
@@ -4475,7 +4475,7 @@
             "tests/ac_registry/test_ac19_scheduler.py::test_ac_19_014_the_standing_gap_note_region_renders_wheneve"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The standing gap-note law contradicts shipped W1 behavior (the scheduler fires); the stale form copy renders nowhere (verified 2026-12-16). REPORT item."
         }
       ]
@@ -4501,7 +4501,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_21_001_share_cards_render_consumer_objects_masking"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The share-card record render (masking, row filter, expiry, status) ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4516,7 +4516,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_21_002_the_inspector_policy_trace_shows_pii_finance"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The `pii.finance → masked` / `jurisdiction(EC)` policy-trace render + the FAIL-blocks-publish law ship nowhere (verified 2026-12-16)."
         },
         {
@@ -4531,7 +4531,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_21_003_clean_room_outputs_render_aggregate_only_res"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The k-anonymity aggregate-only law ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4546,7 +4546,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_21_004_install_opens_the_07_grant_request_flow"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The 07 grant-request flow + approvals spine ship; the marketplace Install → approval-item wiring renders nowhere (verified 2026-12-16)."
         },
         {
@@ -4561,7 +4561,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_21_005_every_consumer_read_appears_in_usage_audit"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The consumer-read usage/audit law (actor, object, timestamp + `unknown` never empty-no-reads) ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4576,7 +4576,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_21_006_revoke_publish_capsule_and_consumer_credenti"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The human-only publish/revoke/credential surface ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4591,7 +4591,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_21_007_an_agent_draft_without_masking_rules_or"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The agent-draft masking+expiry validation law ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4606,7 +4606,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_21_008_every_share_clean_room_marketplace_binding_r"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The per-binding honesty-label law is itself the declared gap (nothing renders to label — verified 2026-12-16)."
         },
         {
@@ -4621,7 +4621,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_21_009_draft_live_live_revoked_and_draft_deletion"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The share lifecycle transition law ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4636,7 +4636,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_21_010_kpis_render_unknown_never_0_never_ok"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The verified-feed KPI honesty law (never `0`, never `OK`) ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4651,7 +4651,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_21_011_reject_self_is_enforced_twice_on_share"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Parity `17 AC-17-002/003`; the share-approval surface ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4666,7 +4666,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_21_012_all_nine_states_6_render_per_spec"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The `unknown`/`stale`/`empty`/`complete` distinct-state law ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4681,7 +4681,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_21_901_the_interop_panel_renders_decision_connect_s"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The interop decision/connect-string/usage-audit panel + the `interop-export` receipt ship nowhere (verified 2026-12-16)."
         },
         {
@@ -4696,7 +4696,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_21_902_the_open_protocol_decision_gate_is_human"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The open-protocol decision gate `spec-only · gap` interop engine render is the declared gap (verified 2026-12-16); its human-only law is the REJECT-SELF machinery (proven elsewhere)."
         },
         {
@@ -4711,7 +4711,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_21_903_partner_connect_provisioning_is_human_only_t"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The human-only provisioning + inverse-receipt undo law ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4726,7 +4726,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_06f_001_every_marketplace_surface_renders_its_honest"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The marketplace honesty-status law is a declared spec-only gap; nothing renders (verified 2026-12-16)."
         },
         {
@@ -4741,7 +4741,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_06f_003_an_agent_drafted_package_lands_as_pending"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The agent-drafted package → human-Publish version flow ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4769,7 +4769,7 @@
             "dashboard/e2e/tool-sheet-mapping.spec.ts::M3b · D-02 zero model-brand strings — agent Model field = governed config id › agent detail: governed config id per the ID display law (truncate middle + copy + full in title)"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Composite parity cell — each clause is genuinely bound elsewhere and shared here (AC-06E-007 pattern): (a) the panel renders exactly `GET /mcp-gateway/tools/list` with unpermitted tools invisible/never-greyed = the AC-07-001 tool-sheet/picker nodes; (b) principal↔tenant mismatch 403 = the AC-00-002 share; (c) agent model as governed config from System Settings (VOY-UIUX-D-02) = the AC-19-012 D-02 nodes."
         },
         {
@@ -4787,7 +4787,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_06f_005_the_rest_panel_s_curl_works_against"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Honest ceiling: the 403-card clause binds the AC-00-002 share; the panel + curl legs + token-names-only render nowhere (verified 2026-12-16)."
         },
         {
@@ -4802,7 +4802,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_06f_006_the_export_form_offers_json_csv_excel"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The export form (format enum + scheduled/auto labeling) is a declared spec-only gap (verified 2026-12-16)."
         },
         {
@@ -4817,7 +4817,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_06f_007_every_app_and_export_row_links_its"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The app/export row lineage+receipt law ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4830,7 +4830,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_06f_002_clicking_install_creates_a_grant_request_ren"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The install → grant-request flow renders nowhere (verified 2026-12-16); its REJECT-SELF law is proven under AC-07-003/AC-14-003 for the activation item only."
         },
         {
@@ -4843,7 +4843,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_06f_008_policy_store_outage_renders_the_fail_closed"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The marketplace surfaces render nothing today, so the O-44 banner cannot render there (verified 2026-12-16). The shared law is bound under AC-00-003."
         },
         {
@@ -4858,7 +4858,7 @@
             "tests/ac_registry/test_ac00_shell.py::test_ac_00_002_console_renders_hard_denial_state_never_empty_table"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The JWT↔`X-Tenant-ID` mismatch → hard-denial law is the shared request-middleware contract (`apps/core/security/tenant_binding.py` 403 with both tenant ids + `apps/core/middleware.py` request id + the console 403 card `dashboard/src/lib/api.ts`); it is asserted under AC-00-002 (cross-screen share — the AC-06E-007 pattern). The screen per-surface empty-list suppression rides the same contract and is not separately asserted (scoped). Explicit parity cell of `06 AC-06-005`."
         },
         {
@@ -4871,7 +4871,7 @@
             "tests/ac_registry/test_ac21_marketplace.py::test_ac_06f_010_uninstall_revoke_shows_typed_confirmation_ca"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Parity `07 AC-07-009`; the uninstall/revoke confirmation surface ships nowhere (verified 2026-12-16). REPORT-adjacent: 07 typed-confirmation + cascade halves are unshipped too."
         }
       ]
@@ -4897,7 +4897,7 @@
             "tests/ac_registry/test_ac24_ops.py::test_ac_24_001_the_spend_ledger_renders_per_llm_configurabl"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The spend ledger surface ships nowhere (verified 2026-12-16); the D-02 zero-brand clause is proven under AC-19-012."
         },
         {
@@ -4912,7 +4912,7 @@
             "tests/ac_registry/test_ac24_ops.py::test_ac_24_002_the_rate_limit_surface_renders_calls_min"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "REPORT — lead disagreement: the M3a claim covers this row, but zero rate-limit-surface assertions exist anywhere; the limits ENGINE ships (`apps/agent_ops/limits_gate.py` — `TestRateLimits` in tests/agent_ops) while the screen surface renders nothing. Unproven surface stays gap."
         },
         {
@@ -4927,7 +4927,7 @@
             "tests/ac_registry/test_ac24_ops.py::test_ac_24_003_guardrail_rows_render_allow_deny_tool_classe"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "REPORT — lead disagreement: zero guardrail-row assertions exist; the guardrail ENGINE ships (`TestGuardrailLimits`) while the screen surface renders nothing. Unproven surface stays gap."
         },
         {
@@ -4942,7 +4942,7 @@
             "tests/ac_registry/test_ac24_ops.py::test_ac_24_004_the_on_behalf_of_matrix_shows_agent"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The agent→principal matrix + `any agent → admin principal` DENY render nowhere (verified 2026-12-16)."
         },
         {
@@ -4957,7 +4957,7 @@
             "tests/ac_registry/test_ac24_ops.py::test_ac_24_005_the_standing_anomaly_feed_renders_prompt_inj"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The anomaly feed + human-only close law are a declared spec-only gap (verified 2026-12-16)."
         },
         {
@@ -4972,7 +4972,7 @@
             "tests/ac_registry/test_ac24_ops.py::test_ac_24_006_the_trace_viewer_renders_every_mcp_call"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The trace viewer four-field trace-row law ships nowhere (verified 2026-12-16)."
         },
         {
@@ -4988,7 +4988,7 @@
             "tests/ac_registry/test_ac24_ops.py::test_ac_24_007_the_system_of_record_catalog_lists_agents"
           ],
           "status": "milestone-deferred",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Honest ceiling: the catalog-count + honesty-markers clause binds the tool-mapping node (which self-names AC-24-007); the catalog policy-class/charter columns + `awaiting signal` render nowhere (verified 2026-12-16)."
         },
         {
@@ -5003,7 +5003,7 @@
             "dashboard/e2e/tool-sheet-mapping.spec.ts::PLAN-M3-01 · screen 24 tool sheet (no shipped view — registry rows) › registry rows + sheet render the permanent 24 honesty markers"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The human-only ops-verbs law markers share binds the tool-mapping node (`registry rows + sheet render the permanent 24 honesty markers`, self-naming AC-24-008): freeze / rate-limit / guardrail edit / anomaly closure carry their human-only honesty markers on the rendered rows. The service-DENY half is unasserted (scoped)."
         },
         {
@@ -5018,7 +5018,7 @@
             "tests/ac_registry/test_ac24_ops.py::test_ac_24_009_every_policy_mutation_and_closure_writes_a"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The receipts spine is live under screen 15; the 24-side mutation/closure → `audit_id` + before/after + forward-only undo law has no surface to receipt (verified 2026-12-16)."
         },
         {
@@ -5033,7 +5033,7 @@
             "tests/ac_registry/test_ac24_ops.py::test_ac_24_010_policy_store_outage_renders_the_degraded_fai"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The module surfaces render nothing, so the O-44 banner cannot render there (verified 2026-12-16). The shared law is bound under AC-00-003."
         },
         {
@@ -5048,7 +5048,7 @@
             "tests/ac_registry/test_ac24_ops.py::test_ac_24_011_jwt_x_tenant_id_mismatch_renders_the"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Parity of the shared hard-denial law (AC-00-002), but the module surfaces render nothing (24 §10, verified 2026-12-16). Gap-not-pass."
         },
         {
@@ -5063,7 +5063,7 @@
             "tests/ac_registry/test_ac24_ops.py::test_ac_24_012_a_dropped_live_channel_sets_the_offline"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "REPORT — round-brief disagreement: the brief mapped this row live via the honesty-markers node, but the cell is the Offline-badge timing law (that node asserts AC-24-007 markers). The shared offline plane (`dashboard/src/lib/api.ts`) exists; the per-screen WS-drop contract does not (verified 2026-12-16)."
         },
         {
@@ -5078,7 +5078,7 @@
             "tests/ac_registry/test_ac24_ops.py::test_ac_24_013_every_spend_figure_on_01_00_kpis"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The spend-figure honesty law (estimates never labeled measured) is a declared gap; the figures themselves render nowhere (verified 2026-12-16)."
         },
         {
@@ -5098,7 +5098,7 @@
             "tests/mcp_tools/test_gateway_limits.py::TestGatewayLimitsEnforcement::test_over_budget_dispatch_denied_while_alarm_only_allows"
           ],
           "status": "pass",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "Per-agent spend limits block fail-closed with a receipt: the bound `TestSpendLimits` spend nodes (`test_per_agent_budget_scopes_to_its_agent` self-claims at `test_limits_gate.py:187` — see its docstring) + the gateway over-budget DENY. The `429 · action blocked · cost quota` render is unasserted and renders nowhere (verified 2026-12-16)."
         },
         {
@@ -5113,7 +5113,7 @@
             "tests/ac_registry/test_ac24_ops.py::test_ac_24_015_every_trace_row_links_to_the_data"
           ],
           "status": "spec-only-gap",
-          "last_measured": "2026-12-27",
+          "last_measured": "2026-12-28",
           "notes": "The trace-row data-version lineage law ships nowhere (verified 2026-12-16)."
         }
       ]
