@@ -47,6 +47,7 @@ _EXEMPT_PATH_PREFIXES: tuple[str, ...] = (
     "/status",
     "/version",
     "/admin",
+    "/v1/auth",
     "/static",
     "/favicon.ico",
 )
